@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi — Engineering Registration Wizard & Cybernetic Control Studio (Modules 1–40)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cad: {
+              bg: '#070b14',
+              panel: '#0d1424',
+              card: '#121c30',
+              border: '#1e2e4a',
+              accent: '#38bdf8',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+              crimson: '#ef4444',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Subtle CAD grid background */
+    .cad-grid {
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    input[type="range"] {
+      accent-color: #38bdf8;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070b14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e2e4a;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-cad-bg text-slate-100 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Top Engineering Header -->
+  <header class="border-b border-cad-border bg-cad-panel/95 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/40 flex items-center justify-center text-sky-400 font-mono font-bold text-sm shadow-inner">
+          TT-40
+        </div>
+        <div>
+          <h1 id="appTitle" class="text-base sm:text-lg font-bold tracking-tight text-white">
+            Tshingombe Tshitadi — Engineering Registration Wizard &amp; Cybernetic Control Studio
+          </h1>
+          <p id="appSubtitle" class="text-xs text-slate-400 font-mono">
+            Modules 1–40 • Linear / Non-Linear / Collinear • PCB-TSH-IF-V1 • IEC 60617 / ISO 128 • Telecom 1M &amp; Telemedicine
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Live Relay Status Pill -->
+        <div id="globalRelayPill" class="px-3 py-1.5 rounded-full text-xs font-mono font-semibold border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 flex items-center gap-2">
+          <span id="globalRelayDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="globalRelayText">STATE: NORMAL_RECALLED</span>
+        </div>
+
+        <!-- Language Toggle EN / FR -->
+        <div class="inline-flex rounded-lg border border-cad-border bg-cad-bg p-0.5 font-mono text-xs">
+          <button id="btnLangEn" type="button" class="px-2.5 py-1 rounded-md bg-sky-500 text-slate-950 font-bold transition">EN</button>
+          <button id="btnLangFr" type="button" class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition">FR</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-[1440px] mx-auto px-4 pb-2 flex flex-wrap gap-1.5 border-t border-cad-border/50 pt-2">
+      <button data-tab="wizard" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/40 transition">
+        1. <span data-i18n="tabWizard">Registration Wizard (1–40)</span>
+      </button>
+      <button data-tab="simulator" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-cad-card border border-transparent transition">
+        2. <span data-i18n="tabSim">Cybernetic Control Logic</span>
+      </button>
+      <button data-tab="cad" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-cad-card border border-transparent transition">
+        3. <span data-i18n="tabCad">CAD / PCB / Electrical / Network</span>
+      </button>
+      <button data-tab="notes" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-cad-card border border-transparent transition">
+        4. <span data-i18n="tabNotes">Cybernetic Notes &amp; Matrix (1–40)</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Notification Toast -->
+  <div id="toastBox" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 border border-sky-400/50 text-sky-200 text-xs font-mono shadow-xl"></div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto p-4 space-y-6">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: REGISTRATION WIZARD (MODULES 1 TO 40)              -->
+    <!-- ========================================================= -->
+    <section id="panel-wizard" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left: 4-Step Interactive Wizard -->
+      <div class="lg:col-span-7 bg-cad-panel border border-cad-border rounded-2xl p-5 shadow-lg space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cad-border pb-3">
+          <div>
+            <h2 class="text-base font-bold text-white" data-i18n="wizHeader">Step-by-Step Registration Wizard (Modules 1–40)</h2>
+            <p class="text-xs text-slate-400" data-i18n="wizSub">Configure engineer identity, domain module (1–40), control law, hardware PCB &amp; telecom node.</p>
+          </div>
+          <span id="wizStepBadge" class="px-2.5 py-1 rounded-md bg-sky-500/15 border border-sky-400/30 text-sky-300 font-mono text-xs">STEP 1 / 4</span>
+        </div>
+
+        <!-- Wizard Stepper Pills -->
+        <div class="grid grid-cols-4 gap-2 text-xs font-mono">
+          <button type="button" data-wstep="1" class="wstep-btn p-2 rounded-lg border border-sky-400 bg-sky-500/20 text-sky-200 font-semibold text-left">
+            01. <span data-i18n="wStep1">Identity</span>
+          </button>
+          <button type="button" data-wstep="2" class="wstep-btn p-2 rounded-lg border border-cad-border bg-cad-card text-slate-400 text-left">
+            02. <span data-i18n="wStep2">Module 1–40</span>
+          </button>
+          <button type="button" data-wstep="3" class="wstep-btn p-2 rounded-lg border border-cad-border bg-cad-card text-slate-400 text-left">
+            03. <span data-i18n="wStep3">Control &amp; Loop</span>
+          </button>
+          <button type="button" data-wstep="4" class="wstep-btn p-2 rounded-lg border border-cad-border bg-cad-card text-slate-400 text-left">
+            04. <span data-i18n="wStep4">Telecom &amp; Review</span>
+          </button>
+        </div>
+
+        <!-- Step 1 Content -->
+        <div id="wpage-1" class="wpage space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" data-i18n="lblRegId">Registration ID</label>
+              <input id="inRegId" type="text" value="REG-TSH-2026-040" class="w-full px-3 py-2 rounded-lg bg-cad-bg border border-cad-border text-sm font-mono text-white focus:outline-none focus:border-sky-400" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" data-i18n="lblEngName">Candidate / Engineer Name</label>
+              <input id="inEngName" type="text" value="Ing. Tshingombe Tshitadi" class="w-full px-3 py-2 rounded-lg bg-cad-bg border border-cad-border text-sm text-white focus:outline-none focus:border-sky-400" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" data-i18n="lblPostCode">Site / Post Code</label>
+              <input id="inPostCode" type="text" value="POST-TSHINGOMBE-01" class="w-full px-3 py-2 rounded-lg bg-cad-bg border border-cad-border text-sm font-mono text-white focus:outline-none focus:border-sky-400" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" data-i18n="lblPcbId">Interface Hardware PCB ID</label>
+              <input id="inPcbId" type="text" value="PCB-TSH-IF-V1 (U1: TSH_IF_CTRL_V1)" class="w-full px-3 py-2 rounded-lg bg-cad-bg border border-cad-border text-sm font-mono text-white focus:outline-none focus:border-sky-400" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 Content -->
+        <div id="wpage-2" class="wpage hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" data-i18n="lblDomain">Engineering Domain Group</label>
+              <select id="inDomainFilter" class="w-full px-3 py-2 rounded-lg bg-cad-bg border border-cad-border text-sm text-white focus:outline-none focus:border-sky-400">
+                <option value="ALL">All Modules (1–40)</option>
+                <option value="1-10">Modules 1–10: Electrical Power &amp; Star-Delta / Transformers</option>
+                <option value="11-20">Modules 11–20: Industrial Electronics &amp; PCB Design</option>
+                <option value="21-30">Modules 21–30: Cybernetic Linear / Non-Linear / Collinear Control</option>
+                <option value="31-40">Modules 31–40: Telecom 1M Subscribers, DICOM/PACS &amp; PV/SCADA</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" data-i18n="lblModule">Selected Module (1–40)</label>
+              <select id="inModuleSelect" class="w-full px-3 py-2 rounded-lg bg-cad-bg border border-cad-border text-sm font-mono text-sky-300 focus:outline-none focus:border-sky-400"></select>
+            </div>
+          </div>
+          <div id="selectedModuleCard" class="p-3.5 rounded-xl bg-cad-card border border-cad-border text-xs space-y-1"></div>
+        </div>
+
+        <!-- Step 3 Content -->
+        <div id="wpage-3" class="wpage hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" data-i18n="lblCtrlMode">Cybernetic Control Mode</label>
+              <select id="inCtrlMode" class="w-full px-3 py-2 rounded-lg bg-cad-bg border border-cad-border text-sm font-mono text-white focus:outline-none focus:border-sky-400">
+                <option value="LINEAR">LINEAR — y_lin = clamp(Kp*(x1 - SP) + bias, 0, 100)</option>
+                <option value="NON_LINEAR">NON_LINEAR — Hysteresis Relay Switching (U_th / L_th)</option>
+                <option value="COLLINEAR">COLLINEAR — Dual-Channel Alignment |x2 - (m*x1 + c)| &lt;= ε</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" data-i18n="lblLoopMa">4–20 mA Sensor Loop Current (mA)</label>
+              <input id="inLoopMa" type="number" step="0.1" min="0" max="24" value="14.5" class="w-full px-3 py-2 rounded-lg bg-cad-bg border border-cad-border text-sm font-mono text-white focus:outline-none focus:border-sky-400" />
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-cad-bg border border-cad-border text-xs text-slate-300 flex items-center justify-between">
+            <span data-i18n="syncSimNote">Values stay live-synchronized with the Cybernetic Control Logic Simulator tab.</span>
+            <button type="button" onclick="switchTab('simulator')" class="px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30 font-mono">Open Simulator →</button>
+          </div>
+        </div>
+
+        <!-- Step 4 Content -->
+        <div id="wpage-4" class="wpage hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" data-i18n="lblSubAddr">Subscriber / Node Address (1 – 1,000,000)</label>
+              <input id="inSubAddr" type="number" min="1" max="1000000" value="950104" class="w-full px-3 py-2 rounded-lg bg-cad-bg border border-cad-border text-sm font-mono text-white focus:outline-none focus:border-sky-400" />
+              <p id="subBinaryHint" class="text-[11px] font-mono text-sky-400 mt-1">20-bit: 11100111111101101000 • VLAN 30 (10.40.30.0/24)</p>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" data-i18n="lblModality">Clinical / Telemetry Modality</label>
+              <select id="inModality" class="w-full px-3 py-2 rounded-lg bg-cad-bg border border-cad-border text-sm font-mono text-white focus:outline-none focus:border-sky-400">
+                <option value="CT">CT — Computed Tomography (DICOM PACS 10.40.40.10)</option>
+                <option value="US">US — Ultrasound (DICOM PACS)</option>
+                <option value="RX">RX — Digital Radiography (DICOM PACS)</option>
+                <option value="FHIR_LAB">HL7/FHIR — Clinical Laboratory Observation</option>
+                <option value="SCADA_PV">SCADA — Hybrid PV / LiFePO4 / ATS Energy Telemetry</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" data-i18n="lblStudyUid">DICOM StudyInstanceUID / Correlation ID</label>
+              <input id="inStudyUid" type="text" value="1.2.826.0.1.3680043.8.498.20261202.40" class="w-full px-3 py-2 rounded-lg bg-cad-bg border border-cad-border text-sm font-mono text-white focus:outline-none focus:border-sky-400" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" data-i18n="lblGprsState">GPRS / SHA-256 Chunk Queue State</label>
+              <select id="inGprsState" class="w-full px-3 py-2 rounded-lg bg-cad-bg border border-cad-border text-sm font-mono text-white focus:outline-none focus:border-sky-400">
+                <option value="ONLINE_STREAMING">ONLINE_STREAMING (12/12 SHA-256 Acked)</option>
+                <option value="QUEUED_OFFLINE">QUEUED_OFFLINE (Local Buffer Active)</option>
+                <option value="RETRY_CHUNK_SHA256">RETRY_CHUNK_SHA256 (Resuming Partial Transfer)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wizard Navigation & Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-cad-border">
+          <div class="flex gap-2">
+            <button id="btnWizPrev" type="button" class="px-3 py-2 rounded-lg bg-cad-card border border-cad-border text-xs font-semibold text-slate-300 hover:text-white">← Prev</button>
+            <button id="btnWizNext" type="button" class="px-3 py-2 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold hover:bg-sky-400">Next →</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnRegisterRecord" type="button" class="px-3.5 py-2 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/30">
+              + <span data-i18n="btnCommit">Commit Registration</span>
+            </button>
+            <button id="btnCopyJson" type="button" class="px-3 py-2 rounded-lg bg-cad-card border border-cad-border text-xs font-mono text-sky-300 hover:border-sky-400">
+              Copy JSON
+            </button>
+            <button id="btnDownloadJson" type="button" class="px-3 py-2 rounded-lg bg-cad-card border border-cad-border text-xs font-mono text-amber-300 hover:border-amber-400">
+              Download .json
+            </button>
+          </div>
+        </div>
+
+        <!-- Committed Registrations Table -->
+        <div class="pt-2">
+          <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2" data-i18n="committedListTitle">Committed Engineering Registrations</h3>
+          <div class="overflow-x-auto rounded-xl border border-cad-border">
+            <table class="w-full text-left text-xs font-mono">
+              <thead class="bg-cad-card text-slate-400 border-b border-cad-border">
+                <tr>
+                  <th class="p-2.5">Reg ID</th>
+                  <th class="p-2.5">Module</th>
+                  <th class="p-2.5">Mode</th>
+                  <th class="p-2.5">Sub / VLAN</th>
+                  <th class="p-2.5">Relay K1</th>
+                </tr>
+              </thead>
+              <tbody id="committedTableBody" class="divide-y divide-cad-border/60 bg-cad-bg"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live JSON Payload Inspector -->
+      <div class="lg:col-span-5 bg-cad-panel border border-cad-border rounded-2xl p-5 shadow-lg flex flex-col">
+        <div class="flex items-center justify-between border-b border-cad-border pb-3 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-white" data-i18n="jsonTitle">Live Registration &amp; Telemetry JSON Payload</h2>
+            <p class="text-xs text-slate-400 font-mono">PCB-TSH-IF-V1 • 1M Binary Addressing • DICOM / FHIR / GPRS</p>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 text-[11px] font-mono">LIVE SYNC</span>
+        </div>
+        <pre id="liveJsonOutput" class="flex-1 bg-cad-bg border border-cad-border rounded-xl p-3.5 text-xs font-mono text-sky-200 overflow-auto max-h-[600px] leading-relaxed"></pre>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: CYBERNETIC CONTROL LOGIC SIMULATOR                 -->
+    <!-- ========================================================= -->
+    <section id="panel-simulator" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Controls Column -->
+      <div class="lg:col-span-5 bg-cad-panel border border-cad-border rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-cad-border pb-3">
+          <div>
+            <h2 class="text-base font-bold text-white" data-i18n="simHeader">Cybernetic Control Logic Simulator</h2>
+            <p class="text-xs text-slate-400">Linear • Non-Linear Hysteresis • Collinear Alignment</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button id="btnManualRecall" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-mono font-semibold hover:bg-amber-500/30">
+              RECALL K1
+            </button>
+            <button id="btnAutoWave" type="button" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-mono font-semibold hover:bg-sky-500/30">
+              ▶ Sweep
+            </button>
+          </div>
+        </div>
+
+        <!-- Sliders -->
+        <div class="space-y-3 text-xs">
+          <div>
+            <div class="flex justify-between font-mono mb-1">
+              <span class="text-slate-300">Primary Signal x1</span>
+              <span id="valX1" class="text-sky-400 font-bold">65.0</span>
+            </div>
+            <input id="slX1" type="range" min="0" max="100" step="0.5" value="65" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between font-mono mb-1">
+              <span class="text-slate-300">Secondary Reference x2 (Collinear)</span>
+              <span id="valX2" class="text-sky-400 font-bold">65.0</span>
+            </div>
+            <input id="slX2" type="range" min="0" max="100" step="0.5" value="65" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between font-mono mb-1">
+              <span class="text-slate-300">4–20 mA Sensor Loop Current (&lt; 3.0 mA = Fault)</span>
+              <span id="valLoop" class="text-emerald-400 font-bold">14.5 mA</span>
+            </div>
+            <input id="slLoop" type="range" min="0" max="22" step="0.1" value="14.5" class="w-full" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-slate-400 font-mono mb-1">Setpoint (SP)</label>
+              <input id="numSp" type="number" step="1" value="50" class="w-full px-2.5 py-1.5 rounded bg-cad-bg border border-cad-border font-mono text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 font-mono mb-1">Linear Gain Kp</label>
+              <input id="numKp" type="number" step="0.1" value="2.0" class="w-full px-2.5 py-1.5 rounded bg-cad-bg border border-cad-border font-mono text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 font-mono mb-1">Collinear Slope m</label>
+              <input id="numSlope" type="number" step="0.1" value="1.0" class="w-full px-2.5 py-1.5 rounded bg-cad-bg border border-cad-border font-mono text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 font-mono mb-1">Offset c / Tolerance ε</label>
+              <div class="flex gap-1.5">
+                <input id="numOffset" type="number" step="1" value="0" title="Offset c" class="w-1/2 px-2 py-1.5 rounded bg-cad-bg border border-cad-border font-mono text-white" />
+                <input id="numEps" type="number" step="0.5" value="5.0" title="Tolerance ε" class="w-1/2 px-2 py-1.5 rounded bg-cad-bg border border-cad-border font-mono text-white" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-400 font-mono mb-1">Upper Threshold (Energize)</label>
+              <input id="numUth" type="number" step="1" value="75" class="w-full px-2.5 py-1.5 rounded bg-cad-bg border border-cad-border font-mono text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 font-mono mb-1">Lower Threshold (Recall)</label>
+              <input id="numLth" type="number" step="1" value="60" class="w-full px-2.5 py-1.5 rounded bg-cad-bg border border-cad-border font-mono text-white" />
+            </div>
+          </div>
+
+          <!-- Hardware Fault Toggles -->
+          <div class="grid grid-cols-2 gap-2.5 pt-2">
+            <label class="flex items-center justify-between p-2.5 rounded-lg bg-cad-bg border border-cad-border cursor-pointer">
+              <span class="font-mono text-slate-300">INTERLOCK_NC (J1-4)</span>
+              <input id="chkInterlock" type="checkbox" checked class="w-4 h-4 accent-emerald-500" />
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-lg bg-cad-bg border border-cad-border cursor-pointer">
+              <span class="font-mono text-slate-300">COIL_FB_SENSE (K1)</span>
+              <input id="chkCoilOk" type="checkbox" checked class="w-4 h-4 accent-emerald-500" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plots & Telemetry Column -->
+      <div class="lg:col-span-7 space-y-5">
+        <!-- Real-Time KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono">
+          <div class="bg-cad-panel border border-cad-border rounded-xl p-3">
+            <div class="text-[11px] text-slate-400">y_lin (Clamped)</div>
+            <div id="kpiYlin" class="text-lg font-bold text-sky-400 mt-0.5">30.0%</div>
+          </div>
+          <div class="bg-cad-panel border border-cad-border rounded-xl p-3">
+            <div class="text-[11px] text-slate-400">Collinear Δ_col</div>
+            <div id="kpiDelta" class="text-lg font-bold text-emerald-400 mt-0.5">0.0 (OK)</div>
+          </div>
+          <div class="bg-cad-panel border border-cad-border rounded-xl p-3">
+            <div class="text-[11px] text-slate-400">Relay K1 Contacts</div>
+            <div id="kpiContacts" class="text-sm font-bold text-slate-200 mt-1">NO: OPEN | NC: CLOSED</div>
+          </div>
+          <div class="bg-cad-panel border border-cad-border rounded-xl p-3">
+            <div class="text-[11px] text-slate-400">Fault / Lockout</div>
+            <div id="kpiFault" class="text-sm font-bold text-emerald-400 mt-1">NONE</div>
+          </div>
+        </div>
+
+        <!-- Dual Canvas Charts: Time Waveform + Collinear Phase Plane -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-cad-panel border border-cad-border rounded-2xl p-4">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-bold text-white">Linear &amp; Hysteresis Waveform</span>
+              <span class="text-[11px] font-mono text-slate-400">x1 / y_lin / K1</span>
+            </div>
+            <canvas id="waveCanvas" class="w-full h-56 rounded-xl bg-cad-bg border border-cad-border"></canvas>
+          </div>
+
+          <div class="bg-cad-panel border border-cad-border rounded-2xl p-4">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-bold text-white">Collinear Phase-Plane (x1 vs x2)</span>
+              <span class="text-[11px] font-mono text-slate-400">x2 = m·x1 + c ± ε</span>
+            </div>
+            <canvas id="phaseCanvas" class="w-full h-56 rounded-xl bg-cad-bg border border-cad-border"></canvas>
+          </div>
+        </div>
+
+        <!-- Event Log -->
+        <div class="bg-cad-panel border border-cad-border rounded-2xl p-4">
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Relay Recall &amp; Call Event Log</h3>
+            <button id="btnClearLog" type="button" class="text-[11px] font-mono text-slate-400 hover:text-white">Clear</button>
+          </div>
+          <div id="simEventLog" class="h-36 overflow-y-auto bg-cad-bg border border-cad-border rounded-xl p-3 font-mono text-xs space-y-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: INTERACTIVE CAD / PCB / ELECTRICAL / NETWORK        -->
+    <!-- ========================================================= -->
+    <section id="panel-cad" class="tab-panel hidden space-y-4">
+      <div class="bg-cad-panel border border-cad-border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <!-- Diagram Selector -->
+        <div class="flex flex-wrap gap-1.5 text-xs font-mono">
+          <button data-diag="elec" class="diag-btn px-3 py-2 rounded-lg bg-sky-500 text-slate-950 font-bold">
+            A. Electrical Control (IEC 60617)
+          </button>
+          <button data-diag="pcb" class="diag-btn px-3 py-2 rounded-lg bg-cad-card border border-cad-border text-slate-300 hover:text-white">
+            B. PCB Layout (PCB-TSH-IF-V1)
+          </button>
+          <button data-diag="net" class="diag-btn px-3 py-2 rounded-lg bg-cad-card border border-cad-border text-slate-300 hover:text-white">
+            C. Telecom 1M &amp; Telemedicine
+          </button>
+          <button data-diag="iso" class="diag-btn px-3 py-2 rounded-lg bg-cad-card border border-cad-border text-slate-300 hover:text-white">
+            D. Electromechanical Blueprint (ISO 128)
+          </button>
+        </div>
+
+        <!-- Zoom & Layer Controls -->
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-cad-bg border border-cad-border cursor-pointer">
+            <input id="chkLayerDims" type="checkbox" checked class="accent-sky-400" />
+            <span>Annotations / Nets</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-cad-bg border border-cad-border cursor-pointer">
+            <input id="chkLayerBottom" type="checkbox" checked class="accent-emerald-400" />
+            <span>Bottom Copper / Aux</span>
+          </label>
+          <div class="inline-flex rounded-lg border border-cad-border bg-cad-bg">
+            <button id="btnZoomOut" type="button" class="px-2.5 py-1.5 hover:text-sky-400">−</button>
+            <span id="zoomLabel" class="px-2.5 py-1.5 text-slate-300">100%</span>
+            <button id="btnZoomIn" type="button" class="px-2.5 py-1.5 hover:text-sky-400">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Interactive SVG Viewport -->
+        <div class="lg:col-span-9 bg-cad-panel border border-cad-border rounded-2xl p-4 overflow-hidden">
+          <div class="w-full h-[500px] overflow-auto rounded-xl bg-cad-bg border border-cad-border cad-grid flex items-center justify-center">
+            <div id="svgViewport" class="transition-transform duration-150 origin-center"></div>
+          </div>
+        </div>
+
+        <!-- Component / Pinout / Net Inspector -->
+        <div class="lg:col-span-3 bg-cad-panel border border-cad-border rounded-2xl p-4 flex flex-col justify-between space-y-4">
+          <div>
+            <h3 class="text-sm font-bold text-white border-b border-cad-border pb-2 mb-3" data-i18n="cadInspectorTitle">Component &amp; Net Inspector</h3>
+            <p class="text-xs text-slate-400 mb-3" data-i18n="cadInspectorHint">Click any symbol, PCB connector (J1/J2/J3), IC pin, VLAN node, or dimension callout on the drawing.</p>
+            <div id="cadInspectorCard" class="p-3.5 rounded-xl bg-cad-bg border border-cad-border font-mono text-xs space-y-2 text-slate-200">
+              <div class="text-sky-400 font-bold">PCB-TSH-IF-V1 / IEC 60617</div>
+              <div class="text-slate-400">Ready. Select an element in the active viewport to inspect electrical ratings, pinout, or IP/VLAN parameters.</div>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-400/30 text-[11px] font-mono text-sky-200">
+            Standards: ISO 128 • IEC 60617 • CEI 60364-7-710 • IEEE 802.1Q • DICOM / HL7-FHIR
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: CYBERNETIC NOTES & MODULES 1–40 MATRIX             -->
+    <!-- ========================================================= -->
+    <section id="panel-notes" class="tab-panel hidden space-y-5">
+      <!-- Cybernetic Engineering Notes Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-cad-panel border border-cad-border rounded-2xl p-4 space-y-2">
+          <div class="text-xs font-mono text-sky-400 font-bold">01. LINEAR CYBERNETICS</div>
+          <h3 class="text-sm font-bold text-white">Proportional Bounded Regulation</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Maps continuous sensor deviation <code class="text-sky-300">e(t) = x1 - SP</code> into a saturated actuator command <code class="text-sky-300">y_lin = clamp(Kp·e(t) + bias, 0, 100)</code> for smooth analog/PWM modulation.
+          </p>
+        </div>
+
+        <div class="bg-cad-panel border border-cad-border rounded-2xl p-4 space-y-2">
+          <div class="text-xs font-mono text-amber-400 font-bold">02. NON-LINEAR HYSTERESIS</div>
+          <h3 class="text-sm font-bold text-white">Relay Switching &amp; Recall Timer</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Eliminates relay chatter via dual thresholds (<code class="text-amber-300">U_th = 75</code>, <code class="text-amber-300">L_th = 60</code>) and enforces automatic coil de-energization (<code class="text-amber-300">CALL_RECALL</code>) upon recall timer expiration.
+          </p>
+        </div>
+
+        <div class="bg-cad-panel border border-cad-border rounded-2xl p-4 space-y-2">
+          <div class="text-xs font-mono text-emerald-400 font-bold">03. COLLINEAR INVARIANCE</div>
+          <h3 class="text-sm font-bold text-white">Dual-Channel Coherence Check</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Verifies that primary and redundant/reference channels satisfy <code class="text-emerald-300">|x2 - (m·x1 + c)| &lt;= ε</code> before authorizing critical contactor or telemedical alert dispatch.
+          </p>
+        </div>
+
+        <div class="bg-cad-panel border border-cad-border rounded-2xl p-4 space-y-2">
+          <div class="text-xs font-mono text-rose-400 font-bold">04. FAIL-SAFE INTERLOCKS</div>
+          <h3 class="text-sm font-bold text-white">4–20 mA &amp; IT/CPI Protection</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Detects open current loops (<code class="text-rose-300">&lt; 3.0 mA</code>), coil faults, and <code class="text-rose-300">INTERLOCK_NC</code> trips, locking into <code class="text-rose-300">FAULT_LOCKOUT</code> while preserving IT medical continuity (CEI 60364-7-710).
+          </p>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar for Modules 1–40 -->
+      <div class="bg-cad-panel border border-cad-border rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-white" data-i18n="matrixTitle">Modules 1–40 Engineering &amp; Cybernetic Matrix</h2>
+            <p class="text-xs text-slate-400">Filter by domain or search by module number, standard (IEC/ISO/DICOM/FHIR), or equation.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="searchModules" type="text" placeholder="Search module, IEC, DICOM, PCB..." class="px-3 py-1.5 rounded-lg bg-cad-bg border border-cad-border text-xs text-white focus:outline-none focus:border-sky-400" />
+            <select id="filterDomainNotes" class="px-3 py-1.5 rounded-lg bg-cad-bg border border-cad-border text-xs text-white focus:outline-none focus:border-sky-400">
+              <option value="ALL">All (1–40)</option>
+              <option value="1-10">1–10: Electrical Power</option>
+              <option value="11-20">11–20: Electronics &amp; PCB</option>
+              <option value="21-30">21–30: Cybernetic Control</option>
+              <option value="31-40">31–40: Telecom 1M &amp; Telemed</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="modulesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. BILINGUAL DICTIONARY (EN / FR)
+    // =========================================================================
+    const I18N = {
+      en: {
+        tabWizard: "Registration Wizard (1–40)",
+        tabSim: "Cybernetic Control Logic",
+        tabCad: "CAD / PCB / Electrical / Network",
+        tabNotes: "Cybernetic Notes & Matrix (1–40)",
+        wizHeader: "Step-by-Step Registration Wizard (Modules 1–40)",
+        wizSub: "Configure engineer identity, domain module (1–40), control law, hardware PCB & telecom node.",
+        wStep1: "Identity",
+        wStep2: "Module 1–40",
+        wStep3: "Control & Loop",
+        wStep4: "Telecom & Review",
+        lblRegId: "Registration ID",
+        lblEngName: "Candidate / Engineer Name",
+        lblPostCode: "Site / Post Code",
+        lblPcbId: "Interface Hardware PCB ID",
+        lblDomain: "Engineering Domain Group",
+        lblModule: "Selected Module (1–40)",
+        lblCtrlMode: "Cybernetic Control Mode",
+        lblLoopMa: "4–20 mA Sensor Loop Current (mA)",
+        syncSimNote: "Values stay live-synchronized with the Cybernetic Control Logic Simulator tab.",
+        lblSubAddr: "Subscriber / Node Address (1 – 1,000,000)",
+        lblModality: "Clinical / Telemetry Modality",
+        lblStudyUid: "DICOM StudyInstanceUID / Correlation ID",
+        lblGprsState: "GPRS / SHA-256 Chunk Queue State",
+        btnCommit: "Commit Registration",
+        committedListTitle: "Committed Engineering Registrations",
+        jsonTitle: "Live Registration & Telemetry JSON Payload",
+        simHeader: "Cybernetic Control Logic Simulator",
+        cadInspectorTitle: "Component & Net Inspector",
+        cadInspectorHint: "Click any symbol, PCB connector (J1/J2/J3), IC pin, VLAN node, or dimension callout on the drawing.",
+        matrixTitle: "Modules 1–40 Engineering & Cybernetic Matrix"
+      },
+      fr: {
+        tabWizard: "Assistant d'Enregistrement (1–40)",
+        tabSim: "Logique de Contrôle Cybernétique",
+        tabCad: "CAO / PCB / Électrique / Réseau",
+        tabNotes: "Notes Cybernétiques & Matrice (1–40)",
+        wizHeader: "Assistant d'Enregistrement Étape par Étape (Modules 1–40)",
+        wizSub: "Configurer l'ingénieur, le module (1–40), la loi de commande, la carte PCB et le nœud télécom.",
+        wStep1: "Identité",
+        wStep2: "Module 1–40",
+        wStep3: "Contrôle & Boucle",
+        wStep4: "Télécom & Revue",
+        lblRegId: "Identifiant d'Enregistrement",
+        lblEngName: "Nom du Candidat / Ingénieur",
+        lblPostCode: "Code Site / Poste",
+        lblPcbId: "Identifiant Carte Interface PCB",
+        lblDomain: "Domaine d'Ingénierie",
+        lblModule: "Module Sélectionné (1–40)",
+        lblCtrlMode: "Mode de Contrôle Cybernétique",
+        lblLoopMa: "Courant Boucle Capteur 4–20 mA (mA)",
+        syncSimNote: "Les valeurs sont synchronisées en direct avec le simulateur de contrôle cybernétique.",
+        lblSubAddr: "Adresse Abonné / Nœud (1 – 1 000 000)",
+        lblModality: "Modalité Clinique / Télémétrie",
+        lblStudyUid: "DICOM StudyInstanceUID / ID Corrélation",
+        lblGprsState: "État File GPRS / Blocs SHA-256",
+        btnCommit: "Valider l'Enregistrement",
+        committedListTitle: "Enregistrements Techniques Validés",
+        jsonTitle: "Charge JSON d'Enregistrement & Télémétrie en Direct",
+        simHeader: "Simulateur de Logique de Contrôle Cybernétique",
+        cadInspectorTitle: "Inspecteur de Composants & Nets",
+        cadInspectorHint: "Cliquez sur un symbole, connecteur PCB (J1/J2/J3), broche CI, VLAN ou cote ISO 128.",
+        matrixTitle: "Matrice d'Ingénierie & Cybernétique (Modules 1–40)"
+      }
+    };
+
+    // =========================================================================
+    // 2. COMPLETE MODULES 1 TO 40 CATALOG
+    // =========================================================================
+    const MODULES_40 = [
+      // 1-10: Electrical Power & Star-Delta / Transformers
+      { id: 1, group: "1-10", code: "MOD-01", title: "Three-Phase HV/LV Power Distribution", std: "IEC 60364 / IEC 60617", eq: "S = √3 · U · I", note: "Balanced 400V/230V feeder protection, selectivity, and earthing regimes (TT/TN-S)." },
+      { id: 2, group: "1-10", code: "MOD-02", title: "Power Transformer Coupling & Vector Groups", std: "IEC 60076", eq: "m = N2 / N1 = V20 / V1", note: "Dyn11 transformer sizing, Buchholz relay supervision, and thermal oil interlocks." },
+      { id: 3, group: "1-10", code: "MOD-03", title: "Star-Delta (Y-Δ) Motor Starting & Contactors", std: "IEC 60947-4-1", eq: "I_Y = I_Δ / 3", note: "Mechanical/electrical interlocking between KM1 (Line), KM2 (Star), and KM3 (Delta)." },
+      { id: 4, group: "1-10", code: "MOD-04", title: "Automatic Transfer Switch (ATS) Normal/Backup", std: "IEC 60947-6-1", eq: "t_switch < 150 ms (UPS)", note: "Seamless grid-to-generator transfer with phase-sequence and voltage window monitoring." },
+      { id: 5, group: "1-10", code: "MOD-05", title: "Medical Operating Room IT System & IMD (CPI)", std: "CEI 60364-7-710", eq: "R_iso >= 50 kΩ", note: "Isolated medical power supply with Permanent Insulation Monitor alerting on first fault." },
+      { id: 6, group: "1-10", code: "MOD-06", title: "Surge Protective Devices (SPD Type 1/2/3)", std: "IEC 61643-11", eq: "U_p <= 1.5 kV", note: "Coordinated lightning and switching overvoltage clamping at TGBT and clinical racks." },
+      { id: 7, group: "1-10", code: "MOD-07", title: "Reactive Power Compensation & Harmonic Filtering", std: "IEC 61921", eq: "Q_c = P · (tan φ1 - tan φ2)", note: "Automated capacitor bank stepping to maintain cos φ >= 0.95." },
+      { id: 8, group: "1-10", code: "MOD-08", title: "Integrated Digital Protection Relay (PA150)", std: "IEC 60255", eq: "t = k / ((I/I_s)^α - 1)", note: "IDMT overcurrent, earth-fault, and remote trip/recall telemetry integration." },
+      { id: 9, group: "1-10", code: "MOD-09", title: "Industrial Online Double-Conversion UPS", std: "IEC 62040-3", eq: "VFI-SS-111", note: "Zero-transfer-time battery backup for CT scanner console, PACS, and PABX core." },
+      { id: 10, group: "1-10", code: "MOD-10", title: "TGBT Busbar Sizing & Short-Circuit Coordination", std: "IEC 61439", eq: "I_k3'' = c·U_n / (√3·Z_k)", note: "Thermal and electrodynamic withstand verification for main distribution switchboards." },
+
+      // 11-20: Industrial Electronics & PCB Design
+      { id: 11, group: "11-20", code: "MOD-11", title: "4–20 mA Current Loop Conditioning & Shunt", std: "IEC 60381-1", eq: "V_adc = I_loop · 250 Ω", note: "Precision 0.1% 250Ω sense resistor mapping 4–20 mA to 1–5 V with < 3 mA break detection." },
+      { id: 12, group: "11-20", code: "MOD-12", title: "Galvanic Optocoupler Isolation Barrier", std: "IEC 60747-5-5", eq: "V_iso >= 3.75 kVrms", note: "Isolates field 24V transients and interlock loops from 3.3V microcontroller logic." },
+      { id: 13, group: "11-20", code: "MOD-13", title: "MOSFET Relay Driver & Flyback Suppression (D1)", std: "PCB-TSH-IF-V1", eq: "V_clamp = V_cc + V_f(D1)", note: "Low-side logic-level MOSFET Q1 driving coil K1 with fast freewheeling diode D1." },
+      { id: 14, group: "11-20", code: "MOD-14", title: "DC-DC Synchronous Buck Regulation (24V → 3.3V)", std: "PCB-TSH-IF-V1", eq: "D = V_out / (η · V_in)", note: "High-efficiency step-down supply with LC input filtering and TVS surge protection." },
+      { id: 15, group: "11-20", code: "MOD-15", title: "KiCad Schematic Symbol & ERC Verification", std: "KiCad 8 / IEC 60617", eq: "ERC_errors == 0", note: "Custom symbol TSH_IF_CTRL_V1 (U1) pin typing (Power, Input, Output, Open-Collector)." },
+      { id: 16, group: "11-20", code: "MOD-16", title: "PCB Stackup, Creepage & DRC Clearance Rules", std: "IPC-2221B", eq: "Clearance >= 2.5 mm (Relay)", note: "Separates switched K1 NO/NC contact tracks from sensitive analog and UART buses." },
+      { id: 17, group: "11-20", code: "MOD-17", title: "Ground Plane Partitioning (GND_ISO vs GND_LOGIC)", std: "IPC-A-610", eq: "Z_gnd -> min", note: "Low-impedance bottom copper return pour with via stitching and isolated field return." },
+      { id: 18, group: "11-20", code: "MOD-18", title: "Coil Continuity & Feedback Sensing (COIL_FB)", std: "PCB-TSH-IF-V1", eq: "ERR_COIL_FAULT", note: "Real-time verification of K1 coil actuation to detect open windings or driver failure." },
+      { id: 19, group: "11-20", code: "MOD-19", title: "3.3V UART Modem & Call Hook Interface (J3)", std: "EIA-232 / TTL", eq: "115200 bps 8N1", note: "Connects PCB controller to Android SIM/GPRS gateway and PABX call trigger line." },
+      { id: 20, group: "11-20", code: "MOD-20", title: "BOM Consolidation & Manufacturing Fab Package", std: "IPC-2581 / Gerber", eq: "Gerber + Drill + BOM", note: "Production-ready fabrication outputs and component sourcing for PCB-TSH-IF-V1." },
+
+      // 21-30: Cybernetic Linear / Non-Linear / Collinear Control & Relay Recall
+      { id: 21, group: "21-30", code: "MOD-21", title: "Linear Proportional Bounded Control Law", std: "Cybernetics L1", eq: "y_lin = clamp(Kp(x1-SP)+b,0,100)", note: "Continuous error feedback regulation with anti-windup output saturation limits." },
+      { id: 22, group: "21-30", code: "MOD-22", title: "Non-Linear Hysteresis Relay Switching", std: "Cybernetics NL1", eq: "x1 >= U_th -> ON; x1 <= L_th -> OFF", note: "Schmitt-trigger deadband preventing contact arcing and oscillation around setpoints." },
+      { id: 23, group: "21-30", code: "MOD-23", title: "Collinear Dual-Channel Alignment Verification", std: "Cybernetics COL1", eq: "Δ_col = |x2 - (m·x1 + c)| <= ε", note: "Cross-validates primary and reference sensors along an affine operating line." },
+      { id: 24, group: "21-30", code: "MOD-24", title: "Automated Relay Recall & Timer State Machine", std: "IEC 61131-3", eq: "t_on >= T_recall -> CALL_RECALL", note: "Restores K1 to NORMAL_RECALLED automatically when recall timeout expires." },
+      { id: 25, group: "21-30", code: "MOD-25", title: "Fault Lockout & Safe-State Priority Arbiter", std: "IEC 61508 SIL", eq: "FAULT -> K1=OFF (NC Closed)", note: "Deterministic override forcing de-energized safe contacts on loop, coil, or interlock fault." },
+      { id: 26, group: "21-30", code: "MOD-26", title: "Closed-Loop Stability & Damping Analysis", std: "Nyquist / Bode", eq: "PM >= 45°, GM >= 6 dB", note: "Gain tuning Kp to prevent overshoot in electro-hydraulic and thermal loops." },
+      { id: 27, group: "21-30", code: "MOD-27", title: "PABX / SIP Call Dispatch on State Transition", std: "RFC 3261 SIP", eq: "CALL_ALERT / CALL_RECALL", note: "Triggers automated voice/data escalation to Central Ext. 2005 on threshold breach." },
+      { id: 28, group: "21-30", code: "MOD-28", title: "Electromechanical Blueprint & Actuator Kinematics", std: "ISO 128", eq: "F_act = P · A - F_spring", note: "Orthographic projection and tolerance stackup for enclosure and actuator linkages." },
+      { id: 29, group: "21-30", code: "MOD-29", title: "Sensor Drift & Outlier Rejection Filter", std: "DSP / Median", eq: "x_f[n] = α·x[n] + (1-α)·x_f[n-1]", note: "Exponential moving average filtering EMI noise from heavy medical imaging loads." },
+      { id: 30, group: "21-30", code: "MOD-30", title: "Automated Acceptance Fault-Injection Suite (D01–D06)", std: "QA / FAT-SAT", eq: "6/6 Scenarios PASS", note: "Verifies open loop, collinear drift, interlock trip, coil fault, timer recall, and GPRS drop." },
+
+      // 31-40: Telecom 1M Subscribers, DICOM/PACS Telemedicine & Hybrid PV/SCADA
+      { id: 31, group: "31-40", code: "MOD-31", title: "1,000,000 Subscriber Binary Addressing Plan", std: "ITU-T E.164", eq: "2^20 = 1,048,576 >= 10^6", note: "20-bit/32-bit subscriber indexing across Kinshasa zones Z01–Z99 without gaps." },
+      { id: 32, group: "31-40", code: "MOD-32", title: "Enterprise VLAN Segmentation & 802.1Q Trunks", std: "IEEE 802.1Q", eq: "10.40.{10,20,30,40,50,99}.0/24", note: "Isolates mobile GPRS, PABX voice, OR/Lab FHIR, PACS DICOM, BTS, and SCADA traffic." },
+      { id: 33, group: "31-40", code: "MOD-33", title: "Multi-Class DiffServ QoS Prioritization", std: "RFC 2474 / 4594", eq: "EF (46) > AF31 (26) > AF21 (18)", note: "Guarantees low-latency voice/OR alerts over bulk radiological DICOM transfers." },
+      { id: 34, group: "31-40", code: "MOD-34", title: "DICOM PACS Medical Imaging Pipeline (CT/US/RX)", std: "DICOM PS3.4", eq: "C-STORE -> 10.40.40.10:104", note: "Routes TurboTom CT and ultrasound studies with immutable StudyInstanceUID tracking." },
+      { id: 35, group: "31-40", code: "MOD-35", title: "HL7 / FHIR Clinical Laboratory Integration", std: "HL7 FHIR R4", eq: "POST /fhir/Observation", note: "Links urgent biology results and vital scores directly to patient and imaging records." },
+      { id: 36, group: "31-40", code: "MOD-36", title: "GPRS Offline Store-and-Forward with SHA-256", std: "FIPS 180-4", eq: "SHA256(chunk_i) == ack_i", note: "Resilient chunked upload resuming seamlessly after cellular/BTS link interruptions." },
+      { id: 37, group: "31-40", code: "MOD-37", title: "Hybrid Solar PV & LiFePO4 Battery Sizing", std: "IEC 62109 / 62619", eq: "E_pv = P_peak · PSH(4.5h) · PR", note: "Felicity Solar hybrid inverter and modular LiFePO4 rack autonomy for Kinshasa sites." },
+      { id: 38, group: "31-40", code: "MOD-38", title: "Medical Oxygen PSA Plant & Gas Alarm Telemetry", std: "ISO 7396-1", eq: "O2 >= 93% ± 3%", note: "Monitors oxygen detector status, tower pressure, and emergency stop interlocks." },
+      { id: 39, group: "31-40", code: "MOD-39", title: "Central SCADA Energy & Environmental Supervision", std: "Modbus / VLAN 99", eq: "10.40.99.10 Polling", note: "Aggregates inverter SOC, PA150 relay trips, energy meters, and room temperature." },
+      { id: 40, group: "31-40", code: "MOD-40", title: "End-to-End Tshingombe Master System Commissioning", std: "SAT / Master SOP", eq: "100% Integrated Readiness", note: "Full-stack validation linking Web Wizard, PCB-TSH-IF-V1, 1M Central, and PACS Hub." }
+    ];
+
+    // =========================================================================
+    // 3. APPLICATION STATE & CYBERNETIC CONTROLLER
+    // =========================================================================
+    const appState = {
+      lang: 'en',
+      activeTab: 'wizard',
+      wizStep: 1,
+      activeDiag: 'elec',
+      zoom: 1.0,
+      autoSweep: false,
+      sweepPhase: 0,
+      relayState: 'NORMAL_RECALLED', // NORMAL_RECALLED | ENERGIZED | FAULT_LOCKOUT
+      faultCode: 'NONE',
+      history: [], // { x1, yLin, relayOn }
+      eventLog: [],
+      committed: [
+        {
+          regId: "REG-TSH-2026-001",
+          moduleId: 24,
+          mode: "COLLINEAR",
+          subAddr: 950104,
+          vlan: 30,
+          relayState: "NORMAL_RECALLED"
+        }
+      ]
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const box = $("toastBox");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(box._t);
+      box._t = setTimeout(() => box.classList.add("hidden"), 2600);
+    }
+
+    function logEvent(type, detail) {
+      const ts = new Date().toLocaleTimeString();
+      appState.eventLog.unshift({ ts, type, detail });
+      if (appState.eventLog.length > 40) appState.eventLog.pop();
+      renderEventLog();
+    }
+
+    function renderEventLog() {
+      const container = $("simEventLog");
+      container.innerHTML = appState.eventLog.map(ev => {
+        const color = ev.type === "CALL_FAULT" ? "text-rose-400" : ev.type === "CALL_ALERT" ? "text-amber-300" : "text-emerald-300";
+        return `<div class="flex items-start gap-2 border-b border-cad-border/40 pb-1">
+          <span class="text-slate-500">[${ev.ts}]</span>
+          <span class="font-bold ${color}">${ev.type}</span>
+          <span class="text-slate-300">${ev.detail}</span>
+        </div>`;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 4. CORE CYBERNETIC EVALUATION ENGINE
+    // =========================================================================
+    function evaluateCybernetics(manualRecall = false) {
+      const x1 = parseFloat($("slX1").value);
+      const x2 = parseFloat($("slX2").value);
+      const loopMa = parseFloat($("slLoop").value);
+      const sp = parseFloat($("numSp").value) || 50;
+      const kp = parseFloat($("numKp").value) || 2.0;
+      const slope = parseFloat($("numSlope").value) || 1.0;
+      const offset = parseFloat($("numOffset").value) || 0;
+      const eps = Math.max(0, parseFloat($("numEps").value) || 0);
+      const uTh = parseFloat($("numUth").value) || 75;
+      const lTh = parseFloat($("numLth").value) || 60;
+      const interlockOk = $("chkInterlock").checked;
+      const coilOk = $("chkCoilOk").checked;
+      const mode = $("inCtrlMode").value;
+
+      // Keep wizard loop input synchronized
+      $("inLoopMa").value = loopMa.toFixed(1);
+      $("valX1").textContent = x1.toFixed(1);
+      $("valX2").textContent = x2.toFixed(1);
+      $("valLoop").textContent = `${loopMa.toFixed(1)} mA`;
+      $("valLoop").className = loopMa < 3.0 ? "text-rose-400 font-bold" : "text-emerald-400 font-bold";
+
+      // 1. Linear Output
+      const yLin = Math.max(0, Math.min(100, kp * (x1 - sp)));
+
+      // 2. Collinear Deviation
+      const deltaCol = Math.abs(x2 - (slope * x1 + offset));
+      const isCollinearOk = deltaCol <= eps;
+
+      // 3. Fault Detection
+      let detectedFault = "NONE";
+      if (!coilOk) {
+        detectedFault = "ERR_COIL_FAULT";
+      } else if (!interlockOk) {
+        detectedFault = "ERR_INTERLOCK_ACTIVE";
+      } else if (loopMa < 3.0 || loopMa > 21.0) {
+        detectedFault = "ERR_SENSOR_LOOP_OPEN";
+      } else if (mode === "COLLINEAR" && !isCollinearOk) {
+        detectedFault = "ERR_COLLINEAR_MISALIGNMENT";
+      }
+
+      const prevState = appState.relayState;
+      const prevFault = appState.faultCode;
+
+      if (detectedFault !== "NONE") {
+        appState.faultCode = detectedFault;
+        appState.relayState = "FAULT_LOCKOUT";
+        if (prevFault !== detectedFault || prevState !== "FAULT_LOCKOUT") {
+          logEvent("CALL_FAULT", `${detectedFault} (x1=${x1}, x2=${x2}, I=${loopMa.toFixed(1)}mA) -> K1 LOCKOUT`);
+        }
+      } else {
+        if (prevFault !== "NONE") {
+          appState.faultCode = "NONE";
+          appState.relayState = "NORMAL_RECALLED";
+          logEvent("CALL_RECALL", `Fault ${prevFault} cleared -> K1 restored to NORMAL_RECALLED`);
+        }
+        if (manualRecall) {
+          const wasOn = appState.relayState === "ENERGIZED";
+          appState.relayState = "NORMAL_RECALLED";
+          if (wasOn) logEvent("CALL_RECALL", "Manual operator recall executed -> K1 de-energized");
+        } else if (mode === "LINEAR") {
+          if (appState.relayState === "NORMAL_RECALLED" && yLin >= 50) {
+            appState.relayState = "ENERGIZED";
+            logEvent("CALL_ALERT", `Linear y_lin=${yLin.toFixed(1)}% >= 50% -> K1 ENERGIZED`);
+          } else if (appState.relayState === "ENERGIZED" && yLin <= 25) {
+            appState.relayState = "NORMAL_RECALLED";
+            logEvent("CALL_RECALL", `Linear y_lin=${yLin.toFixed(1)}% <= 25% -> K1 RECALLED`);
+          }
+        } else {
+          // NON_LINEAR or COLLINEAR hysteresis switching
+          if (appState.relayState === "NORMAL_RECALLED" && x1 >= uTh) {
+            appState.relayState = "ENERGIZED";
+            logEvent("CALL_ALERT", `Threshold x1=${x1} >= ${uTh} -> K1 ENERGIZED (NO Closed)`);
+          } else if (appState.relayState === "ENERGIZED" && x1 <= lTh) {
+            appState.relayState = "NORMAL_RECALLED";
+            logEvent("CALL_RECALL", `Recall threshold x1=${x1} <= ${lTh} -> K1 RECALLED (NC Closed)`);
+          }
+        }
+      }
+
+      const coilOn = appState.relayState === "ENERGIZED";
+
+      // Update Header Pill
+      const pill = $("globalRelayPill");
+      const dot = $("globalRelayDot");
+      const txt = $("globalRelayText");
+      txt.textContent = `STATE: ${appState.relayState}`;
+      if (appState.relayState === "FAULT_LOCKOUT") {
+        pill.className = "px-3 py-1.5 rounded-full text-xs font-mono font-semibold border border-rose-500/50 bg-rose-500/15 text-rose-300 flex items-center gap-2";
+        dot.className = "w-2 h-2 rounded-full bg-rose-400 animate-ping";
+      } else if (coilOn) {
+        pill.className = "px-3 py-1.5 rounded-full text-xs font-mono font-semibold border border-amber-500/50 bg-amber-500/15 text-amber-200 flex items-center gap-2";
+        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+      } else {
+        pill.className = "px-3 py-1.5 rounded-full text-xs font-mono font-semibold border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 flex items-center gap-2";
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+      }
+
+      // Update KPI Cards
+      $("kpiYlin").textContent = `${yLin.toFixed(1)}%`;
+      $("kpiDelta").textContent = `${deltaCol.toFixed(1)} (${isCollinearOk ? "OK" : "DRIFT"})`;
+      $("kpiDelta").className = isCollinearOk ? "text-lg font-bold text-emerald-400 mt-0.5" : "text-lg font-bold text-rose-400 mt-0.5";
+      $("kpiContacts").textContent = coilOn ? "NO: CLOSED | NC: OPEN" : "NO: OPEN | NC: CLOSED";
+      $("kpiFault").textContent = appState.faultCode;
+      $("kpiFault").className = appState.faultCode === "NONE" ? "text-sm font-bold text-emerald-400 mt-1" : "text-sm font-bold text-rose-400 mt-1";
+
+      // Push waveform sample
+      appState.history.push({ x1, yLin, coilOn: coilOn ? 1 : 0 });
+      if (appState.history.length > 90) appState.history.shift();
+
+      drawWaveCanvas();
+      drawPhaseCanvas(x1, x2, slope, offset, eps, isCollinearOk);
+      updateLiveJson();
+      if (appState.activeTab === "cad") renderCadDiagram();
+    }
+
+    // =========================================================================
+    // 5. CANVAS VISUALIZATIONS (WAVEFORM & COLLINEAR PHASE PLANE)
+    // =========================================================================
+    function drawWaveCanvas() {
+      const canvas = $("waveCanvas");
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      const w = rect.width;
+      const h = rect.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Threshold lines
+      const uTh = parseFloat($("numUth").value) || 75;
+      const lTh = parseFloat($("numLth").value) || 60;
+      const yU = h - (uTh / 100) * (h - 20) - 10;
+      const yL = h - (lTh / 100) * (h - 20) - 10;
+
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.45)";
+      ctx.beginPath(); ctx.moveTo(0, yU); ctx.lineTo(w, yU); ctx.stroke();
+      ctx.strokeStyle = "rgba(16, 185, 129, 0.45)";
+      ctx.beginPath(); ctx.moveTo(0, yL); ctx.lineTo(w, yL); ctx.stroke();
+      ctx.setLineDash([]);
+
+      const pts = appState.history;
+      if (pts.length < 2) return;
+
+      // Plot x1 (sky blue)
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const px = (i / (pts.length - 1)) * w;
+        const py = h - (p.x1 / 100) * (h - 20) - 10;
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      // Plot y_lin (emerald)
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const px = (i / (pts.length - 1)) * w;
+        const py = h - (p.yLin / 100) * (h - 20) - 10;
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      // Plot K1 relay state square wave (amber)
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const px = (i / (pts.length - 1)) * w;
+        const py = p.coilOn ? 24 : h - 14;
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+    }
+
+    function drawPhaseCanvas(x1, x2, slope, offset, eps, isAligned) {
+      const canvas = $("phaseCanvas");
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      const w = rect.width;
+      const h = rect.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const mapX = (v) => 20 + (v / 100) * (w - 35);
+      const mapY = (v) => h - 20 - (v / 100) * (h - 35);
+
+      // Axes
+      ctx.strokeStyle = "#1e2e4a";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(20, 10); ctx.lineTo(20, h - 20); ctx.lineTo(w - 10, h - 20);
+      ctx.stroke();
+
+      // Tolerance corridor x2 = m*x1 + c ± eps
+      ctx.fillStyle = "rgba(16, 185, 129, 0.12)";
+      ctx.beginPath();
+      ctx.moveTo(mapX(0), mapY(Math.min(100, Math.max(0, offset + eps))));
+      ctx.lineTo(mapX(100), mapY(Math.min(100, Math.max(0, slope * 100 + offset + eps))));
+      ctx.lineTo(mapX(100), mapY(Math.min(100, Math.max(0, slope * 100 + offset - eps))));
+      ctx.lineTo(mapX(0), mapY(Math.min(100, Math.max(0, offset - eps))));
+      ctx.closePath();
+      ctx.fill();
+
+      // Ideal collinear line
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(mapX(0), mapY(Math.min(100, Math.max(0, offset))));
+      ctx.lineTo(mapX(100), mapY(Math.min(100, Math.max(0, slope * 100 + offset))));
+      ctx.stroke();
+
+      // Operating point (x1, x2)
+      const px = mapX(x1);
+      const py = mapY(x2);
+      ctx.fillStyle = isAligned ? "#38bdf8" : "#ef4444";
+      ctx.beginPath();
+      ctx.arc(px, py, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    // =========================================================================
+    // 6. SUBSCRIBER 1M RESOLVER & LIVE JSON PAYLOAD
+    // =========================================================================
+    function resolveSubscriber1M(num) {
+      const n = Math.max(1, Math.min(1000000, parseInt(num, 10) || 1));
+      let zone = "Z01", vlan = 10, subnet = "10.40.10.0/24";
+      if (n <= 500000) { zone = `Z0${Math.ceil(n / 100000)}`; vlan = 10; subnet = "10.40.10.0/24"; }
+      else if (n <= 800000) { zone = `Z0${Math.ceil(n / 100000)}`; vlan = 50; subnet = "10.40.50.0/24"; }
+      else if (n <= 900000) { zone = "Z09"; vlan = 10; subnet = "10.40.10.0/24"; }
+      else if (n <= 950000) { zone = "Z90"; vlan = 20; subnet = "10.40.20.0/24"; }
+      else if (n <= 990000) { zone = "Z95"; vlan = 30; subnet = "10.40.30.0/24"; }
+      else { zone = "Z99"; vlan = 99; subnet = "10.40.99.0/24"; }
+
+      const bin20 = n.toString(2).padStart(20, "0");
+      return { n, zone, vlan, subnet, bin20 };
+    }
+
+    function updateLiveJson() {
+      const modId = parseInt($("inModuleSelect").value, 10) || 1;
+      const modObj = MODULES_40.find(m => m.id === modId) || MODULES_40[0];
+      const subInfo = resolveSubscriber1M($("inSubAddr").value);
+      $("subBinaryHint").textContent = `20-bit: ${subInfo.bin20} • Zone ${subInfo.zone} • VLAN ${subInfo.vlan} (${subInfo.subnet})`;
+
+      const x1 = parseFloat($("slX1").value);
+      const x2 = parseFloat($("slX2").value);
+      const loopMa = parseFloat($("slLoop").value);
+      const sp = parseFloat($("numSp").value) || 50;
+      const kp = parseFloat($("numKp").value) || 2.0;
+      const slope = parseFloat($("numSlope").value) || 1.0;
+      const offset = parseFloat($("numOffset").value) || 0;
+      const eps = parseFloat($("numEps").value) || 5.0;
+      const yLin = Math.max(0, Math.min(100, kp * (x1 - sp)));
+      const deltaCol = Math.abs(x2 - (slope * x1 + offset));
+      const coilOn = appState.relayState === "ENERGIZED";
+
+      const payload = {
+        system: "Tshingombe Tshitadi — Engineering & Cybernetic Control Studio",
+        registration: {
+          registration_id: $("inRegId").value,
+          engineer: $("inEngName").value,
+          post_code: $("inPostCode").value,
+          module: {
+            number: modObj.id,
+            code: modObj.code,
+            title: modObj.title,
+            domain: modObj.group,
+            standard: modObj.std,
+            equation: modObj.eq
+          }
+        },
+        pcb_interface: {
+          board_id: $("inPcbId").value,
+          erc_drc_status: "PASS_0_ERRORS",
+          loop_current_ma: loopMa,
+          loop_status: loopMa < 3.0 ? "ERR_SENSOR_LOOP_OPEN" : "NOMINAL_4_20MA",
+          relay_k1_state: appState.relayState,
+          contacts: {
+            NO_closed: coilOn,
+            NC_closed: !coilOn
+          },
+          fault_code: appState.faultCode
+        },
+        cybernetic_control: {
+          mode: $("inCtrlMode").value,
+          x1,
+          x2,
+          setpoint: sp,
+          kp,
+          y_linear_pct: Number(yLin.toFixed(2)),
+          collinear_slope_m: slope,
+          collinear_offset_c: offset,
+          collinear_tolerance_eps: eps,
+          collinear_delta: Number(deltaCol.toFixed(2)),
+          collinear_aligned: deltaCol <= eps
+        },
+        telecom_1m_and_telemedicine: {
+          subscriber_number: subInfo.n,
+          binary_20bit: subInfo.bin20,
+          zone: subInfo.zone,
+          vlan_id: subInfo.vlan,
+          subnet_cidr: subInfo.subnet,
+          modality: $("inModality").value,
+          study_instance_uid: $("inStudyUid").value,
+          pacs_server: "10.40.40.10",
+          gprs_gateway: "10.40.50.10",
+          gprs_queue_state: $("inGprsState").value
+        }
+      };
+
+      $("liveJsonOutput").textContent = JSON.stringify(payload, null, 2);
+      return payload;
+    }
+
+    // =========================================================================
+    // 7. INTERACTIVE CAD / PCB / ELECTRICAL / NETWORK SVG VIEWER
+    // =========================================================================
+    function inspectCad(title, details) {
+      $("cadInspectorCard").innerHTML = `
+        <div class="text-sky-400 font-bold">${title}</div>
+        <div class="text-slate-200 leading-relaxed whitespace-pre-line">${details}</div>
+      `;
+    }
+
+    function renderCadDiagram() {
+      const vp = $("svgViewport");
+      const showDims = $("chkLayerDims").checked;
+      const showBottom = $("chkLayerBottom").checked;
+      const coilOn = appState.relayState === "ENERGIZED";
+      const isFault = appState.relayState === "FAULT_LOCKOUT";
+      const coilColor = isFault ? "#ef4444" : coilOn ? "#f59e0b" : "#38bdf8";
+
+      vp.style.transform = `scale(${appState.zoom})`;
+
+      if (appState.activeDiag === "elec") {
+        vp.innerHTML = `
+        <svg width="780" height="440" viewBox="0 0 780 440" class="select-none">
+          <!-- Title Block (IEC 60617) -->
+          <rect x="10" y="10" width="760" height="420" rx="8" fill="#09101f" stroke="#1e2e4a" stroke-width="2"/>
+          <rect x="470" y="370" width="290" height="50" fill="#0d1424" stroke="#1e2e4a"/>
+          <text x="480" y="390" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="bold">IEC 60617 — POWER &amp; RELAY RECALL</text>
+          <text x="480" y="408" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">TSHINGOMBE TSHITADI • STATE: ${appState.relayState}</text>
+
+          <!-- +24V DC & 0V Rails -->
+          <line x1="60" y1="45" x2="720" y2="45" stroke="#ef4444" stroke-width="3"/>
+          <text x="65" y="36" fill="#f87171" font-family="JetBrains Mono" font-size="11" font-weight="bold">+24V DC (UPS / PV HYBRID)</text>
+          <line x1="60" y1="340" x2="720" y2="340" stroke="#38bdf8" stroke-width="3"/>
+          <text x="65" y="356" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="bold">0V / GND_ISO</text>
+
+          <!-- Branch 1: Fuse F1 + INTERLOCK_NC + Coil K1 + Flyback D1 -->
+          <g class="cursor-pointer" onclick="inspectCad('F1 & INTERLOCK_NC (J1-4)', 'Protection Fuse F1 (1A PTC) in series with Safety Interlock NC loop.\\nCurrent state: ${$("chkInterlock").checked ? "CLOSED (Healthy)" : "OPEN (FAULT_LOCKOUT)"}')">
+            <line x1="150" y1="45" x2="150" y2="85" stroke="#e2e8f0" stroke-width="2"/>
+            <rect x="142" y="85" width="16" height="32" fill="#0d1424" stroke="#38bdf8" stroke-width="2"/>
+            <line x1="150" y1="85" x2="150" y2="117" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="166" y="105" fill="#cbd5e1" font-family="JetBrains Mono" font-size="11">F1 (1A)</text>
+
+            <line x1="150" y1="117" x2="150" y2="150" stroke="#e2e8f0" stroke-width="2"/>
+            <line x1="150" y1="150" x2="${$("chkInterlock").checked ? 150 : 132}" y2="182" stroke="${$("chkInterlock").checked ? "#10b981" : "#ef4444"}" stroke-width="2.5"/>
+            <circle cx="150" cy="150" r="3.5" fill="#e2e8f0"/>
+            <circle cx="150" cy="185" r="3.5" fill="#e2e8f0"/>
+            <text x="166" y="172" fill="#cbd5e1" font-family="JetBrains Mono" font-size="11">INTERLOCK_NC</text>
+          </g>
+
+          <!-- Coil K1 & Flyback Diode D1 -->
+          <g class="cursor-pointer" onclick="inspectCad('Relay Coil K1 & Diode D1', '24V DC Electromechanical Relay Coil (A1-A2) with 1N5819 flyback diode D1.\\nDriver: Q1 MOSFET via Pin 10 RELAY_DRV_OUT.')">
+            <line x1="150" y1="185" x2="150" y2="230" stroke="#e2e8f0" stroke-width="2"/>
+            <rect x="130" y="230" width="40" height="50" rx="4" fill="#121c30" stroke="${coilColor}" stroke-width="2.5"/>
+            <text x="150" y="260" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono" font-size="12" font-weight="bold">K1</text>
+            <!-- Flyback D1 -->
+            <line x1="170" y1="240" x2="205" y2="240" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="170" y1="270" x2="205" y2="270" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="205" y1="240" x2="205" y2="270" stroke="#94a3b8" stroke-width="1.5"/>
+            <polygon points="198,262 212,262 205,248" fill="#f59e0b"/>
+            <line x1="198" y1="248" x2="212" y2="248" stroke="#f59e0b" stroke-width="2"/>
+            <text x="218" y="260" fill="#fde68a" font-family="JetBrains Mono" font-size="10">D1 Flyback</text>
+            <line x1="150" y1="280" x2="150" y2="340" stroke="#e2e8f0" stroke-width="2"/>
+          </g>
+
+          <!-- Branch 2: K1 Switched Contacts NO & NC -->
+          <g class="cursor-pointer" onclick="inspectCad('K1 Switched Contacts (J2)', 'SPDT Contact Block:\\n- COM-NO: ${coilOn ? "CLOSED (Active Call/Load)" : "OPEN"}\\n- COM-NC: ${!coilOn ? "CLOSED (Recalled Path)" : "OPEN"}')">
+            <line x1="340" y1="45" x2="340" y2="120" stroke="#e2e8f0" stroke-width="2"/>
+            <circle cx="340" cy="120" r="4" fill="#38bdf8"/>
+            <text x="315" y="114" fill="#38bdf8" font-family="JetBrains Mono" font-size="10">COM</text>
+            <!-- Blade -->
+            <line x1="340" y1="120" x2="${coilOn ? 365 : 315}" y2="165" stroke="${coilColor}" stroke-width="3"/>
+            <circle cx="315" cy="168" r="4" fill="#10b981"/>
+            <text x="285" y="172" fill="#10b981" font-family="JetBrains Mono" font-size="10">NC</text>
+            <circle cx="365" cy="168" r="4" fill="#f59e0b"/>
+            <text x="375" y="172" fill="#f59e0b" font-family="JetBrains Mono" font-size="10">NO</text>
+
+            <!-- Dashed mechanical link -->
+            <line x1="170" y1="255" x2="340" y2="145" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,5"/>
+
+            <!-- Call Dispatch Load on NO -->
+            <line x1="365" y1="168" x2="365" y2="230" stroke="#e2e8f0" stroke-width="2"/>
+            <rect x="320" y="230" width="110" height="46" rx="6" fill="#121c30" stroke="${coilOn ? "#10b981" : "#334155"}" stroke-width="2"/>
+            <text x="375" y="250" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="10" font-weight="bold">PABX / CALL</text>
+            <text x="375" y="265" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">EXT-2005</text>
+            <line x1="365" y1="276" x2="365" y2="340" stroke="#e2e8f0" stroke-width="2"/>
+          </g>
+
+          <!-- Branch 3: 4-20 mA Sensor Loop & Cybernetic Comparator -->
+          <g class="cursor-pointer" onclick="inspectCad('4-20 mA Loop & Cybernetic Unit', 'Primary x1 (${$("slX1").value}) & Reference x2 (${$("slX2").value})\\nLoop Current: ${$("slLoop").value} mA across 250Ω shunt.')">
+            <rect x="510" y="95" width="190" height="175" rx="8" fill="#121c30" stroke="#38bdf8" stroke-width="2"/>
+            <text x="605" y="118" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="bold">CYBERNETIC LOGIC U1</text>
+            <text x="605" y="142" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono" font-size="10">x1=${$("slX1").value} | x2=${$("slX2").value}</text>
+            <text x="605" y="164" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono" font-size="10">Loop: ${$("slLoop").value} mA (250Ω)</text>
+            <text x="605" y="186" text-anchor="middle" fill="#fde68a" font-family="JetBrains Mono" font-size="10">Mode: ${$("inCtrlMode").value}</text>
+            <text x="605" y="210" text-anchor="middle" fill="${isFault ? "#f87171" : "#38bdf8"}" font-family="JetBrains Mono" font-size="10" font-weight="bold">${appState.faultCode}</text>
+            <line x1="605" y1="45" x2="605" y2="95" stroke="#e2e8f0" stroke-width="2"/>
+            <line x1="605" y1="270" x2="605" y2="340" stroke="#e2e8f0" stroke-width="2"/>
+          </g>
+
+          ${showDims ? `<text x="65" y="405" fill="#64748b" font-family="JetBrains Mono" font-size="10">NETS: +24V_IN | INTERLOCK_NC | RELAY_DRV_OUT | COM/NO/NC | CH1_4_20MA_IN</text>` : ""}
+        </svg>`;
+      } else if (appState.activeDiag === "pcb") {
+        vp.innerHTML = `
+        <svg width="780" height="440" viewBox="0 0 780 440" class="select-none">
+          <!-- PCB Substrate -->
+          <rect x="40" y="30" width="700" height="380" rx="16" fill="#06281e" stroke="#10b981" stroke-width="3"/>
+          <!-- Mounting Holes M3 -->
+          <circle cx="65" cy="55" r="9" fill="#070b14" stroke="#f59e0b" stroke-width="3"/>
+          <circle cx="715" cy="55" r="9" fill="#070b14" stroke="#f59e0b" stroke-width="3"/>
+          <circle cx="65" cy="385" r="9" fill="#070b14" stroke="#f59e0b" stroke-width="3"/>
+          <circle cx="715" cy="385" r="9" fill="#070b14" stroke="#f59e0b" stroke-width="3"/>
+
+          <!-- Bottom Copper Pour Indicator -->
+          ${showBottom ? `<rect x="55" y="45" width="670" height="350" rx="10" fill="none" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="6,4"/>` : ""}
+
+          <!-- Copper Traces -->
+          <path d="M 145 110 L 260 110 L 310 160" fill="none" stroke="#ef4444" stroke-width="3"/>
+          <path d="M 145 140 L 245 140 L 310 185" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+          <path d="M 430 185 L 540 185" fill="none" stroke="#f59e0b" stroke-width="3.5"/>
+          <path d="M 430 245 L 430 330 L 390 330" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+
+          <!-- J1 Field Sensor & 24V Terminal Block -->
+          <g class="cursor-pointer" onclick="inspectCad('J1 — Field & 4–20 mA Terminal Block (5-Pin)', '1: +24V_IN\\n2: CH1_4_20MA_IN (250Ω Shunt)\\n3: CH2_REF_IN (Collinear)\\n4: INTERLOCK_NC\\n5: GND_ISO')">
+            <rect x="65" y="90" width="80" height="145" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <text x="105" y="112" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="bold">J1 (5P)</text>
+            <text x="105" y="132" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9">+24V_IN</text>
+            <text x="105" y="150" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono" font-size="9">4-20mA_1</text>
+            <text x="105" y="168" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono" font-size="9">CH2_REF</text>
+            <text x="105" y="186" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono" font-size="9">INTLK_NC</text>
+            <text x="105" y="204" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">GND_ISO</text>
+          </g>
+
+          <!-- Optocouplers & 250 Ohm Shunt -->
+          <g class="cursor-pointer" onclick="inspectCad('U3/U4 Optocouplers & R1 250Ω Shunt', 'Galvanic isolation (3.75 kVrms) + 0.1% 250Ω precision current-to-voltage sense resistor.')">
+            <rect x="180" y="115" width="75" height="95" rx="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="217" y="142" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="10" font-weight="bold">U3 / U4</text>
+            <text x="217" y="160" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">OPTO ISO</text>
+            <text x="217" y="182" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="9">R1: 250Ω</text>
+          </g>
+
+          <!-- Main Controller IC U1 (TSH_IF_CTRL_V1) -->
+          <g class="cursor-pointer" onclick="inspectCad('U1 — TSH_IF_CTRL_V1 (LQFP-32)', 'Cybernetic Linear/Non-Linear/Collinear Controller.\\nPins 1-8: Power & Inputs\\nPins 9-16: LIN_PWM_OUT, RELAY_DRV_OUT, COIL_FB, CALL_TRIG_OUT, UART_TX/RX')">
+            <rect x="310" y="135" width="120" height="120" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5"/>
+            <text x="370" y="178" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono" font-size="12" font-weight="bold">U1</text>
+            <text x="370" y="196" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="10">TSH_IF_CTRL_V1</text>
+            <text x="370" y="214" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">ERC/DRC: 0 ERR</text>
+          </g>
+
+          <!-- Relay K1 + Q1 + D1 + J2 -->
+          <g class="cursor-pointer" onclick="inspectCad('K1 Relay, Q1 MOSFET, D1 & J2 (COM/NO/NC)', 'SPDT Power/Control Relay driven by Q1 with D1 flyback protection.\\nWide >=0.8mm copper tracks & 2.5mm clearance.')">
+            <rect x="520" y="105" width="110" height="145" rx="8" fill="#1e293b" stroke="${coilColor}" stroke-width="2.5"/>
+            <text x="575" y="145" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="13" font-weight="bold">RELAY K1</text>
+            <text x="575" y="168" text-anchor="middle" fill="#fde68a" font-family="JetBrains Mono" font-size="10">Q1 + D1 Flyback</text>
+            <text x="575" y="190" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono" font-size="10">${appState.relayState}</text>
+
+            <rect x="650" y="120" width="65" height="115" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+            <text x="682" y="142" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono" font-size="11" font-weight="bold">J2</text>
+            <text x="682" y="165" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="9">COM</text>
+            <text x="682" y="185" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono" font-size="9">NO</text>
+            <text x="682" y="205" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono" font-size="9">NC</text>
+          </g>
+
+          <!-- J3 Telecom / UART / Call Header -->
+          <g class="cursor-pointer" onclick="inspectCad('J3 — Telecom / SIM-GPRS / PABX Header (4-Pin)', '1: UART_TX_MODEM (3.3V)\\n2: UART_RX_MODEM (3.3V)\\n3: CALL_TRIG_OUT (Open-Collector)\\n4: GND_LOGIC')">
+            <rect x="275" y="325" width="210" height="55" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <text x="380" y="346" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="bold">J3 — TELECOM / UART / CALL BUS</text>
+            <text x="380" y="364" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9">TX | RX | CALL_TRIG_OUT | GND_LOGIC</text>
+          </g>
+
+          ${showDims ? `<text x="65" y="428" fill="#10b981" font-family="JetBrains Mono" font-size="10">BOARD: PCB-TSH-IF-V1 • 2-LAYER FR4 1.6mm • SILKSCREEN + TOP/BOTTOM COPPER</text>` : ""}
+        </svg>`;
+      } else if (appState.activeDiag === "net") {
+        vp.innerHTML = `
+        <svg width="780" height="440" viewBox="0 0 780 440" class="select-none">
+          <rect x="10" y="10" width="760" height="420" rx="8" fill="#09101f" stroke="#1e2e4a" stroke-width="2"/>
+          <text x="25" y="35" fill="#38bdf8" font-family="JetBrains Mono" font-size="12" font-weight="bold">TSHINGOMBE TELECOM CENTRAL (1,000,000 SUBSCRIBERS) &amp; TELEMEDICAL HUB</text>
+
+          <!-- 1M Subscribers Cloud -->
+          <g class="cursor-pointer" onclick="inspectCad('1,000,000 Subscriber Access Pool', '20-bit / 32-bit binary addressing across Kinshasa zones Z01–Z99.\\nConcurrent busy-hour load: ~40,000 active voice/GPRS sessions.')">
+            <rect x="30" y="65" width="185" height="95" rx="10" fill="#121c30" stroke="#38bdf8" stroke-width="2"/>
+            <text x="122" y="95" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="12" font-weight="bold">1,000,000 SUBS</text>
+            <text x="122" y="115" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="10">Zones Z01–Z99 (20-bit)</text>
+            <text x="122" y="135" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">BTS / SIM / GPRS Access</text>
+          </g>
+
+          <!-- Clinical Post & PCB -->
+          <g class="cursor-pointer" onclick="inspectCad('Clinical Post & PCB-TSH-IF-V1', 'VLAN 10 (10.40.10.0/24) & VLAN 30 (10.40.30.0/24)\\nCT/US/RX Modalities + Offline SHA-256 Chunk Queue.')">
+            <rect x="30" y="245" width="185" height="105" rx="10" fill="#121c30" stroke="#10b981" stroke-width="2"/>
+            <text x="122" y="275" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="12" font-weight="bold">CLINICAL POST</text>
+            <text x="122" y="295" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono" font-size="10">VLAN 10 &amp; VLAN 30</text>
+            <text x="122" y="315" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9">PCB-TSH-IF-V1 + OR IT/CPI</text>
+            <text x="122" y="333" text-anchor="middle" fill="#fde68a" font-family="JetBrains Mono" font-size="9">${$("inGprsState").value}</text>
+          </g>
+
+          <!-- Core Switch / Router R-CORE -->
+          <g class="cursor-pointer" onclick="inspectCad('R-CORE / SW-CENTRAL (10.40.0.0/16)', 'IEEE 802.1Q Trunks + DiffServ QoS:\\n- EF (DSCP 46): Voice / PABX / OR Alerts\\n- AF31 (DSCP 26): HL7 / FHIR Lab\\n- AF21 (DSCP 18): DICOM PACS')">
+            <rect x="295" y="140" width="190" height="140" rx="12" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5"/>
+            <text x="390" y="172" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono" font-size="13" font-weight="bold">CENTRAL CORE</text>
+            <text x="390" y="192" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="10">10.40.0.0/16 • 802.1Q</text>
+            <text x="390" y="214" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="9">QoS: EF | AF31 | AF21</text>
+            <text x="390" y="234" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono" font-size="9">PABX / SIP / GPRS GW</text>
+            <text x="390" y="254" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">10.40.50.10</text>
+          </g>
+
+          <!-- Links Left to Center -->
+          <line x1="215" y1="112" x2="295" y2="185" stroke="#38bdf8" stroke-width="2.5"/>
+          <line x1="215" y1="295" x2="295" y2="235" stroke="#10b981" stroke-width="2.5"/>
+
+          <!-- Telemedical PACS / FHIR Hub -->
+          <g class="cursor-pointer" onclick="inspectCad('Telemedical PACS & FHIR Hub (VLAN 40)', 'PACS Server: 10.40.40.10 (DICOM Port 104/4242)\\nHL7/FHIR R4 Observation Store + SHA-256 Chunk Verifier.')">
+            <rect x="560" y="65" width="190" height="105" rx="10" fill="#121c30" stroke="#38bdf8" stroke-width="2"/>
+            <text x="655" y="95" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="12" font-weight="bold">PACS / FHIR HUB</text>
+            <text x="655" y="115" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="10">VLAN 40: 10.40.40.10</text>
+            <text x="655" y="135" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9">DICOM CT/US/RX + HL7/FHIR</text>
+            <text x="655" y="152" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono" font-size="9">SHA-256 Integrity Verified</text>
+          </g>
+
+          <!-- Hybrid PV / LiFePO4 / SCADA NOC -->
+          <g class="cursor-pointer" onclick="inspectCad('Hybrid Energy & SCADA NOC (VLAN 99)', 'Subnet: 10.40.99.0/24 (SCADA .10)\\nSolar PV (PSH 4.5h) + LiFePO4 Rack + Generator ATS + PA150 Relay.')">
+            <rect x="560" y="245" width="190" height="105" rx="10" fill="#121c30" stroke="#f59e0b" stroke-width="2"/>
+            <text x="655" y="275" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="12" font-weight="bold">SCADA &amp; HYBRID PV</text>
+            <text x="655" y="295" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono" font-size="10">VLAN 99: 10.40.99.10</text>
+            <text x="655" y="315" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9">PV + LiFePO4 + ATS + UPS</text>
+            <text x="655" y="333" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">PA150 &amp; O2 Detector</text>
+          </g>
+
+          <!-- Links Center to Right -->
+          <line x1="485" y1="185" x2="560" y2="118" stroke="#38bdf8" stroke-width="2.5"/>
+          <line x1="485" y1="235" x2="560" y2="295" stroke="#f59e0b" stroke-width="2.5"/>
+        </svg>`;
+      } else {
+        // ISO 128 Electromechanical Orthographic & Isometric Assembly Blueprint
+        vp.innerHTML = `
+        <svg width="780" height="440" viewBox="0 0 780 440" class="select-none">
+          <rect x="10" y="10" width="760" height="420" rx="8" fill="#09101f" stroke="#1e2e4a" stroke-width="2"/>
+          <!-- ISO 128 Title Block -->
+          <rect x="460" y="365" width="300" height="55" fill="#0d1424" stroke="#1e2e4a"/>
+          <text x="472" y="386" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="bold">ISO 128 — CONTROL ENCLOSURE &amp; ACTUATOR</text>
+          <text x="472" y="405" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">SCALE 1:5 • UNITS: mm • TOL: ±0.2 mm</text>
+
+          <!-- Front Orthographic View -->
+          <g class="cursor-pointer" onclick="inspectCad('Front View — IP65 Control Enclosure (400 x 300 mm)', 'Houses DIN-rail 24V PSU, PCB-TSH-IF-V1, K1 Relay, and status LEDs.\\nCenterlines shown per ISO 128-20.')">
+            <text x="175" y="45" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="11" font-weight="bold">FRONT VIEW (ELEVATION)</text>
+            <rect x="75" y="65" width="200" height="240" rx="4" fill="#121c30" stroke="#e2e8f0" stroke-width="2"/>
+            <!-- Centerlines (dash-dot) -->
+            <line x1="175" y1="55" x2="175" y2="315" stroke="#38bdf8" stroke-width="1" stroke-dasharray="10,3,2,3"/>
+            <line x1="65" y1="185" x2="285" y2="185" stroke="#38bdf8" stroke-width="1" stroke-dasharray="10,3,2,3"/>
+            <!-- Internal DIN Rail & PCB -->
+            <rect x="95" y="95" width="160" height="80" fill="#06281e" stroke="#10b981" stroke-width="1.5"/>
+            <text x="175" y="138" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono" font-size="10">PCB-TSH-IF-V1</text>
+            <!-- Panel Indicators & E-Stop -->
+            <circle cx="125" cy="230" r="10" fill="#10b981" stroke="#fff"/>
+            <circle cx="175" cy="230" r="10" fill="${coilOn ? "#f59e0b" : "#334155"}" stroke="#fff"/>
+            <circle cx="225" cy="230" r="12" fill="#ef4444" stroke="#fde68a" stroke-width="2"/>
+          </g>
+
+          <!-- Dimension Lines (ISO 128) -->
+          ${showDims ? `
+          <g stroke="#f59e0b" stroke-width="1" fill="#f59e0b" font-family="JetBrains Mono" font-size="10">
+            <line x1="75" y1="328" x2="275" y2="328"/>
+            <line x1="75" y1="310" x2="75" y2="335"/>
+            <line x1="275" y1="310" x2="275" y2="335"/>
+            <text x="175" y="344" text-anchor="middle" stroke="none">300.0 mm</text>
+
+            <line x1="45" y1="65" x2="45" y2="305"/>
+            <line x1="40" y1="65" x2="70" y2="65"/>
+            <line x1="40" y1="305" x2="70" y2="305"/>
+            <text x="36" y="185" text-anchor="middle" transform="rotate(-90 36 185)" stroke="none">400.0 mm</text>
+          </g>` : ""}
+
+          <!-- Isometric Projection of Linear/Collinear Actuator & Valve Assembly -->
+          <g class="cursor-pointer" onclick="inspectCad('Isometric View — Electro-Mechanical Actuator', 'Driven by LIN_PWM_OUT (0–10V / 4–20mA) and K1 NO/NC interlock.\\nStroke: 0–50 mm proportional to y_lin.')">
+            <text x="545" y="45" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="11" font-weight="bold">ISOMETRIC ACTUATOR ASSEMBLY</text>
+            <!-- Isometric Cube / Housing -->
+            <polygon points="480,120 580,75 660,115 560,160" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+            <polygon points="480,120 560,160 560,255 480,215" fill="#121c30" stroke="#38bdf8" stroke-width="1.8"/>
+            <polygon points="560,160 660,115 660,210 560,255" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+            <!-- Actuator Shaft -->
+            <line x1="520" y1="235" x2="520" y2="310" stroke="#f59e0b" stroke-width="8"/>
+            <ellipse cx="520" cy="312" rx="32" ry="14" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+            <text x="615" y="295" fill="#10b981" font-family="JetBrains Mono" font-size="10">Stroke: ${$("kpiYlin").textContent}</text>
+          </g>
+        </svg>`;
+      }
+    }
+
+    // =========================================================================
+    // 8. MODULES 1–40 MATRIX & WIZARD POPULATION
+    // =========================================================================
+    function populateModuleSelectors() {
+      const domain = $("inDomainFilter").value;
+      const sel = $("inModuleSelect");
+      const filtered = domain === "ALL" ? MODULES_40 : MODULES_40.filter(m => m.group === domain);
+      sel.innerHTML = filtered.map(m => `<option value="${m.id}">${m.code} — ${m.title}</option>`).join("");
+      updateSelectedModuleCard();
+    }
+
+    function updateSelectedModuleCard() {
+      const id = parseInt($("inModuleSelect").value, 10) || 1;
+      const m = MODULES_40.find(x => x.id === id) || MODULES_40[0];
+      $("selectedModuleCard").innerHTML = `
+        <div class="flex justify-between font-mono text-sky-400 font-bold">
+          <span>${m.code}: ${m.title}</span>
+          <span>${m.std}</span>
+        </div>
+        <div class="font-mono text-amber-300">Equation / Rule: ${m.eq}</div>
+        <div class="text-slate-300">${m.note}</div>
+      `;
+      updateLiveJson();
+    }
+
+    function renderNotesMatrix() {
+      const q = $("searchModules").value.trim().toLowerCase();
+      const dom = $("filterDomainNotes").value;
+      const list = MODULES_40.filter(m => {
+        const matchDom = dom === "ALL" || m.group === dom;
+        const matchQ = !q || `${m.code} ${m.title} ${m.std} ${m.eq} ${m.note}`.toLowerCase().includes(q);
+        return matchDom && matchQ;
+      });
+
+      $("modulesGrid").innerHTML = list.map(m => `
+        <div class="bg-cad-bg border border-cad-border hover:border-sky-400/50 rounded-xl p-3.5 space-y-1.5 transition">
+          <div class="flex items-center justify-between font-mono text-xs">
+            <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 font-bold">${m.code}</span>
+            <span class="text-slate-400">${m.std}</span>
+          </div>
+          <div class="text-sm font-bold text-white">${m.title}</div>
+          <div class="text-xs font-mono text-emerald-400">${m.eq}</div>
+          <p class="text-xs text-slate-300 leading-relaxed">${m.note}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderCommittedTable() {
+      $("committedTableBody").innerHTML = appState.committed.map(r => `
+        <tr>
+          <td class="p-2.5 text-sky-300">${r.regId}</td>
+          <td class="p-2.5">MOD-${String(r.moduleId).padStart(2, "0")}</td>
+          <td class="p-2.5">${r.mode}</td>
+          <td class="p-2.5">${r.subAddr} (V${r.vlan})</td>
+          <td class="p-2.5 ${r.relayState === "FAULT_LOCKOUT" ? "text-rose-400" : r.relayState === "ENERGIZED" ? "text-amber-300" : "text-emerald-400"}">${r.relayState}</td>
+        </tr>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 9. NAVIGATION, WIZARD STEPS & EVENT BINDINGS
+    // =========================================================================
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      $(`panel-${tabName}`).classList.remove("hidden");
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? "tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/40 transition"
+          : "tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-cad-card border border-transparent transition";
+      });
+
+      if (tabName === "simulator") evaluateCybernetics();
+      if (tabName === "cad") renderCadDiagram();
+    }
+
+    function setWizardStep(step) {
+      appState.wizStep = Math.max(1, Math.min(4, step));
+      $("wizStepBadge").textContent = `STEP ${appState.wizStep} / 4`;
+      document.querySelectorAll(".wpage").forEach(p => p.classList.add("hidden"));
+      $(`wpage-${appState.wizStep}`).classList.remove("hidden");
+      document.querySelectorAll(".wstep-btn").forEach(btn => {
+        const active = parseInt(btn.dataset.wstep, 10) === appState.wizStep;
+        btn.className = active
+          ? "wstep-btn p-2 rounded-lg border border-sky-400 bg-sky-500/20 text-sky-200 font-semibold text-left"
+          : "wstep-btn p-2 rounded-lg border border-cad-border bg-cad-card text-slate-400 text-left";
+      });
+    }
+
+    function setLanguage(lang) {
+      appState.lang = lang;
+      $("btnLangEn").className = lang === "en"
+        ? "px-2.5 py-1 rounded-md bg-sky-500 text-slate-950 font-bold transition"
+        : "px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition";
+      $("btnLangFr").className = lang === "fr"
+        ? "px-2.5 py-1 rounded-md bg-sky-500 text-slate-950 font-bold transition"
+        : "px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition";
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (I18N[lang][key]) el.textContent = I18N[lang][key];
+      });
+    }
+
+    // Bind Tab Buttons
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // Bind Wizard Stepper
+    document.querySelectorAll(".wstep-btn").forEach(btn => {
+      btn.addEventListener("click", () => setWizardStep(parseInt(btn.dataset.wstep, 10)));
+    });
+    $("btnWizPrev").addEventListener("click", () => setWizardStep(appState.wizStep - 1));
+    $("btnWizNext").addEventListener("click", () => setWizardStep(appState.wizStep + 1));
+
+    // Bind Language Toggle
+    $("btnLangEn").addEventListener("click", () => setLanguage("en"));
+    $("btnLangFr").addEventListener("click", () => setLanguage("fr"));
+
+    // Bind Wizard Inputs
+    $("inDomainFilter").addEventListener("change", populateModuleSelectors);
+    $("inModuleSelect").addEventListener("change", updateSelectedModuleCard);
+    $("inLoopMa").addEventListener("input", () => {
+      $("slLoop").value = $("inLoopMa").value;
+      evaluateCybernetics();
+    });
+    ["inRegId", "inEngName", "inPostCode", "inPcbId", "inCtrlMode", "inSubAddr", "inModality", "inStudyUid", "inGprsState"]
+      .forEach(id => $(id).addEventListener("input", () => evaluateCybernetics()));
+
+    // Commit, Copy & Download JSON
+    $("btnRegisterRecord").addEventListener("click", () => {
+      const payload = updateLiveJson();
+      appState.committed.unshift({
+        regId: payload.registration.registration_id,
+        moduleId: payload.registration.module.number,
+        mode: payload.cybernetic_control.mode,
+        subAddr: payload.telecom_1m_and_telemedicine.subscriber_number,
+        vlan: payload.telecom_1m_and_telemedicine.vlan_id,
+        relayState: payload.pcb_interface.relay_k1_state
+      });
+      renderCommittedTable();
+      showToast(`Committed ${payload.registration.registration_id} (MOD-${payload.registration.module.number})`);
+    });
+
+    $("btnCopyJson").addEventListener("click", () => {
+      const text = $("liveJsonOutput").textContent;
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("JSON payload copied to clipboard");
+    });
+
+    $("btnDownloadJson").addEventListener("click", () => {
+      const blob = new Blob([$("liveJsonOutput").textContent], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${$("inRegId").value || "tshingombe_registration"}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Downloaded JSON payload");
+    });
+
+    // Bind Simulator Inputs
+    ["slX1", "slX2", "slLoop", "numSp", "numKp", "numSlope", "numOffset", "numEps", "numUth", "numLth", "chkInterlock", "chkCoilOk"]
+      .forEach(id => $(id).addEventListener("input", () => evaluateCybernetics()));
+
+    $("btnManualRecall").addEventListener("click", () => {
+      evaluateCybernetics(true);
+      showToast("Relay K1 recalled to NORMAL_RECALLED");
+    });
+
+    $("btnClearLog").addEventListener("click", () => {
+      appState.eventLog = [];
+      renderEventLog();
+    });
+
+    $("btnAutoWave").addEventListener("click", () => {
+      appState.autoSweep = !appState.autoSweep;
+      $("btnAutoWave").textContent = appState.autoSweep ? "❚❚ Stop" : "▶ Sweep";
+    });
+
+    setInterval(() => {
+      if (!appState.autoSweep) return;
+      appState.sweepPhase += 0.14;
+      const wave = 50 + 38 * Math.sin(appState.sweepPhase);
+      $("slX1").value = wave.toFixed(1);
+      $("slX2").value = wave.toFixed(1);
+      evaluateCybernetics();
+    }, 150);
+
+    // Bind CAD Controls
+    document.querySelectorAll(".diag-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        appState.activeDiag = btn.dataset.diag;
+        document.querySelectorAll(".diag-btn").forEach(b => {
+          b.className = b.dataset.diag === appState.activeDiag
+            ? "diag-btn px-3 py-2 rounded-lg bg-sky-500 text-slate-950 font-bold"
+            : "diag-btn px-3 py-2 rounded-lg bg-cad-card border border-cad-border text-slate-300 hover:text-white";
+        });
+        renderCadDiagram();
+      });
+    });
+
+    ["chkLayerDims", "chkLayerBottom"].forEach(id => $(id).addEventListener("change", renderCadDiagram));
+    $("btnZoomIn").addEventListener("click", () => {
+      appState.zoom = Math.min(1.6, Number((appState.zoom + 0.15).toFixed(2)));
+      $("zoomLabel").textContent = `${Math.round(appState.zoom * 100)}%`;
+      renderCadDiagram();
+    });
+    $("btnZoomOut").addEventListener("click", () => {
+      appState.zoom = Math.max(0.7, Number((appState.zoom - 0.15).toFixed(2)));
+      $("zoomLabel").textContent = `${Math.round(appState.zoom * 100)}%`;
+      renderCadDiagram();
+    });
+
+    // Bind Notes Search & Filter
+    $("searchModules").addEventListener("input", renderNotesMatrix);
+    $("filterDomainNotes").addEventListener("change", renderNotesMatrix);
+
+    // Initialize App on Load
+    window.addEventListener("load", () => {
+      populateModuleSelectors();
+      renderCommittedTable();
+      renderNotesMatrix();
+      logEvent("CALL_RECALL", "Initialized Tshingombe Tshitadi Cybernetic Control Studio (Modules 1–40)");
+      evaluateCybernetics();
+      renderCadDiagram();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-03T13:21:56.724Z",
+  "operatorOrEngineer": {
+    "name": "Tshingombe Tshitadi",
+    "licenseId": "HAB-CHU-24NOV-019",
+    "role": "Lead Electrical & Lighting Control Engineer",
+    "organization": "CHU – Boulevard du 24 Novembre – Bandalungwa",
+    "email": "tshingombe.tshitadi@chu-bandalungwa.cd",
+    "phone": "+243 81 555 0194"
+  },
+  "siteAndLightingAssets": {
+    "zone": "CHU – Boulevard du 24 Novembre – Bandalungwa (Corridor & Parking)",
+    "parkingPolesQty": 30,
+    "poleHeightM": 7,
+    "poleCct": "4000K LED",
+    "gardenBollards1mQty": 16,
+    "ledPanelsS595x595Qty": 20,
+    "panelPowerBasisW": 88,
+    "totalConnectedKw": 5.048,
+    "estimatedCurrent230vA": 23.86
+  },
+  "safetyLotoVatSignoff": {
+    "lotoTag": "LOTO-PCP01-NSX160F-01",
+    "vatMeter": "VAT-FLUKE-T6-1000-04",
+    "lotoApplied": true,
+    "vatVerified": true,
+    "earthingAndGlandsOk": true,
+    "notes": "PCP-CHU-01 IP65 & NSX160F/Vigi inspected; staggered K1-K3 & S-595x595 circuits verified."
+  }
+}

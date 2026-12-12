@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi Project — Web Registration &amp; SAQA Gate Studio</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #111827;
+      --panel: #1e293b;
+      --panel-2: #0b1120;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0b1120 0%, #172554 55%, #0f172a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.01em;
+    }
+    header .sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 2px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badge {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge.green {
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--accent-2);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+    main {
+      padding: 20px 24px 48px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h2 {
+      margin-top: 0;
+      margin-bottom: 14px;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    input, select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      width: 100%;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button.action {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    button.action:hover { opacity: 0.9; }
+    button.action.secondary {
+      background: #334155;
+      color: var(--text);
+    }
+    button.action.green {
+      background: var(--accent-2);
+      color: var(--bg);
+    }
+    button.action.warn {
+      background: var(--warn);
+      color: var(--bg);
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .kpi .lbl {
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .kpi .val {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--accent);
+    }
+    .kpi .val.ok { color: var(--accent-2); }
+    .kpi .val.hold { color: var(--danger); }
+    .kpi .val.warn { color: var(--warn); }
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 380px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 10px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      color: var(--muted);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      background: rgba(15, 23, 42, 0.85);
+      position: sticky;
+      top: 0;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .pill.green, .pill.pass, .pill.synced {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--accent-2);
+    }
+    .pill.red, .pill.fail, .pill.queued {
+      background: rgba(248, 113, 113, 0.16);
+      color: var(--danger);
+    }
+    .pill.warn {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--warn);
+    }
+    .mono-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      max-height: 280px;
+      overflow: auto;
+    }
+
+    @media (max-width: 640px) {
+      main { padding: 14px 14px 36px; }
+      header { padding: 14px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; }
+      header, .btn-row, button, input, select { display: none !important; }
+      main { max-width: 100% !important; padding: 0 !important; }
+      .card, .kpi, .mono-box, .table-wrap {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+      }
+      th { background: #f1f5f9 !important; color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Tshingombe Tshitadi Project — Web Registration &amp; SAQA Gate Studio</h1>
+      <div class="sub">Candidate Registration • ICASS/Summative Gate Evaluation • Offline JSON Batch Import &amp; Duplicate Policy • Sync Audit Log</div>
+    </div>
+    <div class="badges">
+      <span class="badge">ICASS 40% + Summative 60%</span>
+      <span class="badge green">SAQA Readiness Gate</span>
+      <span class="badge">Offline Queue + CSV/JSON</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. KPI SUMMARY CARDS -->
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="lbl">Registered Candidates</div>
+        <div class="val" id="kpi-reg-count">0</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Cleared (GREEN / READY_FOR_SAQA)</div>
+        <div class="val ok" id="kpi-reg-ready">0</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Held Backlog (RED)</div>
+        <div class="val hold" id="kpi-reg-hold">0</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Offline Queued</div>
+        <div class="val warn" id="kpi-reg-queued">0</div>
+      </div>
+    </div>
+
+    <!-- 2. CANDIDATE & TRACK REGISTRATION FORM + 3. LIVE GATE DIAGNOSTIC -->
+    <div class="grid-2">
+      <div class="card">
+        <h2>Candidate &amp; Track Registration Form</h2>
+        <form id="reg-form">
+          <div class="form-grid">
+            <label>Full Name
+              <input type="text" id="reg-name" value="Tshingombe Tshitadi" required />
+            </label>
+            <label>Candidate / Learner ID
+              <input type="text" id="reg-id" value="TTF-2026-004" required />
+            </label>
+            <label>Academic Year / Cohort
+              <select id="reg-year">
+                <option value="Year 1 (Foundations)">Year 1 (Foundations)</option>
+                <option value="Year 2 (Applied Systems)">Year 2 (Applied Systems)</option>
+                <option value="Year 3 (Capstone &amp; WIL)" selected>Year 3 (Capstone &amp; WIL)</option>
+                <option value="Year 4 (Bachelor / Research)">Year 4 (Bachelor / Research)</option>
+              </select>
+            </label>
+            <label>Qualification / Track
+              <select id="reg-track">
+                <option value="UCPD 40-Module (432 Cr)" selected>UCPD 40-Module (432 Cr)</option>
+                <option value="UCD Curriculum &amp; Design">UCD Curriculum &amp; Design</option>
+                <option value="Workshop Artisan &amp; Trade">Workshop Artisan &amp; Trade</option>
+                <option value="BEng / BTech Bachelor Track">BEng / BTech Bachelor Track</option>
+              </select>
+            </label>
+            <label>Hub / Site
+              <select id="reg-hub">
+                <option value="Kinshasa / Bandalungwa-CHU" selected>Kinshasa / Bandalungwa-CHU</option>
+                <option value="Pretoria / Rural Hub">Pretoria / Rural Hub</option>
+                <option value="Regional WIL Placement">Regional WIL Placement</option>
+              </select>
+            </label>
+            <label>Cluster Focus
+              <select id="reg-cluster">
+                <option value="REG-04 Electrical &amp; Electrotechnics">REG-04 Electrical &amp; Electrotechnics</option>
+                <option value="REG-05 Mechanical &amp; Civil">REG-05 Mechanical &amp; Civil</option>
+                <option value="REG-06 ICT &amp; Systems">REG-06 ICT &amp; Systems</option>
+                <option value="REG-07 Curriculum &amp; Governance">REG-07 Curriculum &amp; Governance</option>
+                <option value="REG-08 Reliability &amp; Crisis Continuity" selected>REG-08 Reliability &amp; Crisis Continuity</option>
+              </select>
+            </label>
+            <label>ICASS Score (%) [40%]
+              <input type="number" id="reg-icass" min="0" max="100" step="0.5" value="82" />
+            </label>
+            <label>Summative Score (%) [60%]
+              <input type="number" id="reg-summ" min="0" max="100" step="0.5" value="78" />
+            </label>
+            <label>PoE Status
+              <select id="reg-poe">
+                <option value="VERIFIED" selected>VERIFIED</option>
+                <option value="IN_PROGRESS">IN_PROGRESS</option>
+                <option value="NOT_STARTED">NOT_STARTED</option>
+              </select>
+            </label>
+            <label>Safety (LOTO/VAT/PPE/SANS)
+              <select id="reg-safety">
+                <option value="SIGNED" selected>SIGNED</option>
+                <option value="PENDING">PENDING</option>
+                <option value="FLAGGED">FLAGGED</option>
+              </select>
+            </label>
+            <label>Assessor &amp; Moderation
+              <select id="reg-mod">
+                <option value="APPROVED" selected>APPROVED</option>
+                <option value="PENDING">PENDING</option>
+                <option value="REFERRED">REFERRED</option>
+              </select>
+            </label>
+            <label>Sync Mode
+              <select id="reg-sync">
+                <option value="SYNCED" selected>SYNCED</option>
+                <option value="QUEUED_OFFLINE">QUEUED_OFFLINE</option>
+                <option value="CONFLICT">CONFLICT</option>
+              </select>
+            </label>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="action green">Register &amp; Evaluate Gate</button>
+            <button type="button" class="action secondary" id="btn-sync-all">Reconcile Offline Queue</button>
+            <button type="button" class="action secondary" id="btn-export-reg-json">Export JSON</button>
+            <button type="button" class="action secondary" id="btn-export-reg-csv">Export CSV</button>
+            <button type="button" class="action warn" id="btn-import-reg-json">Import Offline JSON</button>
+            <button type="button" class="action secondary" id="btn-undo-import">Undo Last Import</button>
+            <button type="button" class="action secondary" id="btn-reset-imported">Reset All Imported</button>
+            <input type="file" id="reg-json-file-input" accept=".json,application/json" style="display:none;" />
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Live Gate &amp; Backlog Diagnostic</h2>
+        <div id="reg-preview" class="mono-box">Submit or adjust fields to inspect final_mark_pct, pass_status, datacheck_gate, ready_for_saqa, and gate_blocker_notes.</div>
+      </div>
+    </div>
+
+    <!-- 5. JSON SCHEMA VALIDATION & DUPLICATE ID POLICY -->
+    <div class="grid-2" style="margin-top: 18px;">
+      <div class="card">
+        <h2>JSON Schema Validation &amp; Import Status</h2>
+        <div id="json-schema-status" class="mono-box">Schema v1 ready: expects array, { records: [...] }, or candidate object with id/candidate_id, name/candidate_name, icass (0–100), summ (0–100), and valid enum statuses (poe, safety, mod, sync).</div>
+      </div>
+
+      <div class="card">
+        <h2>Duplicate Candidate ID Policy (JSON Import)</h2>
+        <div class="form-grid">
+          <label>Duplicate ID Handling Mode
+            <select id="dup-id-mode">
+              <option value="skip" selected>Skip Duplicate IDs (Keep Existing)</option>
+              <option value="overwrite">Overwrite Existing Record on Match</option>
+              <option value="reject_all">Reject Entire Batch if Duplicate Found</option>
+            </select>
+          </label>
+          <label>Last Duplicate Audit Summary
+            <input type="text" id="dup-id-summary" value="No duplicates detected yet" readonly />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. REGISTERED CANDIDATES & AUDIT TABLE -->
+    <div class="card" style="margin-top: 18px;">
+      <h2>Registered Candidates &amp; Audit Table</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Year</th>
+              <th>Track</th>
+              <th>Hub</th>
+              <th>Final %</th>
+              <th>Pass</th>
+              <th>Sync</th>
+              <th>Gate / SAQA</th>
+              <th>Blockers</th>
+            </tr>
+          </thead>
+          <tbody id="reg-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 6. OFFLINE SYNC AUDIT LOG -->
+    <div class="card" style="margin-top: 18px;">
+      <h2>Printable &amp; Offline Sync Audit Log</h2>
+      <div class="form-grid" style="margin-bottom: 10px; max-width: 380px;">
+        <label>Filter Log by Action Type
+          <select id="sync-log-action-filter">
+            <option value="ALL" selected>All Actions</option>
+            <option value="REGISTER">REGISTER</option>
+            <option value="IMPORT_JSON">IMPORT_JSON</option>
+            <option value="UNDO_IMPORT">UNDO_IMPORT</option>
+            <option value="RESET_IMPORTED">RESET_IMPORTED</option>
+            <option value="RECONCILE_BATCH">RECONCILE_BATCH</option>
+            <option value="EXPORT_LOG">EXPORT_LOG</option>
+            <option value="PRINT_REPORT">PRINT_REPORT</option>
+          </select>
+        </label>
+      </div>
+      <div class="btn-row" style="margin-top: 0; margin-bottom: 12px;">
+        <button type="button" class="action" id="btn-print-sheet">Print / Save PDF Report</button>
+        <button type="button" class="action secondary" id="btn-export-log-txt">Export Log (.TXT)</button>
+        <button type="button" class="action secondary" id="btn-export-log-json">Export Log (.JSON)</button>
+        <button type="button" class="action secondary" id="btn-clear-sync-log">Clear Sync Log</button>
+      </div>
+      <div id="sync-log-box" class="mono-box">Initializing offline sync audit log...</div>
+    </div>
+  </main>
+
+  <script>
+    // Pre-populated cohort (3 sample candidates including Tshingombe Tshitadi)
+    const registrations = [
+      {
+        id: "TTF-2026-001",
+        name: "Tshingombe Tshitadi",
+        year: "Year 3 (Capstone & WIL)",
+        track: "UCPD 40-Module (432 Cr)",
+        hub: "Kinshasa / Bandalungwa-CHU",
+        cluster: "REG-08 Reliability & Crisis Continuity",
+        icass: 84,
+        summ: 80,
+        poe: "VERIFIED",
+        safety: "SIGNED",
+        mod: "APPROVED",
+        sync: "SYNCED"
+      },
+      {
+        id: "TTF-2026-002",
+        name: "Nadia Kasongo",
+        year: "Year 2 (Applied Systems)",
+        track: "UCD Curriculum & Design",
+        hub: "Pretoria / Rural Hub",
+        cluster: "REG-07 Curriculum & Governance",
+        icass: 76,
+        summ: 72,
+        poe: "VERIFIED",
+        safety: "SIGNED",
+        mod: "PENDING",
+        sync: "QUEUED_OFFLINE"
+      },
+      {
+        id: "TTF-2026-003",
+        name: "Patrick Mwamba",
+        year: "Year 1 (Foundations)",
+        track: "Workshop Artisan & Trade",
+        hub: "Regional WIL Placement",
+        cluster: "REG-04 Electrical & Electrotechnics",
+        icass: 65,
+        summ: 38,
+        poe: "IN_PROGRESS",
+        safety: "PENDING",
+        mod: "PENDING",
+        sync: "QUEUED_OFFLINE"
+      }
+    ];
+
+    const syncAuditLog = [
+      "[BOOT] Initialized Tshingombe Tshitadi Web Registration Studio with 3 base candidates.",
+      "[OFFLINE_QUEUE] Queued records held in HOLD_BACKLOG until Sync Mode = SYNCED."
+    ];
+
+    const importBatchHistory = [];
+    const validPoe = new Set(["VERIFIED", "IN_PROGRESS", "NOT_STARTED"]);
+    const validSafety = new Set(["SIGNED", "PENDING", "FLAGGED"]);
+    const validMod = new Set(["APPROVED", "PENDING", "REFERRED"]);
+    const validSync = new Set(["SYNCED", "QUEUED_OFFLINE", "CONFLICT"]);
+
+    // Evaluate ICASS (40%) + Summative (60%) and SAQA readiness gate
+    function evaluateRecord(r) {
+      const finalMark = +(0.4 * Number(r.icass) + 0.6 * Number(r.summ)).toFixed(2);
+      const passStatus = (Number(r.icass) > 0 && Number(r.summ) >= 40 && finalMark >= 40) ? "PASS" : "FAIL_OR_INCOMPLETE";
+      const blockers = [];
+      if (passStatus !== "PASS") blockers.push("Mark/Summative<40%");
+      if (r.poe !== "VERIFIED") blockers.push("PoE:" + r.poe);
+      if (r.safety !== "SIGNED") blockers.push("Safety:" + r.safety);
+      if (r.mod !== "APPROVED") blockers.push("Mod:" + r.mod);
+      if (r.sync !== "SYNCED") blockers.push("Sync:" + r.sync);
+      const gate = blockers.length === 0 ? "GREEN" : "RED";
+      const saqa = gate === "GREEN" ? "READY_FOR_SAQA" : "HOLD_BACKLOG";
+      return { finalMark, passStatus, gate, saqa, blockers };
+    }
+
+    // Render KPI cards, table, and Live Gate & Backlog Diagnostic
+    function renderRegistrations() {
+      const tbody = document.getElementById("reg-tbody");
+      tbody.innerHTML = "";
+      let readyCount = 0;
+      let holdCount = 0;
+      let queuedCount = 0;
+
+      registrations.forEach((r) => {
+        const ev = evaluateRecord(r);
+        if (ev.gate === "GREEN") readyCount++; else holdCount++;
+        if (r.sync !== "SYNCED") queuedCount++;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${r.id}</td>
+          <td>${r.name}</td>
+          <td>${r.year}</td>
+          <td>${r.track}</td>
+          <td>${r.hub}</td>
+          <td>${ev.finalMark}%</td>
+          <td><span class="pill ${ev.passStatus === "PASS" ? "pass" : "fail"}">${ev.passStatus}</span></td>
+          <td><span class="pill ${r.sync === "SYNCED" ? "synced" : "queued"}">${r.sync}</span></td>
+          <td><span class="pill ${ev.gate === "GREEN" ? "green" : "red"}">${ev.gate} • ${ev.saqa}</span></td>
+          <td>${ev.blockers.length ? ev.blockers.join(", ") : "None"}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("kpi-reg-count").textContent = registrations.length;
+      document.getElementById("kpi-reg-ready").textContent = readyCount;
+      document.getElementById("kpi-reg-hold").textContent = holdCount;
+      document.getElementById("kpi-reg-queued").textContent = queuedCount;
+
+      if (registrations.length) {
+        const latest = registrations[registrations.length - 1];
+        const evLatest = evaluateRecord(latest);
+        document.getElementById("reg-preview").textContent = JSON.stringify({
+          candidate: latest.name,
+          id: latest.id,
+          year: latest.year,
+          track: latest.track,
+          cluster: latest.cluster,
+          final_mark_pct: evLatest.finalMark,
+          pass_status: evLatest.passStatus,
+          datacheck_gate: evLatest.gate,
+          ready_for_saqa: evLatest.saqa,
+          gate_blocker_notes: evLatest.blockers.length ? evLatest.blockers.join(" | ") : "ALL_GATES_CLEARED"
+        }, null, 2);
+      }
+    }
+
+    function renderFilteredSyncLog() {
+      const box = document.getElementById("sync-log-box");
+      if (!box) return;
+      const filterSel = document.getElementById("sync-log-action-filter");
+      const actionFilter = filterSel ? filterSel.value : "ALL";
+      if (!actionFilter || actionFilter === "ALL") {
+        box.textContent = syncAuditLog.join("\n");
+        return;
+      }
+      const matches = syncAuditLog.filter((line) => line.includes(actionFilter));
+      box.textContent = matches.length
+        ? matches.join("\n")
+        : `No audit log entries matching action type '${actionFilter}'.`;
+    }
+
+    function appendSyncLog(msg) {
+      const ts = new Date().toISOString().replace("T", " ").slice(0, 19);
+      syncAuditLog.unshift(`[${ts}] ${msg}`);
+      renderFilteredSyncLog();
+    }
+
+    function setSchemaStatus(text, isError = false) {
+      const el = document.getElementById("json-schema-status");
+      if (el) {
+        el.textContent = text;
+        el.style.borderColor = isError ? "#f87171" : "#34d399";
+      }
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function validateCandidateSchema(item, idx) {
+      const errors = [];
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        return { ok: false, errors: [`Record #${idx + 1}: must be a non-null JSON object.`] };
+      }
+      const rawId = item.id ?? item.candidate_id;
+      const rawName = item.name ?? item.candidate_name;
+      if (typeof rawId !== "string" || !rawId.trim()) {
+        errors.push(`Record #${idx + 1}: missing non-empty string 'id' or 'candidate_id'.`);
+      }
+      if (typeof rawName !== "string" || !rawName.trim()) {
+        errors.push(`Record #${idx + 1}: missing non-empty string 'name' or 'candidate_name'.`);
+      }
+      const icassVal = Number(item.icass ?? item.icass_pct);
+      const summVal = Number(item.summ ?? item.summative_pct);
+      if (!Number.isFinite(icassVal) || icassVal < 0 || icassVal > 100) {
+        errors.push(`Record #${idx + 1}: 'icass' / 'icass_pct' must be a number between 0 and 100.`);
+      }
+      if (!Number.isFinite(summVal) || summVal < 0 || summVal > 100) {
+        errors.push(`Record #${idx + 1}: 'summ' / 'summative_pct' must be a number between 0 and 100.`);
+      }
+      const poeVal = String(item.poe ?? item.poe_status ?? "VERIFIED");
+      const safetyVal = String(item.safety ?? item.safety_signoff ?? "SIGNED");
+      const modVal = String(item.mod ?? item.moderation_status ?? "APPROVED");
+      const syncVal = String(item.sync ?? item.rural_sync_status ?? "QUEUED_OFFLINE");
+      if (!validPoe.has(poeVal)) errors.push(`Record #${idx + 1}: invalid 'poe' (${poeVal}).`);
+      if (!validSafety.has(safetyVal)) errors.push(`Record #${idx + 1}: invalid 'safety' (${safetyVal}).`);
+      if (!validMod.has(modVal)) errors.push(`Record #${idx + 1}: invalid 'mod' (${modVal}).`);
+      if (!validSync.has(syncVal)) errors.push(`Record #${idx + 1}: invalid 'sync' (${syncVal}).`);
+
+      return {
+        ok: errors.length === 0,
+        errors,
+        record: {
+          id: String(rawId || "").trim(),
+          name: String(rawName || "").trim(),
+          year: String(item.year || item.academic_year || "Year 3 (Capstone & WIL)"),
+          track: String(item.track || item.qualification || "UCPD 40-Module (432 Cr)"),
+          hub: String(item.hub || item.site || "Pretoria / Rural Hub"),
+          cluster: String(item.cluster || "REG-08 Reliability & Crisis Continuity"),
+          icass: icassVal,
+          summ: summVal,
+          poe: poeVal,
+          safety: safetyVal,
+          mod: modVal,
+          sync: syncVal,
+          _imported: true
+        }
+      };
+    }
+
+    // Registration Form Submit
+    document.getElementById("reg-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const newSyncVal = document.getElementById("reg-sync").value;
+      const newCandId = document.getElementById("reg-id").value.trim();
+      const newName = document.getElementById("reg-name").value.trim();
+
+      registrations.push({
+        id: newCandId,
+        name: newName,
+        year: document.getElementById("reg-year").value,
+        track: document.getElementById("reg-track").value,
+        hub: document.getElementById("reg-hub").value,
+        cluster: document.getElementById("reg-cluster").value,
+        icass: Number(document.getElementById("reg-icass").value),
+        summ: Number(document.getElementById("reg-summ").value),
+        poe: document.getElementById("reg-poe").value,
+        safety: document.getElementById("reg-safety").value,
+        mod: document.getElementById("reg-mod").value,
+        sync: newSyncVal
+      });
+
+      appendSyncLog(`REGISTER ${newCandId} (${newName}) -> Sync=${newSyncVal}`);
+      renderRegistrations();
+    });
+
+    // Reconcile Offline Queue
+    document.getElementById("btn-sync-all").addEventListener("click", () => {
+      let reconciled = 0;
+      registrations.forEach((r) => {
+        if (r.sync !== "SYNCED") {
+          r.sync = "SYNCED";
+          reconciled++;
+        }
+      });
+      appendSyncLog(`RECONCILE_BATCH: Transitioned ${reconciled} offline/conflict record(s) -> SYNCED.`);
+      renderRegistrations();
+    });
+
+    // Export Registrations JSON / CSV
+    document.getElementById("btn-export-reg-json").addEventListener("click", () => {
+      const enriched = registrations.map((r) => ({ ...r, ...evaluateRecord(r) }));
+      downloadFile("tshingombe_registrations.json", JSON.stringify(enriched, null, 2), "application/json");
+    });
+
+    document.getElementById("btn-export-reg-csv").addEventListener("click", () => {
+      const headers = ["id","name","year","track","hub","cluster","icass","summ","finalMark","passStatus","poe","safety","mod","sync","gate","saqa","blockers"];
+      const rows = registrations.map((r) => {
+        const ev = evaluateRecord(r);
+        return headers.map((h) => `"${String(ev[h] ?? r[h] ?? "").replace(/"/g, '""')}"`).join(",");
+      });
+      downloadFile("tshingombe_registrations.csv", [headers.join(","), ...rows].join("\n"), "text/csv");
+    });
+
+    // Import Offline JSON with Schema Validation & Duplicate ID Policy
+    const jsonFileInput = document.getElementById("reg-json-file-input");
+    document.getElementById("btn-import-reg-json").addEventListener("click", () => {
+      jsonFileInput.click();
+    });
+
+    jsonFileInput.addEventListener("change", (evt) => {
+      const file = evt.target.files && evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target.result || "[]"));
+          const items = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.records) ? parsed.records : [parsed]);
+          if (!items.length) {
+            setSchemaStatus(`SCHEMA_VALIDATION_FAILED (${file.name}): JSON contains 0 candidate records.`, true);
+            appendSyncLog(`IMPORT_JSON_FAILED: 0 records in ${file.name}.`);
+            jsonFileInput.value = "";
+            return;
+          }
+
+          const validRecords = [];
+          const allErrors = [];
+          items.forEach((item, idx) => {
+            const res = validateCandidateSchema(item, idx);
+            if (res.ok) validRecords.push(res.record);
+            else allErrors.push(...res.errors);
+          });
+
+          if (allErrors.length) {
+            setSchemaStatus(
+              `SCHEMA_VALIDATION_WARNINGS (${file.name}): ${validRecords.length} valid, ${items.length - validRecords.length} rejected.\n` +
+              allErrors.join("\n"),
+              true
+            );
+          } else {
+            setSchemaStatus(`SCHEMA_VALID (${file.name}): All ${validRecords.length} record(s) passed schema validation.`);
+          }
+
+          const dupMode = document.getElementById("dup-id-mode").value;
+          const dupSummaryEl = document.getElementById("dup-id-summary");
+          const existingIdMap = new Map();
+          registrations.forEach((r, idx) => existingIdMap.set(r.id.toUpperCase(), idx));
+
+          const duplicateIds = [];
+          const seenInBatch = new Set();
+          validRecords.forEach((rec) => {
+            const key = rec.id.toUpperCase();
+            if (existingIdMap.has(key) || seenInBatch.has(key)) duplicateIds.push(rec.id);
+            seenInBatch.add(key);
+          });
+
+          dupSummaryEl.value = duplicateIds.length
+            ? `Found ${duplicateIds.length} duplicate ID(s) [${duplicateIds.join(", ")}] — mode=${dupMode}`
+            : `0 duplicates in '${file.name}' (mode=${dupMode})`;
+
+          if (duplicateIds.length && dupMode === "reject_all") {
+            setSchemaStatus(
+              `DUPLICATE_BATCH_REJECTED (${file.name}): Found duplicate ID(s) [${duplicateIds.join(", ")}] under reject_all policy.`,
+              true
+            );
+            appendSyncLog(`IMPORT_JSON_DUP_REJECTED: Rejected batch from ${file.name}; duplicates: ${duplicateIds.join(", ")}.`);
+            jsonFileInput.value = "";
+            return;
+          }
+
+          if (validRecords.length) {
+            const startIdx = registrations.length;
+            let addedCount = 0;
+            let overwrittenCount = 0;
+            let skippedCount = 0;
+            const overwrittenRecords = [];
+            const batchSeen = new Set();
+
+            validRecords.forEach((rec) => {
+              const key = rec.id.toUpperCase();
+              const isDup = existingIdMap.has(key) || batchSeen.has(key);
+              batchSeen.add(key);
+
+              if (isDup && dupMode === "skip") {
+                skippedCount++;
+                return;
+              }
+              if (isDup && dupMode === "overwrite" && existingIdMap.has(key)) {
+                const targetIdx = existingIdMap.get(key);
+                overwrittenRecords.push({ index: targetIdx, previousRecord: { ...registrations[targetIdx] } });
+                registrations[targetIdx] = { ...rec };
+                overwrittenCount++;
+                return;
+              }
+              registrations.push(rec);
+              existingIdMap.set(key, registrations.length - 1);
+              addedCount++;
+            });
+
+            if (addedCount > 0 || overwrittenCount > 0) {
+              importBatchHistory.push({
+                fileName: file.name,
+                startIdx,
+                count: addedCount,
+                overwrittenRecords
+              });
+            }
+            appendSyncLog(
+              `IMPORT_JSON: ${file.name} -> added=${addedCount}, overwritten=${overwrittenCount}, skipped_dup=${skippedCount}, schema_rejected=${items.length - validRecords.length}.`
+            );
+            renderRegistrations();
+          } else {
+            appendSyncLog(`IMPORT_JSON_REJECTED: All ${items.length} record(s) in ${file.name} failed schema validation.`);
+          }
+        } catch (err) {
+          setSchemaStatus(`JSON_PARSE_ERROR (${file.name}): ${err.message}`, true);
+          appendSyncLog(`IMPORT_JSON_ERROR: Failed to parse ${file.name} (${err.message}).`);
+        }
+        jsonFileInput.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    // Undo Last Import (including overwritten records)
+    document.getElementById("btn-undo-import").addEventListener("click", () => {
+      const lastBatch = importBatchHistory.pop();
+      if (!lastBatch) {
+        setSchemaStatus("UNDO_IMPORT: No imported batches in history to undo.", false);
+        appendSyncLog("UNDO_IMPORT: Nothing to undo.");
+        return;
+      }
+      const restoredOverwrites = Array.isArray(lastBatch.overwrittenRecords) ? lastBatch.overwrittenRecords : [];
+      for (let i = restoredOverwrites.length - 1; i >= 0; i--) {
+        const entry = restoredOverwrites[i];
+        if (entry && typeof entry.index === "number" && registrations[entry.index]) {
+          registrations[entry.index] = { ...entry.previousRecord };
+        }
+      }
+      if (lastBatch.count > 0) {
+        registrations.splice(lastBatch.startIdx, lastBatch.count);
+      }
+      setSchemaStatus(
+        `UNDO_IMPORT: Reverted ${lastBatch.count} added and restored ${restoredOverwrites.length} overwritten record(s) from '${lastBatch.fileName}'.`,
+        false
+      );
+      appendSyncLog(
+        `UNDO_IMPORT: Reverted ${lastBatch.count} added, restored ${restoredOverwrites.length} overwritten record(s) from ${lastBatch.fileName}.`
+      );
+      renderRegistrations();
+    });
+
+    // Reset All Imported Records
+    document.getElementById("btn-reset-imported").addEventListener("click", () => {
+      let removed = 0;
+      for (let i = registrations.length - 1; i >= 0; i--) {
+        if (registrations[i]._imported) {
+          registrations.splice(i, 1);
+          removed++;
+        }
+      }
+      importBatchHistory.length = 0;
+      setSchemaStatus(`RESET_IMPORTED: Cleared ${removed} imported record(s); base cohort preserved.`, false);
+      appendSyncLog(`RESET_IMPORTED: Cleared ${removed} imported record(s).`);
+      renderRegistrations();
+    });
+
+    // Audit Log Controls
+    document.getElementById("sync-log-action-filter").addEventListener("change", renderFilteredSyncLog);
+
+    document.getElementById("btn-print-sheet").addEventListener("click", () => {
+      appendSyncLog("PRINT_REPORT: Triggered printable / PDF view of Web Registration & audit log.");
+      window.print();
+    });
+
+    document.getElementById("btn-export-log-txt").addEventListener("click", () => {
+      downloadFile("tshingombe_sync_audit_log.txt", syncAuditLog.slice().reverse().join("\n"), "text/plain");
+      appendSyncLog("EXPORT_LOG_TXT: Exported sync audit log to .TXT.");
+    });
+
+    document.getElementById("btn-export-log-json").addEventListener("click", () => {
+      const payload = {
+        exported_at: new Date().toISOString(),
+        total_entries: syncAuditLog.length,
+        entries: syncAuditLog.slice().reverse()
+      };
+      downloadFile("tshingombe_sync_audit_log.json", JSON.stringify(payload, null, 2), "application/json");
+      appendSyncLog("EXPORT_LOG_JSON: Exported sync audit log to .JSON.");
+    });
+
+    document.getElementById("btn-clear-sync-log").addEventListener("click", () => {
+      syncAuditLog.length = 0;
+      appendSyncLog("LOG_CLEARED: Audit log reset.");
+    });
+
+    // Initial boot
+    renderRegistrations();
+    appendSyncLog("READY: Offline sync log active.");
+  </script>
+</body>
+</html>

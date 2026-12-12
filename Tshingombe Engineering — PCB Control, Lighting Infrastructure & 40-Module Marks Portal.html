@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Engineering — PCB Control, Lighting Infrastructure &amp; 40-Module Marks Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+    .tab-btn.active {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    /* Custom scrollbar for tables */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    input[type="range"] {
+      accent-color: #38bdf8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-slate-900 border-b border-sky-500/40 sticky top-0 z-30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-sky-600 text-white font-extrabold text-sm">TE</span>
+          <h1 class="text-base sm:text-lg font-bold text-white tracking-tight">
+            Tshingombe Engineering — PCB Control, Lighting Infrastructure &amp; 40-Module Marks Portal
+          </h1>
+        </div>
+        <p class="text-xs text-slate-400 mt-0.5">
+          CHU – Boulevard du 24 Novembre – Bandalungwa &bull; Panel <span class="text-sky-400 font-semibold">PCP-CHU-01</span> / <span class="text-sky-400 font-semibold">PCP-PARK-01</span>
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
+        <span class="px-2.5 py-1 rounded-full bg-sky-950 text-sky-300 border border-sky-700/60">80 Main + 30 Parking Poles</span>
+        <span class="px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700/60">Target: 10–20 lux (4000K)</span>
+        <span class="px-2.5 py-1 rounded-full bg-amber-950 text-amber-300 border border-amber-700/60">300mA RCD &bull; Curve C MCB</span>
+      </div>
+    </div>
+
+    <!-- 6-Tab Navigation Bar -->
+    <nav class="max-w-7xl mx-auto px-4 pb-2.5 flex flex-wrap gap-1.5" aria-label="Primary Tabs">
+      <button type="button" class="tab-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 transition" data-tab="tab-reg">
+        1. Registration &amp; Control
+      </button>
+      <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 transition" data-tab="tab-sig">
+        2. Process Signal Lab
+      </button>
+      <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 transition" data-tab="tab-lux">
+        3. Energy, Lux &amp; Candela
+      </button>
+      <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 transition" data-tab="tab-elec">
+        4. Electrical &amp; Electronic Schematics
+      </button>
+      <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 transition" data-tab="tab-mech">
+        5. Mechanical &amp; Construction Elevations
+      </button>
+      <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 transition" data-tab="tab-marks">
+        6. Modules 1–40 Marks
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== TAB 1: REGISTRATION & CONTROL ==================== -->
+    <section id="tab-reg" class="tab-panel active space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Registration Form -->
+        <div class="lg:col-span-7 bg-slate-900 border border-slate-700/80 rounded-xl p-5 shadow-md">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+            <h2 class="text-base font-bold text-white">Project &amp; PCB Control System Registration</h2>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-700/50">4 Mandatory Safety Gates</span>
+          </div>
+
+          <form id="regForm" class="space-y-4" novalidate>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="regAssetId" class="block text-xs font-semibold text-slate-400 mb-1">Asset / Panel ID</label>
+                <input id="regAssetId" type="text" value="PCP-CHU-01-L1" required class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500" />
+              </div>
+              <div>
+                <label for="regTech" class="block text-xs font-semibold text-slate-400 mb-1">Lead Engineer / Technician</label>
+                <input id="regTech" type="text" placeholder="e.g. Ing. Tshingombe" required class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500" />
+              </div>
+              <div>
+                <label for="regZone" class="block text-xs font-semibold text-slate-400 mb-1">Corridor Zone</label>
+                <select id="regZone" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+                  <option value="Main Corridor (80 Poles)">Main Corridor (80 Poles, 6–8m)</option>
+                  <option value="Parking Area (30 Poles)">Parking Area (30 Poles, 6–8m)</option>
+                  <option value="Garden Bollards (1m)">Garden Bollards (1m)</option>
+                  <option value="Parking Ombrières">Parking Ombrières (Canopy)</option>
+                </select>
+              </div>
+              <div>
+                <label for="regMode" class="block text-xs font-semibold text-slate-400 mb-1">PCB Control Mode</label>
+                <select id="regMode" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+                  <option value="AUTO (2–5s Staggered)">AUTO (2–5s Staggered)</option>
+                  <option value="Hospital Override (1–3s)">Hospital Override (1–3s)</option>
+                  <option value="Manual Local">Manual Local</option>
+                </select>
+              </div>
+              <div>
+                <label for="regProt" class="block text-xs font-semibold text-slate-400 mb-1">Protection Device</label>
+                <select id="regProt" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+                  <option value="300mA RCD + MCB 16A Curve C">300mA RCD + MCB 16A Curve C</option>
+                  <option value="300mA RCD + MCB 10A Curve C">300mA RCD + MCB 10A Curve C</option>
+                  <option value="300mA RCD + MCB 6A Curve C">300mA RCD + MCB 6A Curve C</option>
+                </select>
+              </div>
+              <div>
+                <label for="regLux" class="block text-xs font-semibold text-slate-400 mb-1">Measured Illuminance (lux)</label>
+                <input id="regLux" type="number" step="0.5" min="0" max="200" value="15.5" required class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500" />
+              </div>
+            </div>
+
+            <!-- Safety Gates -->
+            <div class="bg-slate-800/70 border border-slate-700 rounded-lg p-3.5">
+              <p class="text-xs font-bold text-sky-400 uppercase tracking-wider mb-2.5">Mandatory Safety &amp; Compliance Gates</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-200">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="gLoto" class="w-4 h-4 accent-sky-500" />
+                  <span>LOTO &amp; VAT 0V Verified</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="gIp" class="w-4 h-4 accent-sky-500" />
+                  <span>IP65/IK08 &amp; Drip Loops</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="gPe" class="w-4 h-4 accent-sky-500" />
+                  <span>PE Continuity &amp; Drivers Isolated</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="gPhase" class="w-4 h-4 accent-sky-500" />
+                  <span>L1/L2/L3 Balanced &amp; 300mA RCD OK</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="regFeedback" class="hidden rounded-lg px-3.5 py-2.5 text-xs font-semibold"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <span class="text-xs text-slate-400">All 4 safety gates must be checked to register.</span>
+              <button type="submit" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold transition">
+                Register Asset / Panel
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Interactive Contactor & Relay Simulator -->
+        <div class="lg:col-span-5 bg-slate-900 border border-slate-700/80 rounded-xl p-5 shadow-md flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+              <h2 class="text-base font-bold text-white">PCP-CHU-01 Contactor &amp; Relay Simulator</h2>
+              <span id="plcBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700/60">Modicon M221: RUN</span>
+            </div>
+
+            <div id="estopBanner" class="hidden mb-3 p-2.5 rounded-lg bg-red-950/90 border border-red-600 text-red-200 text-xs font-bold flex items-center justify-between">
+              <span>E-STOP TRIPPED — K1–K3 &amp; R1–R20 DROPPED</span>
+              <button type="button" id="resetEstopBtn" class="px-2.5 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-xs">Reset E-Stop</button>
+            </div>
+
+            <!-- HMI Mode -->
+            <div class="grid grid-cols-2 gap-2 mb-3">
+              <button type="button" id="simAutoBtn" class="px-3 py-2 rounded-lg text-xs font-semibold bg-sky-600 text-white border border-sky-500">
+                7" HMI: AUTO (2–5s)
+              </button>
+              <button type="button" id="simHospBtn" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">
+                7" HMI: Hospital Override (1–3s)
+              </button>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex flex-wrap gap-2 mb-4">
+              <button type="button" id="simStartBtn" class="flex-1 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+                Start Staging
+              </button>
+              <button type="button" id="simStopBtn" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition">
+                All Open
+              </button>
+              <button type="button" id="simEstopBtn" class="px-3 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition">
+                E-STOP
+              </button>
+            </div>
+
+            <!-- K1 - K3 Contactors -->
+            <div class="grid grid-cols-3 gap-2.5 mb-3">
+              <div id="k1Box" class="rounded-lg border border-slate-700 bg-slate-800/70 p-3 text-center">
+                <div class="text-sm font-bold text-white">K1</div>
+                <div class="text-[11px] text-slate-400">Main L1–L2</div>
+                <span id="k1State" class="inline-block mt-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 text-slate-300">OPEN</span>
+              </div>
+              <div id="k2Box" class="rounded-lg border border-slate-700 bg-slate-800/70 p-3 text-center">
+                <div class="text-sm font-bold text-white">K2</div>
+                <div class="text-[11px] text-slate-400">Main L3–L4</div>
+                <span id="k2State" class="inline-block mt-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 text-slate-300">OPEN</span>
+              </div>
+              <div id="k3Box" class="rounded-lg border border-slate-700 bg-slate-800/70 p-3 text-center">
+                <div class="text-sm font-bold text-white">K3</div>
+                <div class="text-[11px] text-slate-400">Parking &amp; Bollards</div>
+                <span id="k3State" class="inline-block mt-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 text-slate-300">OPEN</span>
+              </div>
+            </div>
+
+            <!-- R1-R20 Relay Bank -->
+            <div class="bg-slate-800/50 border border-slate-700/80 rounded-lg p-2.5 mb-3">
+              <div class="flex justify-between items-center text-[11px] text-slate-400 mb-1.5">
+                <span class="font-semibold">Interface Relays R1–R20</span>
+                <span id="relayCountText">0 / 20 Active</span>
+              </div>
+              <div id="relayBank" class="grid grid-cols-10 gap-1"></div>
+            </div>
+          </div>
+
+          <div id="simConsole" class="font-mono text-xs bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sky-300">
+            [M221-PLC] Ready. Mode: AUTO (2–5s staggered).
+          </div>
+        </div>
+      </div>
+
+      <!-- Registered Assets Table -->
+      <div class="bg-slate-900 border border-slate-700/80 rounded-xl p-5 shadow-md">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <h2 class="text-base font-bold text-white">Registered Assets &amp; Corridor Audit Table</h2>
+          <div class="flex flex-wrap gap-2">
+            <input id="regSearch" type="text" placeholder="Search ID, engineer, zone..." class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500" />
+            <select id="regFilterZone" class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-1.5 text-xs text-white">
+              <option value="ALL">All Zones</option>
+              <option value="Main Corridor (80 Poles)">Main Corridor (80 Poles)</option>
+              <option value="Parking Area (30 Poles)">Parking Area (30 Poles)</option>
+              <option value="Garden Bollards (1m)">Garden Bollards (1m)</option>
+              <option value="Parking Ombrières">Parking Ombrières</option>
+            </select>
+            <button type="button" id="exportRegCsv" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-white">
+              Export CSV
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-700 text-slate-400">
+                <th class="py-2.5 px-3">Asset ID</th>
+                <th class="py-2.5 px-3">Engineer</th>
+                <th class="py-2.5 px-3">Zone</th>
+                <th class="py-2.5 px-3">PCB Mode</th>
+                <th class="py-2.5 px-3">Protection</th>
+                <th class="py-2.5 px-3">Lux</th>
+                <th class="py-2.5 px-3">Status</th>
+              </tr>
+            </thead>
+            <tbody id="regTableBody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PROCESS SIGNAL LAB ==================== -->
+    <section id="tab-sig" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Controls -->
+        <div class="lg:col-span-4 bg-slate-900 border border-slate-700/80 rounded-xl p-5 space-y-4">
+          <h2 class="text-base font-bold text-white border-b border-slate-800 pb-2">Process Signal Parameters</h2>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="sigGain" class="text-slate-300 font-semibold">Linear Gain (m)</label>
+              <span id="sigGainVal" class="text-sky-400 font-mono">1.20</span>
+            </div>
+            <input id="sigGain" type="range" min="0.2" max="2.5" step="0.05" value="1.20" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="sigOffset" class="text-slate-300 font-semibold">Offset (b)</label>
+              <span id="sigOffsetVal" class="text-sky-400 font-mono">0.50</span>
+            </div>
+            <input id="sigOffset" type="range" min="-2" max="3" step="0.1" value="0.50" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="sigSat" class="text-slate-300 font-semibold">Non-Linear Saturation (k)</label>
+              <span id="sigSatVal" class="text-amber-400 font-mono">0.45</span>
+            </div>
+            <input id="sigSat" type="range" min="0.1" max="1.2" step="0.05" value="0.45" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="sigNoise" class="text-slate-300 font-semibold">Driver Ripple / Noise</label>
+              <span id="sigNoiseVal" class="text-emerald-400 font-mono">0.15</span>
+            </div>
+            <input id="sigNoise" type="range" min="0" max="0.8" step="0.05" value="0.15" class="w-full" />
+          </div>
+
+          <div class="bg-slate-800/70 border border-slate-700 rounded-lg p-3 space-y-1.5 text-xs">
+            <div class="flex justify-between">
+              <span class="text-slate-400">Linear Model:</span>
+              <span class="font-mono text-sky-300">y = m·x + b</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Non-Linear LED Driver:</span>
+              <span class="font-mono text-amber-300">y = a·(1 − e<sup>−k·x</sup>)</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Collinear Vector:</span>
+              <span class="font-mono text-emerald-300">y = w₁x₁ + w₂x₂</span>
+            </div>
+            <div class="pt-1 border-t border-slate-700 flex justify-between items-center">
+              <span class="text-slate-400">Stability Status:</span>
+              <span id="sigStability" class="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 font-bold">STABLE (Collinear R² = 0.99)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Canvas Plotter -->
+        <div class="lg:col-span-8 bg-slate-900 border border-slate-700/80 rounded-xl p-5 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-base font-bold text-white">Real-Time Signal Response: Linear vs Non-Linear vs Collinear</h2>
+            <div class="flex flex-wrap gap-3 text-xs">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-sky-400 inline-block"></span> Linear</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-amber-400 inline-block"></span> Non-Linear (LED)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-emerald-400 inline-block"></span> Collinear Vector</span>
+            </div>
+          </div>
+          <div class="relative w-full h-72 sm:h-80 bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+            <canvas id="signalCanvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ENERGY, LUX & CANDELA ==================== -->
+    <section id="tab-lux" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Calculator Inputs -->
+        <div class="lg:col-span-5 bg-slate-900 border border-slate-700/80 rounded-xl p-5 space-y-4">
+          <h2 class="text-base font-bold text-white border-b border-slate-800 pb-2">Photometric &amp; Energy Calculator</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+            <div>
+              <label for="luxHeight" class="block text-slate-400 font-semibold mb-1">Mounting Height h (m)</label>
+              <input id="luxHeight" type="number" step="0.5" min="1" max="20" value="7" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label for="luxDist" class="block text-slate-400 font-semibold mb-1">Horizontal Distance d (m)</label>
+              <input id="luxDist" type="number" step="0.5" min="0" max="30" value="4" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label for="luxCandela" class="block text-slate-400 font-semibold mb-1">Luminous Intensity I (cd)</label>
+              <input id="luxCandela" type="number" step="50" min="100" max="20000" value="1250" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label for="luxLumens" class="block text-slate-400 font-semibold mb-1">Luminous Flux &Phi; (lm)</label>
+              <input id="luxLumens" type="number" step="500" min="500" max="50000" value="12000" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label for="luxCount" class="block text-slate-400 font-semibold mb-1">Luminaire Count (N)</label>
+              <input id="luxCount" type="number" step="1" min="1" max="200" value="80" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label for="luxWatts" class="block text-slate-400 font-semibold mb-1">Power per Luminaire (W)</label>
+              <input id="luxWatts" type="number" step="5" min="5" max="500" value="100" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="luxHours" class="block text-slate-400 font-semibold mb-1">Operating Hours / Night</label>
+              <input id="luxHours" type="number" step="0.5" min="1" max="24" value="12" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Outputs -->
+        <div class="lg:col-span-7 bg-slate-900 border border-slate-700/80 rounded-xl p-5 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h2 class="text-base font-bold text-white">Photometric &amp; Energy Outputs</h2>
+            <span id="luxPassBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-950 text-emerald-300 border border-emerald-700">PASS: Within 10–20 lux Target</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-4">
+              <div class="text-xs text-slate-400 font-semibold">Horizontal Illuminance (E)</div>
+              <div id="outLux" class="text-2xl font-extrabold text-sky-400 mt-1">16.37 lux</div>
+              <div class="text-[11px] text-slate-400 mt-1 font-mono">E = I·cos³&theta; / h²</div>
+            </div>
+            <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-4">
+              <div class="text-xs text-slate-400 font-semibold">Daily Energy (kWh/day)</div>
+              <div id="outKwhDay" class="text-2xl font-extrabold text-emerald-400 mt-1">96.0 kWh</div>
+              <div class="text-[11px] text-slate-400 mt-1 font-mono">N · P(kW) · t(h)</div>
+            </div>
+            <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-4">
+              <div class="text-xs text-slate-400 font-semibold">Monthly Energy (30d)</div>
+              <div id="outKwhMonth" class="text-2xl font-extrabold text-amber-400 mt-1">2,880 kWh</div>
+              <div class="text-[11px] text-slate-400 mt-1 font-mono">Total Connected: <span id="outTotalKw">8.0 kW</span></div>
+            </div>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-4 text-xs text-slate-300 space-y-1.5">
+            <p><strong class="text-sky-400">Candela-to-Lux Verification:</strong> At mounting height <span id="descH">7</span> m and horizontal offset <span id="descD">4</span> m, incidence angle &theta; = <span id="outTheta">29.7°</span>. Luminous efficacy = <span id="outEfficacy">120.0 lm/W</span>.</p>
+            <p><strong class="text-emerald-400">CHU Corridor Standard:</strong> Night/dusk horizontal measurements must remain within <strong>10–20 lux</strong> across all 80 main poles, 30 parking poles, 1 m bollards, and ombrières.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ELECTRICAL & ELECTRONIC SCHEMATICS ==================== -->
+    <section id="tab-elec" class="tab-panel space-y-4">
+      <div class="bg-slate-900 border border-slate-700/80 rounded-xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3 mb-4">
+          <h2 class="text-base font-bold text-white">Electrical &amp; Electronic Schematics (SVG)</h2>
+          <div class="flex gap-2">
+            <button type="button" id="btnSchemaElec" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white">Electrical Power &amp; Control (PCP-CHU-01)</button>
+            <button type="button" id="btnSchemaLed" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">Electronic Compact LED Driver (CC)</button>
+          </div>
+        </div>
+
+        <!-- Electrical Power & Control SVG -->
+        <div id="svgElecWrap" class="w-full overflow-x-auto bg-slate-950 border border-slate-800 rounded-lg p-4">
+          <svg viewBox="0 0 920 260" class="w-full min-w-[700px] h-auto" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+              </marker>
+            </defs>
+            <!-- Main Bus -->
+            <line x1="30" y1="90" x2="880" y2="90" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrow)" />
+            <!-- Blocks -->
+            <g transform="translate(40,55)">
+              <rect width="110" height="70" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+              <text x="55" y="30" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Main Isolator</text>
+              <text x="55" y="48" fill="#38bdf8" font-size="10" text-anchor="middle">100A/160A 4P</text>
+            </g>
+            <g transform="translate(180,55)">
+              <rect width="100" height="70" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2" />
+              <text x="50" y="30" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">SPD</text>
+              <text x="50" y="48" fill="#f59e0b" font-size="10" text-anchor="middle">Type 1+2</text>
+            </g>
+            <g transform="translate(310,55)">
+              <rect width="110" height="70" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="2" />
+              <text x="55" y="30" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">300mA RCD</text>
+              <text x="55" y="48" fill="#10b981" font-size="10" text-anchor="middle">Earth Leakage</text>
+            </g>
+            <g transform="translate(450,55)">
+              <rect width="115" height="70" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+              <text x="57" y="30" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">MCB Bank</text>
+              <text x="57" y="48" fill="#38bdf8" font-size="10" text-anchor="middle">6A–16A Curve C</text>
+            </g>
+            <g transform="translate(595,55)">
+              <rect width="120" height="70" rx="8" fill="#0f172a" stroke="#a855f7" stroke-width="2" />
+              <text x="60" y="30" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Contactors</text>
+              <text x="60" y="48" fill="#a855f7" font-size="10" text-anchor="middle">K1 – K3 Staging</text>
+            </g>
+            <g transform="translate(745,55)">
+              <rect width="120" height="70" rx="8" fill="#0f172a" stroke="#22c55e" stroke-width="2" />
+              <text x="60" y="30" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Corridor Load</text>
+              <text x="60" y="48" fill="#22c55e" font-size="10" text-anchor="middle">80+30 Poles 4000K</text>
+            </g>
+
+            <!-- Control Loop -->
+            <path d="M 655 125 L 655 185 L 420 185" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,4" />
+            <g transform="translate(180,155)">
+              <rect width="150" height="60" rx="8" fill="#1e293b" stroke="#ef4444" stroke-width="2" />
+              <text x="75" y="26" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Safety Relay &amp; E-Stop</text>
+              <text x="75" y="44" fill="#fca5a5" font-size="10" text-anchor="middle">Hardwired NC Loop</text>
+            </g>
+            <g transform="translate(360,155)">
+              <rect width="180" height="60" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+              <text x="90" y="26" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Modicon M221 PLC + 7" HMI</text>
+              <text x="90" y="44" fill="#7dd3fc" font-size="10" text-anchor="middle">Relays R1–R20 (AUTO / Override)</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Electronic Compact LED Driver SVG -->
+        <div id="svgLedWrap" class="hidden w-full overflow-x-auto bg-slate-950 border border-slate-800 rounded-lg p-4">
+          <svg viewBox="0 0 920 240" class="w-full min-w-[700px] h-auto" xmlns="http://www.w3.org/2000/svg">
+            <line x1="30" y1="100" x2="880" y2="100" stroke="#f59e0b" stroke-width="3" />
+            <g transform="translate(40,65)">
+              <rect width="110" height="70" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2" />
+              <text x="55" y="30" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">AC Input</text>
+              <text x="55" y="48" fill="#f59e0b" font-size="10" text-anchor="middle">230V / 50Hz + Fuse</text>
+            </g>
+            <g transform="translate(180,65)">
+              <rect width="110" height="70" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+              <text x="55" y="30" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">EMI Filter</text>
+              <text x="55" y="48" fill="#38bdf8" font-size="10" text-anchor="middle">MOV + Choke</text>
+            </g>
+            <g transform="translate(320,65)">
+              <rect width="120" height="70" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="2" />
+              <text x="60" y="30" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Bridge Rectifier</text>
+              <text x="60" y="48" fill="#10b981" font-size="10" text-anchor="middle">+ Bulk Capacitor</text>
+            </g>
+            <g transform="translate(470,65)">
+              <rect width="130" height="70" rx="8" fill="#0f172a" stroke="#a855f7" stroke-width="2" />
+              <text x="65" y="30" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">PWM Controller</text>
+              <text x="65" y="48" fill="#a855f7" font-size="10" text-anchor="middle">Buck / Flyback</text>
+            </g>
+            <g transform="translate(630,65)">
+              <rect width="110" height="70" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+              <text x="55" y="30" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Optocoupler</text>
+              <text x="55" y="48" fill="#38bdf8" font-size="10" text-anchor="middle">CC Feedback</text>
+            </g>
+            <g transform="translate(770,65)">
+              <rect width="110" height="70" rx="8" fill="#0f172a" stroke="#22c55e" stroke-width="2" />
+              <text x="55" y="30" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">LED Array</text>
+              <text x="55" y="48" fill="#22c55e" font-size="10" text-anchor="middle">4000K CC Output</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: MECHANICAL & CONSTRUCTION ELEVATIONS ==================== -->
+    <section id="tab-mech" class="tab-panel space-y-4">
+      <div class="bg-slate-900 border border-slate-700/80 rounded-xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3 mb-4">
+          <h2 class="text-base font-bold text-white">Mechanical Views &amp; Construction Elevations (SVG)</h2>
+          <div class="flex gap-2">
+            <button type="button" id="btnMechView" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white">Mechanical: Top, Side &amp; 3D Isometric</button>
+            <button type="button" id="btnElevView" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">Construction Elevations (N/S/E/W) &amp; Road</button>
+          </div>
+        </div>
+
+        <!-- Mechanical Top / Side / 3D -->
+        <div id="svgMechWrap" class="w-full overflow-x-auto bg-slate-950 border border-slate-800 rounded-lg p-4">
+          <svg viewBox="0 0 900 280" class="w-full min-w-[680px] h-auto" xmlns="http://www.w3.org/2000/svg">
+            <!-- Top View -->
+            <g transform="translate(40,30)">
+              <text x="80" y="15" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">TOP VIEW (Pole &amp; Bracket)</text>
+              <rect x="20" y="35" width="120" height="120" rx="8" fill="none" stroke="#475569" stroke-dasharray="4,3" />
+              <circle cx="80" cy="95" r="22" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+              <rect x="80" y="88" width="55" height="14" rx="3" fill="#0284c7" />
+              <text x="80" y="185" fill="#94a3b8" font-size="10" text-anchor="middle">Baseplate 400x400mm</text>
+            </g>
+
+            <!-- Side View -->
+            <g transform="translate(300,30)">
+              <text x="90" y="15" fill="#10b981" font-size="12" font-weight="bold" text-anchor="middle">SIDE VIEW (6–8m Pole)</text>
+              <line x1="20" y1="210" x2="160" y2="210" stroke="#64748b" stroke-width="2" />
+              <rect x="84" y="45" width="12" height="165" fill="#334155" stroke="#10b981" stroke-width="1.5" />
+              <path d="M 96 55 L 145 45 L 145 55 L 96 65 Z" fill="#0284c7" />
+              <rect x="135" y="42" width="22" height="10" rx="2" fill="#facc15" />
+              <text x="55" y="130" fill="#10b981" font-size="10">h = 6–8 m</text>
+            </g>
+
+            <!-- 3D Isometric -->
+            <g transform="translate(570,30)">
+              <text x="120" y="15" fill="#f59e0b" font-size="12" font-weight="bold" text-anchor="middle">3D ISOMETRIC (PCP-CHU-01 IP65)</text>
+              <polygon points="80,70 150,40 210,70 140,100" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+              <polygon points="80,70 140,100 140,190 80,160" fill="#0f172a" stroke="#f59e0b" stroke-width="2" />
+              <polygon points="140,100 210,70 210,160 140,190" fill="#334155" stroke="#f59e0b" stroke-width="2" />
+              <rect x="95" y="105" width="30" height="20" transform="skewY(25)" fill="#38bdf8" />
+              <text x="145" y="215" fill="#94a3b8" font-size="10" text-anchor="middle">IP65 / IK08 Enclosure + 7" HMI</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Construction Elevations N/S/E/W -->
+        <div id="svgElevWrap" class="hidden w-full overflow-x-auto bg-slate-950 border border-slate-800 rounded-lg p-4">
+          <svg viewBox="0 0 900 280" class="w-full min-w-[680px] h-auto" xmlns="http://www.w3.org/2000/svg">
+            <text x="450" y="24" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">CHU CORRIDOR — N / S / E / W CONSTRUCTION ELEVATION &amp; PARKING ROAD</text>
+            <!-- Ground Line -->
+            <line x1="30" y1="220" x2="870" y2="220" stroke="#64748b" stroke-width="3" />
+            <!-- Road -->
+            <rect x="260" y="220" width="240" height="22" fill="#1e293b" stroke="#475569" />
+            <text x="380" y="235" fill="#94a3b8" font-size="10" text-anchor="middle">Bd du 24 Novembre (Road)</text>
+            <!-- Main Poles (North/South) -->
+            <line x1="120" y1="220" x2="120" y2="85" stroke="#38bdf8" stroke-width="4" />
+            <circle cx="120" cy="85" r="7" fill="#facc15" />
+            <text x="120" y="255" fill="#cbd5e1" font-size="10" text-anchor="middle">North: Main 80 Poles</text>
+
+            <line x1="230" y1="220" x2="230" y2="85" stroke="#38bdf8" stroke-width="4" />
+            <circle cx="230" cy="85" r="7" fill="#facc15" />
+
+            <!-- 1m Garden Bollards -->
+            <line x1="540" y1="220" x2="540" y2="185" stroke="#10b981" stroke-width="5" />
+            <circle cx="540" cy="185" r="4" fill="#10b981" />
+            <text x="540" y="255" fill="#10b981" font-size="10" text-anchor="middle">East: 1m Bollards</text>
+
+            <!-- Parking 30 Poles & Ombrières (West/South) -->
+            <line x1="650" y1="220" x2="650" y2="95" stroke="#a855f7" stroke-width="4" />
+            <circle cx="650" cy="95" r="6" fill="#facc15" />
+            <text x="650" y="255" fill="#cbd5e1" font-size="10" text-anchor="middle">South: 30 Parking Poles</text>
+
+            <path d="M 730 220 L 730 130 L 840 115 L 840 220" fill="none" stroke="#f59e0b" stroke-width="3" />
+            <text x="785" y="255" fill="#f59e0b" font-size="10" text-anchor="middle">West: Ombrières Canopy</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: MODULES 1–40 MARKS ==================== -->
+    <section id="tab-marks" class="tab-panel space-y-5">
+      <!-- Summary KPI Bar -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-slate-900 border border-slate-700/80 rounded-xl p-4">
+          <div class="text-xs text-slate-400 font-semibold">Overall ICASS (40%)</div>
+          <div id="kpiIcass" class="text-2xl font-extrabold text-sky-400 mt-1">0.0%</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-700/80 rounded-xl p-4">
+          <div class="text-xs text-slate-400 font-semibold">Overall Summative (60%)</div>
+          <div id="kpiSumm" class="text-2xl font-extrabold text-amber-400 mt-1">0.0%</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-700/80 rounded-xl p-4">
+          <div class="text-xs text-slate-400 font-semibold">Program Composite</div>
+          <div id="kpiComp" class="text-2xl font-extrabold text-emerald-400 mt-1">0.0%</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-700/80 rounded-xl p-4">
+          <div class="text-xs text-slate-400 font-semibold">SAQA / QCTO Gate Status</div>
+          <div id="kpiSaqa" class="mt-1.5 inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-950 text-emerald-300 border border-emerald-700">READY_FOR_SAQA</div>
+        </div>
+      </div>
+
+      <!-- Filter & Export Toolbar -->
+      <div class="bg-slate-900 border border-slate-700/80 rounded-xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" class="phase-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white" data-phase="ALL">All (1–40)</button>
+            <button type="button" class="phase-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700" data-phase="1">Phase 1 (1–10)</button>
+            <button type="button" class="phase-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700" data-phase="2">Phase 2 (11–20)</button>
+            <button type="button" class="phase-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700" data-phase="3">Phase 3 (21–30)</button>
+            <button type="button" class="phase-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700" data-phase="4">Phase 4 (31–40)</button>
+          </div>
+          <button type="button" id="exportMarksCsv" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-white">
+            Export 40-Module Marks CSV
+          </button>
+        </div>
+
+        <div class="overflow-x-auto max-h-[520px] overflow-y-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="sticky top-0 bg-slate-900 z-10">
+              <tr class="border-b border-slate-700 text-slate-400">
+                <th class="py-2.5 px-3">Mod</th>
+                <th class="py-2.5 px-3">Phase</th>
+                <th class="py-2.5 px-3">Module Topic</th>
+                <th class="py-2.5 px-3">ICASS (40%)</th>
+                <th class="py-2.5 px-3">Summative (60%)</th>
+                <th class="py-2.5 px-3">Composite</th>
+                <th class="py-2.5 px-3">Gate Status</th>
+              </tr>
+            </thead>
+            <tbody id="marksTableBody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      // ==================== TAB SWITCHING ====================
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          tabBtns.forEach(b => b.classList.remove("active"));
+          tabPanels.forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(btn.dataset.tab).classList.add("active");
+          if (btn.dataset.tab === "tab-sig") drawSignalPlot();
+        });
+      });
+
+      // ==================== TAB 1: REGISTRATION & SIMULATOR ====================
+      const regData = [
+        { id: "PCP-CHU-01-M1", tech: "Ing. Tshingombe", zone: "Main Corridor (80 Poles)", mode: "AUTO (2–5s Staggered)", prot: "300mA RCD + MCB 16A Curve C", lux: 16.5, status: "Active" },
+        { id: "PCP-PARK-01-P1", tech: "M. Kabasele", zone: "Parking Area (30 Poles)", mode: "Hospital Override (1–3s)", prot: "300mA RCD + MCB 10A Curve C", lux: 14.0, status: "Active" },
+        { id: "BLD-CHU-01-B4", tech: "C. Ilunga", zone: "Garden Bollards (1m)", mode: "AUTO (2–5s Staggered)", prot: "300mA RCD + MCB 6A Curve C", lux: 12.5, status: "Active" }
+      ];
+
+      function renderRegTable() {
+        const q = document.getElementById("regSearch").value.toLowerCase();
+        const z = document.getElementById("regFilterZone").value;
+        const tbody = document.getElementById("regTableBody");
+        tbody.innerHTML = "";
+        regData
+          .filter(r => (z === "ALL" || r.zone === z) && (r.id.toLowerCase().includes(q) || r.tech.toLowerCase().includes(q) || r.zone.toLowerCase().includes(q)))
+          .forEach(r => {
+            const okLux = r.lux >= 10 && r.lux <= 20;
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td class="py-2.5 px-3 font-semibold text-white">${r.id}</td>
+              <td class="py-2.5 px-3 text-slate-300">${r.tech}</td>
+              <td class="py-2.5 px-3 text-slate-300">${r.zone}</td>
+              <td class="py-2.5 px-3 text-slate-300">${r.mode}</td>
+              <td class="py-2.5 px-3 text-slate-400">${r.prot}</td>
+              <td class="py-2.5 px-3 font-bold ${okLux ? "text-emerald-400" : "text-red-400"}">${r.lux} lux</td>
+              <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-700/60">${r.status}</span></td>
+            `;
+            tbody.appendChild(tr);
+          });
+      }
+
+      document.getElementById("regForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const fb = document.getElementById("regFeedback");
+        const id = document.getElementById("regAssetId").value.trim();
+        const tech = document.getElementById("regTech").value.trim();
+        const lux = parseFloat(document.getElementById("regLux").value);
+        const gates = ["gLoto", "gIp", "gPe", "gPhase"].every(g => document.getElementById(g).checked);
+
+        if (!id || !tech || isNaN(lux)) {
+          fb.textContent = "Please complete Asset ID, Engineer Name, and Measured Lux.";
+          fb.className = "rounded-lg px-3.5 py-2.5 text-xs font-semibold bg-red-950 text-red-200 border border-red-700";
+          return;
+        }
+        if (!gates) {
+          fb.textContent = "Compliance Gate Blocked: All 4 mandatory safety gates (LOTO, IP65, PE, RCD) must be checked.";
+          fb.className = "rounded-lg px-3.5 py-2.5 text-xs font-semibold bg-red-950 text-red-200 border border-red-700";
+          return;
+        }
+        regData.unshift({
+          id,
+          tech,
+          zone: document.getElementById("regZone").value,
+          mode: document.getElementById("regMode").value,
+          prot: document.getElementById("regProt").value,
+          lux,
+          status: "Active"
+        });
+        fb.textContent = `Asset ${id} registered successfully (${lux} lux).`;
+        fb.className = "rounded-lg px-3.5 py-2.5 text-xs font-semibold bg-emerald-950 text-emerald-200 border border-emerald-700";
+        renderRegTable();
+      });
+
+      document.getElementById("regSearch").addEventListener("input", renderRegTable);
+      document.getElementById("regFilterZone").addEventListener("change", renderRegTable);
+      document.getElementById("exportRegCsv").addEventListener("click", () => {
+        const csv = [["Asset ID", "Engineer", "Zone", "Mode", "Protection", "Lux", "Status"], ...regData.map(r => [r.id, r.tech, r.zone, r.mode, r.prot, r.lux, r.status])]
+          .map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+        downloadCsv(csv, "tshingombe_pcp_chu01_registry.csv");
+      });
+
+      // Relay Bank R1-R20
+      const relayBank = document.getElementById("relayBank");
+      for (let i = 1; i <= 20; i++) {
+        const d = document.createElement("div");
+        d.id = "relayR" + i;
+        d.className = "h-5 rounded bg-slate-700 text-[9px] font-bold text-slate-300 flex items-center justify-center";
+        d.textContent = "R" + i;
+        relayBank.appendChild(d);
+      }
+
+      let simMode = "AUTO";
+      let eStop = false;
+      let simTimers = [];
+      const simConsole = document.getElementById("simConsole");
+
+      function setRelays(activeCount) {
+        document.getElementById("relayCountText").textContent = `${activeCount} / 20 Active`;
+        for (let i = 1; i <= 20; i++) {
+          const el = document.getElementById("relayR" + i);
+          el.className = i <= activeCount
+            ? "h-5 rounded bg-emerald-600 text-[9px] font-bold text-white flex items-center justify-center"
+            : "h-5 rounded bg-slate-700 text-[9px] font-bold text-slate-300 flex items-center justify-center";
+        }
+      }
+
+      function setContactor(k, state) {
+        const box = document.getElementById("k" + k + "Box");
+        const st = document.getElementById("k" + k + "State");
+        if (state === "CLOSED") {
+          box.className = "rounded-lg border border-emerald-500 bg-emerald-950/60 p-3 text-center";
+          st.className = "inline-block mt-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white";
+          st.textContent = "CLOSED";
+        } else if (state === "ESTOP") {
+          box.className = "rounded-lg border border-red-500 bg-red-950/60 p-3 text-center";
+          st.className = "inline-block mt-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-600 text-white";
+          st.textContent = "E-STOP";
+        } else {
+          box.className = "rounded-lg border border-slate-700 bg-slate-800/70 p-3 text-center";
+          st.className = "inline-block mt-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 text-slate-300";
+          st.textContent = "OPEN";
+        }
+      }
+
+      document.getElementById("simAutoBtn").addEventListener("click", () => {
+        simMode = "AUTO";
+        document.getElementById("simAutoBtn").className = "px-3 py-2 rounded-lg text-xs font-semibold bg-sky-600 text-white border border-sky-500";
+        document.getElementById("simHospBtn").className = "px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700";
+        simConsole.textContent = "[M221-PLC] Mode set to AUTO (2–5s staggered staging).";
+      });
+
+      document.getElementById("simHospBtn").addEventListener("click", () => {
+        simMode = "HOSPITAL";
+        document.getElementById("simHospBtn").className = "px-3 py-2 rounded-lg text-xs font-semibold bg-sky-600 text-white border border-sky-500";
+        document.getElementById("simAutoBtn").className = "px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700";
+        simConsole.textContent = "[M221-PLC] Mode set to Hospital Override (1–3s staggered staging).";
+      });
+
+      document.getElementById("simStartBtn").addEventListener("click", () => {
+        if (eStop) {
+          simConsole.textContent = "[ALARM] Reset E-STOP before starting sequence.";
+          return;
+        }
+        simTimers.forEach(clearTimeout);
+        simTimers = [];
+        [1, 2, 3].forEach(k => setContactor(k, "OPEN"));
+        setRelays(0);
+        const delay = simMode === "AUTO" ? 2000 : 1000;
+        simConsole.textContent = `[M221-PLC] Starting ${simMode} sequence (${delay / 1000}s interval)...`;
+        [1, 2, 3].forEach((k, idx) => {
+          simTimers.push(setTimeout(() => {
+            if (eStop) return;
+            setContactor(k, "CLOSED");
+            setRelays(k === 1 ? 6 : k === 2 ? 12 : 20);
+            simConsole.textContent = `[M221-PLC] K${k} CLOSED (${simMode}).`;
+          }, (idx + 1) * delay));
+        });
+      });
+
+      document.getElementById("simStopBtn").addEventListener("click", () => {
+        simTimers.forEach(clearTimeout);
+        if (!eStop) {
+          [1, 2, 3].forEach(k => setContactor(k, "OPEN"));
+          setRelays(0);
+          simConsole.textContent = "[M221-PLC] All contactors K1–K3 OPEN.";
+        }
+      });
+
+      document.getElementById("simEstopBtn").addEventListener("click", () => {
+        eStop = true;
+        simTimers.forEach(clearTimeout);
+        [1, 2, 3].forEach(k => setContactor(k, "ESTOP"));
+        setRelays(0);
+        document.getElementById("estopBanner").classList.remove("hidden");
+        document.getElementById("plcBadge").textContent = "Modicon M221: E-STOP";
+        document.getElementById("plcBadge").className = "text-xs px-2.5 py-0.5 rounded-full bg-red-950 text-red-300 border border-red-700";
+        simConsole.textContent = "[E-STOP] Hardwired safety relay tripped!";
+      });
+
+      document.getElementById("resetEstopBtn").addEventListener("click", () => {
+        eStop = false;
+        [1, 2, 3].forEach(k => setContactor(k, "OPEN"));
+        document.getElementById("estopBanner").classList.add("hidden");
+        document.getElementById("plcBadge").textContent = "Modicon M221: RUN";
+        document.getElementById("plcBadge").className = "text-xs px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700/60";
+        simConsole.textContent = "[M221-PLC] E-Stop reset. Ready.";
+      });
+
+      // ==================== TAB 2: PROCESS SIGNAL LAB ====================
+      const sigCanvas = document.getElementById("signalCanvas");
+      function drawSignalPlot() {
+        const ctx = sigCanvas.getContext("2d");
+        const rect = sigCanvas.parentElement.getBoundingClientRect();
+        sigCanvas.width = rect.width || 600;
+        sigCanvas.height = rect.height || 300;
+        const w = sigCanvas.width;
+        const h = sigCanvas.height;
+
+        const m = parseFloat(document.getElementById("sigGain").value);
+        const b = parseFloat(document.getElementById("sigOffset").value);
+        const k = parseFloat(document.getElementById("sigSat").value);
+        const noise = parseFloat(document.getElementById("sigNoise").value);
+
+        document.getElementById("sigGainVal").textContent = m.toFixed(2);
+        document.getElementById("sigOffsetVal").textContent = b.toFixed(2);
+        document.getElementById("sigSatVal").textContent = k.toFixed(2);
+        document.getElementById("sigNoiseVal").textContent = noise.toFixed(2);
+
+        const stab = document.getElementById("sigStability");
+        if (noise > 0.45) {
+          stab.textContent = "WARNING: High Driver Ripple";
+          stab.className = "px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 font-bold";
+        } else {
+          stab.textContent = "STABLE (Collinear R² = 0.99)";
+          stab.className = "px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 font-bold";
+        }
+
+        ctx.clearRect(0, 0, w, h);
+        // Grid
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx < w; gx += 40) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+        }
+        for (let gy = 0; gy < h; gy += 40) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+        }
+
+        const mapY = val => h - 30 - (val / 10) * (h - 60);
+
+        // Linear
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let px = 0; px <= w; px += 4) {
+          const x = (px / w) * 6;
+          const y = m * x + b;
+          if (px === 0) ctx.moveTo(px, mapY(y));
+          else ctx.lineTo(px, mapY(y));
+        }
+        ctx.stroke();
+
+        // Non-linear LED saturation
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let px = 0; px <= w; px += 4) {
+          const x = (px / w) * 6;
+          const y = 8 * (1 - Math.exp(-k * x)) + noise * Math.sin(x * 8);
+          if (px === 0) ctx.moveTo(px, mapY(y));
+          else ctx.lineTo(px, mapY(y));
+        }
+        ctx.stroke();
+
+        // Collinear
+        ctx.strokeStyle = "#34d399";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        for (let px = 0; px <= w; px += 4) {
+          const x = (px / w) * 6;
+          const y = 0.7 * (m * x) + 0.3 * (2 * x) + b * 0.5;
+          if (px === 0) ctx.moveTo(px, mapY(y));
+          else ctx.lineTo(px, mapY(y));
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ["sigGain", "sigOffset", "sigSat", "sigNoise"].forEach(id => {
+        document.getElementById(id).addEventListener("input", drawSignalPlot);
+      });
+      window.addEventListener("resize", () => {
+        if (document.getElementById("tab-sig").classList.contains("active")) drawSignalPlot();
+      });
+
+      // ==================== TAB 3: ENERGY, LUX & CANDELA ====================
+      function calcLuxEnergy() {
+        const h = parseFloat(document.getElementById("luxHeight").value) || 7;
+        const d = parseFloat(document.getElementById("luxDist").value) || 0;
+        const cd = parseFloat(document.getElementById("luxCandela").value) || 0;
+        const lm = parseFloat(document.getElementById("luxLumens").value) || 0;
+        const n = parseFloat(document.getElementById("luxCount").value) || 0;
+        const watts = parseFloat(document.getElementById("luxWatts").value) || 0;
+        const hrs = parseFloat(document.getElementById("luxHours").value) || 0;
+
+        const hyp = Math.sqrt(h * h + d * d);
+        const cosTheta = h / hyp;
+        const thetaDeg = (Math.acos(cosTheta) * 180) / Math.PI;
+        const lux = (cd * Math.pow(cosTheta, 3)) / (h * h);
+
+        const totalKw = (n * watts) / 1000;
+        const kwhDay = totalKw * hrs;
+        const kwhMonth = kwhDay * 30;
+        const efficacy = watts > 0 ? lm / watts : 0;
+
+        document.getElementById("outLux").textContent = lux.toFixed(2) + " lux";
+        document.getElementById("outKwhDay").textContent = kwhDay.toFixed(1) + " kWh";
+        document.getElementById("outKwhMonth").textContent = kwhMonth.toLocaleString("en-US", { maximumFractionDigits: 0 }) + " kWh";
+        document.getElementById("outTotalKw").textContent = totalKw.toFixed(2) + " kW";
+        document.getElementById("descH").textContent = h;
+        document.getElementById("descD").textContent = d;
+        document.getElementById("outTheta").textContent = thetaDeg.toFixed(1) + "°";
+        document.getElementById("outEfficacy").textContent = efficacy.toFixed(1) + " lm/W";
+
+        const badge = document.getElementById("luxPassBadge");
+        if (lux >= 10 && lux <= 20) {
+          badge.textContent = "PASS: Within 10–20 lux Target";
+          badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-950 text-emerald-300 border border-emerald-700";
+        } else {
+          badge.textContent = lux < 10 ? "FAIL: Below 10 lux Minimum" : "FAIL: Above 20 lux Maximum";
+          badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-red-950 text-red-300 border border-red-700";
+        }
+      }
+
+      ["luxHeight", "luxDist", "luxCandela", "luxLumens", "luxCount", "luxWatts", "luxHours"].forEach(id => {
+        document.getElementById(id).addEventListener("input", calcLuxEnergy);
+      });
+
+      // ==================== TAB 4 & 5: SVG TOGGLES ====================
+      document.getElementById("btnSchemaElec").addEventListener("click", () => {
+        document.getElementById("svgElecWrap").classList.remove("hidden");
+        document.getElementById("svgLedWrap").classList.add("hidden");
+        document.getElementById("btnSchemaElec").className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white";
+        document.getElementById("btnSchemaLed").className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700";
+      });
+      document.getElementById("btnSchemaLed").addEventListener("click", () => {
+        document.getElementById("svgLedWrap").classList.remove("hidden");
+        document.getElementById("svgElecWrap").classList.add("hidden");
+        document.getElementById("btnSchemaLed").className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white";
+        document.getElementById("btnSchemaElec").className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700";
+      });
+
+      document.getElementById("btnMechView").addEventListener("click", () => {
+        document.getElementById("svgMechWrap").classList.remove("hidden");
+        document.getElementById("svgElevWrap").classList.add("hidden");
+        document.getElementById("btnMechView").className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white";
+        document.getElementById("btnElevView").className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700";
+      });
+      document.getElementById("btnElevView").addEventListener("click", () => {
+        document.getElementById("svgElevWrap").classList.remove("hidden");
+        document.getElementById("svgMechWrap").classList.add("hidden");
+        document.getElementById("btnElevView").className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white";
+        document.getElementById("btnMechView").className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700";
+      });
+
+      // ==================== TAB 6: MODULES 1–40 MARKS ====================
+      const moduleTopics = [
+        "Workplace Safety, LOTO & VAT Protocols", "SANS 10142, IEC 60601 & RCD/MCB Protection", "CHU – Bd du 24 Novembre Corridor Layout",
+        "IP20 vs IP65/IP68 Enclosures & Drip Loops", "Three-Phase Distribution & Phase Balancing", "Cable Sizing, Voltage Drop & Thermal Limits",
+        "Neutral Currents & 3rd Harmonics (LED)", "Insulation Resistance & PE Continuity", "Photometrics & 10–20 Lux Verification",
+        "Phase 1 Formative Review & ICASS Gate 1",
+        "PCP-CHU-01 / PCP-PARK-01 Cabinet Architecture", "Contactors (K1–K3) & Coil Diagnostics", "Interface Relays (R1–R20) & Control Wiring",
+        "Staggered Timers (AUTO 2–5s vs Override 1–3s)", "Modicon M221 PLC (ST, Boolean, Grafcet)", "7\" HMI & Hardwired Safety Relay / E-Stop",
+        "LED Drivers (CC vs CV) & Flicker Diagnostics", "Systemic Fault Isolation & Row-by-Row Testing", "SCADA Architecture & IEC 62443 Cybersecurity",
+        "Phase 2 Mid-Point Review & ICASS Gate 2",
+        "Diesel Gensets (450/1000 kVA, C32/3512)", "CAT EMCP 3.2 Controller & Synchronization", "ATS / ATSE Automatic Transfer Logic",
+        "Grid-Forming BESS & LiFePO4 Battery Systems", "ABB RVC Capacitor Banks & Power Factor", "PM5000 Energy Meters & Power Quality",
+        "Vigilohm Insulation Monitoring (IT Medical)", "HV/LV Audits (IEC 60034, 60076, 62271)", "Micro Data Center Power & Cooling",
+        "Phase 3 Power & Grid Review (ICASS Gate 3)",
+        "2D Orthographic & 3D Isometric CAD Drawing", "N/S/E/W Elevations & Site Schematics", "Analog/Digital Circuits & PCB Design",
+        "Control Modeling (Laplace, Nichols, Stochastic)", "Excel VBA UserForms & MIS Tracking", "Logigrams, Flowcharts & Forensic Auditing",
+        "Kolb Experiential Cycle & Shulman PCK (TVET)", "NATED (N1–N6) & SAQA/QCTO/Umalusi Alignment", "ICASS (40%) & Summative (60%) / READY_FOR_SAQA",
+        "Capstone Synthesis & Final Portfolio Defense"
+      ];
+
+      const marksData = moduleTopics.map((topic, idx) => ({
+        mod: idx + 1,
+        phase: Math.floor(idx / 10) + 1,
+        topic,
+        icass: 76 + ((idx * 3) % 18),
+        summ: 74 + ((idx * 5) % 20)
+      }));
+
+      let activePhase = "ALL";
+
+      function updateMarksSummary() {
+        const avgIcass = marksData.reduce((s, m) => s + m.icass, 0) / marksData.length;
+        const avgSumm = marksData.reduce((s, m) => s + m.summ, 0) / marksData.length;
+        const comp = 0.4 * avgIcass + 0.6 * avgSumm;
+
+        document.getElementById("kpiIcass").textContent = avgIcass.toFixed(1) + "%";
+        document.getElementById("kpiSumm").textContent = avgSumm.toFixed(1) + "%";
+        document.getElementById("kpiComp").textContent = comp.toFixed(1) + "%";
+
+        const saqa = document.getElementById("kpiSaqa");
+        if (comp >= 70) {
+          saqa.textContent = "READY_FOR_SAQA";
+          saqa.className = "mt-1.5 inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-950 text-emerald-300 border border-emerald-700";
+        } else {
+          saqa.textContent = "REMEDIATION_REQUIRED";
+          saqa.className = "mt-1.5 inline-block px-3 py-1 rounded-full text-xs font-bold bg-red-950 text-red-300 border border-red-700";
+        }
+      }
+
+      function renderMarksTable() {
+        const tbody = document.getElementById("marksTableBody");
+        tbody.innerHTML = "";
+        marksData
+          .filter(m => activePhase === "ALL" || String(m.phase) === activePhase)
+          .forEach(m => {
+            const comp = 0.4 * m.icass + 0.6 * m.summ;
+            const isGate = m.mod % 10 === 0;
+            const threshold = isGate ? 70 : 60;
+            const passed = comp >= threshold;
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td class="py-2 px-3 font-bold text-white">M${String(m.mod).padStart(2, "0")}</td>
+              <td class="py-2 px-3 text-slate-400">Phase ${m.phase}</td>
+              <td class="py-2 px-3 text-slate-200">${m.topic}</td>
+              <td class="py-2 px-3"><input type="number" min="0" max="100" value="${m.icass}" data-mod="${m.mod}" data-type="icass" class="mark-input w-16 rounded bg-slate-800 border border-slate-700 px-2 py-1 text-xs text-sky-300 font-semibold" /></td>
+              <td class="py-2 px-3"><input type="number" min="0" max="100" value="${m.summ}" data-mod="${m.mod}" data-type="summ" class="mark-input w-16 rounded bg-slate-800 border border-slate-700 px-2 py-1 text-xs text-amber-300 font-semibold" /></td>
+              <td class="py-2 px-3 font-bold ${passed ? "text-emerald-400" : "text-red-400"}">${comp.toFixed(1)}%</td>
+              <td class="py-2 px-3">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${passed ? "bg-emerald-950 text-emerald-300 border border-emerald-700/60" : "bg-red-950 text-red-300 border border-red-700/60"}">
+                  ${passed ? (isGate ? "GATE_PASS" : "PASS") : "REMEDIATE"}
+                </span>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        updateMarksSummary();
+      }
+
+      document.getElementById("marksTableBody").addEventListener("input", e => {
+        if (!e.target.classList.contains("mark-input")) return;
+        const mod = parseInt(e.target.dataset.mod, 10);
+        const type = e.target.dataset.type;
+        const val = Math.max(0, Math.min(100, parseFloat(e.target.value) || 0));
+        const item = marksData.find(m => m.mod === mod);
+        if (item) {
+          item[type] = val;
+          renderMarksTable();
+        }
+      });
+
+      document.querySelectorAll(".phase-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activePhase = btn.dataset.phase;
+          document.querySelectorAll(".phase-btn").forEach(b => {
+            b.className = "phase-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700";
+          });
+          btn.className = "phase-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white";
+          renderMarksTable();
+        });
+      });
+
+      document.getElementById("exportMarksCsv").addEventListener("click", () => {
+        const csv = [["Module", "Phase", "Topic", "ICASS (40%)", "Summative (60%)", "Composite (%)"], ...marksData.map(m => [
+          `M${String(m.mod).padStart(2, "0")}`, `Phase ${m.phase}`, m.topic, m.icass, m.summ, (0.4 * m.icass + 0.6 * m.summ).toFixed(1)
+        ])].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+        downloadCsv(csv, "tshingombe_modules_1_to_40_marks.csv");
+      });
+
+      function downloadCsv(content, filename) {
+        const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // Initialize
+      renderRegTable();
+      calcLuxEnergy();
+      renderMarksTable();
+    })();
+  </script>
+</body>
+</html>

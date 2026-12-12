@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tshingombe Tshitadi Project Wizard | Engineering Schematic & Relation MIS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Engineering Blueprint Grid Background */
+        .blueprint-grid {
+            background-color: #0f172a;
+            background-image: 
+                linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+                linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+            background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+            background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px;
+        }
+        /* Signal Animation */
+        @keyframes signalFlow {
+            to {
+                stroke-dashoffset: -24;
+            }
+        }
+        .signal-active {
+            stroke-dasharray: 6 6;
+            animation: signalFlow 0.7s linear infinite;
+            filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.85));
+        }
+        .signal-power-active {
+            stroke-dasharray: 8 4;
+            animation: signalFlow 0.5s linear infinite;
+            filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.85));
+        }
+        @keyframes actuatorMove {
+            0%, 100% { transform: translateX(0px); }
+            50% { transform: translateX(48px); }
+        }
+        .actuator-simulating {
+            animation: actuatorMove 2.4s ease-in-out infinite;
+        }
+        .comp-node {
+            cursor: pointer;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .comp-node:hover {
+            filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.9));
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Industrial Header -->
+    <header class="bg-slate-900 text-white border-b border-slate-700 sticky top-0 z-30 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-lg bg-sky-500/20 border border-sky-400/50 flex items-center justify-center text-sky-400">
+                    <!-- Schematic Gear/Node SVG Icon -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">TSHINGOMBE TSHITADI PROJECT WIZARD</h1>
+                        <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-mono-tech uppercase bg-sky-500/20 text-sky-300 border border-sky-500/30 rounded">ISO/IEC-81346 MIS</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Multi-Domain Engineering Registration, Control Signal Schematic & Relation Reconciliation Engine</p>
+                </div>
+            </div>
+
+            <!-- Global System Telemetry & Navigation -->
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-mono-tech">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 mr-2 animate-pulse"></span>
+                    <span class="text-slate-300">RECORDS:</span>
+                    <span id="header-record-count" class="ml-1 font-bold text-white">4</span>
+                    <span class="mx-2 text-slate-600">|</span>
+                    <span class="text-slate-300">VARIANCES:</span>
+                    <span id="header-variance-count" class="ml-1 font-bold text-amber-400">1</span>
+                </div>
+                <button onclick="exportAuditReport()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium rounded-lg shadow transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    Export Audit JSON
+                </button>
+            </div>
+        </div>
+
+        <!-- Module Navigation Tabs -->
+        <div class="bg-slate-800/90 border-t border-slate-700/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 overflow-x-auto">
+                <button onclick="switchMainTab('wizard')" id="tab-btn-wizard" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-sky-400 text-sky-400 flex items-center gap-2 whitespace-nowrap">
+                    <span>01. Project & Artisan Registration Wizard</span>
+                </button>
+                <button onclick="switchMainTab('schematics')" id="tab-btn-schematics" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap">
+                    <span>02. Interactive Multi-Domain Schematics</span>
+                </button>
+                <button onclick="switchMainTab('relations')" id="tab-btn-relations" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap">
+                    <span>03. Cross-Domain Relation Matrix & Audit</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notification Banner (Replaces alert) -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Main Workspace Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- MODULE 1: PROJECT & ARTISAN REGISTRATION WIZARD (DATA CAPTURE LAYER)  -->
+        <!-- ===================================================================== -->
+        <section id="module-wizard" class="space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left Column: Multi-Step Registration Form -->
+                <div class="lg:col-span-7 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">Engineering Package Registration Wizard</h2>
+                            <p class="text-xs text-slate-500">Capture project metadata, ISO/IEC drawing identifiers & lead artisan assignments</p>
+                        </div>
+                        <span id="live-validation-badge" class="px-2.5 py-1 rounded-full text-xs font-mono-tech font-semibold bg-amber-100 text-amber-800 border border-amber-300">
+                            STATUS: INCOMPLETE
+                        </span>
+                    </div>
+
+                    <!-- Stepper Progress Indicator -->
+                    <div class="px-6 py-3 bg-slate-100/70 border-b border-slate-200 grid grid-cols-3 gap-2 text-xs font-medium">
+                        <button type="button" onclick="setWizardStep(1)" id="step-pill-1" class="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900 text-white shadow-sm">
+                            <span class="w-5 h-5 rounded-full bg-sky-500 text-white flex items-center justify-center font-mono-tech text-[11px]">1</span>
+                            <span class="truncate">Project & Domain</span>
+                        </button>
+                        <button type="button" onclick="setWizardStep(2)" id="step-pill-2" class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white text-slate-600 border border-slate-200">
+                            <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center font-mono-tech text-[11px]">2</span>
+                            <span class="truncate">ISO/IEC & Specs</span>
+                        </button>
+                        <button type="button" onclick="setWizardStep(3)" id="step-pill-3" class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white text-slate-600 border border-slate-200">
+                            <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center font-mono-tech text-[11px]">3</span>
+                            <span class="truncate">Artisan & Linkages</span>
+                        </button>
+                    </div>
+
+                    <form id="registration-form" class="p-6 space-y-5" onsubmit="handleProjectSubmit(event)">
+                        <!-- STEP 1 -->
+                        <div id="wizard-step-1" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Project Code (Unique) *</label>
+                                    <input type="text" id="inp-proj-id" placeholder="e.g., TT-KIN-2026-05" oninput="validateWizardLive()" class="w-full px-3 py-2 text-sm font-mono-tech border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none uppercase">
+                                    <p id="err-proj-id" class="text-[11px] text-rose-600 mt-1 hidden">Duplicate or invalid Project ID format (use TT-XXX-YYYY-NN).</p>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Engineering Domain *</label>
+                                    <select id="inp-domain" onchange="validateWizardLive(); updateDomainPreset();" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none bg-white">
+                                        <option value="Control Signal">Control Signal & PLC Logic</option>
+                                        <option value="Electronics Installation">Electronics Installation & Power</option>
+                                        <option value="Mechanical Schematic">Mechanical Schematic & Actuation</option>
+                                        <option value="Civil/Construction">Civil / Structural Construction</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Project / Subsystem Title *</label>
+                                <input type="text" id="inp-proj-name" placeholder="e.g., Substation Bay-4 Hydraulic Gate Interlock & Telemetry" oninput="validateWizardLive()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Site / Sector Coordinate</label>
+                                    <input type="text" id="inp-site" value="Kinshasa Industrial Zone - Sector B" oninput="validateWizardLive()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Priority / Safety Integrity</label>
+                                    <select id="inp-sil" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white outline-none">
+                                        <option value="SIL-3 (Critical Interlock)">SIL-3 (Critical Safety Interlock)</option>
+                                        <option value="SIL-2 (Process Control)">SIL-2 (Automated Process Control)</option>
+                                        <option value="SIL-1 (Standard Telemetry)">SIL-1 (Standard Telemetry / Monitoring)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="pt-2 flex justify-end">
+                                <button type="button" onclick="setWizardStep(2)" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition">
+                                    Next: ISO/IEC Drawing Specs &rarr;
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- STEP 2 -->
+                        <div id="wizard-step-2" class="space-y-4 hidden">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">ISO/IEC Drawing Code *</label>
+                                    <input type="text" id="inp-dwg-code" placeholder="e.g., IEC-60617-CS-105" oninput="validateWizardLive()" class="w-full px-3 py-2 text-sm font-mono-tech border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none uppercase">
+                                    <p id="err-dwg-code" class="text-[11px] text-rose-600 mt-1 hidden">Drawing code already exists in registry or is empty.</p>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Revision No. *</label>
+                                    <input type="text" id="inp-rev" placeholder="R01" value="R01" oninput="validateWizardLive()" class="w-full px-3 py-2 text-sm font-mono-tech border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none uppercase">
+                                    <p id="err-rev" class="text-[11px] text-rose-600 mt-1 hidden">Must match R00-R99.</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Primary Component REFDES *</label>
+                                    <input type="text" id="inp-refdes" placeholder="e.g., PLC1-DO04 / CR2 / ACT-02" oninput="validateWizardLive()" class="w-full px-3 py-2 text-sm font-mono-tech border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none uppercase">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Signal / Mechanical Parameter</label>
+                                    <input type="text" id="inp-param" placeholder="e.g., 24V DC Loop / 150 kN Load" oninput="validateWizardLive()" class="w-full px-3 py-2 text-sm font-mono-tech border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                                </div>
+                            </div>
+
+                            <div class="pt-2 flex justify-between">
+                                <button type="button" onclick="setWizardStep(1)" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold rounded-lg transition">
+                                    &larr; Previous
+                                </button>
+                                <button type="button" onclick="setWizardStep(3)" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition">
+                                    Next: Artisan & Cross-Link &rarr;
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- STEP 3 -->
+                        <div id="wizard-step-3" class="space-y-4 hidden">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Lead Engineer / Artisan *</label>
+                                    <input type="text" id="inp-artisan" placeholder="e.g., Ing. Tshitadi Tshingombe" oninput="validateWizardLive()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Artisan License / Guild ID *</label>
+                                    <input type="text" id="inp-license" placeholder="e.g., ORD-ING-8841" oninput="validateWizardLive()" class="w-full px-3 py-2 text-sm font-mono-tech border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none uppercase">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Upstream / Downstream Linked Drawing ID</label>
+                                <select id="inp-linked-dwg" class="w-full px-3 py-2 text-sm font-mono-tech border border-slate-300 rounded-lg bg-white outline-none">
+                                    <option value="IEC-60617-CS-101">IEC-60617-CS-101 (Master PLC Control Ladder)</option>
+                                    <option value="IEC-60364-EL-202">IEC-60364-EL-202 (24VDC / 400VAC Power Distribution)</option>
+                                    <option value="ISO-1219-ME-303">ISO-1219-ME-303 (Hydraulic/Pneumatic Actuator Assy)</option>
+                                    <option value="ISO-7519-CV-404">ISO-7519-CV-404 (Reinforced Pedestal & Conduit Trench)</option>
+                                </select>
+                            </div>
+
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs text-slate-600 flex items-start gap-2.5">
+                                <svg class="w-4 h-4 text-sky-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>Submitting automatically registers the item into the <strong>Cross-Domain Relation Matrix</strong> and triggers an ISO/IEC variance audit check.</span>
+                            </div>
+
+                            <div class="pt-2 flex justify-between items-center">
+                                <button type="button" onclick="setWizardStep(2)" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold rounded-lg transition">
+                                    &larr; Previous
+                                </button>
+                                <button type="submit" id="btn-submit-project" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider rounded-lg shadow transition flex items-center gap-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                    Register & Sync Package
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Right Column: Live Validation Checklist & Registered Packages Feed -->
+                <div class="lg:col-span-5 space-y-6">
+                    <!-- Real-Time Validation Gate Card -->
+                    <div class="bg-slate-900 text-white rounded-xl p-5 shadow-sm border border-slate-800">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-xs font-mono-tech uppercase tracking-wider text-sky-400 font-semibold">Real-Time Validation Gate</h3>
+                            <span id="gate-score" class="text-xs font-mono-tech text-slate-400">0 / 5 Checks Passed</span>
+                        </div>
+                        <ul class="space-y-2 text-xs" id="validation-checklist">
+                            <li id="chk-proj-id" class="flex items-center gap-2 text-slate-400">
+                                <span class="w-4 h-4 rounded-full border border-slate-600 flex items-center justify-center text-[10px]">•</span>
+                                <span>Unique Project ID format verified</span>
+                            </li>
+                            <li id="chk-proj-name" class="flex items-center gap-2 text-slate-400">
+                                <span class="w-4 h-4 rounded-full border border-slate-600 flex items-center justify-center text-[10px]">•</span>
+                                <span>Subsystem title defined (&ge; 5 chars)</span>
+                            </li>
+                            <li id="chk-dwg-code" class="flex items-center gap-2 text-slate-400">
+                                <span class="w-4 h-4 rounded-full border border-slate-600 flex items-center justify-center text-[10px]">•</span>
+                                <span>Unique ISO/IEC Drawing Code</span>
+                            </li>
+                            <li id="chk-rev" class="flex items-center gap-2 text-slate-400">
+                                <span class="w-4 h-4 rounded-full border border-slate-600 flex items-center justify-center text-[10px]">•</span>
+                                <span>Valid Revision Tag (R00–R99)</span>
+                            </li>
+                            <li id="chk-artisan" class="flex items-center gap-2 text-slate-400">
+                                <span class="w-4 h-4 rounded-full border border-slate-600 flex items-center justify-center text-[10px]">•</span>
+                                <span>Lead Artisan & REFDES assigned</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Registered Projects Feed -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Registered Engineering Packages</h3>
+                            <span class="text-[11px] font-mono-tech text-slate-500">LIVE REPOSITORY</span>
+                        </div>
+                        <div id="registered-projects-list" class="divide-y divide-slate-100 max-h-[340px] overflow-y-auto">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- MODULE 2: INTERACTIVE SCHEMATIC & DIAGRAM VIEWER                      -->
+        <!-- ===================================================================== -->
+        <section id="module-schematics" class="hidden space-y-5">
+            <!-- Control Toolbar -->
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="switchSchematicView('control')" id="sch-btn-control" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white shadow-sm transition flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                        Control Signal & Electronics (IEC-60617)
+                    </button>
+                    <button onclick="switchSchematicView('mechanical')" id="sch-btn-mechanical" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        Mechanical & Construction Layout (ISO-1219 / 7519)
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSimulation()" id="btn-simulate" class="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-sky-600 hover:bg-sky-500 text-white shadow transition flex items-center gap-2">
+                        <svg id="sim-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span id="sim-btn-text">Simulate Signal / Test Loop</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Canvas + Inspector Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Interactive Blueprint SVG Canvas -->
+                <div class="lg:col-span-8 rounded-xl overflow-hidden shadow-md border border-slate-700 blueprint-grid relative flex flex-col">
+                    <!-- Blueprint Title Block Overlay -->
+                    <div class="px-4 py-2.5 bg-slate-950/80 border-b border-sky-500/20 flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tech text-sky-300">
+                        <div class="flex items-center gap-2">
+                            <span id="canvas-dwg-code" class="font-bold text-white">DWG: IEC-60617-CS-101</span>
+                            <span class="text-slate-500">|</span>
+                            <span id="canvas-dwg-title">24VDC PLC LADDER & MOSFET DRIVER INTERFACE</span>
+                        </div>
+                        <span id="sim-status-pill" class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 text-[10px]">
+                            LOOP: IDLE (CLICK COMPONENT FOR SPECS)
+                        </span>
+                    </div>
+
+                    <!-- VIEW A: CONTROL SIGNAL & ELECTRONICS INSTALLATION SVG -->
+                    <div id="svg-view-control" class="w-full overflow-x-auto p-2">
+                        <svg viewBox="0 0 820 440" class="w-full h-auto select-none">
+                            <!-- Title Frame -->
+                            <rect x="10" y="10" width="800" height="420" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.5"/>
+                            
+                            <!-- Power Rails: L+ (24V DC) and M (0V GND) -->
+                            <line x1="60" y1="45" x2="60" y2="395" stroke="#facc15" stroke-width="3" class="sim-power-line"/>
+                            <text x="42" y="35" fill="#facc15" font-family="JetBrains Mono" font-size="12" font-weight="bold">+24V DC</text>
+                            
+                            <line x1="760" y1="45" x2="760" y2="395" stroke="#94a3b8" stroke-width="3"/>
+                            <text x="742" y="35" fill="#94a3b8" font-family="JetBrains Mono" font-size="12" font-weight="bold">0V GND</text>
+
+                            <!-- RUNG 1: Limit Switch LS1 -> Proximity Sensor S1 -> PLC Input DI-01 -->
+                            <text x="75" y="75" fill="#64748b" font-family="JetBrains Mono" font-size="10">RUNG 01 // FIELD SENSOR &amp; INTERLOCK ACQUISITION</text>
+                            <line x1="60" y1="100" x2="170" y2="100" stroke="#38bdf8" stroke-width="2" class="sim-signal-line"/>
+                            
+                            <!-- Component: LS1 (Limit Switch) -->
+                            <g class="comp-node" onclick="inspectComponent('LS1')">
+                                <rect x="170" y="78" width="90" height="44" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+                                <line x1="185" y1="100" x2="205" y2="100" stroke="#38bdf8" stroke-width="2"/>
+                                <line x1="205" y1="100" x2="235" y2="88" stroke="#facc15" stroke-width="2.5"/>
+                                <circle cx="235" cy="100" r="3" fill="#38bdf8"/>
+                                <line x1="235" y1="100" x2="250" y2="100" stroke="#38bdf8" stroke-width="2"/>
+                                <text x="195" y="135" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="bold">LS1 (NC)</text>
+                            </g>
+
+                            <line x1="260" y1="100" x2="350" y2="100" stroke="#38bdf8" stroke-width="2" class="sim-signal-line"/>
+
+                            <!-- Component: S1 (Inductive Proximity Sensor) -->
+                            <g class="comp-node" onclick="inspectComponent('S1')">
+                                <rect x="350" y="74" width="110" height="52" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+                                <polygon points="385,100 405,85 425,100 405,115" fill="none" stroke="#34d399" stroke-width="2"/>
+                                <line x1="365" y1="100" x2="385" y2="100" stroke="#38bdf8" stroke-width="2"/>
+                                <line x1="425" y1="100" x2="445" y2="100" stroke="#38bdf8" stroke-width="2"/>
+                                <text x="372" y="140" fill="#34d399" font-family="JetBrains Mono" font-size="11" font-weight="bold">S1 (PNP-24V)</text>
+                            </g>
+
+                            <line x1="460" y1="100" x2="560" y2="100" stroke="#38bdf8" stroke-width="2" class="sim-signal-line"/>
+
+                            <!-- Component: PLC1 (Central Logic Controller I/O Module) -->
+                            <g class="comp-node" onclick="inspectComponent('PLC1')">
+                                <rect x="560" y="68" width="130" height="175" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                                <text x="582" y="90" fill="#ffffff" font-family="JetBrains Mono" font-size="12" font-weight="bold">PLC1-CPU</text>
+                                <text x="582" y="106" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">IEC-61131-3 CORE</text>
+                                <!-- Terminals -->
+                                <rect x="554" y="94" width="12" height="12" fill="#facc15"/>
+                                <text x="572" y="104" fill="#facc15" font-family="JetBrains Mono" font-size="9">DI.01</text>
+                                
+                                <rect x="554" y="194" width="12" height="12" fill="#38bdf8"/>
+                                <text x="572" y="204" fill="#38bdf8" font-family="JetBrains Mono" font-size="9">DO.04</text>
+
+                                <!-- Internal Logic Gate Symbol -->
+                                <rect x="595" y="128" width="60" height="45" rx="3" fill="#0f172a" stroke="#64748b"/>
+                                <text x="612" y="155" fill="#38bdf8" font-family="JetBrains Mono" font-size="13" font-weight="bold">&amp; AND</text>
+                            </g>
+
+                            <line x1="690" y1="100" x2="760" y2="100" stroke="#94a3b8" stroke-width="2"/>
+
+                            <!-- RUNG 2: PLC Output DO.04 -> Control Relay CR1 -> MOSFET Driver Q1 -->
+                            <text x="75" y="178" fill="#64748b" font-family="JetBrains Mono" font-size="10">RUNG 02 // CONTROL RELAY &amp; MOSFET SOLENOID STAGE</text>
+                            
+                            <!-- Output path from PLC DO.04 to CR1 -->
+                            <path d="M 554 200 L 490 200 L 490 220 L 440 220" fill="none" stroke="#38bdf8" stroke-width="2" class="sim-signal-line"/>
+
+                            <!-- Component: CR1 (Control Relay Coil & Contact) -->
+                            <g class="comp-node" onclick="inspectComponent('CR1')">
+                                <rect x="330" y="195" width="110" height="50" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+                                <rect x="365" y="208" width="40" height="24" fill="none" stroke="#f59e0b" stroke-width="2"/>
+                                <line x1="365" y1="232" x2="405" y2="208" stroke="#f59e0b" stroke-width="1.5"/>
+                                <text x="355" y="260" fill="#f59e0b" font-family="JetBrains Mono" font-size="11" font-weight="bold">CR1 (COIL)</text>
+                            </g>
+
+                            <line x1="330" y1="220" x2="260" y2="220" stroke="#38bdf8" stroke-width="2" class="sim-signal-line"/>
+
+                            <!-- Component: Q1 (Power MOSFET Driver Stage) -->
+                            <g class="comp-node" onclick="inspectComponent('Q1')">
+                                <rect x="130" y="192" width="130" height="56" rx="4" fill="#0f172a" stroke="#a855f7" stroke-width="1.5"/>
+                                <circle cx="195" cy="220" r="18" fill="none" stroke="#a855f7" stroke-width="1.5"/>
+                                <line x1="188" y1="210" x2="188" y2="230" stroke="#a855f7" stroke-width="2"/>
+                                <line x1="177" y1="220" x2="188" y2="220" stroke="#a855f7" stroke-width="2"/>
+                                <line x1="188" y1="213" x2="205" y2="213" stroke="#a855f7" stroke-width="1.5"/>
+                                <line x1="188" y1="227" x2="205" y2="227" stroke="#a855f7" stroke-width="1.5"/>
+                                <text x="148" y="263" fill="#c084fc" font-family="JetBrains Mono" font-size="11" font-weight="bold">Q1 (IRF540N)</text>
+                            </g>
+
+                            <line x1="60" y1="220" x2="130" y2="220" stroke="#facc15" stroke-width="2" class="sim-power-line"/>
+
+                            <!-- RUNG 3: Solenoid Valve YV1 -> Mechanical Link Trigger -->
+                            <text x="75" y="305" fill="#64748b" font-family="JetBrains Mono" font-size="10">RUNG 03 // ELECTRO-HYDRAULIC VALVE &amp; MECHANICAL COUPLING</text>
+                            <line x1="60" y1="340" x2="250" y2="340" stroke="#facc15" stroke-width="2" class="sim-power-line"/>
+
+                            <!-- Component: YV1 (Proportional Solenoid Valve) -->
+                            <g class="comp-node" onclick="inspectComponent('YV1')">
+                                <rect x="250" y="314" width="140" height="52" rx="4" fill="#0f172a" stroke="#ef4444" stroke-width="1.5"/>
+                                <rect x="275" y="326" width="36" height="28" fill="none" stroke="#ef4444" stroke-width="2"/>
+                                <line x1="275" y1="354" x2="311" y2="326" stroke="#ef4444" stroke-width="2"/>
+                                <polygon points="335,326 365,340 335,354" fill="none" stroke="#38bdf8" stroke-width="2"/>
+                                <text x="262" y="382" fill="#f87171" font-family="JetBrains Mono" font-size="11" font-weight="bold">YV1 (SOLENOID)</text>
+                            </g>
+
+                            <line x1="390" y1="340" x2="530" y2="340" stroke="#38bdf8" stroke-width="2" class="sim-signal-line"/>
+
+                            <!-- Mechanical Link Output Badge -->
+                            <g class="comp-node" onclick="switchSchematicView('mechanical')">
+                                <rect x="530" y="318" width="185" height="44" rx="6" fill="#0284c7" fill-opacity="0.25" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 2"/>
+                                <text x="546" y="338" fill="#ffffff" font-family="JetBrains Mono" font-size="10" font-weight="bold">TO MECH ACTUATOR ACT-01</text>
+                                <text x="546" y="352" fill="#7dd3fc" font-family="JetBrains Mono" font-size="9">CLICK TO VIEW MECH/CIVIL &rarr;</text>
+                            </g>
+
+                            <line x1="715" y1="340" x2="760" y2="340" stroke="#94a3b8" stroke-width="2"/>
+                        </svg>
+                    </div>
+
+                    <!-- VIEW B: MECHANICAL & CONSTRUCTION SCHEMATIC SVG -->
+                    <div id="svg-view-mechanical" class="w-full overflow-x-auto p-2 hidden">
+                        <svg viewBox="0 0 820 440" class="w-full h-auto select-none">
+                            <!-- Outer Border -->
+                            <rect x="10" y="10" width="800" height="420" fill="none" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1.5"/>
+                            
+                            <!-- Orthographic Dimension Lines -->
+                            <line x1="90" y1="45" x2="720" y2="45" stroke="#64748b" stroke-width="1" stroke-dasharray="3 3"/>
+                            <text x="340" y="38" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">DATUM A-A // SPAN: 4,200 mm (±0.5 mm)</text>
+
+                            <!-- Construction Reinforced Concrete Foundation (CV-BASE-01) -->
+                            <g class="comp-node" onclick="inspectComponent('CV-BASE-01')">
+                                <rect x="70" y="320" width="680" height="75" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+                                <!-- Concrete Hatching -->
+                                <line x1="90" y1="395" x2="130" y2="320" stroke="#475569" stroke-width="1.5"/>
+                                <line x1="170" y1="395" x2="210" y2="320" stroke="#475569" stroke-width="1.5"/>
+                                <line x1="250" y1="395" x2="290" y2="320" stroke="#475569" stroke-width="1.5"/>
+                                <line x1="330" y1="395" x2="370" y2="320" stroke="#475569" stroke-width="1.5"/>
+                                <line x1="410" y1="395" x2="450" y2="320" stroke="#475569" stroke-width="1.5"/>
+                                <line x1="490" y1="395" x2="530" y2="320" stroke="#475569" stroke-width="1.5"/>
+                                <line x1="570" y1="395" x2="610" y2="320" stroke="#475569" stroke-width="1.5"/>
+                                <line x1="650" y1="395" x2="690" y2="320" stroke="#475569" stroke-width="1.5"/>
+                                
+                                <!-- Embedded Conduit Duct -->
+                                <rect x="90" y="348" width="230" height="18" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+                                <line x1="95" y1="357" x2="315" y2="357" stroke="#38bdf8" stroke-width="2" class="sim-signal-line"/>
+                                <text x="105" y="383" fill="#cbd5e1" font-family="JetBrains Mono" font-size="11" font-weight="bold">CV-BASE-01 (C35/45 REINFORCED PLINTH &amp; CONDUIT)</text>
+                            </g>
+
+                            <!-- Anchor Bolts & Structural Pedestal -->
+                            <rect x="140" y="230" width="130" height="90" fill="#334155" stroke="#cbd5e1" stroke-width="2"/>
+                            <text x="155" y="280" fill="#e2e8f0" font-family="JetBrains Mono" font-size="10">PEDESTAL P1</text>
+
+                            <!-- Hydraulic Supply Line from YV1 -->
+                            <path d="M 110 348 L 110 175 L 180 175" fill="none" stroke="#ef4444" stroke-width="3" class="sim-signal-line"/>
+                            <text x="72" y="160" fill="#f87171" font-family="JetBrains Mono" font-size="10">HYD-LINE 210 BAR</text>
+
+                            <!-- Component: ACT-01 (Linear Hydraulic Cylinder & Piston) -->
+                            <g class="comp-node" onclick="inspectComponent('ACT-01')">
+                                <!-- Cylinder Barrel -->
+                                <rect x="180" y="140" width="220" height="70" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5"/>
+                                <text x="215" y="180" fill="#fbbf24" font-family="JetBrains Mono" font-size="12" font-weight="bold">ACT-01 CYLINDER</text>
+                                
+                                <!-- Moving Piston Rod Group -->
+                                <g id="mech-piston-group">
+                                    <rect x="400" y="163" width="145" height="24" fill="#94a3b8" stroke="#f8fafc" stroke-width="1.5"/>
+                                    <!-- Clevis Pin Joint -->
+                                    <circle cx="545" cy="175" r="12" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
+                                </g>
+                            </g>
+
+                            <!-- Component: GATE-04 (Structural Sluice / Barrier Assembly) -->
+                            <g class="comp-node" onclick="inspectComponent('GATE-04')">
+                                <rect x="575" y="95" width="95" height="225" rx="3" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+                                <line x1="575" y1="140" x2="670" y2="140" stroke="#34d399" stroke-width="1.5"/>
+                                <line x1="575" y1="210" x2="670" y2="210" stroke="#34d399" stroke-width="1.5"/>
+                                <line x1="575" y1="280" x2="670" y2="280" stroke="#34d399" stroke-width="1.5"/>
+                                <text x="587" y="180" fill="#34d399" font-family="JetBrains Mono" font-size="11" font-weight="bold">GATE-04</text>
+                                <text x="585" y="196" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">LOAD: 180kN</text>
+                            </g>
+
+                            <!-- Load Reaction Vector Arrow -->
+                            <line x1="690" y1="175" x2="755" y2="175" stroke="#f43f5e" stroke-width="2.5"/>
+                            <polygon points="755,170 768,175 755,180" fill="#f43f5e"/>
+                            <text x="685" y="160" fill="#fb7185" font-family="JetBrains Mono" font-size="10">F_MAX 180kN</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive Component Telemetry & Pinout Inspector -->
+                <div class="lg:col-span-4 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] font-mono-tech uppercase tracking-wider text-sky-600 font-bold">Component Inspector</span>
+                                <h3 id="insp-title" class="text-base font-bold text-slate-900">PLC1-CPU (Logic Controller)</h3>
+                            </div>
+                            <span id="insp-refdes" class="px-2.5 py-1 rounded bg-slate-900 text-sky-400 font-mono-tech text-xs font-bold">REF: PLC1</span>
+                        </div>
+
+                        <div class="p-5 space-y-4 text-xs">
+                            <p id="insp-desc" class="text-slate-600 leading-relaxed">
+                                Industrial Programmable Logic Controller executing IEC 61131-3 safety interlock ladder routines. Processes Limit Switch LS1 and Proximity Sensor S1 states to drive output DO.04.
+                            </p>
+
+                            <div class="bg-slate-50 rounded-lg p-3.5 border border-slate-200 space-y-2 font-mono-tech">
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500">ISO/IEC Standard:</span>
+                                    <span id="insp-std" class="font-semibold text-slate-800">IEC 61131-3 / IEC 60617</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500">Operating Rating:</span>
+                                    <span id="insp-rating" class="font-semibold text-slate-800">24V DC (±10%), 500mA</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500">Pinout / Interface:</span>
+                                    <span id="insp-pinout" class="font-semibold text-sky-700">X1:DI.01 | X2:DO.04</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500">Linked Domain Node:</span>
+                                    <span id="insp-link" class="font-semibold text-emerald-700">CR1 &rarr; Q1 &rarr; ACT-01</span>
+                                </div>
+                            </div>
+
+                            <!-- Quick Component Selector Pills -->
+                            <div>
+                                <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Quick Select Schematic Node:</span>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button onclick="inspectComponent('LS1')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-sky-100 text-slate-700 font-mono-tech text-[11px] border border-slate-200">LS1</button>
+                                    <button onclick="inspectComponent('S1')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-sky-100 text-slate-700 font-mono-tech text-[11px] border border-slate-200">S1</button>
+                                    <button onclick="inspectComponent('PLC1')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-sky-100 text-slate-700 font-mono-tech text-[11px] border border-slate-200">PLC1</button>
+                                    <button onclick="inspectComponent('CR1')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-sky-100 text-slate-700 font-mono-tech text-[11px] border border-slate-200">CR1</button>
+                                    <button onclick="inspectComponent('Q1')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-sky-100 text-slate-700 font-mono-tech text-[11px] border border-slate-200">Q1</button>
+                                    <button onclick="inspectComponent('YV1')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-sky-100 text-slate-700 font-mono-tech text-[11px] border border-slate-200">YV1</button>
+                                    <button onclick="inspectComponent('ACT-01')" class="px-2.5 py-1 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 font-mono-tech text-[11px] border border-amber-200">ACT-01</button>
+                                    <button onclick="inspectComponent('CV-BASE-01')" class="px-2.5 py-1 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 font-mono-tech text-[11px] border border-amber-200">CV-BASE-01</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-slate-900 text-slate-300 rounded-b-xl text-[11px] font-mono-tech flex items-center justify-between">
+                        <span>TRACEABILITY: VERIFIED</span>
+                        <button onclick="switchMainTab('relations')" class="text-sky-400 hover:underline">Open Relation Matrix &rarr;</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- MODULE 3: CROSS-DOMAIN RELATION MATRIX & RECONCILIATION ENGINE        -->
+        <!-- ===================================================================== -->
+        <section id="module-relations" class="hidden space-y-6">
+            
+            <!-- Visual Dependency Pipeline Banner -->
+            <div class="bg-slate-900 text-white rounded-xl p-6 shadow-sm border border-slate-800">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-5">
+                    <div>
+                        <h2 class="text-base font-bold text-white">Cross-Domain Engineering Dependency Pipeline</h2>
+                        <p class="text-xs text-slate-400">End-to-end traceability from Control Signal Logic down to Civil/Structural Coordinates</p>
+                    </div>
+                    <button onclick="runAutoReconciliation()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider rounded-lg shadow transition flex items-center gap-2 self-start">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        Reconcile All Discrepancies
+                    </button>
+                </div>
+
+                <!-- 4-Node Relation Chain -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-slate-800/90 border border-sky-500/40 rounded-lg p-4 relative">
+                        <div class="text-[10px] font-mono-tech text-sky-400 uppercase mb-1">01 // Control Signal</div>
+                        <div class="font-bold text-sm text-white">PLC1-DO.04 &amp; CR1</div>
+                        <div class="text-xs text-slate-400 mt-1">Logic Ladder, Timers, SIL-3 Interlocks</div>
+                        <div class="mt-3 pt-2 border-t border-slate-700 text-[11px] font-mono-tech text-sky-300">DWG: IEC-60617-CS-101</div>
+                    </div>
+
+                    <div class="bg-slate-800/90 border border-purple-500/40 rounded-lg p-4 relative">
+                        <div class="text-[10px] font-mono-tech text-purple-400 uppercase mb-1">02 // Electronics Install</div>
+                        <div class="font-bold text-sm text-white">Q1 MOSFET &amp; 24V Bus</div>
+                        <div class="text-xs text-slate-400 mt-1">Panel Wiring, Terminal Blocks, Shielding</div>
+                        <div class="mt-3 pt-2 border-t border-slate-700 text-[11px] font-mono-tech text-purple-300">DWG: IEC-60364-EL-202</div>
+                    </div>
+
+                    <div class="bg-slate-800/90 border border-amber-500/40 rounded-lg p-4 relative">
+                        <div class="text-[10px] font-mono-tech text-amber-400 uppercase mb-1">03 // Mechanical Assy</div>
+                        <div class="font-bold text-sm text-white">YV1 &amp; ACT-01 Piston</div>
+                        <div class="text-xs text-slate-400 mt-1">210 Bar Kinematics, Stroke ±0.5mm</div>
+                        <div class="mt-3 pt-2 border-t border-slate-700 text-[11px] font-mono-tech text-amber-300">DWG: ISO-1219-ME-303</div>
+                    </div>
+
+                    <div class="bg-slate-800/90 border border-emerald-500/40 rounded-lg p-4 relative">
+                        <div class="text-[10px] font-mono-tech text-emerald-400 uppercase mb-1">04 // Civil &amp; Construction</div>
+                        <div class="font-bold text-sm text-white">CV-BASE-01 &amp; Trench</div>
+                        <div class="text-xs text-slate-400 mt-1">180kN Anchor Load, Duct Routing</div>
+                        <div class="mt-3 pt-2 border-t border-slate-700 text-[11px] font-mono-tech text-emerald-300">DWG: ISO-7519-CV-404</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Automated Variance & Audit Discovery Table -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Automated Variance &amp; Audit Discovery Matrix</h3>
+                        <p class="text-xs text-slate-500">Reconciles registered project items against schematic requirements across all 4 engineering disciplines</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-mono-tech">
+                        <span class="px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 font-semibold">SYNCED</span>
+                        <span class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold">DISCREPANCY</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 text-[11px] font-mono-tech uppercase border-b border-slate-200">
+                                <th class="py-3 px-4">Project / DWG ID</th>
+                                <th class="py-3 px-4">Domain</th>
+                                <th class="py-3 px-4">REFDES</th>
+                                <th class="py-3 px-4">Registered Spec</th>
+                                <th class="py-3 px-4">Schematic Requirement</th>
+                                <th class="py-3 px-4">Cross-Domain Link</th>
+                                <th class="py-3 px-4">Audit Status</th>
+                                <th class="py-3 px-4 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reconciliation-table-body" class="divide-y divide-slate-100 text-xs">
+                            <!-- Populated dynamically by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 lg:px-8 text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div>Tshingombe Tshitadi Engineering Project Wizard &bull; Multi-Discipline CAD/MIS Reconciliation System</div>
+            <div class="font-mono-tech text-[11px]">STANDARDS: ISO 81346 | IEC 60617 | ISO 1219 | ISO 7519</div>
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. STATE & INITIAL ENGINEERING DATA REPOSITORY
+        // =========================================================================
+        let simulationActive = false;
+
+        // Core Registered Items & Reconciliation Dataset
+        let projectRecords = [
+            {
+                id: "TT-KIN-2026-01",
+                name: "Master PLC Ladder & Safety Interlock Loop",
+                domain: "Control Signal",
+                dwgCode: "IEC-60617-CS-101",
+                rev: "R02",
+                refdes: "PLC1-DO04",
+                registeredSpec: "24V DC Sink/Source, 500mA",
+                schematicReq: "24V DC Sink/Source, 500mA",
+                linkedDwg: "IEC-60364-EL-202",
+                artisan: "Ing. Tshitadi Tshingombe",
+                license: "ORD-ING-8841",
+                status: "SYNCED"
+            },
+            {
+                id: "TT-KIN-2026-02",
+                name: "MOSFET Driver & Panel Power Distribution",
+                domain: "Electronics Installation",
+                dwgCode: "IEC-60364-EL-202",
+                rev: "R01",
+                refdes: "Q1-IRF540N",
+                registeredSpec: "100V / 28A Gate Drive 10V",
+                schematicReq: "100V / 28A Gate Drive 10V",
+                linkedDwg: "ISO-1219-ME-303",
+                artisan: "Ing. M. Kabongo",
+                license: "ORD-ING-4419",
+                status: "SYNCED"
+            },
+            {
+                id: "TT-KIN-2026-03",
+                name: "Linear Hydraulic Cylinder & Sluice Gate Assy",
+                domain: "Mechanical Schematic",
+                dwgCode: "ISO-1219-ME-303",
+                rev: "R03",
+                refdes: "ACT-01",
+                registeredSpec: "180 Bar Operating / 400mm Stroke",
+                schematicReq: "210 Bar Operating / 400mm Stroke",
+                linkedDwg: "ISO-7519-CV-404",
+                artisan: "Ing. C. Lumumba",
+                license: "ORD-ING-7120",
+                status: "DISCREPANCY"
+            },
+            {
+                id: "TT-KIN-2026-04",
+                name: "Reinforced Plinth & Embedded Conduit Trench",
+                domain: "Civil/Construction",
+                dwgCode: "ISO-7519-CV-404",
+                rev: "R01",
+                refdes: "CV-BASE-01",
+                registeredSpec: "C35/45 Concrete, 180kN Anchor",
+                schematicReq: "C35/45 Concrete, 180kN Anchor",
+                linkedDwg: "IEC-60617-CS-101",
+                artisan: "Ing. P. Ngalula",
+                license: "ORD-ING-5503",
+                status: "SYNCED"
+            }
+        ];
+
+        // Component Technical Database for Schematic Inspector
+        const schematicComponents = {
+            "LS1": {
+                title: "LS1 (Mechanical Limit Switch)",
+                refdes: "REF: LS1",
+                desc: "Normally Closed (NC) positive-opening safety limit switch mounted on GATE-04 frame. Trips if gate over-travels beyond +0.5mm tolerance.",
+                std: "IEC 60947-5-1",
+                rating: "24V DC, 2A Gold-Plated Contacts",
+                pinout: "11-12 (NC Safety Loop)",
+                link: "S1 -> PLC1:DI.01"
+            },
+            "S1": {
+                title: "S1 (Inductive Proximity Sensor)",
+                refdes: "REF: S1",
+                desc: "Flush-mounted M18 inductive sensor verifying metallic piston home alignment prior to hydraulic pressurization.",
+                std: "IEC 60947-5-2",
+                rating: "10-30V DC, PNP NO, Sn=8mm",
+                pinout: "BN(+24V) | BK(Signal) | BU(0V)",
+                link: "PLC1:DI.01"
+            },
+            "PLC1": {
+                title: "PLC1-CPU (Logic Controller)",
+                refdes: "REF: PLC1",
+                desc: "Industrial Programmable Logic Controller executing IEC 61131-3 safety interlock ladder routines. Processes LS1 and S1 states to drive DO.04.",
+                std: "IEC 61131-3 / IEC 60617",
+                rating: "24V DC (±10%), 500mA",
+                pinout: "X1:DI.01 | X2:DO.04",
+                link: "CR1 -> Q1 -> ACT-01"
+            },
+            "CR1": {
+                title: "CR1 (Galvanic Isolation Relay)",
+                refdes: "REF: CR1",
+                desc: "Slimline 6.2mm interface relay providing galvanic isolation between PLC logic output DO.04 and the high-current MOSFET driver stage.",
+                std: "IEC 61810-1",
+                rating: "24V DC Coil / 6A 250V AC Contact",
+                pinout: "A1-A2 (Coil) | 13-14 (NO)",
+                link: "Q1 (IRF540N Gate)"
+            },
+            "Q1": {
+                title: "Q1 (Power MOSFET Driver Stage)",
+                refdes: "REF: Q1",
+                desc: "N-Channel Power MOSFET switching high-inrush solenoid current with flyback diode protection across inductive load YV1.",
+                std: "IEC 60747-8",
+                rating: "100V Vds, 28A Id, Rds(on)=44mΩ",
+                pinout: "G(CR1) | D(YV1-) | S(0V GND)",
+                link: "YV1 (Solenoid Valve)"
+            },
+            "YV1": {
+                title: "YV1 (Electro-Hydraulic Solenoid)",
+                refdes: "REF: YV1",
+                desc: "4/3-way directional proportional solenoid valve directing 210 Bar hydraulic fluid to extend/retract cylinder ACT-01.",
+                std: "ISO 1219-1 / CETOP 03",
+                rating: "24V DC, 1.2A (28.8W), IP65",
+                pinout: "DIN 43650 Pin 1(+), Pin 2(-)",
+                link: "ACT-01 Hydraulic Port A"
+            },
+            "ACT-01": {
+                title: "ACT-01 (Linear Hydraulic Cylinder)",
+                refdes: "REF: ACT-01",
+                desc: "Double-acting heavy-duty hydraulic cylinder coupled via clevis pin to structural barrier GATE-04.",
+                std: "ISO 6020-2 / ISO 1219",
+                rating: "210 Bar Nominal, 400mm Stroke",
+                pinout: "Port A (Extend) | Port B (Retract)",
+                link: "GATE-04 & Pedestal P1"
+            },
+            "CV-BASE-01": {
+                title: "CV-BASE-01 (Reinforced Plinth)",
+                refdes: "REF: CV-BASE-01",
+                desc: "C35/45 reinforced concrete foundation pad with M24 chemical anchor bolts and embedded 50mm PVC electrical/hydraulic conduit duct.",
+                std: "ISO 7519 / Eurocode 2",
+                rating: "Max Reaction Load: 180 kN",
+                pinout: "Grid Ref: N4.321° E15.312°",
+                link: "Pedestal P1 & Conduit Duct"
+            }
+        };
+
+        // =========================================================================
+        // 2. NAVIGATION & WIZARD STEPPER LOGIC
+        // =========================================================================
+        function switchMainTab(tabName) {
+            const tabs = ['wizard', 'schematics', 'relations'];
+            tabs.forEach(t => {
+                document.getElementById(`module-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-btn-${t}`);
+                btn.classList.remove('border-sky-400', 'text-sky-400');
+                btn.classList.add('border-transparent', 'text-slate-400');
+            });
+
+            document.getElementById(`module-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.classList.remove('border-transparent', 'text-slate-400');
+            activeBtn.classList.add('border-sky-400', 'text-sky-400');
+        }
+
+        function setWizardStep(step) {
+            [1, 2, 3].forEach(s => {
+                document.getElementById(`wizard-step-${s}`).classList.add('hidden');
+                const pill = document.getElementById(`step-pill-${s}`);
+                if (s === step) {
+                    pill.className = "flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900 text-white shadow-sm";
+                    pill.querySelector('span:first-child').className = "w-5 h-5 rounded-full bg-sky-500 text-white flex items-center justify-center font-mono-tech text-[11px]";
+                } else {
+                    pill.className = "flex items-center gap-2 px-3 py-2 rounded-lg bg-white text-slate-600 border border-slate-200";
+                    pill.querySelector('span:first-child').className = "w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center font-mono-tech text-[11px]";
+                }
+            });
+            document.getElementById(`wizard-step-${step}`).classList.remove('hidden');
+        }
+
+        function updateDomainPreset() {
+            const domain = document.getElementById('inp-domain').value;
+            const dwgInput = document.getElementById('inp-dwg-code');
+            const nextNum = 100 + projectRecords.length + 1;
+            if (domain === 'Control Signal') dwgInput.value = `IEC-60617-CS-${nextNum}`;
+            if (domain === 'Electronics Installation') dwgInput.value = `IEC-60364-EL-${nextNum}`;
+            if (domain === 'Mechanical Schematic') dwgInput.value = `ISO-1219-ME-${nextNum}`;
+            if (domain === 'Civil/Construction') dwgInput.value = `ISO-7519-CV-${nextNum}`;
+            validateWizardLive();
+        }
+
+        // =========================================================================
+        // 3. REAL-TIME VALIDATION ENGINE
+        // =========================================================================
+        function validateWizardLive() {
+            const projId = document.getElementById('inp-proj-id').value.trim().toUpperCase();
+            const projName = document.getElementById('inp-proj-name').value.trim();
+            const dwgCode = document.getElementById('inp-dwg-code').value.trim().toUpperCase();
+            const rev = document.getElementById('inp-rev').value.trim().toUpperCase();
+            const refdes = document.getElementById('inp-refdes').value.trim();
+            const artisan = document.getElementById('inp-artisan').value.trim();
+
+            const isDuplicateProj = projectRecords.some(p => p.id === projId);
+            const isDuplicateDwg = projectRecords.some(p => p.dwgCode === dwgCode);
+
+            const c1 = projId.length >= 6 && !isDuplicateProj;
+            const c2 = projName.length >= 5;
+            const c3 = dwgCode.length >= 6 && !isDuplicateDwg;
+            const c4 = /^R\d{2}$/.test(rev);
+            const c5 = artisan.length >= 3 && refdes.length >= 2;
+
+            // Toggle inline field errors
+            document.getElementById('err-proj-id').classList.toggle('hidden', !(projId.length > 0 && !c1));
+            document.getElementById('err-dwg-code').classList.toggle('hidden', !(dwgCode.length > 0 && !c3));
+            document.getElementById('err-rev').classList.toggle('hidden', !(rev.length > 0 && !c4));
+
+            updateCheckItem('chk-proj-id', c1);
+            updateCheckItem('chk-proj-name', c2);
+            updateCheckItem('chk-dwg-code', c3);
+            updateCheckItem('chk-rev', c4);
+            updateCheckItem('chk-artisan', c5);
+
+            const score = [c1, c2, c3, c4, c5].filter(Boolean).length;
+            document.getElementById('gate-score').textContent = `${score} / 5 Checks Passed`;
+
+            const badge = document.getElementById('live-validation-badge');
+            if (score === 5) {
+                badge.textContent = "STATUS: READY_FOR_AUDIT";
+                badge.className = "px-2.5 py-1 rounded-full text-xs font-mono-tech font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300";
+            } else {
+                badge.textContent = "STATUS: INCOMPLETE";
+                badge.className = "px-2.5 py-1 rounded-full text-xs font-mono-tech font-semibold bg-amber-100 text-amber-800 border border-amber-300";
+            }
+
+            return score === 5;
+        }
+
+        function updateCheckItem(elementId, passed) {
+            const el = document.getElementById(elementId);
+            const icon = el.querySelector('span:first-child');
+            if (passed) {
+                el.className = "flex items-center gap-2 text-emerald-400 font-medium";
+                icon.className = "w-4 h-4 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 flex items-center justify-center text-[10px]";
+                icon.textContent = "✓";
+            } else {
+                el.className = "flex items-center gap-2 text-slate-400";
+                icon.className = "w-4 h-4 rounded-full border border-slate-600 flex items-center justify-center text-[10px]";
+                icon.textContent = "•";
+            }
+        }
+
+        function handleProjectSubmit(e) {
+            e.preventDefault();
+            if (!validateWizardLive()) {
+                showToast("Validation Gate Incomplete: Please fill all required ISO/IEC and Artisan fields.", "error");
+                return;
+            }
+
+            const newRecord = {
+                id: document.getElementById('inp-proj-id').value.trim().toUpperCase(),
+                name: document.getElementById('inp-proj-name').value.trim(),
+                domain: document.getElementById('inp-domain').value,
+                dwgCode: document.getElementById('inp-dwg-code').value.trim().toUpperCase(),
+                rev: document.getElementById('inp-rev').value.trim().toUpperCase(),
+                refdes: document.getElementById('inp-refdes').value.trim().toUpperCase(),
+                registeredSpec: document.getElementById('inp-param').value.trim() || "Standard ISO Spec",
+                schematicReq: document.getElementById('inp-param').value.trim() || "Standard ISO Spec",
+                linkedDwg: document.getElementById('inp-linked-dwg').value,
+                artisan: document.getElementById('inp-artisan').value.trim(),
+                license: document.getElementById('inp-license').value.trim().toUpperCase() || "ORD-ING-VERIFIED",
+                status: "SYNCED"
+            };
+
+            projectRecords.unshift(newRecord);
+            renderAllViews();
+
+            // Reset form for next entry
+            document.getElementById('registration-form').reset();
+            document.getElementById('inp-rev').value = "R01";
+            setWizardStep(1);
+            validateWizardLive();
+
+            showToast(`Package ${newRecord.id} (${newRecord.dwgCode}) registered and synced with Matrix.`, "success");
+        }
+
+        // =========================================================================
+        // 4. SCHEMATIC VIEWER, INSPECTOR & LOOP SIMULATION
+        // =========================================================================
+        function switchSchematicView(view) {
+            const isControl = view === 'control';
+            document.getElementById('svg-view-control').classList.toggle('hidden', !isControl);
+            document.getElementById('svg-view-mechanical').classList.toggle('hidden', isControl);
+
+            const btnCtrl = document.getElementById('sch-btn-control');
+            const btnMech = document.getElementById('sch-btn-mechanical');
+
+            if (isControl) {
+                btnCtrl.className = "px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white shadow-sm transition flex items-center gap-2";
+                btnMech.className = "px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-2";
+                document.getElementById('canvas-dwg-code').textContent = "DWG: IEC-60617-CS-101";
+                document.getElementById('canvas-dwg-title').textContent = "24VDC PLC LADDER & MOSFET DRIVER INTERFACE";
+            } else {
+                btnMech.className = "px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white shadow-sm transition flex items-center gap-2";
+                btnCtrl.className = "px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-2";
+                document.getElementById('canvas-dwg-code').textContent = "DWG: ISO-1219-ME-303 / ISO-7519-CV-404";
+                document.getElementById('canvas-dwg-title').textContent = "HYDRAULIC ACTUATOR & REINFORCED PLINTH ASSEMBLY";
+            }
+        }
+
+        function inspectComponent(key) {
+            const data = schematicComponents[key];
+            if (!data) return;
+
+            document.getElementById('insp-title').textContent = data.title;
+            document.getElementById('insp-refdes').textContent = data.refdes;
+            document.getElementById('insp-desc').textContent = data.desc;
+            document.getElementById('insp-std').textContent = data.std;
+            document.getElementById('insp-rating').textContent = data.rating;
+            document.getElementById('insp-pinout').textContent = data.pinout;
+            document.getElementById('insp-link').textContent = data.link;
+        }
+
+        function toggleSimulation() {
+            simulationActive = !simulationActive;
+            const sigLines = document.querySelectorAll('.sim-signal-line');
+            const pwrLines = document.querySelectorAll('.sim-power-line');
+            const piston = document.getElementById('mech-piston-group');
+            const statusPill = document.getElementById('sim-status-pill');
+            const btnText = document.getElementById('sim-btn-text');
+            const btn = document.getElementById('btn-simulate');
+
+            if (simulationActive) {
+                sigLines.forEach(el => el.classList.add('signal-active'));
+                pwrLines.forEach(el => el.classList.add('signal-power-active'));
+                if (piston) piston.classList.add('actuator-simulating');
+                statusPill.textContent = "LOOP: ENERGIZED (24V DC -> 210 BAR ACTIVE)";
+                statusPill.className = "px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px]";
+                btnText.textContent = "Stop Signal Loop";
+                btn.classList.replace('bg-sky-600', 'bg-rose-600');
+                btn.classList.replace('hover:bg-sky-500', 'hover:bg-rose-500');
+                showToast("Signal Loop Energized: Sensor S1 -> PLC1 -> CR1 -> Q1 -> Actuator ACT-01.", "info");
+            } else {
+                sigLines.forEach(el => el.classList.remove('signal-active'));
+                pwrLines.forEach(el => el.classList.remove('signal-power-active'));
+                if (piston) piston.classList.remove('actuator-simulating');
+                statusPill.textContent = "LOOP: IDLE (CLICK COMPONENT FOR SPECS)";
+                statusPill.className = "px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 text-[10px]";
+                btnText.textContent = "Simulate Signal / Test Loop";
+                btn.classList.replace('bg-rose-600', 'bg-sky-600');
+                btn.classList.replace('hover:bg-rose-500', 'hover:bg-sky-500');
+            }
+        }
+
+        // =========================================================================
+        // 5. RENDERING & RECONCILIATION ENGINE
+        // =========================================================================
+        function renderAllViews() {
+            // Update Header Counters
+            document.getElementById('header-record-count').textContent = projectRecords.length;
+            const variances = projectRecords.filter(r => r.status === "DISCREPANCY").length;
+            const varEl = document.getElementById('header-variance-count');
+            varEl.textContent = variances;
+            varEl.className = variances > 0 ? "ml-1 font-bold text-amber-400" : "ml-1 font-bold text-emerald-400";
+
+            // Render Registered Packages List (Module 1)
+            const listContainer = document.getElementById('registered-projects-list');
+            listContainer.innerHTML = projectRecords.map(item => `
+                <div class="p-4 hover:bg-slate-50 transition flex items-start justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono-tech text-xs font-bold text-slate-900">${item.id}</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-mono-tech bg-slate-100 text-slate-600 border border-slate-200">${item.dwgCode} (${item.rev})</span>
+                        </div>
+                        <p class="text-xs font-medium text-slate-700 mt-1">${item.name}</p>
+                        <div class="text-[11px] text-slate-500 mt-1 flex flex-wrap gap-x-3">
+                            <span>Domain: <strong class="text-slate-700">${item.domain}</strong></span>
+                            <span>Lead: <strong class="text-slate-700">${item.artisan}</strong></span>
+                        </div>
+                    </div>
+                    <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-mono-tech font-semibold ${item.status === 'SYNCED' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                        ${item.status}
+                    </span>
+                </div>
+            `).join('');
+
+            // Render Reconciliation Table (Module 3)
+            const tbody = document.getElementById('reconciliation-table-body');
+            tbody.innerHTML = projectRecords.map((item, idx) => {
+                const isSynced = item.status === "SYNCED";
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-4 font-mono-tech">
+                            <div class="font-bold text-slate-900">${item.id}</div>
+                            <div class="text-[11px] text-sky-700">${item.dwgCode} [${item.rev}]</div>
+                        </td>
+                        <td class="py-3 px-4 font-medium text-slate-700">${item.domain}</td>
+                        <td class="py-3 px-4 font-mono-tech font-semibold text-slate-800">${item.refdes}</td>
+                        <td class="py-3 px-4 font-mono-tech text-slate-600">${item.registeredSpec}</td>
+                        <td class="py-3 px-4 font-mono-tech text-slate-800">${item.schematicReq}</td>
+                        <td class="py-3 px-4 font-mono-tech text-[11px] text-slate-600">&rarr; ${item.linkedDwg}</td>
+                        <td class="py-3 px-4">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono-tech font-semibold ${isSynced ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                                <span class="w-1.5 h-1.5 rounded-full ${isSynced ? 'bg-emerald-600' : 'bg-rose-600'}"></span>
+                                ${item.status}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                            ${!isSynced ? `
+                                <button onclick="resolveSingleItem(${idx})" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-700 text-white rounded text-[11px] font-medium transition">
+                                    Align Spec
+                                </button>
+                            ` : `
+                                <span class="text-[11px] font-mono-tech text-slate-400">VERIFIED</span>
+                            `}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function resolveSingleItem(index) {
+            projectRecords[index].registeredSpec = projectRecords[index].schematicReq;
+            projectRecords[index].status = "SYNCED";
+            renderAllViews();
+            showToast(`Discrepancy resolved for ${projectRecords[index].id}. Parameter aligned to ${projectRecords[index].schematicReq}.`, "success");
+        }
+
+        function runAutoReconciliation() {
+            let fixed = 0;
+            projectRecords.forEach(item => {
+                if (item.status !== "SYNCED") {
+                    item.registeredSpec = item.schematicReq;
+                    item.status = "SYNCED";
+                    fixed++;
+                }
+            });
+            renderAllViews();
+            if (fixed > 0) {
+                showToast(`Reconciliation Complete: ${fixed} cross-domain variance(s) automatically aligned.`, "success");
+            } else {
+                showToast("All engineering domains are already 100% synced.", "info");
+            }
+        }
+
+        function exportAuditReport() {
+            const payload = {
+                system: "Tshingombe Tshitadi Engineering Project Wizard",
+                exportedAt: new Date().toISOString(),
+                totalPackages: projectRecords.length,
+                records: projectRecords
+            };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", "tshingombe_tshitadi_audit_report.json");
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+            showToast("Audit JSON report downloaded.", "success");
+        }
+
+        // Custom Toast Notification System
+        function showToast(message, type = "info") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: "bg-slate-900 border-emerald-500 text-emerald-300",
+                error: "bg-slate-900 border-rose-500 text-rose-300",
+                info: "bg-slate-900 border-sky-500 text-sky-300"
+            };
+            toast.className = `pointer-events-auto p-3.5 rounded-lg border-l-4 shadow-lg text-xs font-medium flex items-center justify-between gap-3 transition-all ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        // Initialize on Window Load
+        window.onload = function () {
+            renderAllViews();
+            validateWizardLive();
+        };
+    </script>
+</body>
+</html>

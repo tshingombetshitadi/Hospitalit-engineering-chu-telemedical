@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi Banking — Interactive ATM Simulator (ATM-KIN-001)</title>
+  <style>
+    :root {
+      --bg-app: #070d19;
+      --bg-panel: #0e172a;
+      --bg-card: #13203b;
+      --bg-bezel: #1b2842;
+      --border-subtle: #243659;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-dark: #064e3b;
+      --emerald-glow: rgba(16, 185, 129, 0.35);
+      --gold: #f59e0b;
+      --gold-light: #fbbf24;
+      --danger: #ef4444;
+      --sky: #38bdf8;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(180deg, #0c162b 0%, #091122 100%);
+      border-bottom: 3px solid var(--emerald);
+      padding: 1rem 1.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .brand-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #091122;
+      font-weight: 900;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .pill-gold {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--gold-light);
+    }
+
+    /* Main Grid Layout */
+    main {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 1.5rem;
+      flex: 1;
+    }
+
+    @media (max-width: 1060px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ATM Hardware Chassis */
+    .atm-machine {
+      background: linear-gradient(160deg, #1d2b47 0%, #10192d 65%, #0b1221 100%);
+      border: 2px solid #2e436e;
+      border-radius: 24px;
+      padding: 1.5rem;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .atm-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .atm-model {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      letter-spacing: 0.08em;
+    }
+
+    /* Card Slot Control Bar */
+    .card-slot-bar {
+      background: #0a1222;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .card-slot-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      flex: 1;
+    }
+
+    select, input[type="text"], input[type="number"] {
+      background: #13203b;
+      color: var(--text-main);
+      border: 1px solid #314875;
+      border-radius: 10px;
+      padding: 0.55rem 0.8rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+    }
+
+    .card-reader-slot {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: #060b14;
+      padding: 0.45rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid #263859;
+    }
+
+    .slot-opening {
+      width: 44px;
+      height: 8px;
+      background: #000;
+      border: 1px solid #3b5280;
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slot-card-edge {
+      position: absolute;
+      inset: 1px 4px;
+      background: linear-gradient(90deg, var(--gold), var(--emerald));
+      border-radius: 2px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .slot-card-edge.inserted {
+      opacity: 1;
+    }
+
+    .reader-led {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #475569;
+      transition: all 0.25s ease;
+    }
+
+    .reader-led.active {
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    .reader-led.locked {
+      background: var(--danger);
+      box-shadow: 0 0 10px var(--danger);
+    }
+
+    /* CRT Screen + Side Soft Keys */
+    .screen-assembly {
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      gap: 0.65rem;
+      align-items: stretch;
+    }
+
+    @media (max-width: 560px) {
+      .screen-assembly {
+        grid-template-columns: 36px 1fr 36px;
+        gap: 0.4rem;
+      }
+    }
+
+    .softkey-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      padding: 1.5rem 0;
+      gap: 0.75rem;
+    }
+
+    .softkey {
+      height: 38px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #475569 0%, #334155 100%);
+      border: 1px solid #64748b;
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #1e293b;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .softkey:hover {
+      background: linear-gradient(180deg, #64748b 0%, #475569 100%);
+    }
+
+    .softkey:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #1e293b;
+    }
+
+    .atm-crt {
+      background: radial-gradient(circle at 20% 15%, #084c3a 0%, #032920 65%, #021813 100%);
+      border: 4px solid #09111e;
+      border-radius: 16px;
+      padding: 1.1rem 1.25rem;
+      min-height: 310px;
+      box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.85), 0 0 0 1px #334b78;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .crt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: #6ee7b7;
+      border-bottom: 1px dashed rgba(110, 231, 183, 0.35);
+      padding-bottom: 0.45rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .crt-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .crt-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-align: center;
+      margin-bottom: 0.4rem;
+      letter-spacing: 0.04em;
+    }
+
+    .crt-sub {
+      font-size: 0.78rem;
+      color: #a7f3d0;
+      text-align: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .crt-menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem 1rem;
+      margin-top: 0.25rem;
+    }
+
+    .crt-option {
+      background: rgba(6, 78, 59, 0.55);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 8px;
+      padding: 0.5rem 0.65rem;
+      color: #ecfdf5;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+
+    .crt-option:hover {
+      background: rgba(16, 185, 129, 0.32);
+      border-color: var(--gold-light);
+      color: var(--gold-light);
+    }
+
+    .crt-option.right {
+      text-align: right;
+      justify-content: flex-end;
+    }
+
+    .crt-input-box {
+      background: rgba(1, 20, 15, 0.75);
+      border: 1px solid #34d399;
+      border-radius: 10px;
+      padding: 0.65rem 1rem;
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      letter-spacing: 0.15em;
+      margin: 0.4rem auto;
+      min-width: 210px;
+    }
+
+    .crt-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      color: #6ee7b7;
+      border-top: 1px dashed rgba(110, 231, 183, 0.35);
+      padding-top: 0.45rem;
+      margin-top: 0.75rem;
+    }
+
+    /* Hardware Lower Deck: Keypad + Cash Dispenser */
+    .hardware-deck {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.1rem;
+      background: #0b1324;
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 1rem;
+    }
+
+    @media (max-width: 680px) {
+      .hardware-deck {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .keypad-wrapper {
+      display: grid;
+      grid-template-columns: 3fr 1.25fr;
+      gap: 0.6rem;
+    }
+
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+    }
+
+    .key-btn {
+      height: 44px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      border: 1px solid #475569;
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #090e1a;
+      transition: transform 0.06s ease, background 0.12s ease;
+    }
+
+    .key-btn:hover {
+      background: linear-gradient(180deg, #475569 0%, #334155 100%);
+    }
+
+    .key-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #090e1a;
+    }
+
+    .actionpad {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .act-btn {
+      flex: 1;
+      min-height: 44px;
+      border-radius: 9px;
+      border: none;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.55);
+      transition: transform 0.06s ease, filter 0.15s ease;
+    }
+
+    .act-btn:hover { filter: brightness(1.08); }
+    .act-btn:active { transform: translateY(2px); }
+
+    .btn-clear { background: var(--gold); color: #091122; }
+    .btn-cancel { background: var(--danger); color: #ffffff; }
+    .btn-enter { background: var(--emerald); color: #051811; }
+
+    /* Cash Dispenser Bay */
+    .dispenser-bay {
+      background: #070c17;
+      border: 1px solid #243659;
+      border-radius: 12px;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .dispenser-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cash-slot {
+      height: 54px;
+      background: #020408;
+      border: 2px solid #2b3f66;
+      border-radius: 8px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .cash-slot-lip {
+      position: absolute;
+      top: 6px;
+      left: 10%;
+      right: 10%;
+      height: 6px;
+      background: #000;
+      border-bottom: 1px solid #334155;
+      border-radius: 3px;
+    }
+
+    .dispensed-bills {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      border: 1px solid #6ee7b7;
+      color: #ecfdf5;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.45);
+      transform: translateY(-48px);
+      opacity: 0;
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .dispensed-bills.ejected {
+      transform: translateY(4px);
+      opacity: 1;
+    }
+
+    .btn-ui {
+      padding: 0.5rem 0.9rem;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-emerald { background: var(--emerald); color: #051811; }
+    .btn-emerald:hover { background: #34d399; }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+    .btn-slate { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+    .btn-slate:hover { background: #334155; }
+
+    /* Right Column: Thermal Receipt + Cash Cassette */
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .card-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 1.25rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card-header h2 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gold-light);
+    }
+
+    /* Thermal Receipt Paper */
+    .thermal-paper {
+      background: #fdfbf7;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      border-top: 6px dashed #cbd5e1;
+      border-bottom: 6px dashed #cbd5e1;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .rcpt-center {
+      text-align: center;
+      border-bottom: 1px dashed #94a3b8;
+      padding-bottom: 0.65rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .rcpt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.22rem 0;
+    }
+
+    .rcpt-total {
+      border-top: 1px dashed #94a3b8;
+      border-bottom: 1px dashed #94a3b8;
+      margin: 0.5rem 0;
+      padding: 0.45rem 0;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    /* Cash Cassette Grid */
+    .cassette-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+    }
+
+    .cassette-cell {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+    }
+
+    .denom-tag {
+      font-weight: 800;
+      color: var(--emerald);
+      font-size: 0.85rem;
+    }
+
+    .denom-count {
+      font-size: 0.78rem;
+      color: var(--text-main);
+    }
+
+    .cassette-total-bar {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    /* Bottom Master Ledger Section */
+    .ledger-section {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto 2rem auto;
+      padding: 0 1.5rem;
+    }
+
+    .ledger-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .ledger-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      flex: 1;
+    }
+
+    .ledger-filters input {
+      min-width: 240px;
+      flex: 1;
+    }
+
+    .gate-banner {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 0.55rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      margin-bottom: 1rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      text-align: left;
+    }
+
+    thead {
+      background: #13203b;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+    }
+
+    th, td {
+      padding: 0.7rem 0.85rem;
+      border-bottom: 1px solid #1d2d4d;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: rgba(30, 41, 59, 0.55);
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .badge-ok { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge-warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-err { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    /* Non-blocking Toast */
+    #toastBox {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: 340px;
+    }
+
+    .toast {
+      background: #0f172a;
+      border-left: 4px solid var(--emerald);
+      color: #f8fafc;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .toast.error { border-left-color: var(--danger); }
+    .toast.warn { border-left-color: var(--gold); }
+
+    /* Print Thermal Receipt Only */
+    @media print {
+      body * { visibility: hidden !important; }
+      #thermalReceiptArea, #thermalReceiptArea * { visibility: visible !important; }
+      #thermalReceiptArea {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="toastBox"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">TT</div>
+        <div>
+          <h1>TSHINGOMBE TSHITADI BANKING — ATM SIMULATOR</h1>
+          <p>Terminal ID: <strong>ATM-KIN-001</strong> &bull; Industrial Operations, Treasury &amp; Metrology Dispenser</p>
+        </div>
+      </div>
+      <div class="status-pills">
+        <span class="pill"><span class="pill-dot"></span> NETWORK &amp; HSM ONLINE</span>
+        <span class="pill pill-gold" id="headerReservePill">CASSETTE RESERVE: $25,000.00</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Primary Interactive Hardware & Thermal Receipt Workspace -->
+  <main>
+    <!-- Left Column: Physical ATM Hardware & CRT Screen -->
+    <section class="atm-machine" aria-label="ATM Terminal Hardware">
+      <div class="atm-top-bar">
+        <span class="atm-model">MODEL TT-NCR-9000X // EMV &amp; BIOMETRIC READY</span>
+        <span id="headerActiveAccBadge" class="pill">NO CARD INSERTED</span>
+      </div>
+
+      <!-- Card Insertion & Multi-Account Selector -->
+      <div class="card-slot-bar">
+        <div class="card-slot-controls">
+          <select id="accountSelector" aria-label="Select Banking Account">
+            <option value="ACC-TT-88401">ACC-TT-88401 — Commercial Checking</option>
+            <option value="ACC-TT-90215">ACC-TT-90215 — Microgrid &amp; Industrial Reserve</option>
+            <option value="ACC-TT-77310">ACC-TT-77310 — Training &amp; Brevet Escrow</option>
+          </select>
+          <button type="button" id="btnInsertCard" class="btn-ui btn-emerald" onclick="insertCard()">Insert Card</button>
+          <button type="button" id="btnEjectCard" class="btn-ui btn-danger" onclick="ejectCard()" disabled>Eject Card</button>
+        </div>
+
+        <div class="card-reader-slot" title="EMV Motorized Card Reader">
+          <span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted);">READER</span>
+          <div class="slot-opening">
+            <div id="slotCardEdge" class="slot-card-edge"></div>
+          </div>
+          <div id="readerLed" class="reader-led"></div>
+        </div>
+      </div>
+
+      <!-- CRT Screen + Left/Right Soft Keys -->
+      <div class="screen-assembly">
+        <div class="softkey-col">
+          <button type="button" class="softkey" onclick="handleSoftKey('L1')" title="Soft Key L1">L1 &gt;</button>
+          <button type="button" class="softkey" onclick="handleSoftKey('L2')" title="Soft Key L2">L2 &gt;</button>
+          <button type="button" class="softkey" onclick="handleSoftKey('L3')" title="Soft Key L3">L3 &gt;</button>
+          <button type="button" class="softkey" onclick="handleSoftKey('L4')" title="Soft Key L4">L4 &gt;</button>
+        </div>
+
+        <div class="atm-crt" id="atmCrtScreen">
+          <div class="crt-header">
+            <span id="crtTopLeft">ATM-KIN-001 // STANDBY</span>
+            <span id="crtClock">--:--:--</span>
+          </div>
+          <div class="crt-body" id="crtBody">
+            <!-- Dynamic Screen View Rendered Here -->
+          </div>
+          <div class="crt-footer">
+            <span id="crtBottomLeft">DEFAULT PIN: 1234</span>
+            <span id="crtBottomRight">ISO-27001 / AUDIT SYNC</span>
+          </div>
+        </div>
+
+        <div class="softkey-col">
+          <button type="button" class="softkey" onclick="handleSoftKey('R1')" title="Soft Key R1">&lt; R1</button>
+          <button type="button" class="softkey" onclick="handleSoftKey('R2')" title="Soft Key R2">&lt; R2</button>
+          <button type="button" class="softkey" onclick="handleSoftKey('R3')" title="Soft Key R3">&lt; R3</button>
+          <button type="button" class="softkey" onclick="handleSoftKey('R4')" title="Soft Key R4">&lt; R4</button>
+        </div>
+      </div>
+
+      <!-- Hardware Lower Deck: Keypad + Cash Dispenser -->
+      <div class="hardware-deck">
+        <div class="keypad-wrapper">
+          <div class="numpad">
+            <button type="button" class="key-btn" onclick="pressDigit('1')">1</button>
+            <button type="button" class="key-btn" onclick="pressDigit('2')">2</button>
+            <button type="button" class="key-btn" onclick="pressDigit('3')">3</button>
+            <button type="button" class="key-btn" onclick="pressDigit('4')">4</button>
+            <button type="button" class="key-btn" onclick="pressDigit('5')">5</button>
+            <button type="button" class="key-btn" onclick="pressDigit('6')">6</button>
+            <button type="button" class="key-btn" onclick="pressDigit('7')">7</button>
+            <button type="button" class="key-btn" onclick="pressDigit('8')">8</button>
+            <button type="button" class="key-btn" onclick="pressDigit('9')">9</button>
+            <button type="button" class="key-btn" onclick="pressDigit('.')">.</button>
+            <button type="button" class="key-btn" onclick="pressDigit('0')">0</button>
+            <button type="button" class="key-btn" onclick="pressDigit('00')">00</button>
+          </div>
+          <div class="actionpad">
+            <button type="button" class="act-btn btn-clear" onclick="pressClear()">CLEAR</button>
+            <button type="button" class="act-btn btn-cancel" onclick="pressCancel()">CANCEL</button>
+            <button type="button" class="act-btn btn-enter" onclick="pressEnter()">ENTER</button>
+          </div>
+        </div>
+
+        <!-- Cash Dispenser & Deposit Bay -->
+        <div class="dispenser-bay">
+          <div class="dispenser-label">
+            <span>Cash Dispenser Bay</span>
+            <span id="dispenserStatusText" style="color:var(--emerald);">READY</span>
+          </div>
+          <div class="cash-slot">
+            <div class="cash-slot-lip"></div>
+            <div id="dispensedBills" class="dispensed-bills" onclick="collectDispensedCash()" title="Click to collect cash">
+              <span id="dispensedBillsLabel">$0.00 DISPENSED</span>
+            </div>
+          </div>
+          <div style="font-size:0.7rem;color:var(--text-muted);text-align:center;">
+            Multiples of $10 supported &bull; Click ejected notes to collect
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Thermal Receipt Printer & Cash Cassette Status -->
+    <aside class="side-stack">
+      <!-- Thermal Receipt Slip -->
+      <div class="card-box">
+        <div class="card-header">
+          <h2>Thermal Receipt Printer</h2>
+          <button type="button" class="btn-ui btn-slate" onclick="window.print()">Print Receipt</button>
+        </div>
+
+        <div id="thermalReceiptArea" class="thermal-paper">
+          <div class="rcpt-center">
+            <div style="font-weight:900;font-size:0.9rem;">TSHINGOMBE TSHITADI BANKING</div>
+            <div style="font-size:0.68rem;color:#475569;">KINSHASA INDUSTRIAL &amp; TREASURY NETWORK</div>
+            <div style="font-size:0.68rem;color:#475569;">TERMINAL ID: ATM-KIN-001</div>
+          </div>
+
+          <div class="rcpt-row"><span>TXN REF:</span><strong id="rcptRef">ATM-TXN-000000</strong></div>
+          <div class="rcpt-row"><span>DATE/TIME:</span><span id="rcptTime">--</span></div>
+          <div class="rcpt-row"><span>ACCOUNT:</span><strong id="rcptAcc">ACC-TT-88401</strong></div>
+          <div class="rcpt-row"><span>ACCT NAME:</span><span id="rcptAccName">Commercial Checking</span></div>
+          <div class="rcpt-row"><span>OPERATION:</span><strong id="rcptType">TERMINAL STANDBY</strong></div>
+
+          <div class="rcpt-row rcpt-total">
+            <span>TXN AMOUNT:</span>
+            <span id="rcptAmt">$0.00</span>
+          </div>
+
+          <div class="rcpt-row"><span>AVAIL BALANCE:</span><strong id="rcptBal">$48,250.00</strong></div>
+          <div class="rcpt-row"><span>AUDIT GATE:</span><strong id="rcptGate">VERIFIED (TRUE)</strong></div>
+
+          <div style="margin-top:0.65rem;padding-top:0.55rem;border-top:1px dashed #94a3b8;text-align:center;font-size:0.66rem;color:#475569;">
+            <div>SHA-VERIFY: <span id="rcptHash">TT-8A4F91C0E27B</span></div>
+            <div style="margin-top:2px;">THANK YOU FOR BANKING WITH TSHINGOMBE TSHITADI</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ATM Cash Cassette Inventory -->
+      <div class="card-box">
+        <div class="card-header">
+          <h2>ATM Cash Cassette Inventory</h2>
+          <button type="button" class="btn-ui btn-slate" onclick="replenishCassettes()">Replenish</button>
+        </div>
+
+        <div class="cassette-grid">
+          <div class="cassette-cell">
+            <span class="denom-tag">$100 BILLS</span>
+            <span class="denom-count" id="cassette100">120 notes</span>
+          </div>
+          <div class="cassette-cell">
+            <span class="denom-tag">$50 BILLS</span>
+            <span class="denom-count" id="cassette50">140 notes</span>
+          </div>
+          <div class="cassette-cell">
+            <span class="denom-tag">$20 BILLS</span>
+            <span class="denom-count" id="cassette20">200 notes</span>
+          </div>
+          <div class="cassette-cell">
+            <span class="denom-tag">$10 BILLS</span>
+            <span class="denom-count" id="cassette10">200 notes</span>
+          </div>
+        </div>
+
+        <div class="cassette-total-bar">
+          <span>TOTAL MACHINE CASH RESERVE:</span>
+          <span id="cassetteTotalUsd" style="color:var(--emerald);">$25,000.00</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Bottom Master ATM Audit & Reconciliation Ledger -->
+  <section class="ledger-section" aria-label="Master ATM Audit Ledger">
+    <div class="card-box">
+      <div class="card-header">
+        <h2>Master ATM Audit &amp; Cash Cassette Reconciliation Ledger</h2>
+        <button type="button" class="btn-ui btn-emerald" onclick="exportAuditCSV()">Export Ledger CSV</button>
+      </div>
+
+      <!-- Mandatory Boolean Audit Verification Gate -->
+      <div class="gate-banner">
+        <input type="checkbox" id="bolAtmAuditVerified" checked style="width:16px;height:16px;accent-color:var(--emerald);cursor:pointer;" />
+        <label for="bolAtmAuditVerified" style="cursor:pointer;">
+          <strong>MIS Boolean Verification Gate (<code>bolAtmAuditVerified</code>):</strong> Enforce cryptographic audit logging and cassette reconciliation on all ATM transactions.
+        </label>
+      </div>
+
+      <div class="ledger-toolbar">
+        <div class="ledger-filters">
+          <input type="text" id="ledgerSearch" oninput="renderAuditTable()" placeholder="Search Fiche ID (ATM-TXN-...), Account, Operation, or Notes..." />
+          <select id="ledgerTypeFilter" onchange="renderAuditTable()">
+            <option value="ALL">All Event Types</option>
+            <option value="WITHDRAWAL">Withdrawals</option>
+            <option value="DEPOSIT">Cash Deposits</option>
+            <option value="BALANCE_INQUIRY">Balance Inquiries</option>
+            <option value="PIN_CHANGE">PIN Changes</option>
+            <option value="SECURITY_ALERT">Security / Failed PIN</option>
+          </select>
+        </div>
+        <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);">
+          LOGGED ENTRIES: <strong id="ledgerTotalCount" style="color:var(--text-main);">0</strong>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fiche / Ref ID</th>
+              <th>Timestamp</th>
+              <th>Account</th>
+              <th>Operation</th>
+              <th>Details &amp; Denomination Mix</th>
+              <th>Amount</th>
+              <th>Remaining Bal</th>
+              <th>Audit Gate</th>
+            </tr>
+          </thead>
+          <tbody id="auditTableBody">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // =========================================================================
+    // STATE & DATA INITIALIZATION
+    // =========================================================================
+    const STORAGE_KEY_ACCOUNTS = "tt_atm_accounts_v2";
+    const STORAGE_KEY_CASSETTES = "tt_atm_cassettes_v2";
+    const STORAGE_KEY_LEDGER = "tt_atm_ledger_v2";
+
+    const DEFAULT_ACCOUNTS = {
+      "ACC-TT-88401": {
+        id: "ACC-TT-88401",
+        name: "Commercial Checking",
+        balance: 48250.00,
+        pin: "1234",
+        locked: false,
+        failedAttempts: 0
+      },
+      "ACC-TT-90215": {
+        id: "ACC-TT-90215",
+        name: "Microgrid & Industrial Reserve",
+        balance: 112600.00,
+        pin: "1234",
+        locked: false,
+        failedAttempts: 0
+      },
+      "ACC-TT-77310": {
+        id: "ACC-TT-77310",
+        name: "Training & Brevet Escrow",
+        balance: 34900.00,
+        pin: "1234",
+        locked: false,
+        failedAttempts: 0
+      }
+    };
+
+    const DEFAULT_CASSETTES = { 100: 120, 50: 140, 20: 200, 10: 200 }; // Total = $25,000
+
+    let accounts = {};
+    let cassettes = {};
+    let auditLedger = [];
+
+    // ATM Runtime Session State
+    let cardInserted = false;
+    let activeAccountId = "ACC-TT-88401";
+    let screenMode = "WELCOME"; // WELCOME | PIN_ENTRY | MAIN_MENU | FAST_CASH | CUSTOM_WITHDRAW | DEPOSIT | BALANCE | MINI_STATEMENT | CHANGE_PIN
+    let inputBuffer = "";
+    let pinChangeStep = 1; // 1 = enter new PIN, 2 = confirm new PIN
+    let pendingNewPin = "";
+
+    // Boot
+    window.addEventListener("DOMContentLoaded", () => {
+      loadPersistentData();
+      updateClock();
+      setInterval(updateClock, 1000);
+      renderCassetteUI();
+      renderAuditTable();
+      renderScreen();
+    });
+
+    function loadPersistentData() {
+      try {
+        const savedAcc = localStorage.getItem(STORAGE_KEY_ACCOUNTS);
+        accounts = savedAcc ? JSON.parse(savedAcc) : JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+      } catch {
+        accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+      }
+
+      try {
+        const savedCas = localStorage.getItem(STORAGE_KEY_CASSETTES);
+        cassettes = savedCas ? JSON.parse(savedCas) : { ...DEFAULT_CASSETTES };
+      } catch {
+        cassettes = { ...DEFAULT_CASSETTES };
+      }
+
+      try {
+        const savedLed = localStorage.getItem(STORAGE_KEY_LEDGER);
+        auditLedger = savedLed ? JSON.parse(savedLed) : [
+          {
+            ficheId: "ATM-TXN-409112",
+            timestamp: formatTimestamp(new Date()),
+            accountId: "ACC-TT-88401",
+            type: "BALANCE_INQUIRY",
+            details: "Terminal ATM-KIN-001 initialization health check",
+            amount: 0,
+            balanceAfter: 48250.00,
+            verifiedGate: true,
+            severity: "OK"
+          }
+        ];
+      } catch {
+        auditLedger = [];
+      }
+    }
+
+    function savePersistentData() {
+      try {
+        localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
+        localStorage.setItem(STORAGE_KEY_CASSETTES, JSON.stringify(cassettes));
+        localStorage.setItem(STORAGE_KEY_LEDGER, JSON.stringify(auditLedger));
+      } catch {
+        // Fallback in-memory only if storage quota blocked
+      }
+    }
+
+    // =========================================================================
+    // HELPERS: FORMATTING, TOASTS, HASHES
+    // =========================================================================
+    function formatUSD(num) {
+      return "$" + Number(num || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatTimestamp(dateObj) {
+      const p = n => String(n).padStart(2, "0");
+      return `${dateObj.getFullYear()}-${p(dateObj.getMonth() + 1)}-${p(dateObj.getDate())} ${p(dateObj.getHours())}:${p(dateObj.getMinutes())}:${p(dateObj.getSeconds())}`;
+    }
+
+    function generateFicheId() {
+      return "ATM-TXN-" + Math.floor(100000 + Math.random() * 900000);
+    }
+
+    function generateVerifyHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+      }
+      return "TT-" + (h >>> 0).toString(16).toUpperCase().padStart(8, "0") + "9C";
+    }
+
+    function updateClock() {
+      const el = document.getElementById("crtClock");
+      if (el) el.textContent = new Date().toLocaleTimeString("en-GB");
+    }
+
+    function showToast(msg, level = "info") {
+      const box = document.getElementById("toastBox");
+      const el = document.createElement("div");
+      el.className = `toast ${level === "error" ? "error" : level === "warn" ? "warn" : ""}`;
+      el.innerHTML = `<span>${escapeHtml(msg)}</span><button onclick="this.parentElement.remove()" style="background:none;border:none;color:#94a3b8;font-weight:900;cursor:pointer;">&times;</button>`;
+      box.appendChild(el);
+      setTimeout(() => { if (el.parentElement) el.remove(); }, 4000);
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // CARD INSERTION & EJECTION
+    // =========================================================================
+    function insertCard() {
+      if (cardInserted) return;
+      const selector = document.getElementById("accountSelector");
+      activeAccountId = selector.value;
+      const acc = accounts[activeAccountId];
+
+      cardInserted = true;
+      inputBuffer = "";
+      selector.disabled = true;
+      document.getElementById("btnInsertCard").disabled = true;
+      document.getElementById("btnEjectCard").disabled = false;
+      document.getElementById("slotCardEdge").classList.add("inserted");
+
+      const led = document.getElementById("readerLed");
+      led.classList.remove("active", "locked");
+      led.classList.add(acc.locked ? "locked" : "active");
+
+      document.getElementById("headerActiveAccBadge").textContent = `CARD: ${acc.id}`;
+
+      if (acc.locked) {
+        screenMode = "LOCKED";
+        showToast(`Card ${acc.id} is security-locked due to 3 failed PIN attempts.`, "error");
+      } else {
+        screenMode = "PIN_ENTRY";
+        showToast(`Card inserted for ${acc.id}. Enter 4-digit PIN (1234).`, "info");
+      }
+      renderScreen();
+    }
+
+    function ejectCard() {
+      if (!cardInserted) return;
+      cardInserted = false;
+      inputBuffer = "";
+      screenMode = "WELCOME";
+      pinChangeStep = 1;
+      pendingNewPin = "";
+
+      const selector = document.getElementById("accountSelector");
+      selector.disabled = false;
+      document.getElementById("btnInsertCard").disabled = false;
+      document.getElementById("btnEjectCard").disabled = true;
+      document.getElementById("slotCardEdge").classList.remove("inserted");
+
+      const led = document.getElementById("readerLed");
+      led.classList.remove("active", "locked");
+
+      document.getElementById("headerActiveAccBadge").textContent = "NO CARD INSERTED";
+      showToast("EMV Card ejected safely. Please take your card.", "info");
+      renderScreen();
+    }
+
+    // =========================================================================
+    // KEYPAD & SOFTKEY ROUTING
+    // =========================================================================
+    function pressDigit(d) {
+      if (!cardInserted) {
+        showToast("Please insert your card first.", "warn");
+        return;
+      }
+      if (screenMode === "PIN_ENTRY" || screenMode === "CHANGE_PIN") {
+        if (d === "." || d === "00") return;
+        if (inputBuffer.length < 4) {
+          inputBuffer += d;
+          renderScreen();
+        }
+      } else if (screenMode === "CUSTOM_WITHDRAW" || screenMode === "DEPOSIT") {
+        if (d === "." && inputBuffer.includes(".")) return;
+        if (inputBuffer.length < 7) {
+          inputBuffer = (inputBuffer === "0" && d !== ".") ? d : inputBuffer + d;
+          renderScreen();
+        }
+      }
+    }
+
+    function pressClear() {
+      if (!cardInserted) return;
+      inputBuffer = "";
+      renderScreen();
+    }
+
+    function pressCancel() {
+      if (!cardInserted) return;
+      if (screenMode === "MAIN_MENU" || screenMode === "PIN_ENTRY" || screenMode === "LOCKED") {
+        ejectCard();
+      } else {
+        inputBuffer = "";
+        pinChangeStep = 1;
+        pendingNewPin = "";
+        screenMode = "MAIN_MENU";
+        renderScreen();
+      }
+    }
+
+    function pressEnter() {
+      if (!cardInserted) {
+        insertCard();
+        return;
+      }
+      if (screenMode === "PIN_ENTRY") {
+        verifyPinSubmission();
+      } else if (screenMode === "CUSTOM_WITHDRAW") {
+        const amt = parseFloat(inputBuffer);
+        executeWithdrawal(amt);
+      } else if (screenMode === "DEPOSIT") {
+        const amt = parseFloat(inputBuffer);
+        executeDeposit(amt);
+      } else if (screenMode === "CHANGE_PIN") {
+        processPinChangeStep();
+      }
+    }
+
+    function handleSoftKey(key) {
+      if (!cardInserted) {
+        if (key === "R4") insertCard();
+        return;
+      }
+
+      if (screenMode === "MAIN_MENU") {
+        if (key === "L1") { screenMode = "FAST_CASH"; renderScreen(); }
+        if (key === "L2") { inputBuffer = ""; screenMode = "CUSTOM_WITHDRAW"; renderScreen(); }
+        if (key === "L3") { inputBuffer = ""; screenMode = "DEPOSIT"; renderScreen(); }
+        if (key === "R1") { performBalanceInquiry(); }
+        if (key === "R2") { screenMode = "MINI_STATEMENT"; renderScreen(); }
+        if (key === "R3") { inputBuffer = ""; pinChangeStep = 1; screenMode = "CHANGE_PIN"; renderScreen(); }
+        if (key === "R4") { ejectCard(); }
+      } else if (screenMode === "FAST_CASH") {
+        if (key === "L1") executeWithdrawal(20);
+        if (key === "L2") executeWithdrawal(50);
+        if (key === "L3") executeWithdrawal(100);
+        if (key === "R1") executeWithdrawal(200);
+        if (key === "R2") executeWithdrawal(500);
+        if (key === "R4") { screenMode = "MAIN_MENU"; renderScreen(); }
+      } else {
+        if (key === "R4") {
+          if (screenMode === "PIN_ENTRY" || screenMode === "LOCKED") ejectCard();
+          else { inputBuffer = ""; screenMode = "MAIN_MENU"; renderScreen(); }
+        }
+      }
+    }
+
+    // =========================================================================
+    // PIN AUTHENTICATION & PIN CHANGE
+    // =========================================================================
+    function verifyPinSubmission() {
+      const acc = accounts[activeAccountId];
+      if (inputBuffer.length !== 4) {
+        showToast("Enter a complete 4-digit PIN.", "warn");
+        return;
+      }
+
+      if (inputBuffer === acc.pin) {
+        acc.failedAttempts = 0;
+        inputBuffer = "";
+        screenMode = "MAIN_MENU";
+        savePersistentData();
+        showToast(`PIN authenticated for ${acc.name}.`, "info");
+        renderScreen();
+      } else {
+        acc.failedAttempts += 1;
+        inputBuffer = "";
+        const remaining = 3 - acc.failedAttempts;
+
+        logAuditEvent({
+          accountId: acc.id,
+          type: "SECURITY_ALERT",
+          details: `Failed PIN attempt (${acc.failedAttempts}/3) on terminal ATM-KIN-001`,
+          amount: 0,
+          balanceAfter: acc.balance,
+          severity: acc.failedAttempts >= 3 ? "ERR" : "WARN"
+        });
+
+        if (acc.failedAttempts >= 3) {
+          acc.locked = true;
+          screenMode = "LOCKED";
+          document.getElementById("readerLed").classList.remove("active");
+          document.getElementById("readerLed").classList.add("locked");
+          showToast("SECURITY LOCK: Card locked after 3 invalid PIN entries.", "error");
+        } else {
+          showToast(`Invalid PIN. ${remaining} attempt(s) remaining.`, "error");
+        }
+        savePersistentData();
+        renderScreen();
+      }
+    }
+
+    function processPinChangeStep() {
+      const acc = accounts[activeAccountId];
+      if (inputBuffer.length !== 4) {
+        showToast("PIN must be exactly 4 numeric digits.", "warn");
+        return;
+      }
+
+      if (pinChangeStep === 1) {
+        pendingNewPin = inputBuffer;
+        inputBuffer = "";
+        pinChangeStep = 2;
+        renderScreen();
+      } else {
+        if (inputBuffer !== pendingNewPin) {
+          showToast("PIN confirmation mismatch. Restarting PIN change.", "error");
+          inputBuffer = "";
+          pinChangeStep = 1;
+          pendingNewPin = "";
+          renderScreen();
+          return;
+        }
+        acc.pin = pendingNewPin;
+        inputBuffer = "";
+        pinChangeStep = 1;
+        pendingNewPin = "";
+        savePersistentData();
+
+        const tx = logAuditEvent({
+          accountId: acc.id,
+          type: "PIN_CHANGE",
+          details: "Customer EMV PIN updated via HSM encrypted channel",
+          amount: 0,
+          balanceAfter: acc.balance,
+          severity: "OK"
+        });
+
+        updateThermalReceipt(tx, acc);
+        showToast("PIN updated successfully.", "info");
+        screenMode = "MAIN_MENU";
+        renderScreen();
+      }
+    }
+
+    // =========================================================================
+    // BANKING TRANSACTIONS: WITHDRAWAL, DEPOSIT, BALANCE INQUIRY
+    // =========================================================================
+    function calculateBillDispense(amount) {
+      let rem = amount;
+      const plan = { 100: 0, 50: 0, 20: 0, 10: 0 };
+      for (const denom of [100, 50, 20, 10]) {
+        const needed = Math.floor(rem / denom);
+        const take = Math.min(needed, cassettes[denom]);
+        plan[denom] = take;
+        rem -= take * denom;
+      }
+      return rem === 0 ? plan : null;
+    }
+
+    function getTotalCassetteCash() {
+      return (cassettes[100] * 100) + (cassettes[50] * 50) + (cassettes[20] * 20) + (cassettes[10] * 10);
+    }
+
+    function executeWithdrawal(amount) {
+      const acc = accounts[activeAccountId];
+      if (isNaN(amount) || amount <= 0) {
+        showToast("Enter a valid withdrawal amount.", "warn");
+        return;
+      }
+      if (amount % 10 !== 0) {
+        showToast("ATM dispenses bills in multiples of $10 only.", "warn");
+        return;
+      }
+      if (amount > 2500) {
+        showToast("Single ATM withdrawal limit is $2,500.00.", "warn");
+        return;
+      }
+      if (acc.balance < amount) {
+        showToast(`Insufficient account balance (${formatUSD(acc.balance)}).`, "error");
+        return;
+      }
+
+      const billPlan = calculateBillDispense(amount);
+      if (!billPlan) {
+        showToast("ATM cassette denominations cannot fulfill exact amount.", "error");
+        return;
+      }
+
+      // Deduct balance and update cassettes
+      acc.balance = Number((acc.balance - amount).toFixed(2));
+      for (const denom of [100, 50, 20, 10]) {
+        cassettes[denom] -= billPlan[denom];
+      }
+
+      const mixText = [100, 50, 20, 10]
+        .filter(d => billPlan[d] > 0)
+        .map(d => `${billPlan[d]}x$${d}`)
+        .join(", ");
+
+      const tx = logAuditEvent({
+        accountId: acc.id,
+        type: "WITHDRAWAL",
+        details: `Cash Dispensed [${mixText}]`,
+        amount: amount,
+        balanceAfter: acc.balance,
+        severity: "OK"
+      });
+
+      savePersistentData();
+      renderCassetteUI();
+      updateThermalReceipt(tx, acc);
+      triggerCashDispenserAnimation(amount);
+
+      inputBuffer = "";
+      screenMode = "MAIN_MENU";
+      renderScreen();
+      showToast(`Dispensed ${formatUSD(amount)} (${mixText}).`, "info");
+    }
+
+    function executeDeposit(amount) {
+      const acc = accounts[activeAccountId];
+      if (isNaN(amount) || amount <= 0) {
+        showToast("Enter a valid cash deposit amount.", "warn");
+        return;
+      }
+      if (amount % 10 !== 0) {
+        showToast("Cash acceptor accepts notes in multiples of $10.", "warn");
+        return;
+      }
+
+      acc.balance = Number((acc.balance + amount).toFixed(2));
+
+      // Credit deposited notes back into cassettes
+      let rem = amount;
+      const added = { 100: 0, 50: 0, 20: 0, 10: 0 };
+      for (const denom of [100, 50, 20, 10]) {
+        const count = Math.floor(rem / denom);
+        added[denom] = count;
+        cassettes[denom] += count;
+        rem -= count * denom;
+      }
+
+      const mixText = [100, 50, 20, 10]
+        .filter(d => added[d] > 0)
+        .map(d => `${added[d]}x$${d}`)
+        .join(", ");
+
+      const tx = logAuditEvent({
+        accountId: acc.id,
+        type: "DEPOSIT",
+        details: `Cash Acceptor Verified [${mixText}]`,
+        amount: amount,
+        balanceAfter: acc.balance,
+        severity: "OK"
+      });
+
+      savePersistentData();
+      renderCassetteUI();
+      updateThermalReceipt(tx, acc);
+
+      inputBuffer = "";
+      screenMode = "MAIN_MENU";
+      renderScreen();
+      showToast(`Deposited ${formatUSD(amount)} to ${acc.id}.`, "info");
+    }
+
+    function performBalanceInquiry() {
+      const acc = accounts[activeAccountId];
+      const tx = logAuditEvent({
+        accountId: acc.id,
+        type: "BALANCE_INQUIRY",
+        details: "On-screen & thermal balance statement",
+        amount: 0,
+        balanceAfter: acc.balance,
+        severity: "OK"
+      });
+      savePersistentData();
+      updateThermalReceipt(tx, acc);
+      screenMode = "BALANCE";
+      renderScreen();
+    }
+
+    function triggerCashDispenserAnimation(amount) {
+      const bills = document.getElementById("dispensedBills");
+      const label = document.getElementById("dispensedBillsLabel");
+      const status = document.getElementById("dispenserStatusText");
+      label.textContent = `${formatUSD(amount)} DISPENSED`;
+      status.textContent = "COLLECT CASH";
+      status.style.color = "var(--gold-light)";
+      bills.classList.add("ejected");
+    }
+
+    function collectDispensedCash() {
+      const bills = document.getElementById("dispensedBills");
+      const status = document.getElementById("dispenserStatusText");
+      bills.classList.remove("ejected");
+      status.textContent = "READY";
+      status.style.color = "var(--emerald)";
+      showToast("Cash collected from dispenser bay.", "info");
+    }
+
+    function replenishCassettes() {
+      cassettes = { ...DEFAULT_CASSETTES };
+      savePersistentData();
+      renderCassetteUI();
+      showToast("ATM Cash Cassettes replenished to $25,000.00.", "info");
+    }
+
+    function unlockDemoCard() {
+      const acc = accounts[activeAccountId];
+      acc.locked = false;
+      acc.failedAttempts = 0;
+      savePersistentData();
+      document.getElementById("readerLed").classList.remove("locked");
+      document.getElementById("readerLed").classList.add("active");
+      screenMode = "PIN_ENTRY";
+      inputBuffer = "";
+      renderScreen();
+      showToast(`Supervisor override: Card ${acc.id} unlocked.`, "info");
+    }
+
+    // =========================================================================
+    // CRT SCREEN RENDERING ENGINE
+    // =========================================================================
+    function renderScreen() {
+      const body = document.getElementById("crtBody");
+      const topLeft = document.getElementById("crtTopLeft");
+      const acc = accounts[activeAccountId];
+
+      topLeft.textContent = cardInserted ? `${acc.id} // ${acc.name.toUpperCase()}` : "ATM-KIN-001 // STANDBY";
+
+      if (!cardInserted || screenMode === "WELCOME") {
+        body.innerHTML = `
+          <div class="crt-title">WELCOME TO TSHINGOMBE TSHITADI BANKING</div>
+          <div class="crt-sub">Select an account above and click <strong>Insert Card</strong> to begin secure session.</div>
+          <div class="crt-menu-grid" style="margin-top:1rem;">
+            <div style="font-size:0.72rem;color:#6ee7b7;padding:0.4rem;">&bull; Multi-Account Treasury Access</div>
+            <button type="button" class="crt-option right" onclick="insertCard()">INSERT CARD NOW &gt;&gt;</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (screenMode === "LOCKED") {
+        body.innerHTML = `
+          <div class="crt-title" style="color:#fca5a5;">SECURITY LOCKOUT ENGAGED</div>
+          <div class="crt-sub" style="color:#fecaca;">Card ${acc.id} exceeded maximum PIN attempts.</div>
+          <div class="crt-menu-grid" style="margin-top:0.8rem;">
+            <button type="button" class="crt-option" onclick="unlockDemoCard()">&lt;&lt; SUPERVISOR UNLOCK</button>
+            <button type="button" class="crt-option right" onclick="ejectCard()">EJECT CARD &gt;&gt;</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (screenMode === "PIN_ENTRY") {
+        const masked = "*".repeat(inputBuffer.length).padEnd(4, "_");
+        body.innerHTML = `
+          <div class="crt-title">ENTER YOUR 4-DIGIT SECURITY PIN</div>
+          <div class="crt-sub">Use keypad below and press <strong>ENTER</strong> (Default: 1234)</div>
+          <div class="crt-input-box">${masked.split("").join(" ")}</div>
+          <div class="crt-menu-grid" style="margin-top:0.75rem;">
+            <button type="button" class="crt-option" onclick="pressClear()">&lt;&lt; CLEAR PIN</button>
+            <button type="button" class="crt-option right" onclick="ejectCard()">CANCEL / EJECT &gt;&gt;</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (screenMode === "MAIN_MENU") {
+        body.innerHTML = `
+          <div class="crt-title">SELECT BANKING OPERATION</div>
+          <div class="crt-sub">Available Balance: <strong style="color:var(--gold-light);">${formatUSD(acc.balance)}</strong></div>
+          <div class="crt-menu-grid">
+            <button type="button" class="crt-option" onclick="handleSoftKey('L1')">&lt; FAST CASH ($20–$500)</button>
+            <button type="button" class="crt-option right" onclick="handleSoftKey('R1')">BALANCE INQUIRY &gt;</button>
+            <button type="button" class="crt-option" onclick="handleSoftKey('L2')">&lt; CUSTOM WITHDRAWAL</button>
+            <button type="button" class="crt-option right" onclick="handleSoftKey('R2')">MINI STATEMENT &gt;</button>
+            <button type="button" class="crt-option" onclick="handleSoftKey('L3')">&lt; CASH DEPOSIT (+)</button>
+            <button type="button" class="crt-option right" onclick="handleSoftKey('R3')">CHANGE PIN &gt;</button>
+            <div></div>
+            <button type="button" class="crt-option right" style="border-color:#f87171;color:#fecaca;" onclick="handleSoftKey('R4')">EJECT CARD &gt;</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (screenMode === "FAST_CASH") {
+        body.innerHTML = `
+          <div class="crt-title">FAST CASH WITHDRAWAL</div>
+          <div class="crt-sub">Select preset denomination amount</div>
+          <div class="crt-menu-grid">
+            <button type="button" class="crt-option" onclick="executeWithdrawal(20)">&lt; $20.00</button>
+            <button type="button" class="crt-option right" onclick="executeWithdrawal(200)">$200.00 &gt;</button>
+            <button type="button" class="crt-option" onclick="executeWithdrawal(50)">&lt; $50.00</button>
+            <button type="button" class="crt-option right" onclick="executeWithdrawal(500)">$500.00 &gt;</button>
+            <button type="button" class="crt-option" onclick="executeWithdrawal(100)">&lt; $100.00</button>
+            <button type="button" class="crt-option right" onclick="handleSoftKey('R4')">BACK TO MENU &gt;</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (screenMode === "CUSTOM_WITHDRAW") {
+        body.innerHTML = `
+          <div class="crt-title">CUSTOM CASH WITHDRAWAL</div>
+          <div class="crt-sub">Enter amount in multiples of $10 and press <strong>ENTER</strong></div>
+          <div class="crt-input-box">$${inputBuffer || "0"}</div>
+          <div class="crt-menu-grid" style="margin-top:0.65rem;">
+            <button type="button" class="crt-option" onclick="pressEnter()">&lt; CONFIRM WITHDRAW</button>
+            <button type="button" class="crt-option right" onclick="handleSoftKey('R4')">BACK TO MENU &gt;</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (screenMode === "DEPOSIT") {
+        body.innerHTML = `
+          <div class="crt-title">CASH DEPOSIT ACCEPTOR</div>
+          <div class="crt-sub">Enter cash bundle value (multiples of $10) and press <strong>ENTER</strong></div>
+          <div class="crt-input-box">$${inputBuffer || "0"}</div>
+          <div class="crt-menu-grid" style="margin-top:0.65rem;">
+            <button type="button" class="crt-option" onclick="pressEnter()">&lt; CONFIRM DEPOSIT</button>
+            <button type="button" class="crt-option right" onclick="handleSoftKey('R4')">BACK TO MENU &gt;</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (screenMode === "BALANCE") {
+        body.innerHTML = `
+          <div class="crt-title">ACCOUNT BALANCE STATEMENT</div>
+          <div class="crt-sub">${acc.id} &bull; ${acc.name}</div>
+          <div class="crt-input-box" style="color:#6ee7b7;">${formatUSD(acc.balance)}</div>
+          <div class="crt-sub" style="font-size:0.7rem;margin-top:0.3rem;">Thermal receipt printed on right panel.</div>
+          <div class="crt-menu-grid">
+            <div></div>
+            <button type="button" class="crt-option right" onclick="handleSoftKey('R4')">MAIN MENU &gt;</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (screenMode === "MINI_STATEMENT") {
+        const recent = auditLedger.filter(x => x.accountId === acc.id).slice(0, 4);
+        const listHtml = recent.length
+          ? recent.map(r => `<div style="display:flex;justify-content:space-between;font-size:0.7rem;padding:0.2rem 0;border-bottom:1px dashed rgba(110,231,183,0.25);"><span>${r.timestamp.slice(5, 16)} ${r.type}</span><strong>${formatUSD(r.amount)}</strong></div>`).join("")
+          : `<div style="font-size:0.72rem;text-align:center;color:#94a3b8;">No recent activity for this account.</div>`;
+
+        body.innerHTML = `
+          <div class="crt-title">MINI STATEMENT (LAST 4 EVENTS)</div>
+          <div style="background:rgba(1,20,15,0.65);border:1px solid rgba(52,211,153,0.35);border-radius:8px;padding:0.55rem 0.75rem;margin:0.35rem 0;">
+            ${listHtml}
+          </div>
+          <div class="crt-menu-grid" style="margin-top:0.5rem;">
+            <div></div>
+            <button type="button" class="crt-option right" onclick="handleSoftKey('R4')">MAIN MENU &gt;</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (screenMode === "CHANGE_PIN") {
+        const masked = "*".repeat(inputBuffer.length).padEnd(4, "_");
+        body.innerHTML = `
+          <div class="crt-title">${pinChangeStep === 1 ? "ENTER NEW 4-DIGIT PIN" : "CONFIRM NEW 4-DIGIT PIN"}</div>
+          <div class="crt-sub">Key in 4 digits and press <strong>ENTER</strong></div>
+          <div class="crt-input-box">${masked.split("").join(" ")}</div>
+          <div class="crt-menu-grid" style="margin-top:0.65rem;">
+            <button type="button" class="crt-option" onclick="pressEnter()">&lt; SUBMIT PIN</button>
+            <button type="button" class="crt-option right" onclick="handleSoftKey('R4')">CANCEL &gt;</button>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // THERMAL RECEIPT, CASSETTE UI & MASTER AUDIT LEDGER
+    // =========================================================================
+    function updateThermalReceipt(tx, acc) {
+      document.getElementById("rcptRef").textContent = tx.ficheId;
+      document.getElementById("rcptTime").textContent = tx.timestamp;
+      document.getElementById("rcptAcc").textContent = acc.id;
+      document.getElementById("rcptAccName").textContent = acc.name;
+      document.getElementById("rcptType").textContent = tx.type;
+      document.getElementById("rcptAmt").textContent = formatUSD(tx.amount);
+      document.getElementById("rcptBal").textContent = formatUSD(acc.balance);
+      document.getElementById("rcptGate").textContent = tx.verifiedGate ? "VERIFIED (TRUE)" : "UNVERIFIED (FALSE)";
+      document.getElementById("rcptHash").textContent = generateVerifyHash(tx.ficheId + acc.id + tx.timestamp);
+    }
+
+    function renderCassetteUI() {
+      document.getElementById("cassette100").textContent = `${cassettes[100]} notes`;
+      document.getElementById("cassette50").textContent = `${cassettes[50]} notes`;
+      document.getElementById("cassette20").textContent = `${cassettes[20]} notes`;
+      document.getElementById("cassette10").textContent = `${cassettes[10]} notes`;
+
+      const totalUsd = formatUSD(getTotalCassetteCash());
+      document.getElementById("cassetteTotalUsd").textContent = totalUsd;
+      document.getElementById("headerReservePill").textContent = `CASSETTE RESERVE: ${totalUsd}`;
+    }
+
+    function logAuditEvent({ accountId, type, details, amount, balanceAfter, severity = "OK" }) {
+      const gateVerified = document.getElementById("bolAtmAuditVerified").checked;
+      const entry = {
+        ficheId: generateFicheId(),
+        timestamp: formatTimestamp(new Date()),
+        accountId,
+        type,
+        details,
+        amount: Number(amount || 0),
+        balanceAfter: Number(balanceAfter || 0),
+        verifiedGate: gateVerified,
+        severity
+      };
+      auditLedger.unshift(entry);
+      renderAuditTable();
+      return entry;
+    }
+
+    function renderAuditTable() {
+      const tbody = document.getElementById("auditTableBody");
+      const query = (document.getElementById("ledgerSearch").value || "").trim().toLowerCase();
+      const typeFilter = document.getElementById("ledgerTypeFilter").value;
+
+      const filtered = auditLedger.filter(item => {
+        const matchType = typeFilter === "ALL" || item.type === typeFilter;
+        const matchQuery = !query ||
+          item.ficheId.toLowerCase().includes(query) ||
+          item.accountId.toLowerCase().includes(query) ||
+          item.type.toLowerCase().includes(query) ||
+          item.details.toLowerCase().includes(query);
+        return matchType && matchQuery;
+      });
+
+      document.getElementById("ledgerTotalCount").textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:var(--text-muted);">No matching ATM audit records found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(row => {
+        const badgeClass = row.severity === "ERR" ? "badge-err" : row.severity === "WARN" ? "badge-warn" : "badge-ok";
+        return `
+          <tr>
+            <td style="font-family:var(--font-mono);font-weight:800;color:var(--gold-light);">${escapeHtml(row.ficheId)}</td>
+            <td style="font-family:var(--font-mono);color:var(--text-muted);">${escapeHtml(row.timestamp)}</td>
+            <td style="font-family:var(--font-mono);font-weight:700;">${escapeHtml(row.accountId)}</td>
+            <td><span class="badge ${badgeClass}">${escapeHtml(row.type)}</span></td>
+            <td style="white-space:normal;min-width:220px;">${escapeHtml(row.details)}</td>
+            <td style="font-family:var(--font-mono);font-weight:800;">${formatUSD(row.amount)}</td>
+            <td style="font-family:var(--font-mono);color:#6ee7b7;">${formatUSD(row.balanceAfter)}</td>
+            <td>
+              <span class="badge ${row.verifiedGate ? "badge-ok" : "badge-warn"}">
+                ${row.verifiedGate ? "VERIFIED (TRUE)" : "BYPASSED"}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportAuditCSV() {
+      const headers = ["Fiche_ID", "Timestamp", "Terminal_ID", "Account_ID", "Operation", "Details", "Amount_USD", "Remaining_Balance_USD", "bolAtmAuditVerified"];
+      const rows = [headers.join(",")];
+
+      auditLedger.forEach(r => {
+        rows.push([
+          r.ficheId,
+          `"${r.timestamp}"`,
+          "ATM-KIN-001",
+          r.accountId,
+          r.type,
+          `"${String(r.details).replace(/"/g, '""')}"`,
+          r.amount.toFixed(2),
+          r.balanceAfter.toFixed(2),
+          r.verifiedGate ? "TRUE" : "FALSE"
+        ].join(","));
+      });
+
+      const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Tshingombe_Tshitadi_ATM_Audit_Ledger_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Master ATM Audit Ledger exported to CSV.", "info");
+    }
+  </script>
+</body>
+</html>

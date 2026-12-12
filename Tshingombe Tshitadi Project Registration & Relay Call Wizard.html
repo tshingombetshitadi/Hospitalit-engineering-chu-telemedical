@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Viewport configuration for full responsiveness across mobile, tablet, and desktop -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <title>Tshingombe Tshitadi Project — Registration Wizard, Relay Recall & Call Module</title>
+  <!-- Tailwind CSS CDN for rapid responsive layout & styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter font for crisp technical typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* Custom typography, scrollbars, and technical schematic helpers */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .schematic-grid {
+      background-color: #0b1220;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 1.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- Non-blocking toast / message banner container (replaces alert()) -->
+  <div id="toastBanner" class="fixed top-4 right-4 z-50 hidden max-w-sm w-full sm:w-auto rounded-xl border border-emerald-500/40 bg-slate-900/95 px-4 py-3 text-sm text-slate-100 shadow-2xl backdrop-blur">
+    <div class="flex items-start gap-3">
+      <span id="toastIcon" class="mt-0.5 inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400"></span>
+      <div id="toastText" class="flex-1 leading-snug">Ready.</div>
+      <button type="button" id="toastClose" class="text-slate-400 hover:text-white text-xs font-semibold px-1">✕</button>
+    </div>
+  </div>
+
+  <!-- Top Navigation & System Telemetry Bar -->
+  <header class="border-b border-slate-800/90 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
+    <div class="mx-auto max-w-7xl px-4 py-3.5 sm:px-6 lg:px-8 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-600 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-950/50">
+          TT
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
+              Tshingombe Tshitadi Project Registration Wizard
+            </h1>
+            <span class="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-medium text-cyan-300">
+              Kinshasa Telemed-Telecom Hub
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">
+            Linear / Non-Linear Relay Recall • Call &amp; PABX/Central Module • Electronics/PCB/IEC 60617 • Android SIM/GPRS
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Live Status Pills -->
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <div id="pillSimStatus" class="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5">
+          <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          <span class="text-slate-300">SIM/GPRS:</span>
+          <span id="headerSimLabel" class="font-semibold text-emerald-300 mono">ACTIVE</span>
+        </div>
+        <div id="pillRelayStatus" class="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5">
+          <span id="headerRelayDot" class="h-2 w-2 rounded-full bg-slate-400"></span>
+          <span class="text-slate-300">Relay:</span>
+          <span id="headerRelayLabel" class="font-semibold text-slate-200 mono">DE-ENERGIZED</span>
+        </div>
+        <div id="pillCallStatus" class="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5">
+          <span id="headerCallDot" class="h-2 w-2 rounded-full bg-cyan-400"></span>
+          <span class="text-slate-300">Call Module:</span>
+          <span id="headerCallLabel" class="font-semibold text-cyan-300 mono">IDLE</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+    <!-- Stepper Progress Header -->
+    <section aria-label="Wizard Progress" class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:p-5">
+      <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3" id="stepTabs">
+        <button type="button" data-step="1" class="step-tab group flex flex-col items-start rounded-xl border border-emerald-500/60 bg-emerald-500/10 p-3 text-left transition">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300 mono">Step 01</span>
+          <span class="mt-0.5 text-xs sm:text-sm font-semibold text-white">Project, SIM &amp; GPRS</span>
+          <span class="mt-0.5 text-[11px] text-slate-400 hidden sm:block">Node, operator &amp; SIM link</span>
+        </button>
+        <button type="button" data-step="2" class="step-tab group flex flex-col items-start rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-left transition hover:border-slate-700">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mono">Step 02</span>
+          <span class="mt-0.5 text-xs sm:text-sm font-semibold text-slate-200">Linear &amp; Non-Linear</span>
+          <span class="mt-0.5 text-[11px] text-slate-400 hidden sm:block">Kp, thresholds &amp; recall</span>
+        </button>
+        <button type="button" data-step="3" class="step-tab group flex flex-col items-start rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-left transition hover:border-slate-700">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mono">Step 03</span>
+          <span class="mt-0.5 text-xs sm:text-sm font-semibold text-slate-200">Relay &amp; Call Module</span>
+          <span class="mt-0.5 text-[11px] text-slate-400 hidden sm:block">Coil, NO/NC &amp; PABX call</span>
+        </button>
+        <button type="button" data-step="4" class="step-tab group flex flex-col items-start rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-left transition hover:border-slate-700">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mono">Step 04</span>
+          <span class="mt-0.5 text-xs sm:text-sm font-semibold text-slate-200">Telemed &amp; Dispatch</span>
+          <span class="mt-0.5 text-[11px] text-slate-400 hidden sm:block">DICOM, HL7/FHIR &amp; submit</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Primary Split Layout: Left = Guided Wizard & Simulation Controls | Right = Live State, JSON & Schematics -->
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
+      <!-- LEFT COLUMN (7 cols): Multi-step Wizard + Real-Time Control Sandbox -->
+      <div class="xl:col-span-7 space-y-6">
+        <form id="wizardForm" class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 sm:p-6 shadow-xl space-y-6" onsubmit="return false;">
+          <!-- STEP 1: Project, Operator & Android SIM/GPRS Link -->
+          <div id="wizardStep1" class="wizard-panel space-y-5">
+            <div class="border-b border-slate-800 pb-3">
+              <h2 class="text-base sm:text-lg font-semibold text-white">1. Project Registration, Operator &amp; Android SIM/GPRS Link</h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                Register the Tshingombe Tshitadi node, clinical/telecom operator, and Android SIM cellular session.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label for="projectCode" class="block text-xs font-medium text-slate-300 mb-1.5">Project &amp; Site ID</label>
+                <input id="projectCode" type="text" value="TT-KIN-POSTE-07" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white mono focus:border-emerald-400 focus:outline-none">
+              </div>
+              <div>
+                <label for="operatorName" class="block text-xs font-medium text-slate-300 mb-1.5">Operator / Lead Engineer</label>
+                <input id="operatorName" type="text" value="Dr. M. Tshingombe / Eng. Tshitadi" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none">
+              </div>
+              <div>
+                <label for="androidDeviceId" class="block text-xs font-medium text-slate-300 mb-1.5">Android Cellphone ID</label>
+                <input id="androidDeviceId" type="text" value="AND-SIM-KIN-409" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white mono focus:border-emerald-400 focus:outline-none">
+              </div>
+              <div>
+                <label for="simNumber" class="block text-xs font-medium text-slate-300 mb-1.5">SIM Subscriber / IMSI Tag</label>
+                <input id="simNumber" type="text" value="+243-81-0048291 (IMSI-63001...)" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white mono focus:border-emerald-400 focus:outline-none">
+              </div>
+              <div>
+                <label for="apnProfile" class="block text-xs font-medium text-slate-300 mb-1.5">GPRS / Cellular APN</label>
+                <select id="apnProfile" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none">
+                  <option value="telemed.gprs.kin.net" selected>telemed.gprs.kin.net (Private APN + TLS)</option>
+                  <option value="mnc001.mcc630.gprs">mnc001.mcc630.gprs (Standard GPRS)</option>
+                  <option value="vlan50.vpn.edge.local">vlan50.vpn.edge.local (Local Edge Bridge)</option>
+                </select>
+              </div>
+              <div>
+                <label for="btsCellId" class="block text-xs font-medium text-slate-300 mb-1.5">Serving BTS / Link Bearer</label>
+                <select id="btsCellId" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none">
+                  <option value="BTS-KIN-118 (GPRS/EDGE)" selected>BTS-KIN-118 (GPRS/EDGE • -86 dBm)</option>
+                  <option value="BTS-KIN-204 (LTE/GPRS Fallback)">BTS-KIN-204 (LTE/GPRS Fallback • -78 dBm)</option>
+                  <option value="POSTE-LAN-DIRECT (VLAN 50)">POSTE-LAN-DIRECT (VLAN 50 • Wired Backup)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
+              <div>
+                <div class="text-xs font-semibold text-white">Android SIM &amp; GPRS Link State</div>
+                <div class="text-[11px] text-slate-400">Toggle active cellular/GPRS bearer to test offline store-and-forward fallback.</div>
+              </div>
+              <button type="button" id="toggleGprsBtn" class="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition">
+                GPRS Link: CONNECTED
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 2: Linear & Non-Linear Control Profile -->
+          <div id="wizardStep2" class="wizard-panel hidden space-y-5">
+            <div class="border-b border-slate-800 pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <h2 class="text-base sm:text-lg font-semibold text-white">2. Linear &amp; Non-Linear Control Profile</h2>
+                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                  Configure proportional linear response and non-linear hysteresis / recall thresholds.
+                </p>
+              </div>
+              <div class="inline-flex rounded-xl border border-slate-700 bg-slate-950 p-1 text-xs self-start">
+                <button type="button" data-mode="LINEAR" class="mode-switch rounded-lg px-3 py-1.5 font-semibold text-slate-300 hover:text-white transition">Linear</button>
+                <button type="button" data-mode="NON_LINEAR" class="mode-switch rounded-lg bg-cyan-500/20 px-3 py-1.5 font-semibold text-cyan-300 border border-cyan-500/40 transition">Non-Linear</button>
+              </div>
+            </div>
+
+            <!-- Shared Sensor / Input Signal Slider -->
+            <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sensorInput" class="font-medium text-slate-300">Sensor / Error Signal Input ($x$)</label>
+                <span id="sensorInputDisplay" class="mono font-semibold text-cyan-300">68.0 units</span>
+              </div>
+              <input id="sensorInput" type="range" min="0" max="100" step="0.5" value="68" class="w-full accent-cyan-400 cursor-pointer">
+              <div class="flex justify-between text-[11px] text-slate-500 mono">
+                <span>0.0</span>
+                <span>25.0</span>
+                <span>50.0</span>
+                <span>75.0</span>
+                <span>100.0</span>
+              </div>
+            </div>
+
+            <!-- Linear Parameters -->
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 rounded-xl border border-slate-800/90 bg-slate-950/50 p-4">
+              <div>
+                <label for="kpGain" class="block text-xs font-medium text-slate-300 mb-1">Proportional Gain (Kp)</label>
+                <input id="kpGain" type="number" step="0.1" value="1.2" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white mono focus:border-cyan-400 focus:outline-none">
+              </div>
+              <div>
+                <label for="biasOffset" class="block text-xs font-medium text-slate-300 mb-1">Linear Bias (y0)</label>
+                <input id="biasOffset" type="number" step="1" value="5" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white mono focus:border-cyan-400 focus:outline-none">
+              </div>
+              <div>
+                <label for="clampMax" class="block text-xs font-medium text-slate-300 mb-1">Output Clamp Max (%)</label>
+                <input id="clampMax" type="number" step="5" min="10" max="100" value="100" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white mono focus:border-cyan-400 focus:outline-none">
+              </div>
+            </div>
+
+            <!-- Non-Linear Hysteresis, Dead-band & Fault Interlock -->
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 rounded-xl border border-slate-800/90 bg-slate-950/50 p-4">
+              <div>
+                <label for="upperThresh" class="block text-xs font-medium text-slate-300 mb-1">Upper Trip Threshold</label>
+                <input id="upperThresh" type="number" step="1" value="65" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white mono focus:border-amber-400 focus:outline-none">
+              </div>
+              <div>
+                <label for="lowerThresh" class="block text-xs font-medium text-slate-300 mb-1">Lower Recall Threshold</label>
+                <input id="lowerThresh" type="number" step="1" value="45" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white mono focus:border-amber-400 focus:outline-none">
+              </div>
+              <div>
+                <label for="recallSeconds" class="block text-xs font-medium text-slate-300 mb-1">Auto-Recall Timer (sec)</label>
+                <input id="recallSeconds" type="number" step="1" min="2" max="120" value="12" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white mono focus:border-amber-400 focus:outline-none">
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3.5">
+              <div>
+                <div class="text-xs font-semibold text-amber-200">Hardware Interlock / Fault Override</div>
+                <div id="deadbandInfo" class="text-[11px] text-slate-400 mono">Hysteresis Dead-Band: 20.0 units (45.0 – 65.0)</div>
+              </div>
+              <button type="button" id="toggleInterlockBtn" class="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition">
+                Interlock: NORMAL (CLEAR)
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 3: Relay Recall & Call Module Routing -->
+          <div id="wizardStep3" class="wizard-panel hidden space-y-5">
+            <div class="border-b border-slate-800 pb-3">
+              <h2 class="text-base sm:text-lg font-semibold text-white">3. Relay Recall &amp; Call Module Routing</h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                Link relay coil energization/recall transitions to PABX / Central Téléphonique call alerts and fallback queues.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label for="pabxExt" class="block text-xs font-medium text-slate-300 mb-1.5">Local PABX Extension</label>
+                <input id="pabxExt" type="text" value="1007" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white mono focus:border-emerald-400 focus:outline-none">
+              </div>
+              <div>
+                <label for="centralTarget" class="block text-xs font-medium text-slate-300 mb-1.5">Central / Specialist Call Target</label>
+                <input id="centralTarget" type="text" value="2005 (Centrale Régulation)" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white mono focus:border-emerald-400 focus:outline-none">
+              </div>
+              <div>
+                <label for="relayCoilVoltage" class="block text-xs font-medium text-slate-300 mb-1.5">Relay Coil Rating (IEC 60617)</label>
+                <select id="relayCoilVoltage" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none">
+                  <option value="24V DC + Flyback 1N4007" selected>24V DC Coil + Flyback Diode (1N4007)</option>
+                  <option value="12V DC + MOSFET Driver">12V DC Coil + Logic MOSFET + Flyback</option>
+                  <option value="230V AC Control Interlock">230V AC Control Circuit + RC Snubber</option>
+                </select>
+              </div>
+              <div>
+                <label for="recallAction" class="block text-xs font-medium text-slate-300 mb-1.5">Recall Behavior on Release/Trip</label>
+                <select id="recallAction" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none">
+                  <option value="RECALL_CALL_AND_RESTORE_NC" selected>Trigger Recall Call + Restore NC Path</option>
+                  <option value="DROP_COIL_SILENT">De-Energize Coil Only (No Recall Call)</option>
+                  <option value="LATCH_FAULT_ALERT">Latch Lockout + Escalate Central Call</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Interactive Relay & Call Action Buttons -->
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3 pt-1">
+              <button type="button" id="btnEnergizeRelay" class="rounded-xl bg-emerald-500 px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-950 hover:bg-emerald-400 transition shadow-lg shadow-emerald-950/40">
+                Energize Relay &amp; Call
+              </button>
+              <button type="button" id="btnTriggerRecall" class="rounded-xl border border-amber-400/50 bg-amber-500/15 px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-200 hover:bg-amber-500/25 transition">
+                Trigger Relay Recall
+              </button>
+              <button type="button" id="btnResetModule" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-200 hover:bg-slate-700 transition">
+                Reset to Idle
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 4: Telemedical Modality & Dispatch Review -->
+          <div id="wizardStep4" class="wizard-panel hidden space-y-5">
+            <div class="border-b border-slate-800 pb-3">
+              <h2 class="text-base sm:text-lg font-semibold text-white">4. Telemedical Modality &amp; Dispatch Review</h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                Bind the registered node, relay/call state, and SIM/GPRS link to a clinical study before dispatch.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label for="modalityType" class="block text-xs font-medium text-slate-300 mb-1.5">Clinical Modality</label>
+                <select id="modalityType" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none">
+                  <option value="US (Échographie / DICOM)" selected>US — Échographie (DICOM + HL7/FHIR)</option>
+                  <option value="ES (Endoscopie / DICOM)">ES — Endoscopie (DICOM + HL7/FHIR)</option>
+                  <option value="CT/MG (Scanner / Mammographie)">CT / MG — Scanner / Mammographie (DICOM)</option>
+                  <option value="LAB_OR (Labo & Bloc Opératoire)">LAB / OR — Laboratoire &amp; Bloc IT/CPI (FHIR)</option>
+                </select>
+              </div>
+              <div>
+                <label for="patientRef" class="block text-xs font-medium text-slate-300 mb-1.5">Patient Reference ID</label>
+                <input id="patientRef" type="text" value="PAT-KIN-2026-0884" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white mono focus:border-emerald-400 focus:outline-none">
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4 space-y-2 text-xs">
+              <div class="font-semibold text-slate-200">Dispatch Summary</div>
+              <div id="dispatchSummaryText" class="text-slate-400 leading-relaxed">
+                Ready to register node and dispatch state payload to Central Telemedical Server (10.40.40.10).
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" id="btnRegisterDispatch" class="rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-5 py-2.5 text-xs sm:text-sm font-bold text-slate-950 hover:opacity-95 transition shadow-lg">
+                Register &amp; Dispatch Payload
+              </button>
+              <button type="button" id="btnCopyJson" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-200 hover:bg-slate-700 transition">
+                Copy JSON Payload
+              </button>
+            </div>
+          </div>
+
+          <!-- Wizard Navigation Footer -->
+          <div class="flex items-center justify-between border-t border-slate-800 pt-4">
+            <button type="button" id="prevStepBtn" class="rounded-xl border border-slate-700 bg-slate-950 px-4 py-2 text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 disabled:opacity-40 transition" disabled>
+              ← Previous
+            </button>
+            <span id="stepCounterLabel" class="text-xs text-slate-400 mono">Step 1 of 4</span>
+            <button type="button" id="nextStepBtn" class="rounded-xl bg-emerald-500 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-40 transition">
+              Next Step →
+            </button>
+          </div>
+        </form>
+
+        <!-- Technical Schematic Diagrams Card (Electronics/PCB, Electrical IEC 60617, Android SIM/GPRS/Telemed) -->
+        <section class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 sm:p-6 shadow-xl space-y-4">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 pb-3.5">
+            <div>
+              <h2 class="text-base sm:text-lg font-semibold text-white">Technical Schematic Views</h2>
+              <p class="text-xs text-slate-400">Live reactive diagrams reflecting current relay, recall, SIM/GPRS, and telemedical states.</p>
+            </div>
+            <div class="inline-flex flex-wrap rounded-xl border border-slate-700 bg-slate-950 p-1 text-xs self-start">
+              <button type="button" data-schematic="pcb" class="schematic-tab rounded-lg bg-emerald-500/20 px-3 py-1.5 font-semibold text-emerald-300 border border-emerald-500/40 transition">Electronics &amp; PCB</button>
+              <button type="button" data-schematic="electrical" class="schematic-tab rounded-lg px-3 py-1.5 font-semibold text-slate-300 hover:text-white transition">Electrical (IEC 60617)</button>
+              <button type="button" data-schematic="telecom" class="schematic-tab rounded-lg px-3 py-1.5 font-semibold text-slate-300 hover:text-white transition">SIM / GPRS / Telemed</button>
+            </div>
+          </div>
+
+          <!-- View A: Electronics & PCB Schematic -->
+          <div id="schematic-pcb" class="schematic-view schematic-grid rounded-xl border border-slate-800 p-3 sm:p-4 overflow-x-auto">
+            <svg viewBox="0 0 760 270" class="w-full min-w-[540px] h-auto" role="img" aria-label="Electronics and PCB relay driver schematic with flyback protection">
+              <!-- PCB Outline -->
+              <rect x="14" y="14" width="732" height="242" rx="14" fill="rgba(15, 23, 42, 0.72)" stroke="#334155" stroke-width="2" stroke-dasharray="6 4"/>
+              <text x="30" y="36" fill="#94a3b8" font-size="11" font-family="JetBrains Mono, monospace">PCB-TT-CTRL-V1 • LINEAR/NON-LINEAR DRIVER + FLYBACK CLAMP</text>
+
+              <!-- Input Stage -->
+              <rect x="34" y="72" width="145" height="96" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+              <text x="48" y="96" fill="#7dd3fc" font-size="12" font-weight="bold" font-family="Inter, sans-serif">Signal / Wizard In</text>
+              <text x="48" y="116" fill="#cbd5e1" font-size="11" font-family="JetBrains Mono, monospace" id="svgInputVal">x = 68.0 u</text>
+              <text x="48" y="136" fill="#94a3b8" font-size="10" font-family="JetBrains Mono, monospace" id="svgModeVal">MODE: NON_LINEAR</text>
+              <text x="48" y="154" fill="#cbd5e1" font-size="10" font-family="JetBrains Mono, monospace" id="svgOutVal">y = 81.6%</text>
+
+              <!-- Line 1 -> 2 -->
+              <line x1="179" y1="120" x2="232" y2="120" stroke="#38bdf8" stroke-width="2.5"/>
+              <polygon points="232,115 242,120 232,125" fill="#38bdf8"/>
+
+              <!-- Driver Transistor / Opto Stage -->
+              <rect x="242" y="72" width="160" height="96" rx="10" fill="#0f172a" stroke="#a78bfa" stroke-width="1.8"/>
+              <text x="256" y="96" fill="#ddd6fe" font-size="12" font-weight="bold" font-family="Inter, sans-serif">Driver &amp; Recall Logic</text>
+              <text x="256" y="118" fill="#cbd5e1" font-size="10.5" font-family="JetBrains Mono, monospace">Q1 / Opto + R_base</text>
+              <text x="256" y="138" fill="#fbbf24" font-size="10.5" font-family="JetBrains Mono, monospace" id="svgRecallState">RECALL: ARMED</text>
+              <text x="256" y="156" fill="#94a3b8" font-size="10" font-family="JetBrains Mono, monospace">PCB Trace: 1.5mm Cu</text>
+
+              <!-- Line 2 -> 3 -->
+              <line x1="402" y1="120" x2="458" y2="120" stroke="#a78bfa" stroke-width="2.5"/>
+              <polygon points="458,115 468,120 458,125" fill="#a78bfa"/>
+
+              <!-- Relay Coil + Flyback Diode Box -->
+              <rect x="468" y="54" width="256" height="148" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="2" id="svgCoilBox"/>
+              <text x="484" y="78" fill="#6ee7b7" font-size="12" font-weight="bold" font-family="Inter, sans-serif">Relay Coil (K1) &amp; Flyback</text>
+
+              <!-- Coil Symbol -->
+              <rect x="488" y="94" width="110" height="44" rx="6" fill="#020617" stroke="#34d399" stroke-width="1.5"/>
+              <text x="498" y="113" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono, monospace" id="svgCoilStatus">DE-ENERGIZED</text>
+              <text x="498" y="129" fill="#94a3b8" font-size="10" font-family="JetBrains Mono, monospace">A1(+) / A2(-)</text>
+
+              <!-- Flyback Diode Symbol -->
+              <rect x="488" y="148" width="216" height="40" rx="6" fill="#020617" stroke="#f59e0b" stroke-width="1.4"/>
+              <text x="498" y="166" fill="#fcd34d" font-size="10.5" font-family="JetBrains Mono, monospace" id="svgFlybackStatus">FLYBACK DIODE: STANDBY CLAMP</text>
+              <text x="498" y="181" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono, monospace">Suppresses inductive kickback on recall</text>
+
+              <!-- Status Indicator Circle on Coil Box -->
+              <circle cx="688" cy="116" r="11" fill="#475569" id="svgCoilLed"/>
+              <text x="28" y="238" fill="#64748b" font-size="10.5" font-family="JetBrains Mono, monospace">
+                Layout Note: Isolate high-voltage/coil switching from low-level sensor &amp; SIM/RF traces; place decoupling cap near logic supply.
+              </text>
+            </svg>
+          </div>
+
+          <!-- View B: Electrical Schematic (IEC 60617) -->
+          <div id="schematic-electrical" class="schematic-view hidden schematic-grid rounded-xl border border-slate-800 p-3 sm:p-4 overflow-x-auto">
+            <svg viewBox="0 0 760 270" class="w-full min-w-[540px] h-auto" role="img" aria-label="Electrical control circuit with NO NC contacts and recall path">
+              <rect x="14" y="14" width="732" height="242" rx="14" fill="rgba(15, 23, 42, 0.72)" stroke="#334155" stroke-width="2" stroke-dasharray="6 4"/>
+              <text x="30" y="36" fill="#94a3b8" font-size="11" font-family="JetBrains Mono, monospace">ELECTRICAL CONTROL &amp; SWITCHING VIEW (IEC 60617 CONVENTIONS)</text>
+
+              <!-- Control Supply Rail -->
+              <line x1="50" y1="68" x2="710" y2="68" stroke="#f87171" stroke-width="2.5"/>
+              <text x="50" y="58" fill="#fca5a5" font-size="10.5" font-family="JetBrains Mono, monospace">L+ / CONTROL SUPPLY (24V DC / 230V AC)</text>
+
+              <!-- Return / Neutral Rail -->
+              <line x1="50" y1="224" x2="710" y2="224" stroke="#60a5fa" stroke-width="2.5"/>
+              <text x="50" y="242" fill="#93c5fd" font-size="10.5" font-family="JetBrains Mono, monospace">N / 0V RETURN &amp; PROTECTIVE EARTH (PE)</text>
+
+              <!-- Branch 1: Interlock NC + Coil K1 -->
+              <line x1="120" y1="68" x2="120" y2="105" stroke="#e2e8f0" stroke-width="2"/>
+              <rect x="72" y="105" width="120" height="44" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1.6"/>
+              <text x="82" y="124" fill="#fcd34d" font-size="10.5" font-family="JetBrains Mono, monospace" id="svgInterlockLabel">NC INTERLOCK: OK</text>
+              <text x="82" y="140" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono, monospace">Series safety break</text>
+
+              <line x1="120" y1="149" x2="120" y2="172" stroke="#e2e8f0" stroke-width="2"/>
+              <rect x="72" y="172" width="120" height="36" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1.8"/>
+              <text x="84" y="194" fill="#6ee7b7" font-size="11" font-family="JetBrains Mono, monospace" id="svgElecCoil">COIL K1: OFF</text>
+              <line x1="120" y1="208" x2="120" y2="224" stroke="#e2e8f0" stroke-width="2"/>
+
+              <!-- Branch 2: NO Contact (Active Load / Call Trigger) -->
+              <line x1="340" y1="68" x2="340" y2="112" stroke="#e2e8f0" stroke-width="2"/>
+              <rect x="255" y="112" width="185" height="68" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+              <text x="268" y="133" fill="#7dd3fc" font-size="11" font-weight="bold" font-family="JetBrains Mono, monospace" id="svgNoContact">NO CONTACT (13-14): OPEN</text>
+              <text x="268" y="152" fill="#cbd5e1" font-size="10" font-family="JetBrains Mono, monospace">Closes on Relay Energize</text>
+              <text x="268" y="168" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono, monospace">Triggers Call / Load Path</text>
+              <line x1="340" y1="180" x2="340" y2="224" stroke="#e2e8f0" stroke-width="2"/>
+
+              <!-- Branch 3: NC Recall Contact (Normal / Recall Return Path) -->
+              <line x1="585" y1="68" x2="585" y2="112" stroke="#e2e8f0" stroke-width="2"/>
+              <rect x="490" y="112" width="205" height="68" rx="8" fill="#0f172a" stroke="#c084fc" stroke-width="1.8"/>
+              <text x="502" y="133" fill="#e9d5ff" font-size="11" font-weight="bold" font-family="JetBrains Mono, monospace" id="svgNcContact">NC RECALL (21-22): CLOSED</text>
+              <text x="502" y="152" fill="#cbd5e1" font-size="10" font-family="JetBrains Mono, monospace">Active on Idle &amp; Recall</text>
+              <text x="502" y="168" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono, monospace">Routes Recall / Default State</text>
+              <line x1="585" y1="180" x2="585" y2="224" stroke="#e2e8f0" stroke-width="2"/>
+            </svg>
+          </div>
+
+          <!-- View C: Android SIM / GPRS / Telecom / Telemedical Schematic -->
+          <div id="schematic-telecom" class="schematic-view hidden schematic-grid rounded-xl border border-slate-800 p-3 sm:p-4 overflow-x-auto">
+            <svg viewBox="0 0 760 270" class="w-full min-w-[540px] h-auto" role="img" aria-label="Android SIM GPRS and telemedical network schematic">
+              <rect x="14" y="14" width="732" height="242" rx="14" fill="rgba(15, 23, 42, 0.72)" stroke="#334155" stroke-width="2" stroke-dasharray="6 4"/>
+              <text x="30" y="36" fill="#94a3b8" font-size="11" font-family="JetBrains Mono, monospace">ANDROID CELLPHONE + SIM + GPRS/BTS + PABX/CENTRAL + TELEMEDICAL HUB</text>
+
+              <!-- Node 1: Android + SIM -->
+              <rect x="30" y="76" width="165" height="122" rx="12" fill="#0f172a" stroke="#34d399" stroke-width="1.8"/>
+              <text x="44" y="100" fill="#6ee7b7" font-size="11.5" font-weight="bold" font-family="Inter, sans-serif">Android Wizard</text>
+              <text x="44" y="120" fill="#cbd5e1" font-size="10" font-family="JetBrains Mono, monospace" id="svgSimId">SIM: +243-81...</text>
+              <text x="44" y="138" fill="#38bdf8" font-size="10" font-family="JetBrains Mono, monospace" id="svgApnLabel">APN: telemed.gprs</text>
+              <text x="44" y="156" fill="#cbd5e1" font-size="10" font-family="JetBrains Mono, monospace" id="svgGprsState">LINK: CONNECTED</text>
+              <text x="44" y="176" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono, monospace">Queue: Store &amp; Forward</text>
+
+              <!-- Arrow 1 -> 2 -->
+              <line x1="195" y1="137" x2="245" y2="137" stroke="#34d399" stroke-width="2.5" id="svgLinkGprsLine"/>
+              <polygon points="245,132 255,137 245,142" fill="#34d399" id="svgLinkGprsArrow"/>
+
+              <!-- Node 2: BTS & GPRS Gateway -->
+              <rect x="255" y="76" width="165" height="122" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+              <text x="269" y="100" fill="#7dd3fc" font-size="11.5" font-weight="bold" font-family="Inter, sans-serif">BTS &amp; GPRS Core</text>
+              <text x="269" y="120" fill="#cbd5e1" font-size="10" font-family="JetBrains Mono, monospace" id="svgBtsLabel">BTS-KIN-118</text>
+              <text x="269" y="138" fill="#94a3b8" font-size="10" font-family="JetBrains Mono, monospace">Edge GW: 10.40.50.10</text>
+              <text x="269" y="156" fill="#94a3b8" font-size="10" font-family="JetBrains Mono, monospace">VLAN 50 / TLS Tunnel</text>
+              <text x="269" y="176" fill="#cbd5e1" font-size="9.5" font-family="JetBrains Mono, monospace" id="svgCallRouting">Call: IDLE</text>
+
+              <!-- Arrow 2 -> 3 -->
+              <line x1="420" y1="137" x2="470" y2="137" stroke="#38bdf8" stroke-width="2.5"/>
+              <polygon points="470,132 480,137 470,142" fill="#38bdf8"/>
+
+              <!-- Node 3: Central Telemedical & PABX -->
+              <rect x="480" y="76" width="250" height="122" rx="12" fill="#0f172a" stroke="#a78bfa" stroke-width="1.8"/>
+              <text x="494" y="100" fill="#ddd6fe" font-size="11.5" font-weight="bold" font-family="Inter, sans-serif">Central &amp; Telemed Hub</text>
+              <text x="494" y="120" fill="#cbd5e1" font-size="10" font-family="JetBrains Mono, monospace">Server: 10.40.40.10 (VLAN 40)</text>
+              <text x="494" y="138" fill="#cbd5e1" font-size="10" font-family="JetBrains Mono, monospace" id="svgPabxInfo">PABX 1007 -&gt; 2005</text>
+              <text x="494" y="156" fill="#6ee7b7" font-size="10" font-family="JetBrains Mono, monospace" id="svgModalityInfo">US (Échographie / DICOM)</text>
+              <text x="494" y="176" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono, monospace">DICOM PACS + HL7/FHIR</text>
+
+              <text x="30" y="234" fill="#64748b" font-size="10.5" font-family="JetBrains Mono, monospace">
+                Failover Rule: When GPRS drops, Android buffers JSON/DICOM locally and logs fallback call/recall alerts cleanly.
+              </text>
+            </svg>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN (5 cols): Live Relay & Call Module Output, JSON Payload & Event Log -->
+      <div class="xl:col-span-5 space-y-6">
+        <!-- Relay & Call Module State Output Card -->
+        <section class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 sm:p-6 shadow-xl space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <h2 class="text-base font-semibold text-white">Relay &amp; Call Module State Output</h2>
+              <p class="text-xs text-slate-400">Live computed signal, relay contacts, recall timer &amp; call state</p>
+            </div>
+            <span id="controlModeBadge" class="rounded-full border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-1 text-[11px] font-semibold text-cyan-300 mono">
+              NON_LINEAR
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+              <div class="text-slate-400">Computed Control Output</div>
+              <div id="outControlValue" class="mt-1 text-lg font-bold text-white mono">81.6%</div>
+              <div id="outControlFormula" class="mt-0.5 text-[11px] text-slate-500 mono">y = clamp(Kp*x + y0)</div>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+              <div class="text-slate-400">Relay State</div>
+              <div id="outRelayState" class="mt-1 text-sm font-bold text-slate-200 mono">DE-ENERGIZED</div>
+              <div id="outRecallCountdown" class="mt-0.5 text-[11px] text-amber-300 mono">Recall Timer: --</div>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+              <div class="text-slate-400">NO / NC Contacts</div>
+              <div id="outContactsState" class="mt-1 text-xs font-semibold text-cyan-300 mono">NO: OPEN • NC: CLOSED</div>
+              <div id="outFlybackState" class="mt-0.5 text-[11px] text-slate-400 mono">Flyback: Ready</div>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+              <div class="text-slate-400">Call Module Output</div>
+              <div id="outCallState" class="mt-1 text-xs font-bold text-emerald-300 mono">IDLE</div>
+              <div id="outCallTarget" class="mt-0.5 text-[11px] text-slate-400 mono truncate">Ext 1007 → 2005</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live JSON Registration & State Payload -->
+        <section class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 sm:p-6 shadow-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-white">Live Registration &amp; Module JSON</h2>
+            <span class="text-[11px] text-slate-400 mono">v1.0 • UTF-8</span>
+          </div>
+          <pre id="jsonPayloadPreview" class="mono max-h-64 overflow-auto rounded-xl border border-slate-800 bg-slate-950 p-3.5 text-[11px] leading-relaxed text-emerald-300"></pre>
+        </section>
+
+        <!-- Real-Time Event & Recall Log -->
+        <section class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 sm:p-6 shadow-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-white">Relay Recall &amp; Call Event Log</h2>
+            <button type="button" id="btnClearLog" class="text-xs text-slate-400 hover:text-white underline">Clear</button>
+          </div>
+          <ul id="eventLogList" class="max-h-52 overflow-y-auto space-y-2 text-xs pr-1"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Central reactive application state for the Tshingombe Tshitadi Wizard
+      const state = {
+        step: 1,
+        controlMode: "NON_LINEAR", // "LINEAR" | "NON_LINEAR"
+        sensorInput: 68.0,
+        kp: 1.2,
+        bias: 5.0,
+        clampMax: 100.0,
+        upperThresh: 65.0,
+        lowerThresh: 45.0,
+        recallSeconds: 12,
+        interlockFault: false,
+        gprsConnected: true,
+        relayState: "DE-ENERGIZED", // "ENERGIZED" | "DE-ENERGIZED" | "RECALLED" | "FAULT_LOCKOUT"
+        callState: "IDLE", // "IDLE" | "OUTGOING_CALL_ACTIVE" | "RECALL_ALERT_SENT" | "FALLBACK_QUEUED"
+        flybackActive: false,
+        recallRemaining: 0,
+        lastRegistrationId: "REG-TT-20261201-001",
+        logs: []
+      };
+
+      let recallTimerInterval = null;
+      let toastTimeout = null;
+
+      // DOM element references
+      const el = {
+        stepTabs: document.querySelectorAll(".step-tab"),
+        panels: [
+          document.getElementById("wizardStep1"),
+          document.getElementById("wizardStep2"),
+          document.getElementById("wizardStep3"),
+          document.getElementById("wizardStep4")
+        ],
+        prevStepBtn: document.getElementById("prevStepBtn"),
+        nextStepBtn: document.getElementById("nextStepBtn"),
+        stepCounterLabel: document.getElementById("stepCounterLabel"),
+        projectCode: document.getElementById("projectCode"),
+        operatorName: document.getElementById("operatorName"),
+        androidDeviceId: document.getElementById("androidDeviceId"),
+        simNumber: document.getElementById("simNumber"),
+        apnProfile: document.getElementById("apnProfile"),
+        btsCellId: document.getElementById("btsCellId"),
+        toggleGprsBtn: document.getElementById("toggleGprsBtn"),
+        sensorInput: document.getElementById("sensorInput"),
+        sensorInputDisplay: document.getElementById("sensorInputDisplay"),
+        kpGain: document.getElementById("kpGain"),
+        biasOffset: document.getElementById("biasOffset"),
+        clampMax: document.getElementById("clampMax"),
+        upperThresh: document.getElementById("upperThresh"),
+        lowerThresh: document.getElementById("lowerThresh"),
+        recallSeconds: document.getElementById("recallSeconds"),
+        deadbandInfo: document.getElementById("deadbandInfo"),
+        toggleInterlockBtn: document.getElementById("toggleInterlockBtn"),
+        pabxExt: document.getElementById("pabxExt"),
+        centralTarget: document.getElementById("centralTarget"),
+        relayCoilVoltage: document.getElementById("relayCoilVoltage"),
+        recallAction: document.getElementById("recallAction"),
+        modalityType: document.getElementById("modalityType"),
+        patientRef: document.getElementById("patientRef"),
+        dispatchSummaryText: document.getElementById("dispatchSummaryText"),
+        jsonPayloadPreview: document.getElementById("jsonPayloadPreview"),
+        eventLogList: document.getElementById("eventLogList"),
+        headerSimLabel: document.getElementById("headerSimLabel"),
+        headerRelayLabel: document.getElementById("headerRelayLabel"),
+        headerRelayDot: document.getElementById("headerRelayDot"),
+        headerCallLabel: document.getElementById("headerCallLabel"),
+        headerCallDot: document.getElementById("headerCallDot"),
+        controlModeBadge: document.getElementById("controlModeBadge"),
+        outControlValue: document.getElementById("outControlValue"),
+        outControlFormula: document.getElementById("outControlFormula"),
+        outRelayState: document.getElementById("outRelayState"),
+        outRecallCountdown: document.getElementById("outRecallCountdown"),
+        outContactsState: document.getElementById("outContactsState"),
+        outFlybackState: document.getElementById("outFlybackState"),
+        outCallState: document.getElementById("outCallState"),
+        outCallTarget: document.getElementById("outCallTarget"),
+        toastBanner: document.getElementById("toastBanner"),
+        toastText: document.getElementById("toastText"),
+        toastIcon: document.getElementById("toastIcon"),
+        toastClose: document.getElementById("toastClose")
+      };
+
+      // Show non-blocking notification banner
+      function showToast(message, tone = "info") {
+        if (!el.toastBanner || !el.toastText) return;
+        el.toastText.textContent = message;
+        el.toastIcon.className = "mt-0.5 inline-block h-2.5 w-2.5 shrink-0 rounded-full " + (
+          tone === "warn" ? "bg-amber-400" : tone === "error" ? "bg-rose-400" : "bg-emerald-400"
+        );
+        el.toastBanner.classList.remove("hidden");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          el.toastBanner.classList.add("hidden");
+        }, 3200);
+      }
+
+      // Append timestamped event to the module event log
+      function pushLog(tag, detail) {
+        const now = new Date();
+        const timeStr = now.toTimeString().split(" ")[0];
+        state.logs.unshift({ time: timeStr, tag, detail });
+        if (state.logs.length > 25) {
+          state.logs.pop();
+        }
+        renderLogs();
+      }
+
+      function renderLogs() {
+        if (!el.eventLogList) return;
+        if (state.logs.length === 0) {
+          el.eventLogList.innerHTML = '<li class="rounded-lg border border-slate-800/80 bg-slate-950/60 p-2.5 text-slate-500">No events recorded yet.</li>';
+          return;
+        }
+        el.eventLogList.innerHTML = state.logs.map((item) => (
+          `<li class="rounded-lg border border-slate-800/90 bg-slate-950/75 p-2.5 flex items-start gap-2.5">
+            <span class="mono text-[11px] text-slate-500 shrink-0">${item.time}</span>
+            <span class="mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 shrink-0">${item.tag}</span>
+            <span class="text-slate-200 leading-snug break-words">${item.detail}</span>
+          </li>`
+        )).join("");
+      }
+
+      // Compute linear output clamped to safe maximum
+      function computeLinearOutput() {
+        const raw = state.kp * state.sensorInput + state.bias;
+        const clamped = Math.max(0, Math.min(state.clampMax, raw));
+        return Number(clamped.toFixed(1));
+      }
+
+      // Clear active auto-recall countdown interval
+      function stopRecallCountdown() {
+        if (recallTimerInterval) {
+          clearInterval(recallTimerInterval);
+          recallTimerInterval = null;
+        }
+        state.recallRemaining = 0;
+      }
+
+      // Start auto-recall countdown when relay energizes
+      function startRecallCountdown() {
+        stopRecallCountdown();
+        const duration = Math.max(2, parseInt(el.recallSeconds.value, 10) || 12);
+        state.recallRemaining = duration;
+        recallTimerInterval = setInterval(() => {
+          state.recallRemaining -= 1;
+          if (state.recallRemaining <= 0) {
+            stopRecallCountdown();
+            if (state.relayState === "ENERGIZED") {
+              triggerRelayRecall("AUTO_RECALL_TIMER");
+            }
+          }
+          renderAll();
+        }, 1000);
+      }
+
+      // Energize relay coil and trigger call module
+      function energizeRelayAndCall(sourceTrigger = "MANUAL_WIZARD") {
+        if (state.interlockFault) {
+          state.relayState = "FAULT_LOCKOUT";
+          state.callState = state.gprsConnected ? "RECALL_ALERT_SENT" : "FALLBACK_QUEUED";
+          pushLog("LOCKOUT", `Relay blocked by hardware interlock (${sourceTrigger}). Call state: ${state.callState}.`);
+          showToast("Hardware interlock active: relay locked out.", "warn");
+          renderAll();
+          return;
+        }
+
+        state.flybackActive = false;
+        state.relayState = "ENERGIZED";
+        state.callState = state.gprsConnected ? "OUTGOING_CALL_ACTIVE" : "FALLBACK_QUEUED";
+        startRecallCountdown();
+        pushLog(
+          "ENERGIZE+CALL",
+          `Coil K1 energized (${sourceTrigger}) • PABX ${el.pabxExt.value} -> ${el.centralTarget.value} (${state.callState}).`
+        );
+        showToast(`Relay energized • Call module: ${state.callState}`, "info");
+        renderAll();
+      }
+
+      // Recall / de-energize relay coil with flyback suppression and recall call option
+      function triggerRelayRecall(sourceTrigger = "MANUAL_RECALL") {
+        stopRecallCountdown();
+        state.flybackActive = true;
+        if (state.interlockFault) {
+          state.relayState = "FAULT_LOCKOUT";
+        } else {
+          state.relayState = "RECALLED";
+        }
+
+        const actionMode = el.recallAction.value;
+        if (actionMode === "DROP_COIL_SILENT") {
+          state.callState = "IDLE";
+        } else {
+          state.callState = state.gprsConnected ? "RECALL_ALERT_SENT" : "FALLBACK_QUEUED";
+        }
+
+        pushLog(
+          "RELAY_RECALL",
+          `Recall (${sourceTrigger}) • Flyback clamp active • Action=${actionMode} • Call=${state.callState}.`
+        );
+        showToast(`Relay recalled • ${state.callState}`, "warn");
+
+        setTimeout(() => {
+          state.flybackActive = false;
+          renderAll();
+        }, 1800);
+        renderAll();
+      }
+
+      // Reset relay and call module to clean idle state
+      function resetRelayAndCall() {
+        stopRecallCountdown();
+        state.interlockFault = false;
+        state.flybackActive = false;
+        state.relayState = "DE-ENERGIZED";
+        state.callState = "IDLE";
+        el.toggleInterlockBtn.textContent = "Interlock: NORMAL (CLEAR)";
+        el.toggleInterlockBtn.className = "rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition";
+        pushLog("RESET", "Relay de-energized, interlock cleared, call module returned to IDLE.");
+        showToast("Module reset to IDLE.", "info");
+        renderAll();
+      }
+
+      // Evaluate non-linear hysteresis behavior as sensor input changes
+      function evaluateNonLinearHysteresis() {
+        if (state.controlMode !== "NON_LINEAR" || state.interlockFault) return;
+        const upper = parseFloat(el.upperThresh.value) || 65;
+        const lower = parseFloat(el.lowerThresh.value) || 45;
+        if (state.sensorInput >= upper && state.relayState !== "ENERGIZED") {
+          energizeRelayAndCall("HYSTERESIS_UPPER_TRIP");
+        } else if (state.sensorInput <= lower && state.relayState === "ENERGIZED") {
+          triggerRelayRecall("HYSTERESIS_LOWER_RECALL");
+        }
+      }
+
+      // Switch active wizard step (1..4)
+      function setWizardStep(stepNum) {
+        state.step = Math.max(1, Math.min(4, stepNum));
+        el.panels.forEach((panel, idx) => {
+          if (!panel) return;
+          panel.classList.toggle("hidden", idx + 1 !== state.step);
+        });
+        el.stepTabs.forEach((tab) => {
+          const tabStep = parseInt(tab.getAttribute("data-step"), 10);
+          const active = tabStep === state.step;
+          tab.className = active
+            ? "step-tab group flex flex-col items-start rounded-xl border border-emerald-500/60 bg-emerald-500/10 p-3 text-left transition"
+            : "step-tab group flex flex-col items-start rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-left transition hover:border-slate-700";
+          const codeEl = tab.querySelector("span:first-child");
+          const titleEl = tab.querySelector("span:nth-child(2)");
+          if (codeEl) codeEl.className = active ? "text-[11px] font-semibold uppercase tracking-wider text-emerald-300 mono" : "text-[11px] font-semibold uppercase tracking-wider text-slate-400 mono";
+          if (titleEl) titleEl.className = active ? "mt-0.5 text-xs sm:text-sm font-semibold text-white" : "mt-0.5 text-xs sm:text-sm font-semibold text-slate-200";
+        });
+        el.prevStepBtn.disabled = state.step === 1;
+        el.nextStepBtn.disabled = state.step === 4;
+        el.stepCounterLabel.textContent = `Step ${state.step} of 4`;
+      }
+
+      // Build structured JSON payload reflecting all wizard and module outputs
+      function buildJsonPayload() {
+        const linearOut = computeLinearOutput();
+        return {
+          schema: "TT-WIZARD-RELAY-CALL-V1",
+          registration_id: state.lastRegistrationId,
+          timestamp_utc: new Date().toISOString(),
+          project: {
+            project_code: el.projectCode.value.trim(),
+            operator: el.operatorName.value.trim(),
+            location: "Kinshasa / Tshingombe Tshitadi Hub"
+          },
+          android_sim_gprs: {
+            device_id: el.androidDeviceId.value.trim(),
+            sim_subscriber: el.simNumber.value.trim(),
+            apn: el.apnProfile.value,
+            bts_bearer: el.btsCellId.value,
+            gprs_connected: state.gprsConnected,
+            transport_mode: state.gprsConnected ? "GPRS_TLS_LIVE" : "STORE_AND_FORWARD_QUEUE"
+          },
+          control_profile: {
+            mode: state.controlMode,
+            sensor_input: state.sensorInput,
+            linear: {
+              kp: state.kp,
+              bias: state.bias,
+              clamp_max_pct: state.clampMax,
+              computed_output_pct: linearOut
+            },
+            non_linear: {
+              upper_threshold: parseFloat(el.upperThresh.value) || 65,
+              lower_threshold: parseFloat(el.lowerThresh.value) || 45,
+              auto_recall_seconds: parseInt(el.recallSeconds.value, 10) || 12,
+              interlock_fault: state.interlockFault
+            }
+          },
+          relay_and_call_module: {
+            coil_rating: el.relayCoilVoltage.value,
+            relay_state: state.relayState,
+            no_contact: state.relayState === "ENERGIZED" ? "CLOSED" : "OPEN",
+            nc_recall_contact: state.relayState === "ENERGIZED" ? "OPEN" : "CLOSED",
+            flyback_suppression_active: state.flybackActive,
+            recall_timer_remaining_sec: state.recallRemaining,
+            pabx_extension: el.pabxExt.value.trim(),
+            central_target: el.centralTarget.value.trim(),
+            call_module_state: state.callState
+          },
+          telemedical_dispatch: {
+            modality: el.modalityType.value,
+            patient_ref: el.patientRef.value.trim(),
+            target_server: "10.40.40.10 (VLAN 40)"
+          }
+        };
+      }
+
+      // Render all UI outputs, badges, summaries, JSON preview, and SVG schematic labels
+      function renderAll() {
+        state.sensorInput = parseFloat(el.sensorInput.value) || 0;
+        state.kp = parseFloat(el.kpGain.value) || 0;
+        state.bias = parseFloat(el.biasOffset.value) || 0;
+        state.clampMax = Math.max(1, parseFloat(el.clampMax.value) || 100);
+
+        const upper = parseFloat(el.upperThresh.value) || 65;
+        const lower = parseFloat(el.lowerThresh.value) || 45;
+        const deadband = Math.abs(upper - lower).toFixed(1);
+        const linearOut = computeLinearOutput();
+
+        el.sensorInputDisplay.textContent = `${state.sensorInput.toFixed(1)} units`;
+        el.deadbandInfo.textContent = `Hysteresis Dead-Band: ${deadband} units (${lower.toFixed(1)} – ${upper.toFixed(1)})`;
+
+        // Mode badge & formula display
+        el.controlModeBadge.textContent = state.controlMode;
+        if (state.controlMode === "LINEAR") {
+          el.outControlValue.textContent = `${linearOut}%`;
+          el.outControlFormula.textContent = `y = clamp(${state.kp}*${state.sensorInput} + ${state.bias}, 0..${state.clampMax})`;
+        } else {
+          const activePct = state.relayState === "ENERGIZED" ? Math.max(linearOut, 75) : Math.min(linearOut, 25);
+          el.outControlValue.textContent = `${activePct.toFixed(1)}%`;
+          el.outControlFormula.textContent = `Hysteresis [${lower}..${upper}] • Lin=${linearOut}%`;
+        }
+
+        // Header & output card states
+        el.headerSimLabel.textContent = state.gprsConnected ? "GPRS ACTIVE" : "OFFLINE QUEUE";
+        el.headerSimLabel.className = state.gprsConnected ? "font-semibold text-emerald-300 mono" : "font-semibold text-amber-300 mono";
+        el.toggleGprsBtn.textContent = state.gprsConnected ? "GPRS Link: CONNECTED" : "GPRS Link: DISCONNECTED (OFFLINE)";
+        el.toggleGprsBtn.className = state.gprsConnected
+          ? "rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition"
+          : "rounded-xl border border-amber-500/40 bg-amber-500/15 px-3.5 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-500/25 transition";
+
+        el.headerRelayLabel.textContent = state.relayState;
+        el.outRelayState.textContent = state.relayState;
+        el.headerRelayDot.className = "h-2 w-2 rounded-full " + (
+          state.relayState === "ENERGIZED" ? "bg-emerald-400 animate-pulse-soft"
+            : state.relayState === "RECALLED" ? "bg-amber-400"
+            : state.relayState === "FAULT_LOCKOUT" ? "bg-rose-400"
+            : "bg-slate-400"
+        );
+
+        el.outRecallCountdown.textContent = state.recallRemaining > 0
+          ? `Auto-Recall in: ${state.recallRemaining}s`
+          : "Recall Timer: --";
+
+        const isEnergized = state.relayState === "ENERGIZED";
+        el.outContactsState.textContent = isEnergized ? "NO: CLOSED • NC: OPEN" : "NO: OPEN • NC: CLOSED";
+        el.outFlybackState.textContent = state.flybackActive ? "Flyback: CLAMPING SURGE" : "Flyback: Standby Ready";
+
+        el.headerCallLabel.textContent = state.callState;
+        el.outCallState.textContent = state.callState;
+        el.outCallTarget.textContent = `Ext ${el.pabxExt.value} → ${el.centralTarget.value}`;
+        el.headerCallDot.className = "h-2 w-2 rounded-full " + (
+          state.callState === "OUTGOING_CALL_ACTIVE" ? "bg-emerald-400 animate-pulse-soft"
+            : state.callState === "RECALL_ALERT_SENT" ? "bg-amber-400"
+            : state.callState === "FALLBACK_QUEUED" ? "bg-rose-400"
+            : "bg-cyan-400"
+        );
+
+        // Dispatch summary text
+        el.dispatchSummaryText.textContent =
+          `Node ${el.projectCode.value} (${el.androidDeviceId.value}, ${el.btsCellId.value}) in ${state.controlMode} mode ` +
+          `with Relay=${state.relayState} and Call Module=${state.callState} for ${el.modalityType.value} (${el.patientRef.value}).`;
+
+        // Update SVG schematic annotations
+        const setSvgText = (id, text) => {
+          const node = document.getElementById(id);
+          if (node) node.textContent = text;
+        };
+        setSvgText("svgInputVal", `x = ${state.sensorInput.toFixed(1)} u`);
+        setSvgText("svgModeVal", `MODE: ${state.controlMode}`);
+        setSvgText("svgOutVal", `y = ${el.outControlValue.textContent}`);
+        setSvgText("svgRecallState", state.interlockFault ? "RECALL: FAULT LOCK" : `RECALL: ${el.recallAction.value.slice(0, 14)}`);
+        setSvgText("svgCoilStatus", state.relayState);
+        setSvgText("svgFlybackStatus", state.flybackActive ? "FLYBACK DIODE: ACTIVE SURGE CLAMP" : "FLYBACK DIODE: STANDBY CLAMP");
+
+        const coilLed = document.getElementById("svgCoilLed");
+        if (coilLed) {
+          coilLed.setAttribute("fill", isEnergized ? "#10b981" : state.relayState === "RECALLED" ? "#f59e0b" : state.relayState === "FAULT_LOCKOUT" ? "#ef4444" : "#475569");
+        }
+
+        setSvgText("svgInterlockLabel", state.interlockFault ? "NC INTERLOCK: TRIPPED!" : "NC INTERLOCK: OK");
+        setSvgText("svgElecCoil", `COIL K1: ${isEnergized ? "ENERGIZED" : "OFF"}`);
+        setSvgText("svgNoContact", `NO CONTACT (13-14): ${isEnergized ? "CLOSED" : "OPEN"}`);
+        setSvgText("svgNcContact", `NC RECALL (21-22): ${isEnergized ? "OPEN" : "CLOSED"}`);
+
+        const simShort = el.simNumber.value.slice(0, 14);
+        setSvgText("svgSimId", `SIM: ${simShort}...`);
+        setSvgText("svgApnLabel", `APN: ${el.apnProfile.value.slice(0, 18)}`);
+        setSvgText("svgGprsState", state.gprsConnected ? "LINK: CONNECTED" : "LINK: OFFLINE QUEUE");
+        setSvgText("svgBtsLabel", el.btsCellId.value.split(" ")[0]);
+        setSvgText("svgCallRouting", `Call: ${state.callState}`);
+        setSvgText("svgPabxInfo", `PABX ${el.pabxExt.value} -> ${el.centralTarget.value.split(" ")[0]}`);
+        setSvgText("svgModalityInfo", el.modalityType.value);
+
+        const gprsLine = document.getElementById("svgLinkGprsLine");
+        const gprsArrow = document.getElementById("svgLinkGprsArrow");
+        if (gprsLine && gprsArrow) {
+          const strokeCol = state.gprsConnected ? "#34d399" : "#f59e0b";
+          gprsLine.setAttribute("stroke", strokeCol);
+          gprsLine.setAttribute("stroke-dasharray", state.gprsConnected ? "" : "5 4");
+          gprsArrow.setAttribute("fill", strokeCol);
+        }
+
+        // Render JSON payload preview
+        el.jsonPayloadPreview.textContent = JSON.stringify(buildJsonPayload(), null, 2);
+      }
+
+      // Event Listeners
+      el.stepTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const stepNum = parseInt(tab.getAttribute("data-step"), 10);
+          setWizardStep(stepNum);
+        });
+      });
+
+      el.prevStepBtn.addEventListener("click", () => setWizardStep(state.step - 1));
+      el.nextStepBtn.addEventListener("click", () => setWizardStep(state.step + 1));
+
+      document.querySelectorAll(".mode-switch").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.controlMode = btn.getAttribute("data-mode");
+          document.querySelectorAll(".mode-switch").forEach((b) => {
+            const selected = b.getAttribute("data-mode") === state.controlMode;
+            b.className = selected
+              ? "mode-switch rounded-lg bg-cyan-500/20 px-3 py-1.5 font-semibold text-cyan-300 border border-cyan-500/40 transition"
+              : "mode-switch rounded-lg px-3 py-1.5 font-semibold text-slate-300 hover:text-white transition";
+          });
+          pushLog("MODE", `Control profile switched to ${state.controlMode}.`);
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll(".schematic-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const target = tab.getAttribute("data-schematic");
+          document.querySelectorAll(".schematic-tab").forEach((t) => {
+            const active = t.getAttribute("data-schematic") === target;
+            t.className = active
+              ? "schematic-tab rounded-lg bg-emerald-500/20 px-3 py-1.5 font-semibold text-emerald-300 border border-emerald-500/40 transition"
+              : "schematic-tab rounded-lg px-3 py-1.5 font-semibold text-slate-300 hover:text-white transition";
+          });
+          document.querySelectorAll(".schematic-view").forEach((view) => {
+            view.classList.toggle("hidden", view.id !== `schematic-${target}`);
+          });
+        });
+      });
+
+      el.toggleGprsBtn.addEventListener("click", () => {
+        state.gprsConnected = !state.gprsConnected;
+        if (!state.gprsConnected && state.callState === "OUTGOING_CALL_ACTIVE") {
+          state.callState = "FALLBACK_QUEUED";
+        } else if (state.gprsConnected && state.callState === "FALLBACK_QUEUED") {
+          state.callState = "RECALL_ALERT_SENT";
+        }
+        pushLog("GPRS_SIM", `Android SIM/GPRS link set to ${state.gprsConnected ? "CONNECTED" : "DISCONNECTED"}.`);
+        showToast(state.gprsConnected ? "Android SIM/GPRS link restored." : "GPRS disconnected: store-and-forward queue active.", state.gprsConnected ? "info" : "warn");
+        renderAll();
+      });
+
+      el.toggleInterlockBtn.addEventListener("click", () => {
+        state.interlockFault = !state.interlockFault;
+        if (state.interlockFault) {
+          stopRecallCountdown();
+          state.flybackActive = true;
+          state.relayState = "FAULT_LOCKOUT";
+          state.callState = state.gprsConnected ? "RECALL_ALERT_SENT" : "FALLBACK_QUEUED";
+          el.toggleInterlockBtn.textContent = "Interlock: FAULT TRIPPED";
+          el.toggleInterlockBtn.className = "rounded-xl border border-rose-500/50 bg-rose-500/20 px-3.5 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/30 transition";
+          pushLog("INTERLOCK", "Safety interlock tripped -> Relay forced to FAULT_LOCKOUT.");
+          showToast("Interlock tripped: relay locked out.", "error");
+          setTimeout(() => { state.flybackActive = false; renderAll(); }, 1800);
+        } else {
+          state.relayState = "DE-ENERGIZED";
+          state.callState = "IDLE";
+          el.toggleInterlockBtn.textContent = "Interlock: NORMAL (CLEAR)";
+          el.toggleInterlockBtn.className = "rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition";
+          pushLog("INTERLOCK", "Safety interlock cleared -> Ready.");
+          showToast("Interlock cleared.", "info");
+        }
+        renderAll();
+      });
+
+      el.sensorInput.addEventListener("input", () => {
+        state.sensorInput = parseFloat(el.sensorInput.value) || 0;
+        evaluateNonLinearHysteresis();
+        renderAll();
+      });
+
+      [el.kpGain, el.biasOffset, el.clampMax, el.upperThresh, el.lowerThresh, el.recallSeconds,
+       el.projectCode, el.operatorName, el.androidDeviceId, el.simNumber, el.apnProfile,
+       el.btsCellId, el.pabxExt, el.centralTarget, el.relayCoilVoltage, el.recallAction,
+       el.modalityType, el.patientRef].forEach((input) => {
+        if (!input) return;
+        input.addEventListener("input", renderAll);
+        input.addEventListener("change", renderAll);
+      });
+
+      document.getElementById("btnEnergizeRelay").addEventListener("click", () => energizeRelayAndCall("WIZARD_BUTTON"));
+      document.getElementById("btnTriggerRecall").addEventListener("click", () => triggerRelayRecall("WIZARD_RECALL_BUTTON"));
+      document.getElementById("btnResetModule").addEventListener("click", resetRelayAndCall);
+
+      document.getElementById("btnRegisterDispatch").addEventListener("click", () => {
+        const suffix = Math.floor(100 + Math.random() * 900);
+        state.lastRegistrationId = `REG-TT-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${suffix}`;
+        const transport = state.gprsConnected ? "DISPATCHED_VIA_GPRS" : "BUFFERED_OFFLINE_QUEUE";
+        pushLog(transport, `Registered ${state.lastRegistrationId} for ${el.modalityType.value} (${el.patientRef.value}).`);
+        showToast(`${transport}: ${state.lastRegistrationId}`, state.gprsConnected ? "info" : "warn");
+        renderAll();
+      });
+
+      document.getElementById("btnCopyJson").addEventListener("click", () => {
+        const text = el.jsonPayloadPreview.textContent || "";
+        const tempArea = document.createElement("textarea");
+        tempArea.value = text;
+        tempArea.setAttribute("readonly", "");
+        tempArea.style.position = "absolute";
+        tempArea.style.left = "-9999px";
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        let copied = false;
+        try {
+          copied = document.execCommand("copy");
+        } catch (err) {
+          copied = false;
+        }
+        document.body.removeChild(tempArea);
+        showToast(copied ? "JSON payload copied to clipboard." : "Unable to copy automatically; select from preview.", copied ? "info" : "warn");
+      });
+
+      document.getElementById("btnClearLog").addEventListener("click", () => {
+        state.logs = [];
+        renderLogs();
+      });
+
+      el.toastClose.addEventListener("click", () => {
+        el.toastBanner.classList.add("hidden");
+      });
+
+      // Initialize default log & render application
+      pushLog("INIT", "Tshingombe Tshitadi Wizard initialized (SIM/GPRS active, Relay DE-ENERGIZED, Call IDLE).");
+      setWizardStep(1);
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

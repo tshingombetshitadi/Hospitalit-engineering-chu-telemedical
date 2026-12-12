@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P50C Hospital Energy Center — Tshingombe Tshitadi Engineering &amp; Registration Wizard</title>
+  <!-- Load Tailwind CSS via CDN for responsive layout and visual polish -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* Base typography and smooth scrolling/responsive safeguards */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    /* Custom scrollbar for tables and side panels */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    /* Subtle grid background for schematic & mechanical canvases */
+    .cad-grid {
+      background-color: #091120;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+  <!-- Toast / Status Banner (No browser alert/confirm dialogs used anywhere) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Top Header & Live P50C Energy Telemetry Strip -->
+  <header class="bg-slate-900/95 border-b border-slate-800 sticky top-0 z-30 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              CHU / Hôpital du Cinquantenaire • Kinshasa
+            </span>
+            <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Bâtiment Énergie P50C • M01–M50
+            </span>
+            <span id="live-clock-wat" class="px-2.5 py-0.5 text-xs font-mono-code rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+              2026-12-07 07:24 WAT
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold text-white mt-1 tracking-tight">
+            Tshingombe Tshitadi — P50C Engineering &amp; Registration Wizard
+          </h1>
+        </div>
+
+        <!-- Global Export / Reset / Quick Actions -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="exportAllJSON()" class="px-3 py-2 text-xs font-semibold rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white shadow transition cursor-pointer">
+            Export JSON
+          </button>
+          <button type="button" onclick="exportAllCSV()" class="px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow transition cursor-pointer">
+            Export CSV
+          </button>
+          <button type="button" onclick="resetP50CState()" class="px-3 py-2 text-xs font-semibold rounded-xl bg-slate-800 hover:bg-rose-950 text-slate-200 hover:text-rose-200 border border-slate-700 hover:border-rose-700 transition cursor-pointer">
+            Reset Defaults
+          </button>
+        </div>
+      </div>
+
+      <!-- P50C Anchored Baseline KPI Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2 mt-3 pt-3 border-t border-slate-800/80 text-xs">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5">
+          <div class="text-slate-400">Installed (P01–P04)</div>
+          <div class="font-mono-code font-bold text-cyan-300 text-sm">527.18 kVA</div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5">
+          <div class="text-slate-400">Active Ref. (cos φ 0.85)</div>
+          <div class="font-mono-code font-bold text-white text-sm">448.10 kW</div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5">
+          <div class="text-slate-400">Simultaneous (kf=0.784)</div>
+          <div class="font-mono-code font-bold text-amber-300 text-sm">413.42 kVA</div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5">
+          <div class="text-slate-400">PFC Bank (0.85→0.95)</div>
+          <div class="font-mono-code font-bold text-emerald-300 text-sm">130.42 kvar</div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5">
+          <div class="text-slate-400">Transformers</div>
+          <div class="font-mono-code font-bold text-slate-200 text-sm">630 / 800 kVA</div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5">
+          <div class="text-slate-400">Backup + M06</div>
+          <div class="font-mono-code font-bold text-indigo-300 text-sm">500 kVA Gen</div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5">
+          <div class="text-slate-400">Ref. ΔU (60m, 35mm² Cu)</div>
+          <div class="font-mono-code font-bold text-sky-300 text-sm">1.53%</div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5">
+          <div class="text-slate-400">P01 / P02 / P03 / P04</div>
+          <div class="font-mono-code font-semibold text-slate-300 text-[11px] truncate">421.18/60/30/16</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary 6-Tab Navigation Bar -->
+    <nav aria-label="Primary Engineering Tabs" class="max-w-7xl mx-auto px-3 sm:px-6 pb-2.5 flex gap-1.5 overflow-x-auto">
+      <button type="button" data-tab="tab-registry" onclick="switchTab('tab-registry')" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap transition cursor-pointer">
+        1. Employment, Matricule &amp; License
+      </button>
+      <button type="button" data-tab="tab-lifecycle" onclick="switchTab('tab-lifecycle')" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap transition cursor-pointer">
+        2. Mfg, Install, Maint &amp; Warranty
+      </button>
+      <button type="button" data-tab="tab-pcb-logic" onclick="switchTab('tab-pcb-logic')" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap transition cursor-pointer">
+        3. PCB Trigger, Control Logic &amp; Derivative
+      </button>
+      <button type="button" data-tab="tab-electrical" onclick="switchTab('tab-electrical')" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap transition cursor-pointer">
+        4. Electrical Power, Wiring &amp; Electronic
+      </button>
+      <button type="button" data-tab="tab-mechanical" onclick="switchTab('tab-mechanical')" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap transition cursor-pointer">
+        5. Mechanical Views, Elevations &amp; Medical
+      </button>
+      <button type="button" data-tab="tab-modules-career" onclick="switchTab('tab-modules-career')" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap transition cursor-pointer">
+        6. M01–M50 Sim &amp; Career/Research/Salary
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: EMPLOYMENT, MATRICULE (ADABSZVID), UNITY LICENSE & PROJECT REG  -->
+    <!-- ===================================================================== -->
+    <section id="tab-registry" class="tab-panel space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">Employment Database, ADABSZVID Matricule &amp; Unity License Registry</h2>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Generate ADABSZVID matricule IDs, track module &amp; Unity licenses, register P50C projects, and compute live power balance (527.18 kVA installed, 413.42 kVA simultaneous at k<sub>f</sub>=0.784, 130.42 kvar compensation).
+            </p>
+          </div>
+          <span class="px-3 py-1 text-xs font-mono-code rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/25 self-start">
+            DB: P50C_ADABSZVID_REG_V1
+          </span>
+        </div>
+
+        <!-- Live P50C Load & PFC Calculator Strip -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-950/70 border border-slate-800 rounded-2xl p-4 mb-6">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Active Power P (kW) for PF Lift</label>
+            <input id="calc-p-kw" type="number" step="0.01" value="448.10" oninput="updateLiveEnergyMath()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono-code text-sm focus:border-cyan-400 focus:outline-none" />
+            <p class="text-[11px] text-slate-400 mt-1">Default P50C active reference: <span class="font-mono-code text-cyan-300">448.10 kW</span></p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">cos φ<sub>1</sub> → cos φ<sub>2</sub> Target</label>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="calc-pf1" type="number" step="0.01" min="0.50" max="0.99" value="0.85" oninput="updateLiveEnergyMath()" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono-code text-sm focus:border-cyan-400 focus:outline-none" />
+              <input id="calc-pf2" type="number" step="0.01" min="0.50" max="0.99" value="0.95" oninput="updateLiveEnergyMath()" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono-code text-sm focus:border-cyan-400 focus:outline-none" />
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Q<sub>c</sub> = P · (tan φ<sub>1</sub> − tan φ<sub>2</sub>)</p>
+          </div>
+          <div class="bg-slate-900 border border-cyan-500/25 rounded-xl p-3 flex flex-col justify-between">
+            <div class="text-xs text-slate-400">Computed Reactive Compensation (Q<sub>c</sub>)</div>
+            <div id="calc-qc-out" class="text-xl font-mono-code font-bold text-emerald-300">130.42 kvar</div>
+            <div id="calc-s-out" class="text-[11px] font-mono-code text-slate-300">S<sub>before</sub>: 527.18 kVA → S<sub>after</sub>: 471.68 kVA</div>
+          </div>
+        </div>
+
+        <!-- Employment, ADABSZVID Matricule & Unity License Form -->
+        <form id="employment-form" onsubmit="addEmploymentRecord(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Full Name</label>
+            <input id="emp-name" type="text" required value="Tshingombe Tshitadi" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Role / Title</label>
+            <input id="emp-role" type="text" required value="Lead Hospital Energy & Systems Engineer" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">ADABSZVID Matricule</label>
+            <div class="flex gap-1.5">
+              <input id="emp-matricule" type="text" required value="ADABSZVID-P50C-TT-001" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono-code text-cyan-300 focus:border-cyan-400 focus:outline-none" />
+              <button type="button" onclick="generateAdabszvidMatricule()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 border border-slate-600 cursor-pointer" title="Generate ADABSZVID Matricule">
+                Gen
+              </button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Module &amp; Unity License</label>
+            <input id="emp-license" type="text" required value="M01–M50 Full + Unity Pro-KIN-2026" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Assigned Project / Facility</label>
+            <input id="emp-project" type="text" required value="Bâtiment Énergie P50C — CHU Cinquantenaire" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">License Expiry / Renewal</label>
+            <input id="emp-expiry" type="date" required value="2029-12-31" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Clearance Status</label>
+            <select id="emp-status" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-cyan-400 focus:outline-none">
+              <option value="ACTIVE-VERIFIED">ACTIVE-VERIFIED</option>
+              <option value="COMMISSIONING-LEAD">COMMISSIONING-LEAD</option>
+              <option value="RENEWAL-DUE">RENEWAL-DUE</option>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="w-full px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-sm font-semibold text-white shadow transition cursor-pointer">
+              + Register Employee &amp; License
+            </button>
+          </div>
+        </form>
+
+        <!-- Search & Employment Database Table -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Registered Personnel, Matricules &amp; Project Assignments</h3>
+          <input id="emp-filter" type="text" placeholder="Filter by name, ADABSZVID matricule, license, or project..." oninput="renderEmploymentTable()" class="w-full sm:w-80 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="bg-slate-950 text-slate-300 border-b border-slate-800">
+              <tr>
+                <th class="p-3">ADABSZVID Matricule</th>
+                <th class="p-3">Engineer / Staff</th>
+                <th class="p-3">Module &amp; Unity License</th>
+                <th class="p-3">Project Registration</th>
+                <th class="p-3">Valid Until</th>
+                <th class="p-3">Status</th>
+                <th class="p-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="employment-tbody" class="divide-y divide-slate-800/80 bg-slate-900/50"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: PRODUCT MANUFACTURE, INSTALLATION, MAINTENANCE & WARRANTY WIZARD -->
+    <!-- ===================================================================== -->
+    <section id="tab-lifecycle" class="tab-panel hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">Product Manufacture, Installation, Maintenance &amp; Warranty Claim Wizard</h2>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Step through manufacturing batch verification, P50C installation &amp; feeder ΔU checks (1.53% ref. at 60 m, 35 mm² Cu), preventive maintenance schedules, and warranty claims.
+            </p>
+          </div>
+          <span class="px-3 py-1 text-xs font-mono-code rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 self-start">
+            WIZARD: MFG → INST → MAINT → WARRANTY
+          </span>
+        </div>
+
+        <!-- 4-Step Wizard Progress Stepper -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-6">
+          <button type="button" onclick="setLifecycleStep(1)" id="lc-step-btn-1" class="lc-step-btn p-3 rounded-xl border text-left transition cursor-pointer">
+            <div class="text-[11px] font-mono-code font-bold uppercase">Step 01</div>
+            <div class="text-sm font-bold">Manufacture</div>
+            <div class="text-xs opacity-75">Batch, FAT &amp; BOM</div>
+          </button>
+          <button type="button" onclick="setLifecycleStep(2)" id="lc-step-btn-2" class="lc-step-btn p-3 rounded-xl border text-left transition cursor-pointer">
+            <div class="text-[11px] font-mono-code font-bold uppercase">Step 02</div>
+            <div class="text-sm font-bold">Installation</div>
+            <div class="text-xs opacity-75">TGBT, DBs &amp; ΔU 1.53%</div>
+          </button>
+          <button type="button" onclick="setLifecycleStep(3)" id="lc-step-btn-3" class="lc-step-btn p-3 rounded-xl border text-left transition cursor-pointer">
+            <div class="text-[11px] font-mono-code font-bold uppercase">Step 03</div>
+            <div class="text-sm font-bold">Maintenance</div>
+            <div class="text-xs opacity-75">Shift, Weekly &amp; M06</div>
+          </button>
+          <button type="button" onclick="setLifecycleStep(4)" id="lc-step-btn-4" class="lc-step-btn p-3 rounded-xl border text-left transition cursor-pointer">
+            <div class="text-[11px] font-mono-code font-bold uppercase">Step 04</div>
+            <div class="text-sm font-bold">Warranty Claim</div>
+            <div class="text-xs opacity-75">RMA, RCA &amp; Coverage</div>
+          </button>
+        </div>
+
+        <!-- Wizard Form & Live Record Creator -->
+        <form id="lifecycle-form" onsubmit="saveLifecycleRecord(event)" class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 mb-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Equipment / Asset Tag</label>
+              <select id="lc-asset" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                <option value="TX-630/800-P50C (Transformer)">TX-630/800-P50C (630/800 kVA Transformer)</option>
+                <option value="GEN-500-M06 (Backup Generator)">GEN-500-M06 (500 kVA Backup Generator)</option>
+                <option value="PFC-130.42KVAR (Cap Bank 0.85→0.95)">PFC-130.42KVAR (130.42 kvar Cap Bank)</option>
+                <option value="TGBT-P50C (Main Switchboard)">TGBT-P50C (Main Switchboard)</option>
+                <option value="DB-ETAGE / DB-CHAMBRE (35mm² Cu 60m)">DB-Étage / DB-Chambre (60m, 35mm² Cu ΔU=1.53%)</option>
+                <option value="P02-COOL-60KVA (Tier 3 Cooling)">P02-COOL-60KVA (60 kVA Cooling — Tier 3 Shed)</option>
+                <option value="P03-BIO-30KVA / P04-IT-16KVA (Tier 1)">P03 (30 kVA Bio) &amp; P04 (16 kVA IT) — Tier 1</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Manufacturer / Serial / Batch</label>
+              <input id="lc-serial" type="text" required value="SN-KIN-P50C-88412" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm font-mono-code text-white focus:border-cyan-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Warranty / Coverage Status</label>
+              <select id="lc-warranty" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                <option value="IN-WARRANTY (36M)">IN-WARRANTY (36M)</option>
+                <option value="COMMISSIONED-ACTIVE">COMMISSIONED-ACTIVE</option>
+                <option value="CLAIM-SUBMITTED">CLAIM-SUBMITTED</option>
+                <option value="RMA-PENDING">RMA-PENDING</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Stage Verification / Notes</label>
+              <input id="lc-notes" type="text" required value="FAT & ΔU=1.53% (60m, 35mm² Cu) verified; M06 Tier 3 shed tested" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Step-specific guidance box -->
+          <div id="lc-step-detail" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm text-slate-300"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex gap-2">
+              <button type="button" onclick="prevLifecycleStep()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">
+                ← Previous Step
+              </button>
+              <button type="button" onclick="nextLifecycleStep()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">
+                Next Step →
+              </button>
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-semibold text-white shadow cursor-pointer">
+              + Save Lifecycle / Warranty Record
+            </button>
+          </div>
+        </form>
+
+        <!-- Lifecycle & Warranty Table -->
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="bg-slate-950 text-slate-300 border-b border-slate-800">
+              <tr>
+                <th class="p-3">Stage</th>
+                <th class="p-3">Asset / P50C Subsystem</th>
+                <th class="p-3">Serial / Batch</th>
+                <th class="p-3">Warranty State</th>
+                <th class="p-3">Technical Verification / Claim Detail</th>
+                <th class="p-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="lifecycle-tbody" class="divide-y divide-slate-800/80 bg-slate-900/50"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: PCB TRIGGERED WIZARD, CONTROL LOGIC, DERIVATIVE & CALL REG     -->
+    <!-- ===================================================================== -->
+    <section id="tab-pcb-logic" class="tab-panel hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">PCB Triggered Wizard, Control Logic, Derivative Module &amp; Call Registry</h2>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Simulate linear, collinear, non-linear, and derivative (dV/dt, dI/dt, dP/dt) PCB trigger signals for M06 load sequencing, capacitor steps, and 500 kVA ATS control, plus register field/emergency calls.
+            </p>
+          </div>
+          <span class="px-3 py-1 text-xs font-mono-code rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/25 self-start">
+            PCB-TRIG • LINEAR • COLLINEAR • NON-LINEAR • d/dt
+          </span>
+        </div>
+
+        <!-- Signal & Derivative Control Simulator -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-4">
+            <h3 class="text-sm font-bold text-cyan-300 uppercase tracking-wider">1. PCB Signal, Control Mode &amp; Derivative (d/dt) Simulator</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Response Curve Mode</label>
+                <select id="pcb-curve-mode" onchange="updatePcbSimulation()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                  <option value="linear">Linear (y = m·x + b)</option>
+                  <option value="collinear">Collinear (3-Bus Vector Alignment)</option>
+                  <option value="nonlinear">Non-Linear (Deadband + Saturation)</option>
+                  <option value="derivative">Derivative Module (K_d · dx/dt)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">PCB Trigger Target</label>
+                <select id="pcb-target-act" onchange="updatePcbSimulation()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                  <option value="M06 Tier 3 Shed (P02 60 kVA Cooling)">M06 Tier 3 Shed (P02 60 kVA Cooling)</option>
+                  <option value="PFC Step Contactor (130.42 kvar Bank)">PFC Step Contactor (130.42 kvar Bank)</option>
+                  <option value="500 kVA Gen Start & ATS Transfer">500 kVA Gen Start &amp; ATS Transfer</option>
+                  <option value="Tier 1 Clinical Alarm / Lockout">Tier 1 Clinical Alarm / Lockout</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-300">Input x (Load % / kVA)</span>
+                  <span id="pcb-x-val" class="font-mono-code text-cyan-300">78.4% (413.42 kVA)</span>
+                </div>
+                <input id="pcb-x-slider" type="range" min="0" max="120" step="0.4" value="78.4" oninput="updatePcbSimulation()" class="w-full accent-cyan-400 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-300">Gain / Slope m / K<sub>d</sub></span>
+                  <span id="pcb-m-val" class="font-mono-code text-amber-300">1.25</span>
+                </div>
+                <input id="pcb-m-slider" type="range" min="0.2" max="3.0" step="0.05" value="1.25" oninput="updatePcbSimulation()" class="w-full accent-amber-400 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-300">Rate Δx/Δt (%/s)</span>
+                  <span id="pcb-dt-val" class="font-mono-code text-emerald-300">+8.5 %/s</span>
+                </div>
+                <input id="pcb-dt-slider" type="range" min="-25" max="25" step="0.5" value="8.5" oninput="updatePcbSimulation()" class="w-full accent-emerald-400 cursor-pointer" />
+              </div>
+            </div>
+
+            <!-- Live Computed Outputs -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+              <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5">
+                <div class="text-[11px] text-slate-400">Control Output u(t)</div>
+                <div id="pcb-out-u" class="text-base font-mono-code font-bold text-cyan-300">98.00</div>
+              </div>
+              <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5">
+                <div class="text-[11px] text-slate-400">Derivative Term d/dt</div>
+                <div id="pcb-out-deriv" class="text-base font-mono-code font-bold text-emerald-300">+10.63</div>
+              </div>
+              <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5">
+                <div class="text-[11px] text-slate-400">Collinear Residual</div>
+                <div id="pcb-out-collinear" class="text-base font-mono-code font-bold text-amber-300">0.000</div>
+              </div>
+              <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5">
+                <div class="text-[11px] text-slate-400">PCB Trigger State</div>
+                <div id="pcb-out-trig" class="text-xs font-mono-code font-bold text-emerald-300 mt-1">ARMED / NOMINAL</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SVG Signal Transfer & Derivative Waveform Plot -->
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Transfer Function &amp; Derivative Plot</h3>
+              <span id="pcb-formula-badge" class="text-xs font-mono-code text-cyan-300">u = m·x</span>
+            </div>
+            <svg id="pcb-waveform-svg" viewBox="0 0 460 190" class="w-full h-48 cad-grid rounded-xl border border-slate-800" role="img" aria-label="PCB control logic and derivative curve">
+              <line x1="40" y1="160" x2="435" y2="160" stroke="#475569" stroke-width="1.5" />
+              <line x1="40" y1="20" x2="40" y2="160" stroke="#475569" stroke-width="1.5" />
+              <text x="235" y="182" fill="#94a3b8" font-size="10" text-anchor="middle">Normalized Input / Operating Load x (0% – 120%)</text>
+              <text x="14" y="90" fill="#94a3b8" font-size="10" text-anchor="middle" transform="rotate(-90 14 90)">PCB Output</text>
+              <polyline id="pcb-curve-path" fill="none" stroke="#22d3ee" stroke-width="2.5" points="" />
+              <polyline id="pcb-deriv-path" fill="none" stroke="#34d399" stroke-width="1.8" stroke-dasharray="4,3" points="" />
+              <circle id="pcb-op-point" cx="250" cy="70" r="5" fill="#fbbf24" stroke="#0f172a" stroke-width="1.5" />
+            </svg>
+            <div class="flex items-center justify-between text-[11px] text-slate-400 mt-2">
+              <span><span class="inline-block w-2.5 h-0.5 bg-cyan-400 mr-1 align-middle"></span>Control Output Curve</span>
+              <span><span class="inline-block w-2.5 h-0.5 bg-emerald-400 mr-1 align-middle"></span>Derivative Response (d/dt)</span>
+              <span><span class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-1 align-middle"></span>Operating Point</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Call Registration Form & Log Table -->
+        <div class="border-t border-slate-800 pt-5">
+          <h3 class="text-sm font-bold text-amber-300 uppercase tracking-wider mb-3">2. Field &amp; Control Call Registration Log</h3>
+          <form id="call-reg-form" onsubmit="addCallRecord(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Caller / Originator</label>
+              <input id="call-origin" type="text" required value="Tshingombe Tshitadi — TGBT / M06" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Severity Priority</label>
+              <select id="call-prio" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                <option value="P1 (<=15m Critical)">P1 (&lt;=15m Critical)</option>
+                <option value="P2 (<=2h Degraded)">P2 (&lt;=2h Degraded)</option>
+                <option value="P3 (<=24h Routine)">P3 (&lt;=24h Routine)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Circuit / Zone</label>
+              <input id="call-zone" type="text" required value="P02 Cooling (60 kVA) / 500 kVA ATS" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Call Summary &amp; PCB State</label>
+              <input id="call-desc" type="text" required value="Verified Tier 3 P02 shed while Tier 1 P03/P04 stays locked" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+            </div>
+            <div class="flex items-end">
+              <button type="submit" class="w-full px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs sm:text-sm font-semibold text-white shadow cursor-pointer">
+                + Log Call
+              </button>
+            </div>
+          </form>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead class="bg-slate-950 text-slate-300 border-b border-slate-800">
+                <tr>
+                  <th class="p-3">Call ID &amp; WAT</th>
+                  <th class="p-3">Priority</th>
+                  <th class="p-3">Originator</th>
+                  <th class="p-3">Zone / Circuit</th>
+                  <th class="p-3">Description &amp; Logic Action</th>
+                  <th class="p-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="calls-tbody" class="divide-y divide-slate-800/80 bg-slate-900/50"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: ELECTRICAL POWER, WIRING, CONTROL LOGIC & ELECTRONIC SCHEMATICS -->
+    <!-- ===================================================================== -->
+    <section id="tab-electrical" class="tab-panel hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">Electrical Power, Wiring Connection, Control Logic &amp; Electronic Schematics</h2>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Interactive P50C diagrams covering General Circuit &amp; Power Circuit (630/800 kVA Tx, 500 kVA Gen, ATS, TGBT, P01–P04, 130.42 kvar PFC, DB-Étage, DB-Chambre), General Wiring/Cabling (60 m, 35 mm² Cu ΔU=1.53% ref.), Control Logic, and Electronic PCB Schematics.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="selectElectricalDiagram('power')" id="el-btn-power" class="el-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">
+              General &amp; Power Circuit
+            </button>
+            <button type="button" onclick="selectElectricalDiagram('wiring')" id="el-btn-wiring" class="el-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">
+              Wiring &amp; Cabling
+            </button>
+            <button type="button" onclick="selectElectricalDiagram('control')" id="el-btn-control" class="el-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">
+              Control Logic (M06/ATS)
+            </button>
+            <button type="button" onclick="selectElectricalDiagram('electronic')" id="el-btn-electronic" class="el-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">
+              Electronic PCB Schematic
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+          <div class="lg:col-span-3 bg-slate-950 border border-slate-800 rounded-2xl p-3">
+            <svg id="electrical-svg" viewBox="0 0 860 440" class="w-full h-[360px] sm:h-[430px] cad-grid rounded-xl" role="img" aria-label="P50C Electrical Schematic Canvas"></svg>
+          </div>
+
+          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-4">
+            <div>
+              <h3 id="el-panel-title" class="text-sm font-bold text-cyan-300 mb-2">General &amp; Power Circuit Notes</h3>
+              <p id="el-panel-desc" class="text-xs text-slate-300 leading-relaxed mb-3"></p>
+              <ul id="el-panel-specs" class="space-y-1.5 text-xs text-slate-300 list-disc pl-4"></ul>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-[11px] font-mono-code text-emerald-300">
+              P01: 421.18 kVA | P02: 60 kVA<br />
+              P03: 30 kVA | P04: 16 kVA<br />
+              Total: 527.18 kVA | Sim: 413.42 kVA<br />
+              PFC: 130.42 kvar (0.85 → 0.95)
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 5: MECHANICAL VIEWS, ELEVATIONS (N/S/E/W + LANDSCAPE) & MEDICAL   -->
+    <!-- ===================================================================== -->
+    <section id="tab-mechanical" class="tab-panel hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">Mechanical Views, Assembly/Disassembly, Architectural Elevations &amp; Medical Notes</h2>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Switch across Top, Side, Left, Right, Assembly, and Disassembly mechanical views plus North, South, East, West, and Landscape architectural elevations for Bâtiment Énergie P50C, with medical component notes.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="selectMechanicalView('top')" id="mech-btn-top" class="mech-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Top</button>
+            <button type="button" onclick="selectMechanicalView('side')" id="mech-btn-side" class="mech-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Side</button>
+            <button type="button" onclick="selectMechanicalView('left')" id="mech-btn-left" class="mech-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Left</button>
+            <button type="button" onclick="selectMechanicalView('right')" id="mech-btn-right" class="mech-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Right</button>
+            <button type="button" onclick="selectMechanicalView('assembly')" id="mech-btn-assembly" class="mech-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Assembling</button>
+            <button type="button" onclick="selectMechanicalView('disassembly')" id="mech-btn-disassembly" class="mech-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Disassembling</button>
+            <button type="button" onclick="selectMechanicalView('north')" id="mech-btn-north" class="mech-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Elev. North</button>
+            <button type="button" onclick="selectMechanicalView('south')" id="mech-btn-south" class="mech-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Elev. South</button>
+            <button type="button" onclick="selectMechanicalView('east')" id="mech-btn-east" class="mech-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Elev. East</button>
+            <button type="button" onclick="selectMechanicalView('west')" id="mech-btn-west" class="mech-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Elev. West</button>
+            <button type="button" onclick="selectMechanicalView('landscape')" id="mech-btn-landscape" class="mech-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Landscape</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+          <div class="lg:col-span-2 bg-slate-950 border border-slate-800 rounded-2xl p-3">
+            <svg id="mechanical-svg" viewBox="0 0 760 400" class="w-full h-[340px] sm:h-[390px] cad-grid rounded-xl" role="img" aria-label="P50C Mechanical and Architectural Elevation Canvas"></svg>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="text-xs font-mono-code text-amber-300 uppercase mb-1" id="mech-view-tag">MECHANICAL VIEW • TOP</div>
+              <h3 id="mech-view-title" class="text-base font-bold text-white mb-2">P50C Top Plan &amp; Equipment Footprint</h3>
+              <p id="mech-view-desc" class="text-xs text-slate-300 leading-relaxed mb-3"></p>
+              <ul id="mech-view-bullets" class="space-y-1.5 text-xs text-slate-300 list-disc pl-4"></ul>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-cyan-200">
+              <strong>Architecture Note:</strong> 50-container modular layout (M01–M50) integrated with CHU / Hôpital du Cinquantenaire site grading, drainage, and North/South/East/West elevations.
+            </div>
+          </div>
+        </div>
+
+        <!-- Medical Component Drawing Notes -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+          <h3 class="text-sm font-bold text-emerald-300 uppercase tracking-wider mb-3">Medical Component Drawing &amp; Integration Notes (P03 30 kVA, P04 16 kVA, DB-Chambre &amp; DB-Étage)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-300">
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+              <div class="font-bold text-white mb-1">Biomedical &amp; Critical Room Feeds (P03 30 kVA / DB-Chambre)</div>
+              <p>Maintain dedicated Tier 1 protected feeders from TGBT through DB-Étage and DB-Chambre with equipotential bonding, medical insulation/RCD supervision, and uninterrupted UPS/500 kVA generator backup.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+              <div class="font-bold text-white mb-1">IT, Telemetry &amp; Security Spine (P04 16 kVA)</div>
+              <p>Isolate clinical monitoring networks, nurse/alarm telemetry, and access/security systems on protected Tier 1 circuits with clean power and synchronized WAT event logging.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+              <div class="font-bold text-white mb-1">Thermal &amp; Cooling Coupling (P02 60 kVA)</div>
+              <p>Keep clinical and equipment rooms thermally stable while allowing M06 to shed deferrable P02 cooling (60 kVA) first during backup constraint without starving critical medical loads.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 6: MODULE COURSE SIMULATION (M01–M50) & CAREER / RESEARCH / SALARY -->
+    <!-- ===================================================================== -->
+    <section id="tab-modules-career" class="tab-panel hidden space-y-6">
+      <!-- Module Course Simulation (M01–M50) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">Module Course Simulation (M01–M50)</h2>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Simulate completion, mastery scores, and lab readiness across all 50 modules (M01 through M50) of the P50C hospital engineering curriculum.
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-xs font-mono-code bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-cyan-300">
+              Avg Mastery: <span id="sim-avg-score" class="font-bold text-white">--%</span> | Done: <span id="sim-done-count" class="font-bold text-emerald-300">0/50</span>
+            </div>
+            <button type="button" onclick="simulateAllModulesPass()" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-xs font-semibold text-white cursor-pointer">
+              Simulate All M01–M50
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2 mb-3">
+          <input id="mod-sim-filter" type="text" placeholder="Search module M01–M50 by number, title, or P50C topic..." oninput="renderModuleSimTable()" class="w-full sm:w-96 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+          <select id="mod-sim-track" onchange="renderModuleSimTable()" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none">
+            <option value="ALL">All Tracks (M01–M50)</option>
+            <option value="CORE">Power Balance, Tx &amp; PFC (M01–M16)</option>
+            <option value="BACKUP">Backup, ATS, M06 &amp; Aux (M17–M30)</option>
+            <option value="SAFETY">Safety, RCA, Telemetry &amp; Labs (M31–M44)</option>
+            <option value="GOV">Cost, PTW, Spares, Logs &amp; Handover (M45–M50)</option>
+          </select>
+        </div>
+
+        <div class="overflow-x-auto max-h-80 rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="bg-slate-950 text-slate-300 border-b border-slate-800 sticky top-0">
+              <tr>
+                <th class="p-2.5">Module</th>
+                <th class="p-2.5">Course Simulation Topic</th>
+                <th class="p-2.5">P50C Anchor</th>
+                <th class="p-2.5">Score (%)</th>
+                <th class="p-2.5">Status</th>
+                <th class="p-2.5 text-right">Sim Action</th>
+              </tr>
+            </thead>
+            <tbody id="mod-sim-tbody" class="divide-y divide-slate-800/80 bg-slate-900/50"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Record Years Performance, Granted Research, Awards Earned/Reward & Salary/Gift Record -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">Record Years Performance, Granted Research, Awards/Rewards &amp; Salary/Gift Record</h2>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Track annual performance ratings, granted research grants/papers, earned awards &amp; rewards, and salary/gift compensation records for Tshingombe Tshitadi.
+            </p>
+          </div>
+          <div class="text-xs font-mono-code bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-3 py-1.5 text-emerald-300">
+            Total Salary + Gifts Recorded: <span id="career-total-comp" class="font-bold text-white">$0</span>
+          </div>
+        </div>
+
+        <form id="career-form" onsubmit="addCareerRecord(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 mb-5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Year</label>
+            <input id="car-year" type="number" min="2015" max="2035" required value="2026" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono-code text-white focus:border-cyan-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Performance Score (%)</label>
+            <input id="car-perf" type="number" min="0" max="100" step="0.1" required value="96.5" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono-code text-white focus:border-cyan-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Granted Research</label>
+            <input id="car-research" type="text" required value="P50C Hospital Microgrid & 130.42 kvar PFC Grant" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Award / Reward Earned</label>
+            <input id="car-award" type="text" required value="Excellence in Hospital Energy Continuity Award" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Salary + Gift (USD)</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input id="car-salary" type="number" min="0" step="50" required value="48000" placeholder="Salary" class="w-full px-2 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono-code text-white focus:border-cyan-400 focus:outline-none" />
+              <input id="car-gift" type="number" min="0" step="25" required value="3500" placeholder="Gift" class="w-full px-2 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono-code text-white focus:border-cyan-400 focus:outline-none" />
+            </div>
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="w-full px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-semibold text-white shadow cursor-pointer">
+              + Add Year Record
+            </button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="bg-slate-950 text-slate-300 border-b border-slate-800">
+              <tr>
+                <th class="p-3">Year</th>
+                <th class="p-3">Performance</th>
+                <th class="p-3">Granted Research</th>
+                <th class="p-3">Award / Reward Earned</th>
+                <th class="p-3">Salary</th>
+                <th class="p-3">Gift / Bonus</th>
+                <th class="p-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="career-tbody" class="divide-y divide-slate-800/80 bg-slate-900/50"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-slate-900 border-t border-slate-800 py-4 px-3 sm:px-6 text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>P50C Hospital Energy Center (CHU / Hôpital du Cinquantenaire, Kinshasa) • Tshingombe Tshitadi</span>
+      <span class="font-mono-code text-slate-500">527.18 kVA | 448.10 kW | 413.42 kVA (kf=0.784) | 130.42 kvar | 630/800 kVA Tx | 500 kVA Gen | ΔU=1.53% (60m, 35mm² Cu)</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, 50-MODULE CATALOG (M01–M50) & DEFAULT STATE
+    // =========================================================================
+    const STORAGE_KEY = 'P50C_TSHINGOMBE_TSHITADI_WIZARD_V1';
+
+    const MODULES_M01_M50 = [
+      { code: 'M01', track: 'CORE', title: 'Consolidated Load Balance & Feeder Sizing', anchor: '527.18 kVA inst. (P01 421.18, P02 60, P03 30, P04 16), 448.10 kW active, ΔU=1.53% (60m, 35mm² Cu)' },
+      { code: 'M02', track: 'CORE', title: 'Simultaneity & Diversity Factor Modeling', anchor: '413.42 kVA simultaneous demand at kf = 0.784' },
+      { code: 'M03', track: 'CORE', title: 'MV/LV Transformer Selection & Margin', anchor: '630 kVA / 800 kVA transformer options' },
+      { code: 'M04', track: 'CORE', title: 'Metering, Load Profiling & Study Plan', anchor: 'TGBT, DB-Étage & DB-Chambre load profiling' },
+      { code: 'M05', track: 'CORE', title: 'Short-Circuit & Thermal Stress Basis', anchor: 'Fault withstand & thermal limits across feeders' },
+      { code: 'M06', track: 'CORE', title: 'Load Sequencing & Priority Shedding', anchor: 'Tier 1 protected (P03, P04, clinical); Tier 3 (P02 60 kVA cooling) shed first' },
+      { code: 'M07', track: 'CORE', title: 'Harmonic & Power Quality Baseline', anchor: 'THD & power quality checks under PFC & clinical loads' },
+      { code: 'M08', track: 'CORE', title: 'Earthing, Equipotential & Lightning Protection', anchor: 'P50C grounding grid & surge protection' },
+      { code: 'M09', track: 'CORE', title: 'Selectivity & Discrimination Study', anchor: 'Breaker coordination TGBT → DB-Étage → DB-Chambre' },
+      { code: 'M10', track: 'CORE', title: 'Main Switchboard (TGBT) Architecture', anchor: 'Main incomer, busbars & P01–P04 outgoing bays' },
+      { code: 'M11', track: 'CORE', title: 'Single-Line Diagram (SLD) Conventions', anchor: 'Standardized service drawing symbols & tags' },
+      { code: 'M12', track: 'CORE', title: 'Energy & Operational Audit Protocol', anchor: 'Periodic & shift audit verification checklists' },
+      { code: 'M13', track: 'CORE', title: 'Cable Routing, Tray & Trench Layout', anchor: '60 m reference run & cable route segregation' },
+      { code: 'M14', track: 'CORE', title: 'Floor & Room Distribution (DB-Étage / DB-Chambre)', anchor: 'L1/L2/L3 phase balance & room circuit mapping' },
+      { code: 'M15', track: 'CORE', title: 'Protection Relay & Trip Setting Schedule', anchor: 'Selective pickup & time-delay settings' },
+      { code: 'M16', track: 'CORE', title: 'Reactive Power Compensation & PFC Staging', anchor: '130.42 kvar bank raising cos φ from 0.85 to 0.95' },
+      { code: 'M17', track: 'BACKUP', title: 'Standby Generator Sizing & Duty', anchor: '500 kVA backup generator continuous/standby duty' },
+      { code: 'M18', track: 'BACKUP', title: 'Automatic Transfer Switch (ATS) & Interlocks', anchor: 'Grid/gen transfer & anti-back-feed interlocks' },
+      { code: 'M19', track: 'BACKUP', title: 'Busbar & Switchgear Thermal Limits', anchor: 'Thermal rise verification under 413.42 kVA load' },
+      { code: 'M20', track: 'BACKUP', title: 'Enclosure IP Rating & Kinshasa Climate Fit', anchor: 'Ambient temperature, dust & humidity protection' },
+      { code: 'M21', track: 'BACKUP', title: 'Labels, Mimics & Circuit Schedules', anchor: 'Panel identification & Tier 1/Tier 3 markings' },
+      { code: 'M22', track: 'BACKUP', title: 'Trainee Competency & Grading Framework', anchor: '100-point calculation & troubleshooting rubric' },
+      { code: 'M23', track: 'BACKUP', title: 'Cooling Load & P02 Integration', anchor: 'P02 60 kVA cooling load & thermal coupling' },
+      { code: 'M24', track: 'BACKUP', title: 'Generator Room Ventilation & Exhaust', anchor: 'Combustion air, cooling airflow & exhaust routing' },
+      { code: 'M25', track: 'BACKUP', title: 'Fuel Storage, Transfer & Autonomy', anchor: 'Fuel reserve buffer & resupply thresholds' },
+      { code: 'M26', track: 'BACKUP', title: 'Auxiliary Water & Cooling Support', anchor: 'Auxiliary water & heat-rejection support' },
+      { code: 'M27', track: 'BACKUP', title: 'Capacity Expansion & Load Growth', anchor: 'Headroom assessment on 630/800 kVA & 500 kVA units' },
+      { code: 'M28', track: 'BACKUP', title: 'Start Battery & Charger System', anchor: '500 kVA generator cranking battery readiness' },
+      { code: 'M29', track: 'BACKUP', title: 'Synchronization & Load-Transfer Timings', anchor: 'Start, transfer & staged restore timing targets' },
+      { code: 'M30', track: 'BACKUP', title: 'Abnormal & Fault Transfer Contingencies', anchor: 'Fail-safe handling during dip, trip, or ATS fault' },
+      { code: 'M31', track: 'SAFETY', title: 'Arc-Flash & Shock Hazard Boundaries', anchor: 'PPE & shock/arc boundaries at TGBT & panels' },
+      { code: 'M32', track: 'SAFETY', title: 'Medical-Zone Electrical Safety', anchor: 'P03 (30 kVA), P04 (16 kVA) & DB-Chambre safety' },
+      { code: 'M33', track: 'SAFETY', title: 'Fire Detection, Suppression & Compartmentation', anchor: 'Fire barriers & alarm interlocks in P50C' },
+      { code: 'M34', track: 'SAFETY', title: 'Acoustic, Vibration & Structural Mounts', anchor: 'Vibration isolation & structural mounting' },
+      { code: 'M35', track: 'SAFETY', title: 'Root Cause Analysis (RCA) & CAR Closure', anchor: 'P1/P2/P3 corrective action tracking & closure' },
+      { code: 'M36', track: 'SAFETY', title: 'Power Quality & Transient Diagnostics', anchor: 'PFC step transients & voltage drop diagnostics' },
+      { code: 'M37', track: 'SAFETY', title: 'SCADA, Telemetry & Signal Mapping', anchor: 'AI/DI/STAT signal map across P50C buses' },
+      { code: 'M38', track: 'SAFETY', title: 'Alarm Rationalization & Escalation Tiers', anchor: 'P1 (<=15m), P2 (<=2h), P3 (<=24h) escalation' },
+      { code: 'M39', track: 'SAFETY', title: 'UPS Ride-Through & Bypass Operation', anchor: 'Uninterruptible supply for Tier 1 clinical/IT' },
+      { code: 'M40', track: 'SAFETY', title: 'Training Curriculum, Labs & Lesson Plans', anchor: 'Practical lab & simulation modules' },
+      { code: 'M41', track: 'SAFETY', title: 'Commissioning Test Procedures', anchor: 'Pre-energization & functional test scripts' },
+      { code: 'M42', track: 'SAFETY', title: 'Witnessed Generator & ATS Test Records', anchor: '500 kVA gen & ATS transfer test verification' },
+      { code: 'M43', track: 'SAFETY', title: 'Load-Bank & Step-Load Acceptance', anchor: 'Step-load stability & voltage/frequency check' },
+      { code: 'M44', track: 'SAFETY', title: 'Integrated Plant & M06 Sequence Test', anchor: 'Full plant sequence with P02 shed & Tier 1 lock' },
+      { code: 'M45', track: 'GOV', title: 'CapEx, OpEx & Lifecycle Cost Model', anchor: 'Capital & operating cost structure for P50C' },
+      { code: 'M46', track: 'GOV', title: 'Permit-to-Work (PTW) & Lockout-Tagout (LOTO)', anchor: 'Safe isolation, tags/locks & zero-energy check' },
+      { code: 'M47', track: 'GOV', title: 'Critical Spares, MTBF & End-of-Life (EOL)', anchor: 'Spare stock, MTBF & EOL replacement schedule' },
+      { code: 'M48', track: 'GOV', title: 'Forensic Event Logging & Time Sync (WAT)', anchor: 'Synchronized WAT logs & audit trail' },
+      { code: 'M49', track: 'GOV', title: 'As-Built Handover Dossier & O&M Index', anchor: 'Controlled as-built drawings, SOPs & index' },
+      { code: 'M50', track: 'GOV', title: 'Final Commissioning Handover & Acceptance', anchor: 'Handover gates G50-01 to G50-07 & custody sign-off' }
+    ];
+
+    function createDefaultState() {
+      const moduleSim = {};
+      MODULES_M01_M50.forEach((m, idx) => {
+        moduleSim[m.code] = {
+          score: idx < 10 ? 94 : 85,
+          completed: idx < 8
+        };
+      });
+
+      return {
+        activeTab: 'tab-registry',
+        lifecycleStep: 1,
+        electricalMode: 'power',
+        mechanicalView: 'top',
+        employment: [
+          {
+            id: 'EMP-001',
+            matricule: 'ADABSZVID-P50C-TT-001',
+            name: 'Tshingombe Tshitadi',
+            role: 'Lead Hospital Energy & Systems Engineer',
+            license: 'M01–M50 Full + Unity Pro-KIN-2026',
+            project: 'Bâtiment Énergie P50C — CHU Cinquantenaire',
+            expiry: '2029-12-31',
+            status: 'COMMISSIONING-LEAD'
+          },
+          {
+            id: 'EMP-002',
+            matricule: 'ADABSZVID-P50C-OP-002',
+            name: 'Kabasele Mukendi',
+            role: 'Shift Electrical & M06 Sequencing Lead',
+            license: 'M06, M16, M32, M46 + Unity RT-P50C',
+            project: 'TGBT / 500 kVA ATS / DB-Étage & DB-Chambre',
+            expiry: '2028-12-31',
+            status: 'ACTIVE-VERIFIED'
+          }
+        ],
+        lifecycle: [
+          {
+            id: 'LC-001',
+            step: 1,
+            asset: 'PFC-130.42KVAR (Cap Bank 0.85→0.95)',
+            serial: 'SN-KIN-P50C-PFC-13042',
+            warranty: 'IN-WARRANTY (36M)',
+            notes: 'Factory tested for 130.42 kvar compensation lifting cos φ from 0.85 to 0.95 on 448.10 kW active ref.'
+          },
+          {
+            id: 'LC-002',
+            step: 2,
+            asset: 'DB-Étage / DB-Chambre (60m, 35mm² Cu ΔU=1.53%)',
+            serial: 'SN-KIN-P50C-FDR-60M35',
+            warranty: 'COMMISSIONED-ACTIVE',
+            notes: 'Verified 60 m run with 35 mm² Cu at ΔU = 1.53% reference; L1/L2/L3 phase balance checked.'
+          },
+          {
+            id: 'LC-003',
+            step: 3,
+            asset: 'GEN-500-M06 (500 kVA Backup Generator)',
+            serial: 'SN-KIN-P50C-GEN-500',
+            warranty: 'IN-WARRANTY (36M)',
+            notes: 'Weekly/shift PM active; M06 sheds Tier 3 P02 (60 kVA cooling) first while protecting Tier 1 P03/P04.'
+          }
+        ],
+        calls: [
+          {
+            id: 'CALL-20261207-01',
+            wat: '2026-12-07 07:10 WAT',
+            priority: 'P2 (<=2h Degraded)',
+            originator: 'Tshingombe Tshitadi — TGBT / M16',
+            zone: 'TGBT 130.42 kvar PFC Bank',
+            desc: 'Checked capacitor step staging as load approached 413.42 kVA simultaneous ref. (kf=0.784); cos φ stabilized at 0.95.'
+          }
+        ],
+        career: [
+          {
+            id: 'CAR-YR-2024',
+            year: 2024,
+            performance: 93.0,
+            research: 'Hospital Microgrid & Load Simultaneity Study (kf=0.784)',
+            award: 'Kinshasa Hospital Infrastructure Commendation',
+            salary: 42000,
+            gift: 2000
+          },
+          {
+            id: 'CAR-YR-2025',
+            year: 2025,
+            performance: 95.2,
+            research: 'Reactive Compensation & Feeder Voltage Drop Optimization (130.42 kvar / ΔU=1.53%)',
+            award: 'Best Applied Engineering Dossier Reward',
+            salary: 45000,
+            gift: 2750
+          },
+          {
+            id: 'CAR-YR-2026',
+            year: 2026,
+            performance: 96.5,
+            research: 'P50C 50-Module Architecture & M06 Clinical Continuity Protocol',
+            award: 'Excellence in Hospital Energy Continuity Award',
+            salary: 48000,
+            gift: 3500
+          }
+        ],
+        moduleSim
+      };
+    }
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const base = createDefaultState();
+        return {
+          ...base,
+          ...parsed,
+          moduleSim: { ...base.moduleSim, ...(parsed.moduleSim || {}) }
+        };
+      } catch (err) {
+        console.error('Error loading state:', err);
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Error saving state:', err);
+        showToast('Warning: Could not persist to localStorage.', 'error');
+      }
+    }
+
+    function resetP50CState() {
+      appState = createDefaultState();
+      saveState();
+      renderAll();
+      showToast('P50C wizard state reset to default baselines.', 'info');
+    }
+
+    // =========================================================================
+    // 2. TOAST NOTIFICATIONS & TAB NAVIGATION
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colorMap = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+        info: 'bg-slate-900/95 border-cyan-500/50 text-cyan-200'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-xl ${colorMap[type] || colorMap.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 250ms ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function switchTab(tabId) {
+      appState.activeTab = tabId;
+      saveState();
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== tabId);
+      });
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'tab-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap bg-cyan-600 text-white shadow transition cursor-pointer'
+          : 'tab-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-700/70 transition cursor-pointer';
+      });
+      if (tabId === 'tab-electrical') drawElectricalSchematic();
+      if (tabId === 'tab-mechanical') drawMechanicalSchematic();
+      if (tabId === 'tab-pcb-logic') updatePcbSimulation();
+    }
+
+    // =========================================================================
+    // 3. TAB 1: ENERGY MATH, ADABSZVID MATRICULE & EMPLOYMENT DATABASE
+    // =========================================================================
+    function updateLiveEnergyMath() {
+      const P = Math.max(0, parseFloat(document.getElementById('calc-p-kw').value) || 0);
+      const pf1 = Math.min(0.99, Math.max(0.50, parseFloat(document.getElementById('calc-pf1').value) || 0.85));
+      const pf2 = Math.min(0.99, Math.max(pf1, parseFloat(document.getElementById('calc-pf2').value) || 0.95));
+
+      const tan1 = Math.tan(Math.acos(pf1));
+      const tan2 = Math.tan(Math.acos(pf2));
+      const qc = P * (tan1 - tan2);
+      const sBefore = P / pf1;
+      const sAfter = P / pf2;
+
+      document.getElementById('calc-qc-out').textContent = `${qc.toFixed(2)} kvar`;
+      document.getElementById('calc-s-out').textContent =
+        `S before: ${sBefore.toFixed(2)} kVA → S after: ${sAfter.toFixed(2)} kVA (ΔS: ${(sAfter - sBefore).toFixed(2)} kVA)`;
+    }
+
+    function generateAdabszvidMatricule() {
+      const nameInput = document.getElementById('emp-name').value.trim();
+      const parts = nameInput.split(/\s+/).filter(Boolean);
+      const initials = (parts.map((p) => p[0]).join('') || 'TT').toUpperCase().slice(0, 3);
+      const seq = String(appState.employment.length + 1).padStart(3, '0');
+      const code = `ADABSZVID-P50C-${initials}-${seq}`;
+      document.getElementById('emp-matricule').value = code;
+      showToast(`Generated ${code}`, 'info');
+    }
+
+    function addEmploymentRecord(e) {
+      e.preventDefault();
+      const record = {
+        id: `EMP-${Date.now().toString().slice(-5)}`,
+        matricule: document.getElementById('emp-matricule').value.trim(),
+        name: document.getElementById('emp-name').value.trim(),
+        role: document.getElementById('emp-role').value.trim(),
+        license: document.getElementById('emp-license').value.trim(),
+        project: document.getElementById('emp-project').value.trim(),
+        expiry: document.getElementById('emp-expiry').value,
+        status: document.getElementById('emp-status').value
+      };
+      appState.employment.unshift(record);
+      saveState();
+      renderEmploymentTable();
+      showToast(`Registered ${record.matricule} (${record.name})`, 'success');
+    }
+
+    function deleteEmploymentRecord(id) {
+      appState.employment = appState.employment.filter((r) => r.id !== id);
+      saveState();
+      renderEmploymentTable();
+      showToast('Employment record removed.', 'info');
+    }
+
+    function renderEmploymentTable() {
+      const q = (document.getElementById('emp-filter').value || '').toLowerCase().trim();
+      const tbody = document.getElementById('employment-tbody');
+      const rows = appState.employment.filter((r) =>
+        [r.matricule, r.name, r.role, r.license, r.project, r.status].join(' ').toLowerCase().includes(q)
+      );
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-400">No matching employment or matricule records.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r) => `
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="p-3 font-mono-code text-xs text-cyan-300 font-semibold">${escapeHtml(r.matricule)}</td>
+          <td class="p-3">
+            <div class="font-semibold text-white">${escapeHtml(r.name)}</div>
+            <div class="text-xs text-slate-400">${escapeHtml(r.role)}</div>
+          </td>
+          <td class="p-3 text-xs text-emerald-300 font-mono-code">${escapeHtml(r.license)}</td>
+          <td class="p-3 text-xs text-slate-200">${escapeHtml(r.project)}</td>
+          <td class="p-3 text-xs font-mono-code text-slate-300">${escapeHtml(r.expiry)}</td>
+          <td class="p-3">
+            <span class="px-2 py-0.5 text-[11px] font-mono-code rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${escapeHtml(r.status)}</span>
+          </td>
+          <td class="p-3 text-right">
+            <button type="button" onclick="deleteEmploymentRecord('${r.id}')" class="px-2.5 py-1 text-xs rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-200 cursor-pointer">
+              Delete
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 4. TAB 2: MANUFACTURE, INSTALLATION, MAINTENANCE & WARRANTY WIZARD
+    // =========================================================================
+    const LIFECYCLE_STEP_META = {
+      1: {
+        title: 'Step 01 — Product Manufacture & Factory Verification',
+        body: 'Verify manufacturing lot/serial traceability, winding/dielectric/thermal factory tests for 630/800 kVA transformers & 500 kVA backup generation, and capacitor ratings for the 130.42 kvar bank (cos φ = 0.85 → 0.95).'
+      },
+      2: {
+        title: 'Step 02 — Installation & Feeder Voltage Drop (ΔU = 1.53% Ref.)',
+        body: 'Verify TGBT, DB-Étage, and DB-Chambre installation across P01 (421.18 kVA), P02 (60 kVA), P03 (30 kVA), and P04 (16 kVA), confirming 60 m runs with 35 mm² Cu stay near ΔU = 1.53% reference and L1/L2/L3 balance.'
+      },
+      3: {
+        title: 'Step 03 — Preventive & Shift Maintenance (SOP-P50C-SH-02)',
+        body: 'Execute shift walkdowns, weekly/monthly PM checks, M06 load sequencing (Tier 1 protected vs. Tier 3 P02 cooling shed first), PTW/LOTO controls, and WAT forensic event logging.'
+      },
+      4: {
+        title: 'Step 04 — Warranty Claim, RMA & Root Cause Closure',
+        body: 'Log equipment defects under warranty or service coverage, attach serial/batch and failure timestamps, perform root-cause analysis, and track RMA replacement or corrective closure.'
+      }
+    };
+
+    function setLifecycleStep(step) {
+      appState.lifecycleStep = step;
+      saveState();
+      renderLifecycleWizardUI();
+    }
+
+    function prevLifecycleStep() {
+      setLifecycleStep(appState.lifecycleStep > 1 ? appState.lifecycleStep - 1 : 4);
+    }
+
+    function nextLifecycleStep() {
+      setLifecycleStep(appState.lifecycleStep < 4 ? appState.lifecycleStep + 1 : 1);
+    }
+
+    function renderLifecycleWizardUI() {
+      const s = appState.lifecycleStep;
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById(`lc-step-btn-${i}`);
+        const active = i === s;
+        btn.className = active
+          ? 'lc-step-btn p-3 rounded-xl border text-left bg-emerald-600/20 border-emerald-400 text-white shadow transition cursor-pointer'
+          : 'lc-step-btn p-3 rounded-xl border text-left bg-slate-950/70 border-slate-800 text-slate-400 hover:text-slate-200 transition cursor-pointer';
+      }
+      const meta = LIFECYCLE_STEP_META[s] || LIFECYCLE_STEP_META[1];
+      document.getElementById('lc-step-detail').innerHTML = `<strong class="text-emerald-300">${meta.title}:</strong> ${meta.body}`;
+    }
+
+    function saveLifecycleRecord(e) {
+      e.preventDefault();
+      const stepLabels = { 1: '01-Manufacture', 2: '02-Installation', 3: '03-Maintenance', 4: '04-Warranty' };
+      const rec = {
+        id: `LC-${Date.now().toString().slice(-5)}`,
+        step: appState.lifecycleStep,
+        stepLabel: stepLabels[appState.lifecycleStep],
+        asset: document.getElementById('lc-asset').value,
+        serial: document.getElementById('lc-serial').value.trim(),
+        warranty: document.getElementById('lc-warranty').value,
+        notes: document.getElementById('lc-notes').value.trim()
+      };
+      appState.lifecycle.unshift(rec);
+      saveState();
+      renderLifecycleTable();
+      showToast(`Saved ${rec.stepLabel} record for ${rec.asset}`, 'success');
+    }
+
+    function deleteLifecycleRecord(id) {
+      appState.lifecycle = appState.lifecycle.filter((r) => r.id !== id);
+      saveState();
+      renderLifecycleTable();
+      showToast('Lifecycle record deleted.', 'info');
+    }
+
+    function renderLifecycleTable() {
+      const stepLabels = { 1: '01-Manufacture', 2: '02-Installation', 3: '03-Maintenance', 4: '04-Warranty' };
+      const tbody = document.getElementById('lifecycle-tbody');
+      if (!appState.lifecycle.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">No lifecycle or warranty records stored yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = appState.lifecycle.map((r) => `
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="p-3 font-mono-code text-xs text-emerald-300 font-semibold">${escapeHtml(r.stepLabel || stepLabels[r.step] || '01-Manufacture')}</td>
+          <td class="p-3 font-semibold text-white text-xs sm:text-sm">${escapeHtml(r.asset)}</td>
+          <td class="p-3 font-mono-code text-xs text-cyan-300">${escapeHtml(r.serial)}</td>
+          <td class="p-3"><span class="px-2 py-0.5 text-[11px] font-mono-code rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">${escapeHtml(r.warranty)}</span></td>
+          <td class="p-3 text-xs text-slate-300">${escapeHtml(r.notes)}</td>
+          <td class="p-3 text-right">
+            <button type="button" onclick="deleteLifecycleRecord('${r.id}')" class="px-2.5 py-1 text-xs rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-200 cursor-pointer">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 5. TAB 3: PCB TRIGGER WIZARD, LINEAR/COLLINEAR/NON-LINEAR/DERIVATIVE & CALLS
+    // =========================================================================
+    function computePcbResponse(x, m, dxdt, mode) {
+      let u = m * x;
+      let deriv = m * dxdt;
+      // Collinear check against 3-point reference line y = 1.0 * x
+      const collinearResidual = Math.abs(x * 1.0 - x);
+
+      if (mode === 'linear') {
+        u = m * x;
+        deriv = m * dxdt;
+      } else if (mode === 'collinear') {
+        // Collinear scaling along aligned bus vector
+        u = m * x;
+        deriv = m * dxdt * 0.85;
+      } else if (mode === 'nonlinear') {
+        // Deadband below 20%, smooth quadratic/saturation above 80%
+        if (x < 20) {
+          u = 0;
+        } else if (x <= 85) {
+          u = m * (x - 20) * (1 + 0.004 * (x - 20));
+        } else {
+          const cap = m * 65 * (1 + 0.004 * 65);
+          u = cap + 0.25 * m * (x - 85);
+        }
+        deriv = (x < 20 ? 0 : m) * dxdt;
+      } else if (mode === 'derivative') {
+        // Derivative module emphasizes rate of change d/dt + proportional term
+        u = 0.6 * m * x + 1.8 * m * dxdt;
+        deriv = 1.8 * m * dxdt;
+      }
+
+      return { u, deriv, collinearResidual };
+    }
+
+    function updatePcbSimulation() {
+      const mode = document.getElementById('pcb-curve-mode').value;
+      const target = document.getElementById('pcb-target-act').value;
+      const x = parseFloat(document.getElementById('pcb-x-slider').value) || 0;
+      const m = parseFloat(document.getElementById('pcb-m-slider').value) || 1;
+      const dxdt = parseFloat(document.getElementById('pcb-dt-slider').value) || 0;
+
+      const kvaEquiv = ((x / 100) * 527.18).toFixed(2);
+      document.getElementById('pcb-x-val').textContent = `${x.toFixed(1)}% (${kvaEquiv} kVA)`;
+      document.getElementById('pcb-m-val').textContent = m.toFixed(2);
+      document.getElementById('pcb-dt-val').textContent = `${dxdt >= 0 ? '+' : ''}${dxdt.toFixed(1)} %/s`;
+
+      const { u, deriv, collinearResidual } = computePcbResponse(x, m, dxdt, mode);
+      document.getElementById('pcb-out-u').textContent = u.toFixed(2);
+      document.getElementById('pcb-out-deriv').textContent = `${deriv >= 0 ? '+' : ''}${deriv.toFixed(2)}`;
+      document.getElementById('pcb-out-collinear').textContent = collinearResidual.toFixed(3);
+
+      const trigEl = document.getElementById('pcb-out-trig');
+      if (Math.abs(deriv) > 12 || x > 95) {
+        trigEl.textContent = `TRIGGERED → ${target.split(' ')[0]}`;
+        trigEl.className = 'text-xs font-mono-code font-bold text-amber-300 mt-1';
+      } else {
+        trigEl.textContent = 'ARMED / NOMINAL';
+        trigEl.className = 'text-xs font-mono-code font-bold text-emerald-300 mt-1';
+      }
+
+      const formulaMap = {
+        linear: 'u = m·x (Linear)',
+        collinear: 'u = m·x (Collinear Vector)',
+        nonlinear: 'u = f_NL(x) Deadband/Sat',
+        derivative: 'u = 0.6m·x + 1.8m·(dx/dt)'
+      };
+      document.getElementById('pcb-formula-badge').textContent = formulaMap[mode] || 'u = m·x';
+
+      // Draw SVG curve across x = 0..120
+      const mainPts = [];
+      const derivPts = [];
+      for (let sx = 0; sx <= 120; sx += 4) {
+        const res = computePcbResponse(sx, m, dxdt, mode);
+        const px = 40 + (sx / 120) * 390;
+        const pyMain = Math.max(20, Math.min(155, 155 - (res.u / 220) * 130));
+        const pyDeriv = Math.max(20, Math.min(155, 90 - (res.deriv / 80) * 65));
+        mainPts.push(`${px.toFixed(1)},${pyMain.toFixed(1)}`);
+        derivPts.push(`${px.toFixed(1)},${pyDeriv.toFixed(1)}`);
+      }
+      document.getElementById('pcb-curve-path').setAttribute('points', mainPts.join(' '));
+      document.getElementById('pcb-deriv-path').setAttribute('points', derivPts.join(' '));
+
+      const opX = 40 + (Math.min(120, Math.max(0, x)) / 120) * 390;
+      const opY = Math.max(20, Math.min(155, 155 - (u / 220) * 130));
+      const pt = document.getElementById('pcb-op-point');
+      pt.setAttribute('cx', opX.toFixed(1));
+      pt.setAttribute('cy', opY.toFixed(1));
+    }
+
+    function addCallRecord(e) {
+      e.preventDefault();
+      const nowWat = getFormattedWatTimestamp();
+      const rec = {
+        id: `CALL-${Date.now().toString().slice(-4)}`,
+        wat: nowWat,
+        priority: document.getElementById('call-prio').value,
+        originator: document.getElementById('call-origin').value.trim(),
+        zone: document.getElementById('call-zone').value.trim(),
+        desc: document.getElementById('call-desc').value.trim()
+      };
+      appState.calls.unshift(rec);
+      saveState();
+      renderCallsTable();
+      showToast(`Call ${rec.id} registered (${rec.priority})`, 'success');
+    }
+
+    function deleteCallRecord(id) {
+      appState.calls = appState.calls.filter((c) => c.id !== id);
+      saveState();
+      renderCallsTable();
+      showToast('Call record removed.', 'info');
+    }
+
+    function renderCallsTable() {
+      const tbody = document.getElementById('calls-tbody');
+      if (!appState.calls.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">No calls registered yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = appState.calls.map((c) => `
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="p-3 font-mono-code text-xs text-cyan-300">
+            <div class="font-bold">${escapeHtml(c.id)}</div>
+            <div class="text-[11px] text-slate-400">${escapeHtml(c.wat)}</div>
+          </td>
+          <td class="p-3"><span class="px-2 py-0.5 text-[11px] font-mono-code rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">${escapeHtml(c.priority)}</span></td>
+          <td class="p-3 text-xs font-semibold text-white">${escapeHtml(c.originator)}</td>
+          <td class="p-3 text-xs text-slate-200">${escapeHtml(c.zone)}</td>
+          <td class="p-3 text-xs text-slate-300">${escapeHtml(c.desc)}</td>
+          <td class="p-3 text-right">
+            <button type="button" onclick="deleteCallRecord('${c.id}')" class="px-2.5 py-1 text-xs rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-200 cursor-pointer">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 6. TAB 4: ELECTRICAL POWER, WIRING, CONTROL LOGIC & ELECTRONIC SCHEMATICS
+    // =========================================================================
+    const ELECTRICAL_SPECS = {
+      power: {
+        title: 'General & Power Circuit (630/800 kVA Tx, 500 kVA Gen, TGBT, P01–P04)',
+        desc: 'Shows main incoming power from 630 kVA / 800 kVA transformer or 500 kVA backup generator via ATS to TGBT, 130.42 kvar compensation bank (cos φ 0.85 → 0.95), and P01–P04 / DB-Étage / DB-Chambre feeders.',
+        bullets: [
+          'Installed load: 527.18 kVA (P01 421.18, P02 60, P03 30, P04 16 kVA)',
+          'Active reference: 448.10 kW; Simultaneous: 413.42 kVA (kf = 0.784)',
+          'PFC bank: 130.42 kvar lifting cos φ from 0.85 to 0.95'
+        ]
+      },
+      wiring: {
+        title: 'General Wiring & Cabling Connection (60 m, 35 mm² Cu ΔU = 1.53% Ref.)',
+        desc: 'Illustrates three-phase + neutral + PE wiring routing from TGBT to DB-Étage and DB-Chambre, anchored by the 60 m / 35 mm² Cu feeder voltage drop reference (ΔU = 1.53%).',
+        bullets: [
+          'Reference feeder: 60 m length with 35 mm² Cu conductor → ΔU = 1.53%',
+          'L1, L2, L3 + N phase balance & earthing/equipotential continuity',
+          'Segregation of Tier 1 clinical circuits from Tier 3 P02 cooling'
+        ]
+      },
+      control: {
+        title: 'Control Logic Schematic (ATS Interlock & M06 Priority Tiers)',
+        desc: 'Depicts automatic start/transfer logic for the 500 kVA generator and M06 priority sequencing: Tier 1 (P03, P04, critical clinical) protected while Tier 3 (P02 60 kVA cooling) sheds first under constraint.',
+        bullets: [
+          'Tier 1 protected: P03 (30 kVA biomedical), P04 (16 kVA IT/security), critical DB-Chambre/DB-Étage',
+          'Tier 3 shed first: P02 (60 kVA cooling) sheds on backup/overload limit',
+          'Staged restoration after stabilization; WAT event logging in M48'
+        ]
+      },
+      electronic: {
+        title: 'Electronic PCB Schematic (Sense, Derivative d/dt & Relay Driver)',
+        desc: 'Shows the electronic trigger board conditioning CT/PT signals through a derivative differentiator (C_d·dv/dt), comparator/deadband stage, and opto-isolated driver to M06 and PFC step relays.',
+        bullets: [
+          'Analog conditioning + derivative (d/dt) fast-transient detector',
+          'Deadband & hysteresis filter prevents capacitor step hunting',
+          'Isolated driver outputs for M06 shed, ATS command & alarm bus'
+        ]
+      }
+    };
+
+    function selectElectricalDiagram(mode) {
+      appState.electricalMode = mode;
+      saveState();
+      drawElectricalSchematic();
+    }
+
+    function drawElectricalSchematic() {
+      const mode = appState.electricalMode || 'power';
+      document.querySelectorAll('.el-mode-btn').forEach((btn) => {
+        const active = btn.id === `el-btn-${mode}`;
+        btn.className = active
+          ? 'el-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-600 text-white shadow cursor-pointer'
+          : 'el-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 cursor-pointer';
+      });
+
+      const spec = ELECTRICAL_SPECS[mode] || ELECTRICAL_SPECS.power;
+      document.getElementById('el-panel-title').textContent = spec.title;
+      document.getElementById('el-panel-desc').textContent = spec.desc;
+      document.getElementById('el-panel-specs').innerHTML = spec.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('');
+
+      const svg = document.getElementById('electrical-svg');
+      if (mode === 'power') {
+        svg.innerHTML = `
+          <rect x="30" y="35" width="170" height="65" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <text x="115" y="60" fill="#7dd3fc" font-size="12" font-weight="bold" text-anchor="middle">MV/LV TRANSFORMER</text>
+          <text x="115" y="78" fill="#e2e8f0" font-size="11" text-anchor="middle">630 kVA / 800 kVA Option</text>
+
+          <rect x="30" y="135" width="170" height="65" rx="10" fill="#0f172a" stroke="#a78bfa" stroke-width="2"/>
+          <text x="115" y="160" fill="#c4b5fd" font-size="12" font-weight="bold" text-anchor="middle">BACKUP GENERATOR</text>
+          <text x="115" y="178" fill="#e2e8f0" font-size="11" text-anchor="middle">500 kVA + M06 Logic</text>
+
+          <rect x="260" y="85" width="120" height="75" rx="10" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+          <text x="320" y="116" fill="#fde68a" font-size="12" font-weight="bold" text-anchor="middle">ATS + M06</text>
+          <text x="320" y="134" fill="#cbd5e1" font-size="10" text-anchor="middle">Interlock &amp; Shed</text>
+
+          <line x1="200" y1="67" x2="260" y2="108" stroke="#38bdf8" stroke-width="2.5"/>
+          <line x1="200" y1="167" x2="260" y2="132" stroke="#a78bfa" stroke-width="2.5"/>
+          <line x1="380" y1="122" x2="440" y2="122" stroke="#fbbf24" stroke-width="3"/>
+
+          <!-- TGBT Main Busbar -->
+          <rect x="440" y="30" width="24" height="370" rx="6" fill="#22d3ee"/>
+          <text x="452" y="20" fill="#67e8f9" font-size="12" font-weight="bold" text-anchor="middle">TGBT (527.18 kVA Inst. / 413.42 kVA Sim.)</text>
+
+          <!-- PFC Bank -->
+          <line x1="464" y1="70" x2="540" y2="70" stroke="#34d399" stroke-width="2"/>
+          <rect x="540" y="42" width="275" height="56" rx="10" fill="#0f172a" stroke="#34d399" stroke-width="2"/>
+          <text x="677" y="65" fill="#6ee7b7" font-size="11" font-weight="bold" text-anchor="middle">PFC BANK: 130.42 kvar (cos φ 0.85 → 0.95)</text>
+          <text x="677" y="83" fill="#cbd5e1" font-size="10" text-anchor="middle">Active Ref: 448.10 kW | Step Staging S1–S4</text>
+
+          <!-- P01–P04 Feeders -->
+          <line x1="464" y1="150" x2="540" y2="150" stroke="#38bdf8" stroke-width="2"/>
+          <rect x="540" y="122" width="275" height="56" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <text x="677" y="145" fill="#7dd3fc" font-size="11" font-weight="bold" text-anchor="middle">P01 (421.18 kVA) &amp; P02 Cooling (60 kVA — Tier 3)</text>
+          <text x="677" y="163" fill="#cbd5e1" font-size="10" text-anchor="middle">kf = 0.784 Simultaneity | P02 Shed First on M06</text>
+
+          <line x1="464" y1="235" x2="540" y2="235" stroke="#f472b6" stroke-width="2"/>
+          <rect x="540" y="205" width="275" height="60" rx="10" fill="#0f172a" stroke="#f472b6" stroke-width="2"/>
+          <text x="677" y="228" fill="#f9a8d4" font-size="11" font-weight="bold" text-anchor="middle">P03 Biomedical (30 kVA) &amp; P04 IT/Sec (16 kVA)</text>
+          <text x="677" y="246" fill="#cbd5e1" font-size="10" text-anchor="middle">Tier 1 Protected Continuity + UPS Ride-Through</text>
+
+          <!-- DB-Etage & DB-Chambre -->
+          <line x1="464" y1="330" x2="540" y2="330" stroke="#fbbf24" stroke-width="2"/>
+          <rect x="540" y="295" width="275" height="72" rx="10" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+          <text x="677" y="320" fill="#fde68a" font-size="11" font-weight="bold" text-anchor="middle">DB-Étage &amp; DB-Chambre Distribution</text>
+          <text x="677" y="338" fill="#cbd5e1" font-size="10" text-anchor="middle">Ref. Feeder ΔU = 1.53% (60 m, 35 mm² Cu)</text>
+          <text x="677" y="354" fill="#94a3b8" font-size="10" text-anchor="middle">L1 / L2 / L3 + N Balanced Clinical Feeds</text>
+        `;
+      } else if (mode === 'wiring') {
+        svg.innerHTML = `
+          <rect x="35" y="55" width="160" height="290" rx="12" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
+          <text x="115" y="82" fill="#67e8f9" font-size="13" font-weight="bold" text-anchor="middle">TGBT TERMINALS</text>
+          <text x="115" y="125" fill="#f87171" font-size="12" font-mono-code" text-anchor="middle">L1 (Phase A)</text>
+          <text x="115" y="165" fill="#fbbf24" font-size="12" font-mono-code" text-anchor="middle">L2 (Phase B)</text>
+          <text x="115" y="205" fill="#60a5fa" font-size="12" font-mono-code" text-anchor="middle">L3 (Phase C)</text>
+          <text x="115" y="245" fill="#e2e8f0" font-size="12" font-mono-code" text-anchor="middle">N (Neutral)</text>
+          <text x="115" y="285" fill="#34d399" font-size="12" font-mono-code" text-anchor="middle">PE (Earth Grid)</text>
+
+          <!-- 60 m / 35 mm2 Cu Cable Conduit -->
+          <rect x="245" y="95" width="340" height="210" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6,4"/>
+          <text x="415" y="82" fill="#7dd3fc" font-size="12" font-weight="bold" text-anchor="middle">REFERENCE CABLE RUN: 60 m • 35 mm² Cu • ΔU = 1.53%</text>
+
+          <line x1="195" y1="120" x2="645" y2="120" stroke="#f87171" stroke-width="3"/>
+          <line x1="195" y1="160" x2="645" y2="160" stroke="#fbbf24" stroke-width="3"/>
+          <line x1="195" y1="200" x2="645" y2="200" stroke="#60a5fa" stroke-width="3"/>
+          <line x1="195" y1="240" x2="645" y2="240" stroke="#e2e8f0" stroke-width="2.5"/>
+          <line x1="195" y1="280" x2="645" y2="280" stroke="#34d399" stroke-width="2.5" stroke-dasharray="8,4"/>
+
+          <rect x="645" y="55" width="180" height="130" rx="12" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+          <text x="735" y="85" fill="#fde68a" font-size="13" font-weight="bold" text-anchor="middle">DB-Étage</text>
+          <text x="735" y="110" fill="#cbd5e1" font-size="11" text-anchor="middle">Floor Distribution</text>
+          <text x="735" y="130" fill="#94a3b8" font-size="10" text-anchor="middle">Tier 1 &amp; General Circuits</text>
+
+          <rect x="645" y="215" width="180" height="130" rx="12" fill="#0f172a" stroke="#f472b6" stroke-width="2"/>
+          <text x="735" y="245" fill="#f9a8d4" font-size="13" font-weight="bold" text-anchor="middle">DB-Chambre</text>
+          <text x="735" y="270" fill="#cbd5e1" font-size="11" text-anchor="middle">Clinical Room Feeds</text>
+          <text x="735" y="290" fill="#94a3b8" font-size="10" text-anchor="middle">Medical Safety &amp; Continuity</text>
+        `;
+      } else if (mode === 'control') {
+        svg.innerHTML = `
+          <rect x="40" y="50" width="210" height="80" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <text x="145" y="80" fill="#7dd3fc" font-size="12" font-weight="bold" text-anchor="middle">GRID / 630–800 kVA MONITOR</text>
+          <text x="145" y="102" fill="#cbd5e1" font-size="10" text-anchor="middle">UV / OV / Loss Detector</text>
+
+          <rect x="40" y="170" width="210" height="80" rx="12" fill="#0f172a" stroke="#a78bfa" stroke-width="2"/>
+          <text x="145" y="200" fill="#c4b5fd" font-size="12" font-weight="bold" text-anchor="middle">500 kVA GEN + ATS CONTROLLER</text>
+          <text x="145" y="222" fill="#cbd5e1" font-size="10" text-anchor="middle">AUTO Start, Sync &amp; Transfer</text>
+
+          <rect x="320" y="95" width="220" height="110" rx="12" fill="#0f172a" stroke="#fbbf24" stroke-width="2.5"/>
+          <text x="430" y="125" fill="#fde68a" font-size="13" font-weight="bold" text-anchor="middle">M06 LOAD SEQUENCER</text>
+          <text x="430" y="148" fill="#6ee7b7" font-size="11" text-anchor="middle">TIER 1 LOCKED: P03 (30) + P04 (16)</text>
+          <text x="430" y="168" fill="#fca5a5" font-size="11" text-anchor="middle">TIER 3 SHED FIRST: P02 (60 kVA)</text>
+
+          <line x1="250" y1="90" x2="320" y2="130" stroke="#38bdf8" stroke-width="2.5"/>
+          <line x1="250" y1="210" x2="320" y2="170" stroke="#a78bfa" stroke-width="2.5"/>
+
+          <line x1="540" y1="120" x2="610" y2="90" stroke="#34d399" stroke-width="2.5"/>
+          <rect x="610" y="45" width="210" height="85" rx="12" fill="#0f172a" stroke="#34d399" stroke-width="2"/>
+          <text x="715" y="78" fill="#6ee7b7" font-size="12" font-weight="bold" text-anchor="middle">TIER 1 PROTECTED BUS</text>
+          <text x="715" y="100" fill="#cbd5e1" font-size="10" text-anchor="middle">P03 Biomedical + P04 IT + Critical DBs</text>
+
+          <line x1="540" y1="180" x2="610" y2="230" stroke="#f87171" stroke-width="2.5"/>
+          <rect x="610" y="185" width="210" height="90" rx="12" fill="#0f172a" stroke="#f87171" stroke-width="2"/>
+          <text x="715" y="218" fill="#fca5a5" font-size="12" font-weight="bold" text-anchor="middle">TIER 3 SHED / RESTORE</text>
+          <text x="715" y="240" fill="#cbd5e1" font-size="10" text-anchor="middle">P02 Cooling (60 kVA) Shed First;</text>
+          <text x="715" y="256" fill="#cbd5e1" font-size="10" text-anchor="middle">Staged Restore After Stabilization</text>
+        `;
+      } else {
+        svg.innerHTML = `
+          <rect x="35" y="75" width="155" height="90" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <text x="112" y="105" fill="#7dd3fc" font-size="11" font-weight="bold" text-anchor="middle">CT / PT &amp; PF SENSOR</text>
+          <text x="112" y="125" fill="#cbd5e1" font-size="10" text-anchor="middle">V, I, cos φ (0.85→0.95)</text>
+          <text x="112" y="143" fill="#94a3b8" font-size="10" text-anchor="middle">Burden &amp; Isolation</text>
+
+          <rect x="240" y="75" width="165" height="90" rx="10" fill="#0f172a" stroke="#34d399" stroke-width="2"/>
+          <text x="322" y="105" fill="#6ee7b7" font-size="11" font-weight="bold" text-anchor="middle">DERIVATIVE (d/dt) STAGE</text>
+          <text x="322" y="125" fill="#cbd5e1" font-size="10" text-anchor="middle">C_d · dv/dt + Op-Amp Gain</text>
+          <text x="322" y="143" fill="#94a3b8" font-size="10" text-anchor="middle">Fast Ramp / Dip Detection</text>
+
+          <rect x="455" y="75" width="165" height="90" rx="10" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+          <text x="537" y="105" fill="#fde68a" font-size="11" font-weight="bold" text-anchor="middle">LOGIC &amp; DEADBAND PCB</text>
+          <text x="537" y="125" fill="#cbd5e1" font-size="10" text-anchor="middle">Linear / Non-Linear / M06</text>
+          <text x="537" y="143" fill="#94a3b8" font-size="10" text-anchor="middle">Anti-Hunting Timer</text>
+
+          <rect x="670" y="75" width="155" height="90" rx="10" fill="#0f172a" stroke="#f472b6" stroke-width="2"/>
+          <text x="747" y="105" fill="#f9a8d4" font-size="11" font-weight="bold" text-anchor="middle">OPTO &amp; RELAY DRIVERS</text>
+          <text x="747" y="125" fill="#cbd5e1" font-size="10" text-anchor="middle">130.42 kvar Steps + M06</text>
+          <text x="747" y="143" fill="#94a3b8" font-size="10" text-anchor="middle">M37 Telemetry + M48 WAT</text>
+
+          <line x1="190" y1="120" x2="240" y2="120" stroke="#38bdf8" stroke-width="2.5"/>
+          <line x1="405" y1="120" x2="455" y2="120" stroke="#34d399" stroke-width="2.5"/>
+          <line x1="620" y1="120" x2="670" y2="120" stroke="#fbbf24" stroke-width="2.5"/>
+
+          <rect x="240" y="235" width="380" height="95" rx="12" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+          <text x="430" y="265" fill="#e2e8f0" font-size="12" font-weight="bold" text-anchor="middle">PCB Power Rail &amp; Watchdog Supervision</text>
+          <text x="430" y="288" fill="#cbd5e1" font-size="10" text-anchor="middle">Isolated +24V / +12V / +5V rails • Hardware watchdog • Fail-safe de-energize on fault</text>
+          <text x="430" y="308" fill="#67e8f9" font-size="10" text-anchor="middle">Aligned with P50C Modules M06, M16, M36, M37 &amp; M48</text>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 7. TAB 5: MECHANICAL VIEWS, ELEVATIONS (N/S/E/W + LANDSCAPE) & MEDICAL
+    // =========================================================================
+    const MECHANICAL_VIEWS = {
+      top: {
+        tag: 'MECHANICAL VIEW • TOP PLAN',
+        title: 'P50C Top Layout — 50-Container Bay, Tx, Gen & Cooling',
+        desc: 'Overhead plan showing transformer bay (630/800 kVA), 500 kVA backup generator & ATS, TGBT, 130.42 kvar PFC bank, P02 cooling (60 kVA), and M01–M50 container zones.',
+        bullets: [
+          'Clear service aisles around TGBT, 500 kVA generator & 630/800 kVA transformer',
+          'Direct cable trench routing toward DB-Étage & DB-Chambre (60 m / 35 mm² Cu ref.)',
+          'Dedicated cooling & exhaust clearance for P02 (60 kVA)'
+        ]
+      },
+      side: {
+        tag: 'MECHANICAL VIEW • SIDE SECTION',
+        title: 'Side Elevation Section — Busbar Risers, Cable Trays & Airflow',
+        desc: 'Side profile showing vertical risers, overhead cable trays, ventilation ducts, and equipment plinth heights inside Bâtiment Énergie P50C.',
+        bullets: [
+          'Raised plinths protect switchgear against Kinshasa floor moisture/washdown',
+          'Separated power and M37 telemetry/control tray tiers'
+        ]
+      },
+      left: {
+        tag: 'MECHANICAL VIEW • LEFT VIEW',
+        title: 'Left Side View — Transformer, Incomer & Fuel/Aux Bay',
+        desc: 'Left-hand profile highlighting incoming feeder entry, transformer enclosure ventilation louvers, and fuel/auxiliary servicing access.',
+        bullets: [
+          'Unobstructed access for transformer & incomer maintenance under PTW/LOTO',
+          'Clear fuel/auxiliary line routing with spill containment'
+        ]
+      },
+      right: {
+        tag: 'MECHANICAL VIEW • RIGHT VIEW',
+        title: 'Right Side View — Distribution Bays, PFC & Clinical Risers',
+        desc: 'Right-hand profile showing TGBT outgoing bays, 130.42 kvar capacitor bank ventilation, and DB-Étage / DB-Chambre risers.',
+        bullets: [
+          'Thermal dissipation path around 130.42 kvar capacitor stages',
+          'Protected routing for Tier 1 biomedical (P03 30 kVA) & IT/security (P04 16 kVA)'
+        ]
+      },
+      assembly: {
+        tag: 'MECHANICAL VIEW • ASSEMBLING',
+        title: 'Assembling Sequence — Structural Plinths, Switchgear & Bus Bars',
+        desc: 'Shows modular assembly progression: anchor plinths, mount 630/800 kVA Tx & 500 kVA gen, install TGBT & 130.42 kvar PFC, terminate feeders, and integrate M06/M37.',
+        bullets: [
+          'Torque verification on busbars, lugs & 35 mm² Cu terminations',
+          'Sequential mechanical & electrical interlock checks before energization'
+        ]
+      },
+      disassembly: {
+        tag: 'MECHANICAL VIEW • DISASSEMBLING',
+        title: 'Disassembling & Isolation Sequence — Safe Removal & Spares Swap',
+        desc: 'Shows safe disassembly order under PTW/LOTO: de-energize, verify zero energy/discharge (especially 130.42 kvar capacitors), unbolt modular sub-assemblies, and fit M47 spares.',
+        bullets: [
+          'Mandatory LOTO + capacitor discharge + live-dead-live check before disassembly',
+          'Modular container/panel separation preserves Tier 1 clinical supply when isolated'
+        ]
+      },
+      north: {
+        tag: 'ARCHITECTURAL ELEVATION • NORTH',
+        title: 'North Elevation — Clinical Wing Interface & Service Access',
+        desc: 'North facade facing the hospital clinical circulation axis at CHU / Hôpital du Cinquantenaire, featuring weather louvers, signage, and service doors.',
+        bullets: [
+          'Acoustic & thermal buffers facing clinical wards/rooms',
+          'Clear emergency access & P50C / M01–M50 identification'
+        ]
+      },
+      south: {
+        tag: 'ARCHITECTURAL ELEVATION • SOUTH',
+        title: 'South Elevation — Exhaust, Cooling Discharge & Utility Yard',
+        desc: 'South facade oriented toward heat-rejection and utility service yard, routing 500 kVA generator exhaust and P02 cooling discharge away from intakes.',
+        bullets: [
+          'Prevents hot exhaust recirculation into cooling or ventilation intakes',
+          'Service ramp & maintenance yard access'
+        ]
+      },
+      east: {
+        tag: 'ARCHITECTURAL ELEVATION • EAST',
+        title: 'East Elevation — Transformer & Cable Trench Entry',
+        desc: 'East elevation showing medium/low-voltage feed entry, transformer acoustic/rain protection, and graded drainage apron.',
+        bullets: [
+          'Weatherproof louvers suited to Kinshasa tropical rain & sun',
+          'Graded apron directs rainwater away from cable trenches'
+        ]
+      },
+      west: {
+        tag: 'ARCHITECTURAL ELEVATION • WEST',
+        title: 'West Elevation — Solar/Thermal Shading & Control Access',
+        desc: 'West facade incorporating sun shading, insulated enclosure panels, and operator access for shift & audit teams.',
+        bullets: [
+          'Reduces afternoon solar heat gain on energy center walls',
+          'Direct access to shift log & M37/M48 monitoring station'
+        ]
+      },
+      landscape: {
+        tag: 'SITE & LANDSCAPE PLAN • KINSHASA',
+        title: 'Landscape & Site Integration — CHU / Hôpital du Cinquantenaire',
+        desc: 'Site-level view showing Bâtiment Énergie P50C within the hospital campus landscape, access roads, drainage channels, buffer planting, and clinical connection corridors.',
+        bullets: [
+          'Stormwater drainage channels protect trenches and foundation pads',
+          'Green buffer & clear service lanes across the hospital compound'
+        ]
+      }
+    };
+
+    function selectMechanicalView(viewKey) {
+      appState.mechanicalView = viewKey;
+      saveState();
+      drawMechanicalSchematic();
+    }
+
+    function drawMechanicalSchematic() {
+      const viewKey = appState.mechanicalView || 'top';
+      document.querySelectorAll('.mech-btn').forEach((btn) => {
+        const active = btn.id === `mech-btn-${viewKey}`;
+        btn.className = active
+          ? 'mech-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-600 text-white shadow cursor-pointer'
+          : 'mech-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 cursor-pointer';
+      });
+
+      const info = MECHANICAL_VIEWS[viewKey] || MECHANICAL_VIEWS.top;
+      document.getElementById('mech-view-tag').textContent = info.tag;
+      document.getElementById('mech-view-title').textContent = info.title;
+      document.getElementById('mech-view-desc').textContent = info.desc;
+      document.getElementById('mech-view-bullets').innerHTML = info.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('');
+
+      const svg = document.getElementById('mechanical-svg');
+      if (viewKey === 'assembly' || viewKey === 'disassembly') {
+        const isAsm = viewKey === 'assembly';
+        const dx = isAsm ? 0 : 34;
+        svg.innerHTML = `
+          <text x="380" y="32" fill="${isAsm ? '#34d399' : '#fbbf24'}" font-size="14" font-weight="bold" text-anchor="middle">
+            ${isAsm ? 'MODULAR ASSEMBLY FLOW (BASE → Tx/GEN → TGBT/PFC → M06/FEEDERS)' : 'SAFE DISASSEMBLY & ISOLATION FLOW (LOTO/DISCHARGE → MODULAR REMOVAL)'}
+          </text>
+          <rect x="${50 - dx}" y="110" width="145" height="150" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <text x="${122 - dx}" y="175" fill="#7dd3fc" font-size="12" font-weight="bold" text-anchor="middle">01. PLINTH &amp; BASE</text>
+          <text x="${122 - dx}" y="198" fill="#cbd5e1" font-size="10" text-anchor="middle">50-Container Frame</text>
+
+          <rect x="${225 - dx * 0.5}" y="110" width="145" height="150" rx="12" fill="#0f172a" stroke="#a78bfa" stroke-width="2"/>
+          <text x="${297 - dx * 0.5}" y="175" fill="#c4b5fd" font-size="12" font-weight="bold" text-anchor="middle">02. TX &amp; 500kVA GEN</text>
+          <text x="${297 - dx * 0.5}" y="198" fill="#cbd5e1" font-size="10" text-anchor="middle">630/800kVA + 500kVA</text>
+
+          <rect x="${400 + dx * 0.5}" y="110" width="145" height="150" rx="12" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
+          <text x="${472 + dx * 0.5}" y="175" fill="#67e8f9" font-size="12" font-weight="bold" text-anchor="middle">03. TGBT &amp; 130.42kvar</text>
+          <text x="${472 + dx * 0.5}" y="198" fill="#cbd5e1" font-size="10" text-anchor="middle">PFC + M06 Control</text>
+
+          <rect x="${575 + dx}" y="110" width="145" height="150" rx="12" fill="#0f172a" stroke="#34d399" stroke-width="2"/>
+          <text x="${647 + dx}" y="175" fill="#6ee7b7" font-size="12" font-weight="bold" text-anchor="middle">04. DBs &amp; CLINICAL</text>
+          <text x="${647 + dx}" y="198" fill="#cbd5e1" font-size="10" text-anchor="middle">DB-Étage / DB-Chambre</text>
+        `;
+      } else if (['north', 'south', 'east', 'west'].includes(viewKey)) {
+        const dir = viewKey.toUpperCase();
+        svg.innerHTML = `
+          <text x="380" y="32" fill="#fde68a" font-size="14" font-weight="bold" text-anchor="middle">
+            BÂTIMENT ÉNERGIE P50C — ${dir} ELEVATION
+          </text>
+          <!-- Ground Line -->
+          <line x1="40" y1="320" x2="720" y2="320" stroke="#34d399" stroke-width="3"/>
+          <text x="70" y="342" fill="#6ee7b7" font-size="11">Grade Level (±0.00 m) — CHU Cinquantenaire, Kinshasa</text>
+
+          <!-- Building Facade -->
+          <rect x="130" y="95" width="500" height="225" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+          <!-- Roof / Parapet & Exhaust Stack -->
+          <rect x="115" y="78" width="530" height="18" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="490" y="42" width="34" height="36" fill="#334155" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="507" y="34" fill="#cbd5e1" font-size="10" text-anchor="middle">Exhaust/Vent</text>
+
+          <!-- Louvers & Service Doors -->
+          <rect x="175" y="135" width="140" height="75" rx="6" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
+          <text x="245" y="177" fill="#93c5fd" font-size="11" text-anchor="middle">Ventilation Louvers</text>
+
+          <rect x="355" y="185" width="85" height="135" rx="4" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+          <text x="397" y="255" fill="#fde68a" font-size="11" text-anchor="middle">Access Door</text>
+
+          <rect x="475" y="135" width="115" height="75" rx="6" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/>
+          <text x="532" y="177" fill="#6ee7b7" font-size="11" text-anchor="middle">P02 / Aux Bay</text>
+        `;
+      } else if (viewKey === 'landscape') {
+        svg.innerHTML = `
+          <text x="380" y="30" fill="#6ee7b7" font-size="14" font-weight="bold" text-anchor="middle">
+            LANDSCAPE &amp; CAMPUS CONTEXT — P50C AT CHU / HÔPITAL DU CINQUANTENAIRE
+          </text>
+          <!-- Green landscape zones -->
+          <rect x="40" y="55" width="680" height="310" rx="16" fill="#071a14" stroke="#10b981" stroke-width="1.5"/>
+          <!-- Service road -->
+          <rect x="40" y="275" width="680" height="42" fill="#1e293b"/>
+          <text x="380" y="300" fill="#cbd5e1" font-size="11" text-anchor="middle">Hospital Service Road &amp; Drainage Channel</text>
+
+          <!-- P50C Energy Building -->
+          <rect x="110" y="95" width="250" height="145" rx="12" fill="#0f172a" stroke="#22d3ee" stroke-width="2.5"/>
+          <text x="235" y="145" fill="#67e8f9" font-size="13" font-weight="bold" text-anchor="middle">BÂTIMENT ÉNERGIE P50C</text>
+          <text x="235" y="168" fill="#e2e8f0" font-size="11" text-anchor="middle">527.18 kVA Inst. / 413.42 kVA Sim.</text>
+          <text x="235" y="188" fill="#34d399" font-size="10" text-anchor="middle">Modules M01–M50 • 500 kVA Backup</text>
+
+          <!-- Clinical Wing Link -->
+          <rect x="435" y="95" width="235" height="145" rx="12" fill="#0f172a" stroke="#f472b6" stroke-width="2"/>
+          <text x="552" y="145" fill="#f9a8d4" font-size="13" font-weight="bold" text-anchor="middle">HOSPITAL CLINICAL WING</text>
+          <text x="552" y="168" fill="#e2e8f0" font-size="11" text-anchor="middle">DB-Étage &amp; DB-Chambre</text>
+          <text x="552" y="188" fill="#fde68a" font-size="10" text-anchor="middle">P03 (30 kVA) &amp; P04 (16 kVA) Tier 1</text>
+
+          <line x1="360" y1="168" x2="435" y2="168" stroke="#38bdf8" stroke-width="3" stroke-dasharray="5,3"/>
+        `;
+      } else {
+        // Top / Side / Left / Right mechanical block diagram
+        svg.innerHTML = `
+          <text x="380" y="30" fill="#7dd3fc" font-size="13" font-weight="bold" text-anchor="middle">
+            ${escapeHtml(info.tag)} — P50C EQUIPMENT LAYOUT
+          </text>
+          <rect x="55" y="65" width="650" height="295" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+
+          <rect x="85" y="95" width="180" height="105" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="175" y="135" fill="#7dd3fc" font-size="12" font-weight="bold" text-anchor="middle">TRANSFORMER BAY</text>
+          <text x="175" y="158" fill="#e2e8f0" font-size="11" text-anchor="middle">630 kVA / 800 kVA</text>
+          <text x="175" y="178" fill="#94a3b8" font-size="10" text-anchor="middle">Vent &amp; Thermal Guard</text>
+
+          <rect x="290" y="95" width="180" height="105" rx="10" fill="#1e293b" stroke="#a78bfa" stroke-width="2"/>
+          <text x="380" y="135" fill="#c4b5fd" font-size="12" font-weight="bold" text-anchor="middle">500 kVA GEN &amp; ATS</text>
+          <text x="380" y="158" fill="#e2e8f0" font-size="11" text-anchor="middle">M06 Priority Logic</text>
+          <text x="380" y="178" fill="#94a3b8" font-size="10" text-anchor="middle">Tier 1 vs Tier 3 Shed</text>
+
+          <rect x="495" y="95" width="180" height="105" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+          <text x="585" y="135" fill="#6ee7b7" font-size="12" font-weight="bold" text-anchor="middle">TGBT &amp; 130.42 kvar PFC</text>
+          <text x="585" y="158" fill="#e2e8f0" font-size="11" text-anchor="middle">cos φ 0.85 → 0.95</text>
+          <text x="585" y="178" fill="#94a3b8" font-size="10" text-anchor="middle">P01–P04 Distribution</text>
+
+          <rect x="85" y="225" width="590" height="105" rx="10" fill="#1e293b" stroke="#fbbf24" stroke-width="1.8"/>
+          <text x="380" y="262" fill="#fde68a" font-size="12" font-weight="bold" text-anchor="middle">FEEDERS, P02 COOLING (60 kVA) &amp; DB-ÉTAGE / DB-CHAMBRE</text>
+          <text x="380" y="286" fill="#e2e8f0" font-size="11" text-anchor="middle">Reference Feeder: 60 m • 35 mm² Cu • ΔU = 1.53%</text>
+          <text x="380" y="308" fill="#94a3b8" font-size="10" text-anchor="middle">50-Container Architecture (M01–M50) • Kinshasa (WAT)</text>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 8. TAB 6: MODULE COURSE SIMULATION (M01–M50) & CAREER/RESEARCH/SALARY
+    // =========================================================================
+    function renderModuleSimTable() {
+      const q = (document.getElementById('mod-sim-filter').value || '').toLowerCase().trim();
+      const track = document.getElementById('mod-sim-track').value;
+      const tbody = document.getElementById('mod-sim-tbody');
+
+      let totalScore = 0;
+      let doneCount = 0;
+      MODULES_M01_M50.forEach((m) => {
+        const st = appState.moduleSim[m.code] || { score: 85, completed: false };
+        totalScore += Number(st.score) || 0;
+        if (st.completed) doneCount++;
+      });
+
+      document.getElementById('sim-avg-score').textContent = `${(totalScore / MODULES_M01_M50.length).toFixed(1)}%`;
+      document.getElementById('sim-done-count').textContent = `${doneCount}/${MODULES_M01_M50.length}`;
+
+      const filtered = MODULES_M01_M50.filter((m) => {
+        const trackOk = track === 'ALL' || m.track === track;
+        const textOk = [m.code, m.title, m.anchor].join(' ').toLowerCase().includes(q);
+        return trackOk && textOk;
+      });
+
+      tbody.innerHTML = filtered.map((m) => {
+        const st = appState.moduleSim[m.code] || { score: 85, completed: false };
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="p-2.5 font-mono-code font-bold text-cyan-300">${escapeHtml(m.code)}</td>
+            <td class="p-2.5 font-semibold text-white text-xs sm:text-sm">${escapeHtml(m.title)}</td>
+            <td class="p-2.5 text-xs text-slate-300">${escapeHtml(m.anchor)}</td>
+            <td class="p-2.5 font-mono-code text-xs text-amber-300">${Number(st.score).toFixed(0)}%</td>
+            <td class="p-2.5">
+              <span class="px-2 py-0.5 text-[11px] font-mono-code rounded-full ${st.completed ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-400 border border-slate-700'}">
+                ${st.completed ? 'SIMULATED' : 'PENDING'}
+              </span>
+            </td>
+            <td class="p-2.5 text-right">
+              <button type="button" onclick="runSingleModuleSim('${m.code}')" class="px-2.5 py-1 text-xs rounded-lg bg-cyan-600/80 hover:bg-cyan-500 text-white font-semibold cursor-pointer">
+                Run Sim
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function runSingleModuleSim(code) {
+      const current = appState.moduleSim[code] || { score: 85, completed: false };
+      const nextScore = current.completed ? Math.min(100, Number(current.score) + 2) : 95;
+      appState.moduleSim[code] = { score: nextScore, completed: true };
+      saveState();
+      renderModuleSimTable();
+      showToast(`Simulated ${code} (${nextScore}% mastery)`, 'success');
+    }
+
+    function simulateAllModulesPass() {
+      MODULES_M01_M50.forEach((m, idx) => {
+        appState.moduleSim[m.code] = {
+          score: 92 + (idx % 8),
+          completed: true
+        };
+      });
+      saveState();
+      renderModuleSimTable();
+      showToast('Simulated all 50 modules (M01–M50) to verified mastery.', 'success');
+    }
+
+    function addCareerRecord(e) {
+      e.preventDefault();
+      const rec = {
+        id: `CAR-YR-${Date.now().toString().slice(-4)}`,
+        year: parseInt(document.getElementById('car-year').value, 10) || 2026,
+        performance: parseFloat(document.getElementById('car-perf').value) || 0,
+        research: document.getElementById('car-research').value.trim(),
+        award: document.getElementById('car-award').value.trim(),
+        salary: parseFloat(document.getElementById('car-salary').value) || 0,
+        gift: parseFloat(document.getElementById('car-gift').value) || 0
+      };
+      appState.career.unshift(rec);
+      saveState();
+      renderCareerTable();
+      showToast(`Added ${rec.year} performance, research & compensation record.`, 'success');
+    }
+
+    function deleteCareerRecord(id) {
+      appState.career = appState.career.filter((c) => c.id !== id);
+      saveState();
+      renderCareerTable();
+      showToast('Career record removed.', 'info');
+    }
+
+    function renderCareerTable() {
+      const tbody = document.getElementById('career-tbody');
+      let totalComp = 0;
+      appState.career.forEach((c) => {
+        totalComp += (Number(c.salary) || 0) + (Number(c.gift) || 0);
+      });
+      document.getElementById('career-total-comp').textContent = `$${totalComp.toLocaleString('en-US')}`;
+
+      if (!appState.career.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-400">No yearly performance, research, or compensation records yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = appState.career.map((c) => `
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="p-3 font-mono-code font-bold text-cyan-300">${escapeHtml(String(c.year))}</td>
+          <td class="p-3 font-mono-code text-emerald-300 font-semibold">${Number(c.performance).toFixed(1)}%</td>
+          <td class="p-3 text-xs text-slate-200">${escapeHtml(c.research)}</td>
+          <td class="p-3 text-xs text-amber-300">${escapeHtml(c.award)}</td>
+          <td class="p-3 font-mono-code text-xs text-white">$${Number(c.salary).toLocaleString('en-US')}</td>
+          <td class="p-3 font-mono-code text-xs text-emerald-300">$${Number(c.gift).toLocaleString('en-US')}</td>
+          <td class="p-3 text-right">
+            <button type="button" onclick="deleteCareerRecord('${c.id}')" class="px-2.5 py-1 text-xs rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-200 cursor-pointer">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 9. EXPORT (JSON & CSV), CLOCK & UTILITIES
+    // =========================================================================
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportAllJSON() {
+      const payload = {
+        facility: 'Bâtiment Énergie P50C — CHU / Hôpital du Cinquantenaire, Kinshasa',
+        engineer: 'Tshingombe Tshitadi',
+        baselines: {
+          installed_kva: 527.18,
+          p01_base_kva: 421.18,
+          p02_cooling_kva: 60,
+          p03_biomedical_kva: 30,
+          p04_it_security_kva: 16,
+          active_ref_kw: 448.10,
+          simultaneous_kva: 413.42,
+          kf: 0.784,
+          pfc_kvar: 130.42,
+          cos_phi_from: 0.85,
+          cos_phi_to: 0.95,
+          transformer_options_kva: [630, 800],
+          backup_generator_kva: 500,
+          feeder_delta_u_ref_pct: 1.53,
+          feeder_length_m: 60,
+          feeder_conductor_mm2_cu: 35
+        },
+        exported_at_wat: getFormattedWatTimestamp(),
+        data: appState
+      };
+      downloadFile('p50c_tshingombe_tshitadi_wizard_export.json', JSON.stringify(payload, null, 2), 'application/json');
+      showToast('Exported full P50C JSON dossier.', 'success');
+    }
+
+    function csvCell(val) {
+      const s = String(val ?? '').replace(/"/g, '""');
+      return `"${s}"`;
+    }
+
+    function exportAllCSV() {
+      const lines = ['Section,ID,Field1,Field2,Field3,Field4'];
+      appState.employment.forEach((r) => {
+        lines.push(['EMPLOYMENT', r.matricule, r.name, r.license, r.project, r.status].map(csvCell).join(','));
+      });
+      appState.lifecycle.forEach((r) => {
+        lines.push(['LIFECYCLE', r.id, r.stepLabel || r.step, r.asset, r.warranty, r.notes].map(csvCell).join(','));
+      });
+      appState.calls.forEach((c) => {
+        lines.push(['CALL_LOG', c.id, c.wat, c.priority, c.zone, c.desc].map(csvCell).join(','));
+      });
+      appState.career.forEach((c) => {
+        lines.push(['CAREER', c.id, c.year, c.performance, c.research, `Salary:$${c.salary}|Gift:$${c.gift}`].map(csvCell).join(','));
+      });
+      MODULES_M01_M50.forEach((m) => {
+        const st = appState.moduleSim[m.code] || { score: 85, completed: false };
+        lines.push(['MODULE_SIM', m.code, m.title, `${st.score}%`, st.completed ? 'SIMULATED' : 'PENDING', m.anchor].map(csvCell).join(','));
+      });
+
+      downloadFile('p50c_tshingombe_tshitadi_wizard_export.csv', lines.join('\n'), 'text/csv;charset=utf-8;');
+      showToast('Exported P50C CSV tables.', 'success');
+    }
+
+    function getFormattedWatTimestamp() {
+      try {
+        const now = new Date();
+        const fmt = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Africa/Kinshasa',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        });
+        return `${fmt.format(now).replace(',', '')} WAT`;
+      } catch (_) {
+        return '2026-12-07 07:24:00 WAT';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      updateLiveEnergyMath();
+      renderEmploymentTable();
+      renderLifecycleWizardUI();
+      renderLifecycleTable();
+      updatePcbSimulation();
+      renderCallsTable();
+      drawElectricalSchematic();
+      drawMechanicalSchematic();
+      renderModuleSimTable();
+      renderCareerTable();
+      switchTab(appState.activeTab || 'tab-registry');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('live-clock-wat').textContent = getFormattedWatTimestamp();
+      setInterval(() => {
+        document.getElementById('live-clock-wat').textContent = getFormattedWatTimestamp();
+      }, 30000);
+      renderAll();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,476 @@
+{
+  "generatedAt": "2026-11-30T17:46:47.130Z",
+  "candidateRegistration": {
+    "fullName": "Tshingombe Tshitadi Fiston",
+    "phone": "0725298946",
+    "email": "tshingombefiston@gmail.com",
+    "idPermit": "2004007064381",
+    "address": "Yeoville, Johannesburg / 1416 Paka",
+    "institution": "St. Peace College",
+    "qualification": "National N-Diploma: Electrical Engineering (SAQA ID: 90674, NQF Level 6, 360 Credits)",
+    "dhetExamNo": "210002023812",
+    "icassStatus": "ICASS & ISAT Verified (Competent)",
+    "natedLevels": [
+      "N1",
+      "N2",
+      "N3",
+      "N4",
+      "N5",
+      "N6"
+    ],
+    "hostEmployer": "City Power",
+    "setaBody": "EWSETA (Energy & Water SETA)",
+    "progCode": "5090840",
+    "foremanName": "Eng. M. Smith (Pr.Eng / Trade Supervisor)",
+    "startDate": "2023-02-01",
+    "deptUnit": "Distribution Metering, Substation Protection & Panel Control",
+    "safetyChecks": [
+      "SANS 10142",
+      "OHS Act",
+      "OSHA LOTO",
+      "PPE"
+    ]
+  },
+  "modulesProgress": [
+    {
+      "module": 1,
+      "title": "DC Circuit Laws & Kirchhoff's Rules",
+      "category": "Modules 1–10: Fundamentals, Cables & Materials",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 2,
+      "title": "Thevenin & Norton Network Theorems",
+      "category": "Modules 1–10: Fundamentals, Cables & Materials",
+      "status": {
+        "theory": true,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 3,
+      "title": "Capacitance & RC Time Constants",
+      "category": "Modules 1–10: Fundamentals, Cables & Materials",
+      "status": {
+        "theory": true,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 4,
+      "title": "Electrical Power & Domestic Energy Costing",
+      "category": "Modules 1–10: Fundamentals, Cables & Materials",
+      "status": {
+        "theory": true,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 5,
+      "title": "AC Sinusoidal Waveforms & RMS Values",
+      "category": "Modules 1–10: Fundamentals, Cables & Materials",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 6,
+      "title": "Inductive Reactance & The Power Triangle",
+      "category": "Modules 1–10: Fundamentals, Cables & Materials",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 7,
+      "title": "Conductor Resistance & Cable Sizing",
+      "category": "Modules 1–10: Fundamentals, Cables & Materials",
+      "status": {
+        "theory": true,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 8,
+      "title": "Joule Heating & AC Skin Effect",
+      "category": "Modules 1–10: Fundamentals, Cables & Materials",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 9,
+      "title": "Dielectric Materials & MPa Stress Testing",
+      "category": "Modules 1–10: Fundamentals, Cables & Materials",
+      "status": {
+        "theory": true,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 10,
+      "title": "Armored Cable Termination & Jointing",
+      "category": "Modules 1–10: Fundamentals, Cables & Materials",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 11,
+      "title": "Electromagnetism & Magnetic Hysteresis",
+      "category": "Modules 11–20: Industrial Flow, Drawings & Standards",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 12,
+      "title": "Faraday's Law & PMMC Instrumentation",
+      "category": "Modules 11–20: Industrial Flow, Drawings & Standards",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 13,
+      "title": "Factory Material Flow & Manufacturing Algorigrams",
+      "category": "Modules 11–20: Industrial Flow, Drawings & Standards",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 14,
+      "title": "Critical Path Analysis (CPA) & Break-Even Costing",
+      "category": "Modules 11–20: Industrial Flow, Drawings & Standards",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 15,
+      "title": "Orthographic & Isometric Engineering Projection",
+      "category": "Modules 11–20: Industrial Flow, Drawings & Standards",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 16,
+      "title": "Architectural Electrical Plans & DB Schedules",
+      "category": "Modules 11–20: Industrial Flow, Drawings & Standards",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 17,
+      "title": "One-Line & Three-Line Power Diagrams",
+      "category": "Modules 11–20: Industrial Flow, Drawings & Standards",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 18,
+      "title": "Control Schematics & Physical Wiring Diagrams",
+      "category": "Modules 11–20: Industrial Flow, Drawings & Standards",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 19,
+      "title": "SANS 10142-1 Wiring Code & CoC Testing",
+      "category": "Modules 11–20: Industrial Flow, Drawings & Standards",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 20,
+      "title": "IEC / SABS / MIL-STD Component Marking",
+      "category": "Modules 11–20: Industrial Flow, Drawings & Standards",
+      "status": {
+        "theory": true,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 21,
+      "title": "DC Generators & Armature Reaction",
+      "category": "Modules 21–30: Electrical Machines, Switchgear & Grid",
+      "status": {
+        "theory": false,
+        "practical": true,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 22,
+      "title": "DC Motors: Torque, Speed & Starting",
+      "category": "Modules 21–30: Electrical Machines, Switchgear & Grid",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 23,
+      "title": "Single-Phase Transformers & Equivalent Circuits",
+      "category": "Modules 21–30: Electrical Machines, Switchgear & Grid",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 24,
+      "title": "Three-Phase Transformers & Voltage Regulation",
+      "category": "Modules 21–30: Electrical Machines, Switchgear & Grid",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 25,
+      "title": "Three-Phase Induction Motors & Starters",
+      "category": "Modules 21–30: Electrical Machines, Switchgear & Grid",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 26,
+      "title": "Synchronous Machines & Stepper Motors",
+      "category": "Modules 21–30: Electrical Machines, Switchgear & Grid",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 27,
+      "title": "High-Voltage Circuit Breakers (OCB, VCB, SF6, ACB)",
+      "category": "Modules 21–30: Electrical Machines, Switchgear & Grid",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 28,
+      "title": "Protective Relays & Fault Discrimination",
+      "category": "Modules 21–30: Electrical Machines, Switchgear & Grid",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 29,
+      "title": "Distribution Substation Dimensioning (2×1600kVA)",
+      "category": "Modules 21–30: Electrical Machines, Switchgear & Grid",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 30,
+      "title": "Power Generation, Thermodynamics & HV Transmission",
+      "category": "Modules 21–30: Electrical Machines, Switchgear & Grid",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 31,
+      "title": "Power Semiconductors & Rectification",
+      "category": "Modules 31–40: Control Loops, Metering & Governance",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 32,
+      "title": "PCB Soldering, Desoldering & Fault Diagnosis",
+      "category": "Modules 31–40: Control Loops, Metering & Governance",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 33,
+      "title": "PLC Ladder Logic & Industrial Automation",
+      "category": "Modules 31–40: Control Loops, Metering & Governance",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 34,
+      "title": "Embedded Microcontrollers, PIC Timers & D/A Conversion",
+      "category": "Modules 31–40: Control Loops, Metering & Governance",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 35,
+      "title": "Linear Control Systems & Transfer Functions",
+      "category": "Modules 31–40: Control Loops, Metering & Governance",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 36,
+      "title": "Non-Linear Control Loops & Actuator Limits",
+      "category": "Modules 31–40: Control Loops, Metering & Governance",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 37,
+      "title": "Smart Metering Infrastructure (AMI) & CT Metering",
+      "category": "Modules 31–40: Control Loops, Metering & Governance",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 38,
+      "title": "Grid Technical Loss Modeling & Forensic Calibration",
+      "category": "Modules 31–40: Control Loops, Metering & Governance",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 39,
+      "title": "OHS Act, LOTO, Hearing Conservation & Grid Safety",
+      "category": "Modules 31–40: Control Loops, Metering & Governance",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": false,
+        "note": ""
+      }
+    },
+    {
+      "module": 40,
+      "title": "DHET / SAQA / QCTO PoE & Trade Test Readiness",
+      "category": "Modules 31–40: Control Loops, Metering & Governance",
+      "status": {
+        "theory": false,
+        "practical": false,
+        "foreman": true,
+        "note": ""
+      }
+    }
+  ]
+}

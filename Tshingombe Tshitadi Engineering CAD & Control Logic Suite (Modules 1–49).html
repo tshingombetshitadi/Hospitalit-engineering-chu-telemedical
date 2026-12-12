@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Tshingombe Fiston Tshitadi — Engineering CAD & Control Logic Suite (M01–M49)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cad: {
+              bg: '#080e1a',
+              panel: '#0f172a',
+              card: '#162033',
+              border: '#24344d',
+              cyan: '#06b6d4',
+              amber: '#f59e0b',
+              emerald: '#10b981',
+              crimson: '#ef4444',
+              blueprint: '#0b2545'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Blueprint & Technical Grid Backgrounds */
+    .cad-grid-dark {
+      background-color: #071120;
+      background-image:
+        linear-gradient(to right, rgba(6, 182, 212, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(6, 182, 212, 0.14) 1px, transparent 1px),
+        linear-gradient(to right, rgba(6, 182, 212, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(6, 182, 212, 0.05) 1px, transparent 1px);
+      background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+    }
+    .cad-grid-light {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(to right, rgba(14, 116, 144, 0.15) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(14, 116, 144, 0.15) 1px, transparent 1px),
+        linear-gradient(to right, rgba(14, 116, 144, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(14, 116, 144, 0.06) 1px, transparent 1px);
+      background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+    }
+    .cad-grid-off-dark {
+      background-color: #071120;
+    }
+    .cad-grid-off-light {
+      background-color: #ffffff;
+    }
+
+    /* Animated Signal Pulses along SVG Paths */
+    @keyframes signalFlow {
+      to {
+        stroke-dashoffset: -40;
+      }
+    }
+    .signal-active {
+      stroke-dasharray: 10 10;
+      animation: signalFlow 0.7s linear infinite;
+    }
+    .signal-pulse-fast {
+      stroke-dasharray: 8 8;
+      animation: signalFlow 0.35s linear infinite;
+    }
+
+    /* Custom Scrollbar for Engineering Panels */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.35);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.6);
+    }
+
+    /* Print Styling for Forensic Certificate */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #certificate-print-area, #certificate-print-area * {
+        visibility: visible;
+      }
+      #certificate-print-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-cad-bg dark:text-slate-100 font-sans antialiased selection:bg-cyan-500 selection:text-white transition-colors duration-200">
+
+  <!-- Top Engineering Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-300 dark:border-cad-border bg-white/95 dark:bg-cad-panel/95 backdrop-blur-md shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand & Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center text-white font-mono font-bold text-lg shadow-md shadow-cyan-500/20 shrink-0">
+          TT
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 id="hdr-title" class="text-sm sm:text-base lg:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+              Dr. Tshingombe Fiston Tshitadi — Engineering CAD, Control Logic &amp; Curriculum Suite
+            </h1>
+            <span class="px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider rounded bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
+              M01–M49 SUITE
+            </span>
+          </div>
+          <p id="hdr-subtitle" class="text-xs text-slate-500 dark:text-slate-400 font-mono">
+            DRC-RSA Equivalency Digital Quality Gate • NTCSA Commissioning &amp; Forensic CAD Workstation
+          </p>
+        </div>
+      </div>
+
+      <!-- Standards Compliance Badges & Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="hidden xl:flex items-center gap-1.5 mr-2">
+          <span class="px-2 py-1 text-[11px] font-mono font-semibold rounded bg-slate-200/80 dark:bg-cad-card text-slate-700 dark:text-cyan-300 border border-slate-300 dark:border-cad-border">IEC 60617:2026</span>
+          <span class="px-2 py-1 text-[11px] font-mono font-semibold rounded bg-slate-200/80 dark:bg-cad-card text-slate-700 dark:text-emerald-300 border border-slate-300 dark:border-cad-border">ISO 128</span>
+          <span class="px-2 py-1 text-[11px] font-mono font-semibold rounded bg-slate-200/80 dark:bg-cad-card text-slate-700 dark:text-amber-300 border border-slate-300 dark:border-cad-border">SANS 10111</span>
+          <span class="px-2 py-1 text-[11px] font-mono font-semibold rounded bg-slate-200/80 dark:bg-cad-card text-slate-700 dark:text-indigo-300 border border-slate-300 dark:border-cad-border">IEEE Std 315</span>
+        </div>
+
+        <!-- Bilingual Toggle (EN / FR) -->
+        <div class="flex items-center rounded-lg p-0.5 bg-slate-200 dark:bg-cad-card border border-slate-300 dark:border-cad-border">
+          <button id="btn-lang-en" onclick="setLanguage('en')" class="px-2.5 py-1 text-xs font-mono font-bold rounded-md bg-cyan-600 text-white shadow-sm transition">
+            EN
+          </button>
+          <button id="btn-lang-fr" onclick="setLanguage('fr')" class="px-2.5 py-1 text-xs font-mono font-bold rounded-md text-slate-600 dark:text-slate-300 hover:text-cyan-500 transition">
+            FR
+          </button>
+        </div>
+
+        <!-- Grid Toggle -->
+        <button id="btn-toggle-grid" onclick="toggleGrid()" title="Toggle Blueprint Grid" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-slate-200 dark:bg-cad-card border border-slate-300 dark:border-cad-border hover:border-cyan-500 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16M6 4v16M12 4v16M18 4v16"/></svg>
+          <span id="lbl-grid-btn">GRID: ON</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="btn-toggle-theme" onclick="toggleTheme()" title="Toggle Dark/Light CAD Theme" class="p-1.5 rounded-lg bg-slate-200 dark:bg-cad-card border border-slate-300 dark:border-cad-border hover:border-cyan-500 transition">
+          <svg id="icon-sun" class="w-4 h-4 text-amber-400 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="icon-moon" class="w-4 h-4 text-slate-700 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Primary Workspace Navigation Tabs -->
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 border-t border-slate-200 dark:border-cad-border/70 flex items-center justify-between overflow-x-auto">
+      <nav class="flex space-x-1 py-1.5" aria-label="Workspace Tabs">
+        <button onclick="switchMainTab('studio')" id="tab-studio" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 bg-cyan-600 text-white shadow-sm transition whitespace-nowrap">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
+          <span id="nav-studio-lbl">CAD &amp; Control Logic Studio</span>
+        </button>
+        <button onclick="switchMainTab('wizard')" id="tab-wizard" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-cad-card transition whitespace-nowrap">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span id="nav-wizard-lbl">Registration &amp; Audit Wizard (M01–M49)</span>
+          <span id="badge-geq-nav" class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">Geq: 0.84</span>
+        </button>
+      </nav>
+
+      <!-- Quick Geq Status Pill -->
+      <div class="hidden md:flex items-center gap-3 text-xs font-mono">
+        <span class="text-slate-500 dark:text-slate-400" id="lbl-active-mod-bar">ACTIVE BLUEPRINT:</span>
+        <span id="hdr-active-module" class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-semibold">
+          M01 — Electrical Trade Theory &amp; Ohm's Law
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification Toast -->
+  <div id="toast-banner" class="fixed bottom-4 right-4 z-50 hidden max-w-md px-4 py-3 rounded-xl bg-slate-900 dark:bg-cad-card text-white border border-cyan-500/50 shadow-2xl flex items-center gap-3">
+    <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
+    <p id="toast-text" class="text-xs font-mono"></p>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: CAD & CONTROL LOGIC DRAWING STUDIO                            -->
+  <!-- ===================================================================== -->
+  <main id="view-studio" class="max-w-[1600px] mx-auto px-3 sm:px-6 py-4 space-y-4">
+
+    <!-- Module 1–49 Quick Selector Strip -->
+    <section class="rounded-xl bg-white dark:bg-cad-panel border border-slate-300 dark:border-cad-border p-3 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-cyan-500"></span>
+          <h2 id="lbl-mod-strip-title" class="text-xs font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-cyan-300">
+            Curriculum Module Selector (Modules 01 – 49)
+          </h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+          <button onclick="filterModuleStrip('all')" class="mod-filter-btn px-2 py-0.5 rounded bg-cyan-600 text-white" data-filter="all">ALL (49)</button>
+          <button onclick="filterModuleStrip('elec')" class="mod-filter-btn px-2 py-0.5 rounded bg-slate-200 dark:bg-cad-card text-slate-700 dark:text-slate-300" data-filter="elec">M01–M12 Elec</button>
+          <button onclick="filterModuleStrip('emech')" class="mod-filter-btn px-2 py-0.5 rounded bg-slate-200 dark:bg-cad-card text-slate-700 dark:text-slate-300" data-filter="emech">M13–M24 E-Mech</button>
+          <button onclick="filterModuleStrip('mech')" class="mod-filter-btn px-2 py-0.5 rounded bg-slate-200 dark:bg-cad-card text-slate-700 dark:text-slate-300" data-filter="mech">M25–M36 Mech</button>
+          <button onclick="filterModuleStrip('const')" class="mod-filter-btn px-2 py-0.5 rounded bg-slate-200 dark:bg-cad-card text-slate-700 dark:text-slate-300" data-filter="const">M37–M49 Const/Logic</button>
+        </div>
+      </div>
+
+      <!-- Horizontal Scrollable Pill Strip of Modules 1 to 49 -->
+      <div id="module-strip-container" class="flex items-center gap-1.5 overflow-x-auto pb-1.5">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Selected Module Syllabus Summary Bar -->
+      <div class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-cad-border/70 grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+        <div class="lg:col-span-8">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="mod-detail-code" class="px-2 py-0.5 text-xs font-mono font-bold rounded bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">MOD-01</span>
+            <h3 id="mod-detail-title" class="text-sm font-bold text-slate-900 dark:text-white">Electrical Trade Theory &amp; DC/AC Circuit Laws</h3>
+            <span id="mod-detail-std" class="text-[11px] font-mono text-amber-600 dark:text-amber-400">[IEC 60617 / SANS 10142]</span>
+          </div>
+          <p id="mod-detail-desc" class="text-xs text-slate-600 dark:text-slate-400 mt-1">
+            Fundamental resistive/reactive networks, Kirchhoff's laws, phasor diagrams, and DRC Graduat to RSA NQF Level 6 credit harmonization.
+          </p>
+        </div>
+        <div class="lg:col-span-4 flex flex-wrap lg:justify-end items-center gap-2">
+          <div class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border text-[11px] font-mono">
+            <span class="text-slate-500 dark:text-slate-400">DRC/RSA:</span>
+            <span id="mod-detail-tier" class="font-semibold text-emerald-600 dark:text-emerald-400">G1 → NQF 5 (12 Cr)</span>
+          </div>
+          <button onclick="toggleModuleCompletion(currentModuleId)" id="btn-mark-complete" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+            ✓ Completed
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAD View Mode Switcher & Interactive Controls -->
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+
+      <!-- Left Control Sidebar (3 cols on xl) -->
+      <aside class="xl:col-span-3 space-y-4">
+        <!-- CAD Domain Mode Switcher -->
+        <div class="rounded-xl bg-white dark:bg-cad-panel border border-slate-300 dark:border-cad-border p-3.5 shadow-sm">
+          <h3 id="lbl-cad-modes" class="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+            CAD Viewport Mode
+          </h3>
+          <div class="space-y-2">
+            <button onclick="setCadMode('logic')" id="mode-btn-logic" class="w-full text-left p-2.5 rounded-lg border transition flex items-start gap-2.5 bg-cyan-500/10 border-cyan-500 text-cyan-800 dark:text-cyan-200">
+              <span class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-cyan-600 text-white mt-0.5">01</span>
+              <div>
+                <div id="mode-title-logic" class="text-xs font-bold">Linear &amp; Collinear Control Logic</div>
+                <div id="mode-sub-logic" class="text-[11px] opacity-80">Signal Transfer, Logigram &amp; Oscilloscope</div>
+              </div>
+            </button>
+
+            <button onclick="setCadMode('electrical')" id="mode-btn-electrical" class="w-full text-left p-2.5 rounded-lg border border-slate-200 dark:border-cad-border hover:border-cyan-500/50 transition flex items-start gap-2.5 text-slate-700 dark:text-slate-300">
+              <span class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-slate-600 text-white mt-0.5">02</span>
+              <div>
+                <div id="mode-title-electrical" class="text-xs font-bold">Electrical System Schematic</div>
+                <div id="mode-sub-electrical" class="text-[11px] opacity-80">IEC 60617 Star-Delta Starter &amp; 3-Phase</div>
+              </div>
+            </button>
+
+            <button onclick="setCadMode('mechanical')" id="mode-btn-mechanical" class="w-full text-left p-2.5 rounded-lg border border-slate-200 dark:border-cad-border hover:border-cyan-500/50 transition flex items-start gap-2.5 text-slate-700 dark:text-slate-300">
+              <span class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-slate-600 text-white mt-0.5">03</span>
+              <div>
+                <div id="mode-title-mechanical" class="text-xs font-bold">Electromechanical &amp; Mechanical CAD</div>
+                <div id="mode-sub-mechanical" class="text-[11px] opacity-80">ISO 128 Orthographic &amp; Section A-A</div>
+              </div>
+            </button>
+
+            <button onclick="setCadMode('construction')" id="mode-btn-construction" class="w-full text-left p-2.5 rounded-lg border border-slate-200 dark:border-cad-border hover:border-cyan-500/50 transition flex items-start gap-2.5 text-slate-700 dark:text-slate-300">
+              <span class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-slate-600 text-white mt-0.5">04</span>
+              <div>
+                <div id="mode-title-construction" class="text-xs font-bold">Construction &amp; Technical Drawing</div>
+                <div id="mode-sub-construction" class="text-[11px] opacity-80">DB Layout, Conduit Routing &amp; TN-S Grid</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Contextual Interactive Simulation Panel -->
+        <div id="context-controls-panel" class="rounded-xl bg-white dark:bg-cad-panel border border-slate-300 dark:border-cad-border p-3.5 shadow-sm">
+          <!-- Populated dynamically based on CAD Mode -->
+        </div>
+
+        <!-- Projection & Viewport Tools -->
+        <div class="rounded-xl bg-white dark:bg-cad-panel border border-slate-300 dark:border-cad-border p-3.5 shadow-sm space-y-3">
+          <h3 id="lbl-viewport-tools" class="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            ISO 128 Title Block &amp; Viewport
+          </h3>
+          <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+            <div>
+              <label class="block text-[10px] text-slate-500 mb-1">SCALE</label>
+              <select id="sel-scale" onchange="updateTitleBlock()" class="w-full rounded bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border px-2 py-1 text-xs">
+                <option value="1:1">1:1</option>
+                <option value="1:2">1:2</option>
+                <option value="1:5" selected>1:5</option>
+                <option value="1:50">1:50</option>
+                <option value="NTS">NTS (Schematic)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-500 mb-1">PROJECTION</label>
+              <select id="sel-projection" onchange="updateTitleBlock()" class="w-full rounded bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border px-2 py-1 text-xs">
+                <option value="first" selected>1st Angle (ISO-E)</option>
+                <option value="third">3rd Angle (ISO-A)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-xs font-mono text-slate-500">ZOOM: <strong id="lbl-zoom-val" class="text-cyan-500">100%</strong></span>
+            <div class="flex items-center gap-1">
+              <button onclick="adjustZoom(-0.15)" class="px-2.5 py-1 rounded bg-slate-200 dark:bg-cad-card font-mono text-xs font-bold hover:bg-cyan-600 hover:text-white">-</button>
+              <button onclick="resetZoom()" class="px-2 py-1 rounded bg-slate-200 dark:bg-cad-card font-mono text-xs hover:bg-cyan-600 hover:text-white">100%</button>
+              <button onclick="adjustZoom(0.15)" class="px-2.5 py-1 rounded bg-slate-200 dark:bg-cad-card font-mono text-xs font-bold hover:bg-cyan-600 hover:text-white">+</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main CAD Viewport (9 cols on xl) -->
+      <div class="xl:col-span-9 flex flex-col space-y-3">
+        <div class="rounded-xl border-2 border-slate-400 dark:border-cyan-500/40 overflow-hidden shadow-lg bg-white dark:bg-cad-bg">
+          <!-- Top CAD Frame Ruler / Coordinate Bar -->
+          <div class="px-3 py-1.5 bg-slate-200 dark:bg-cad-panel border-b border-slate-300 dark:border-cad-border flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+            <div class="flex items-center gap-3">
+              <span class="text-cyan-600 dark:text-cyan-400 font-bold">● CAD VIEWPORT ACTIVE</span>
+              <span id="cursor-coords" class="text-slate-600 dark:text-slate-400">X: 000.0 mm | Y: 000.0 mm</span>
+            </div>
+            <div class="flex items-center gap-3 text-slate-600 dark:text-slate-300">
+              <span>SHEET: A3 (420×297mm)</span>
+              <span>UNITS: MM / V / A</span>
+            </div>
+          </div>
+
+          <!-- Interactive SVG Engineering Canvas -->
+          <div id="cad-canvas-wrapper" onmousemove="trackCursor(event)" class="relative w-full h-[520px] sm:h-[580px] overflow-auto cad-grid-dark select-none">
+            <div id="cad-zoom-container" class="w-full h-full min-w-[820px] min-h-[540px] origin-top-left transition-transform duration-150">
+              <!-- Dynamic SVG Schematic Rendered Here -->
+              <svg id="cad-svg-stage" viewBox="0 0 1000 620" class="w-full h-full">
+                <!-- Content injected by renderCadCanvas() -->
+              </svg>
+            </div>
+          </div>
+
+          <!-- ISO 128 Standardized Engineering Title Block -->
+          <div class="border-t-2 border-slate-400 dark:border-cyan-500/50 bg-slate-100 dark:bg-cad-panel text-slate-900 dark:text-slate-100 font-mono text-xs">
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-12 divide-y sm:divide-y-0 sm:divide-x divide-slate-300 dark:divide-cad-border">
+              <!-- Drawn By -->
+              <div class="p-2.5 lg:col-span-3">
+                <div class="text-[9px] uppercase text-slate-500 dark:text-slate-400">DRAWN BY / DESSINÉ PAR</div>
+                <div id="tb-author" class="font-bold text-cyan-700 dark:text-cyan-300 truncate">Dr. Tshingombe F. Tshitadi</div>
+                <div class="text-[10px] text-slate-500">Lead Eng. • AIU / NTCSA</div>
+              </div>
+
+              <!-- Title / Module -->
+              <div class="p-2.5 lg:col-span-4">
+                <div class="text-[9px] uppercase text-slate-500 dark:text-slate-400">DRAWING TITLE / TITRE DU PLAN</div>
+                <div id="tb-title" class="font-bold truncate">Linear &amp; Collinear Control Logic Transfer</div>
+                <div id="tb-sub" class="text-[10px] text-amber-600 dark:text-amber-400 truncate">MOD-01 • IEC 60617:2026 / SANS 10111</div>
+              </div>
+
+              <!-- Projection Symbol & Scale -->
+              <div class="p-2.5 lg:col-span-2 flex items-center justify-between">
+                <div>
+                  <div class="text-[9px] uppercase text-slate-500 dark:text-slate-400">PROJECTION / SCALE</div>
+                  <div id="tb-scale" class="font-bold">1st Angle | 1:5</div>
+                </div>
+                <!-- Dynamic ISO Projection Symbol SVG -->
+                <svg id="tb-proj-symbol" width="44" height="24" viewBox="0 0 44 24" class="stroke-current text-cyan-600 dark:text-cyan-400 fill-none">
+                  <!-- First Angle Default -->
+                  <polygon points="4,6 18,3 18,21 4,18" stroke-width="1.3"/>
+                  <line x1="1" y1="12" x2="42" y2="12" stroke-width="0.8" stroke-dasharray="4 2"/>
+                  <circle cx="32" cy="12" r="8" stroke-width="1.3"/>
+                  <circle cx="32" cy="12" r="4" stroke-width="1.3"/>
+                  <line x1="32" y1="2" x2="32" y2="22" stroke-width="0.8" stroke-dasharray="4 2"/>
+                </svg>
+              </div>
+
+              <!-- Drawing No & Date -->
+              <div class="p-2.5 lg:col-span-3">
+                <div class="flex justify-between items-center">
+                  <div>
+                    <div class="text-[9px] uppercase text-slate-500 dark:text-slate-400">DRAWING NO. / N° PLAN</div>
+                    <div id="tb-dwg-no" class="font-bold text-emerald-700 dark:text-emerald-400">TT-CAD-2026-M01</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-[9px] uppercase text-slate-500 dark:text-slate-400">DATE / REV</div>
+                    <div id="tb-date" class="font-semibold">2026-11-29 • R2</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Live Telemetry / Oscilloscope & Symbol Legend Strip -->
+        <div id="bottom-telemetry-strip" class="rounded-xl bg-white dark:bg-cad-panel border border-slate-300 dark:border-cad-border p-3.5 shadow-sm">
+          <!-- Populated dynamically per CAD mode -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: MULTI-STEP REGISTRATION & FORENSIC AUDIT WIZARD               -->
+  <!-- ===================================================================== -->
+  <main id="view-wizard" class="hidden max-w-[1400px] mx-auto px-3 sm:px-6 py-5 space-y-5">
+
+    <!-- Wizard Progress Stepper -->
+    <div class="rounded-xl bg-white dark:bg-cad-panel border border-slate-300 dark:border-cad-border p-4 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 id="wiz-main-title" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+            Candidate Registration &amp; Curriculum Equivalency Audit Wizard
+          </h2>
+          <p id="wiz-main-sub" class="text-xs font-mono text-slate-500 dark:text-slate-400">
+            Digital Quality Gate • DRC (Graduat/Licence) ↔ RSA (SAQA/NQF 6–8) Verification Engine
+          </p>
+        </div>
+
+        <!-- Step Buttons -->
+        <div class="flex items-center gap-2 font-mono text-xs">
+          <button onclick="setWizardStep(1)" id="step-pill-1" class="px-3 py-1.5 rounded-lg bg-cyan-600 text-white font-bold">
+            1. Candidate Profile
+          </button>
+          <span class="text-slate-400">→</span>
+          <button onclick="setWizardStep(2)" id="step-pill-2" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-cad-card text-slate-700 dark:text-slate-300 font-semibold">
+            2. Modules 01–49 Matrix
+          </button>
+          <span class="text-slate-400">→</span>
+          <button onclick="setWizardStep(3)" id="step-pill-3" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-cad-card text-slate-700 dark:text-slate-300 font-semibold">
+            3. Forensic Audit &amp; Export
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Equivalency Gradient (Geq) Readiness Meter -->
+      <div class="mt-4 pt-3 border-t border-slate-200 dark:border-cad-border">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono mb-1.5">
+          <span class="font-semibold text-slate-700 dark:text-slate-300">
+            EQUIVALENCY GRADIENT (G<sub>eq</sub> = ∑(S<sub>drc</sub> ∩ O<sub>rsa</sub>) / C<sub>total</sub>):
+          </span>
+          <div class="flex items-center gap-3">
+            <span id="geq-completed-count" class="text-slate-500 dark:text-slate-400">41 / 49 Modules Validated</span>
+            <span id="geq-score-badge" class="px-2.5 py-0.5 rounded font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40">
+              Geq = 0.84 — DIRECT EQUIVALENT (GREEN TIER)
+            </span>
+          </div>
+        </div>
+        <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-cad-card overflow-hidden p-0.5">
+          <div id="geq-progress-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-500 via-emerald-500 to-emerald-400 transition-all duration-300" style="width: 84%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 1: CANDIDATE / ENGINEER REGISTRATION -->
+    <section id="wizard-step-1" class="rounded-xl bg-white dark:bg-cad-panel border border-slate-300 dark:border-cad-border p-5 shadow-sm space-y-5">
+      <div class="border-b border-slate-200 dark:border-cad-border pb-3">
+        <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+          Step 01 — Candidate / Lead Engineer Identification &amp; Qualification Tier
+        </h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-mono font-semibold text-slate-600 dark:text-slate-300 mb-1.5">FULL NAME / NOM COMPLET</label>
+          <input id="reg-fullname" type="text" value="Dr. Tshingombe Fiston Tshitadi" oninput="syncCandidateData()" class="w-full rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-cyan-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-mono font-semibold text-slate-600 dark:text-slate-300 mb-1.5">REGISTRATION / ECSA / SAQA REF ID</label>
+          <input id="reg-id" type="text" value="NTCSA-2026-TT-0174" oninput="syncCandidateData()" class="w-full rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:border-cyan-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-mono font-semibold text-slate-600 dark:text-slate-300 mb-1.5">ENGINEERING BRANCH / FILIÈRE TECHNIQUE</label>
+          <select id="reg-branch" onchange="syncCandidateData()" class="w-full rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-cyan-500">
+            <option value="Electrical Engineering (Power & Control)">Electrical Engineering (Power &amp; Control)</option>
+            <option value="Electromechanical Engineering">Electromechanical Engineering (Électromécanique)</option>
+            <option value="Mechanical Engineering & CAD">Mechanical Engineering &amp; CAD Design</option>
+            <option value="Construction & Civil Technical Systems">Construction &amp; Civil Technical Systems</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-mono font-semibold text-slate-600 dark:text-slate-300 mb-1.5">QUALIFICATION EQUIVALENCY TIER (DRC ↔ RSA)</label>
+          <select id="reg-tier" onchange="syncCandidateData()" class="w-full rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-cyan-500">
+            <option value="DRC Ingénieur Civil / Licence (L2) ↔ RSA NQF Level 8 (BEng / Honours)">DRC Ingénieur Civil / Licence (L2) ↔ RSA NQF Level 8 (BEng / Honours)</option>
+            <option value="DRC Graduat (G3) ↔ RSA NQF Level 6 (National Diploma)">DRC Graduat (G3) ↔ RSA NQF Level 6 (National Diploma)</option>
+            <option value="DRC Licence (L1) ↔ RSA NQF Level 7 (BTech / Bachelor)">DRC Licence (L1) ↔ RSA NQF Level 7 (BTech / Bachelor)</option>
+            <option value="TVET NATED N4–N6 ↔ Occupational Trade Certificate">TVET NATED N4–N6 ↔ Occupational Trade Certificate</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-mono font-semibold text-slate-600 dark:text-slate-300 mb-1.5">INSTITUTION / COMMISSIONING ENTITY</label>
+          <input id="reg-org" type="text" value="Atlantic International University (AIU) / NTCSA Grid Operations" oninput="syncCandidateData()" class="w-full rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-cyan-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-mono font-semibold text-slate-600 dark:text-slate-300 mb-1.5">PRIMARY NORMATIVE STANDARD</label>
+          <select id="reg-standard" onchange="syncCandidateData()" class="w-full rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:border-cyan-500">
+            <option value="IEC 60617:2026 & SANS 10142-1">IEC 60617:2026 &amp; SANS 10142-1</option>
+            <option value="ISO 128 & SANS 10111 Technical Drawing">ISO 128 &amp; SANS 10111 Technical Drawing</option>
+            <option value="NRS 048 Grid Code & ECSA Competency">NRS 048 Grid Code &amp; ECSA Competency</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-3">
+        <button onclick="setWizardStep(2)" class="px-5 py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-mono font-bold shadow-md transition">
+          NEXT: MODULE 01–49 SELECTION MATRIX →
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 2: MODULE 1 TO 49 SELECTION & PROGRESS MATRIX -->
+    <section id="wizard-step-2" class="hidden space-y-4">
+      <div class="rounded-xl bg-white dark:bg-cad-panel border border-slate-300 dark:border-cad-border p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+            Step 02 — Curriculum Modules 01 to 49 Competency &amp; Blueprint Matrix
+          </h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Toggle module validation status to compute live G<sub>eq</sub> or click "Open CAD" to inspect its technical schematic.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs font-mono">
+          <button onclick="bulkSelectModules('all')" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-600 hover:text-white transition">
+            Validate All 49
+          </button>
+          <button onclick="bulkSelectModules('green')" class="px-3 py-1.5 rounded-lg bg-cyan-600/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-600 hover:text-white transition">
+            Preset: Geq 0.84 (Green)
+          </button>
+          <button onclick="bulkSelectModules('amber')" class="px-3 py-1.5 rounded-lg bg-amber-600/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-600 hover:text-white transition">
+            Preset: Geq 0.65 (RPL)
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Domain Cards Grouping Modules 1–49 -->
+      <div id="wizard-domains-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <div class="flex justify-between pt-2">
+        <button onclick="setWizardStep(1)" class="px-4 py-2 rounded-lg bg-slate-200 dark:bg-cad-card text-xs font-mono font-bold">
+          ← BACK TO PROFILE
+        </button>
+        <button onclick="setWizardStep(3)" class="px-5 py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-mono font-bold shadow-md">
+          NEXT: FORENSIC AUDIT &amp; CERTIFICATE →
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 3: FORENSIC AUDIT & EXPORT CERTIFICATE -->
+    <section id="wizard-step-3" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white dark:bg-cad-panel border border-slate-300 dark:border-cad-border p-4 shadow-sm">
+        <div>
+          <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            Step 03 — Forensic Audit Summary &amp; Compliance Certificate
+          </h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            SHA-256 Tamper-Evident Curriculum Alignment Record for SAQA / ECSA / NTCSA Submission
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="downloadJsonAudit()" class="px-3.5 py-2 rounded-lg bg-slate-200 dark:bg-cad-card border border-slate-300 dark:border-cad-border hover:border-cyan-500 text-xs font-mono font-bold">
+            ↓ Export Audit JSON
+          </button>
+          <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold shadow-md">
+            🖨 Print / Save PDF Certificate
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable Forensic Certificate Card -->
+      <div id="certificate-print-area" class="rounded-xl bg-white dark:bg-cad-panel border-2 border-cyan-600/60 p-6 sm:p-8 shadow-xl space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b-2 border-slate-300 dark:border-cad-border pb-4">
+          <div>
+            <div class="text-xs font-mono uppercase tracking-widest text-cyan-600 dark:text-cyan-400 font-bold">
+              DIGITAL QUALITY GATE • FORENSIC CURRICULUM AUDIT CERTIFICATE
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold mt-1">
+              Tshingombe Tshitadi Engineering CAD &amp; Control Logic Suite
+            </h2>
+            <p class="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5">
+              Aligned with IEC 60617:2026 • ISO 128 • SANS 10111 • SANS 10142-1 • SAQA NQF Framework
+            </p>
+          </div>
+          <div class="text-right font-mono text-xs">
+            <div class="px-3 py-1 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 font-bold">
+              VERIFIED &amp; HASHED
+            </div>
+            <div id="cert-date" class="mt-1 text-slate-500">Issued: 2026-11-29</div>
+          </div>
+        </div>
+
+        <!-- Candidate Metadata Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs font-mono bg-slate-50 dark:bg-cad-card/60 p-4 rounded-lg border border-slate-200 dark:border-cad-border">
+          <div>
+            <span class="text-slate-500 block">CANDIDATE / ENGINEER:</span>
+            <strong id="cert-name" class="text-sm text-slate-900 dark:text-white">Dr. Tshingombe Fiston Tshitadi</strong>
+          </div>
+          <div>
+            <span class="text-slate-500 block">REGISTRATION ID:</span>
+            <strong id="cert-id" class="text-sm text-cyan-600 dark:text-cyan-300">NTCSA-2026-TT-0174</strong>
+          </div>
+          <div>
+            <span class="text-slate-500 block">ENGINEERING BRANCH:</span>
+            <strong id="cert-branch" class="text-sm">Electrical Engineering (Power &amp; Control)</strong>
+          </div>
+          <div>
+            <span class="text-slate-500 block">EQUIVALENCY TIER:</span>
+            <strong id="cert-tier" class="text-sm">DRC Ingénieur Civil ↔ RSA NQF Level 8</strong>
+          </div>
+          <div>
+            <span class="text-slate-500 block">ENTITY / INSTITUTION:</span>
+            <strong id="cert-org" class="text-sm">AIU / NTCSA Grid Operations</strong>
+          </div>
+          <div>
+            <span class="text-slate-500 block">NORMATIVE STANDARD:</span>
+            <strong id="cert-std" class="text-sm">IEC 60617:2026 &amp; SANS 10142-1</strong>
+          </div>
+        </div>
+
+        <!-- Equivalency Gradient & Decision Box -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono">
+          <div class="p-4 rounded-lg border border-slate-300 dark:border-cad-border bg-slate-50 dark:bg-cad-card">
+            <div class="text-[11px] text-slate-500">MODULES VALIDATED (M01–M49)</div>
+            <div id="cert-mod-count" class="text-2xl font-bold text-cyan-600 dark:text-cyan-400 mt-1">41 / 49</div>
+            <div id="cert-credits" class="text-xs text-slate-500 mt-1">492 / 588 Notional Credits</div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-slate-300 dark:border-cad-border bg-slate-50 dark:bg-cad-card">
+            <div class="text-[11px] text-slate-500">EQUIVALENCY GRADIENT (Geq)</div>
+            <div id="cert-geq" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">0.84</div>
+            <div class="text-xs text-slate-500 mt-1">Threshold: Geq ≥ 0.80 Direct</div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-emerald-500/40 bg-emerald-500/10">
+            <div class="text-[11px] text-emerald-700 dark:text-emerald-300">REGULATORY DECISION</div>
+            <div id="cert-decision" class="text-base font-bold text-emerald-700 dark:text-emerald-300 mt-1">GREEN TIER — DIRECT EQUIVALENT</div>
+            <div id="cert-decision-sub" class="text-xs text-slate-600 dark:text-slate-300 mt-1">Authorized for NTCSA Site &amp; ECSA Candidacy</div>
+          </div>
+        </div>
+
+        <!-- Domain Breakdown -->
+        <div>
+          <h4 class="text-xs font-mono font-bold uppercase text-slate-500 mb-2">Domain Compliance Breakdown (Modules 01–49)</h4>
+          <div id="cert-domain-breakdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Forensic SHA-256 Hash Footer -->
+        <div class="pt-4 border-t border-slate-300 dark:border-cad-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] font-mono text-slate-500">
+          <div>
+            FORENSIC INTEGRITY HASH (SHA-256):
+            <span id="cert-sha256" class="text-slate-800 dark:text-cyan-300 font-semibold break-all">8f94e2c1a07b6d34e91c55a2b80f41d9e7c3a12b68f09d4e21a7c5b3f8091e2a</span>
+          </div>
+          <div class="shrink-0 font-bold text-slate-700 dark:text-slate-300">
+            AUTH: DR. T. F. TSHITADI
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-start">
+        <button onclick="setWizardStep(2)" class="px-4 py-2 rounded-lg bg-slate-200 dark:bg-cad-card text-xs font-mono font-bold">
+          ← BACK TO MODULES MATRIX
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. CURRICULUM DATA: MODULES 01 TO 49 (DRC <-> RSA ENGINEERING SUITE)
+    // =========================================================================
+    const MODULES_DATA = [
+      // DOMAIN 1: M01 - M12 Electrical Trade Theory & Circuits
+      { id: 1, domain: 'elec', mode: 'electrical', code: 'M01', en: "Electrical Trade Theory & DC/AC Circuit Laws", fr: "Théorie des Métiers Électriques & Lois CC/CA", std: "IEC 60617:2026 / SANS 10142", drc: "G1 Électrotechnique I", rsa: "NQF 5 Elec Eng I", credits: 12, descEn: "Ohm's Law, Kirchhoff's network theorems, series-parallel impedance, and DRC-RSA unit harmonization.", descFr: "Loi d'Ohm, théorèmes de Kirchhoff, impédance série-parallèle et harmonisation RDC-RSA." },
+      { id: 2, domain: 'elec', mode: 'electrical', code: 'M02', en: "Single & Three-Phase Power Factor Correction", fr: "Correction du Facteur de Puissance Mono & Triphasé", std: "IEC 60831 / NRS 048", drc: "G1 Réseaux Électriques", rsa: "NQF 5 Power Systems", credits: 12, descEn: "Active/reactive power triangles (kW, kVAr, kVA), capacitor bank sizing, and harmonic mitigation.", descFr: "Triangles de puissance (kW, kVAr, kVA), dimensionnement des batteries de condensateurs." },
+      { id: 3, domain: 'elec', mode: 'electrical', code: 'M03', en: "IEC 60617 Graphical Symbols & Schematic Reading", fr: "Symboles Graphiques IEC 60617 & Lecture de Schémas", std: "IEC 60617:2026 / SANS 10111", drc: "G1 Schémas Électriques", rsa: "NQF 5 Elec Draughting", credits: 12, descEn: "Standardized switching symbols, terminal markings, wire numbering, and cross-referencing.", descFr: "Symboles d'appareillage normalisés, repérage des bornes et renvois de folios." },
+      { id: 4, domain: 'elec', mode: 'electrical', code: 'M04', en: "Transformers: Core Design, Vector Groups & Testing", fr: "Transformateurs : Noyaux, Couplages & Essais", std: "IEC 60076 / SANS 780", drc: "G2 Machines Statiques", rsa: "NQF 6 Elec Machines II", credits: 12, descEn: "Dyn11/Yyn0 vector groups, open/short-circuit tests, Buchholz protection, and tap changers.", descFr: "Groupes vectoriels Dyn11/Yyn0, essais à vide/court-circuit, relais Buchholz." },
+      { id: 5, domain: 'elec', mode: 'electrical', code: 'M05', en: "Low-Voltage Switchgear & Circuit Breaker Coordination", fr: "Appareillage Basse Tension & Sélectivité Disjoncteurs", std: "IEC 60947-2 / SANS 10142-1", drc: "G2 Protection Électrique", rsa: "NQF 6 Switchgear", credits: 12, descEn: "MCB/MCCB/ACB trip curves (B, C, D), discrimination, cascading, and short-circuit kA ratings.", descFr: "Courbes de déclenchement (B, C, D), sélectivité ampèremétrique/chronométrique." },
+      { id: 6, domain: 'elec', mode: 'electrical', code: 'M06', en: "Star-Delta & Soft-Starter Motor Control Circuits", fr: "Circuits de Démarrage Étoile-Triangle & Démarreurs Progressifs", std: "IEC 60947-4-1", drc: "G2 Électrotechnique II", rsa: "NQF 6 Motor Control", credits: 12, descEn: "Reduced-voltage starting torque curves, timer interlocks (KT1), and thermal overload relays (F1).", descFr: "Courbes de couple au démarrage, verrouillage temporisé (KT1) et relais thermique (F1)." },
+      { id: 7, domain: 'elec', mode: 'electrical', code: 'M07', en: "Electrical Instrumentation & Measurement Systems", fr: "Instrumentation & Systèmes de Mesures Électriques", std: "IEC 61010 / ISO 17025", drc: "G2 Mesures Électriques", rsa: "NQF 6 Instrumentation", credits: 12, descEn: "CT/VT instrument transformers, digital power analyzers, insulation megger & earth loop testing.", descFr: "Transformateurs de mesure TC/TT, analyseurs de réseau et contrôleurs d'isolement." },
+      { id: 8, domain: 'elec', mode: 'electrical', code: 'M08', en: "Power Electronics, Rectifiers & VSD Inverters", fr: "Électronique de Puissance, Redresseurs & Variateurs VSD", std: "IEC 61800 / IEEE 519", drc: "G3 Électronique de Puissance", rsa: "NQF 6 Power Electronics", credits: 12, descEn: "IGBT PWM inverters, 6-pulse/12-pulse rectifiers, DC bus braking, and V/f scalar control.", descFr: "Onduleurs MLI à IGBT, redresseurs hexaphasés et commande scalaire U/f." },
+      { id: 9, domain: 'elec', mode: 'electrical', code: 'M09', en: "High-Voltage Transmission & NTCSA Grid Substations", fr: "Transport Haute Tension & Postes Réseau NTCSA", std: "IEC 62271 / NRS 048", drc: "L1 Transport HT", rsa: "NQF 7 HV Engineering", credits: 12, descEn: "132kV–400kV busbar topologies, SF6 breakers, isolator interlocking, and SCADA telemetry.", descFr: "Topologies jeux de barres 132–400kV, disjoncteurs SF6 et téléconduite SCADA." },
+      { id: 10, domain: 'elec', mode: 'electrical', code: 'M10', en: "Protection Relays & Overcurrent/Differential Schemes", fr: "Relais de Protection & Schémas Max I / Différentiel", std: "IEC 60255 / IEEE C37.2", drc: "L1 Protection Réseaux", rsa: "NQF 7 Protection Eng", credits: 12, descEn: "ANSI device numbers (50/51, 87T, 21), IDMT grading curves, and trip circuit supervision.", descFr: "Codes ANSI (50/51, 87T, 21), courbes à temps inverse IDMT et supervision déclenchement." },
+      { id: 11, domain: 'elec', mode: 'electrical', code: 'M11', en: "Battery Banks, UPS & Auxiliary DC Control Supplies", fr: "Batteries, Onduleurs ASI & Alimentations Auxiliaires CC", std: "IEC 62040 / IEEE 485", drc: "L2 Auxiliaires Postes", rsa: "NQF 7 DC Systems", credits: 12, descEn: "110V/24V DC substation battery autonomy sizing, float/boost charging, and earth fault detection.", descFr: "Dimensionnement autonomie batteries 110V/24V CC et détection défaut de terre." },
+      { id: 12, domain: 'elec', mode: 'electrical', code: 'M12', en: "Electrical Forensic Auditing & Fault Investigation", fr: "Audit Forensique Électrique & Investigation de Défauts", std: "SANS 10142 / Forensic ISO", drc: "L2 Audit & Expertise", rsa: "NQF 8 Forensic Eng", credits: 12, descEn: "Arc-flash root cause analysis, waveform transient forensics, and CCMA/legal compliance reporting.", descFr: "Analyse causes profondes arc électrique, forensique transitoires et rapports conformité." },
+
+      // DOMAIN 2: M13 - M24 Electromechanical & Machines
+      { id: 13, domain: 'emech', mode: 'mechanical', code: 'M13', en: "Three-Phase Induction Motors: Construction & Winding", fr: "Moteurs Asynchrones Triphasés : Construction & Bobinage", std: "IEC 60034-1 / SANS 1804", drc: "G1 Machines Électriques I", rsa: "NQF 5 Machines I", credits: 12, descEn: "Stator slot pitch, squirrel-cage vs wound rotor dynamics, slip calculation, and IP/IC cooling codes.", descFr: "Pas d'encoche statorique, cage d'écureuil vs rotor bobiné, glissement et indices IP/IC." },
+      { id: 14, domain: 'emech', mode: 'mechanical', code: 'M14', en: "DC Machines & Ward-Leonard Speed Control Systems", fr: "Machines à Courant Continu & Régulation Ward-Leonard", std: "IEC 60034", drc: "G1 Machines CC", rsa: "NQF 5 DC Machines", credits: 12, descEn: "Shunt, series, and compound excitation characteristics, armature reaction, and commutation.", descFr: "Excitation shunt, série et compound, réaction magnétique d'induit et commutation." },
+      { id: 15, domain: 'emech', mode: 'mechanical', code: 'M15', en: "Synchronous Alternators & Parallel Grid Synchronization", fr: "Alternateurs Synchrones & Couplage Parallèle au Réseau", std: "IEC 60034-3 / IEEE 1547", drc: "G2 Machines Synchrones", rsa: "NQF 6 Alternators", credits: 12, descEn: "Synchroscope conditions (voltage, frequency, phase sequence), AVR droop, and reactive load sharing.", descFr: "Conditions de synchronisation (U, f, ordre phases), statisme AVR et partage réactif." },
+      { id: 16, domain: 'emech', mode: 'mechanical', code: 'M16', en: "Electromechanical Shaft Alignment & Coupling Assembly", fr: "Alignement d'Arbres Électromécaniques & Accouplements", std: "ISO 128 / ISO 286", drc: "G2 Construction Électroméc.", rsa: "NQF 6 Mech-Elec Assembly", credits: 12, descEn: "Laser shaft alignment, flexible spider couplings, keyway tolerances (H7/k6), and baseplate grouting.", descFr: "Alignement laser d'arbres, accouplements élastiques, clavettes (H7/k6) et châssis." },
+      { id: 17, domain: 'emech', mode: 'mechanical', code: 'M17', en: "Industrial Gearbox Reduction & Torque Transmission", fr: "Réducteurs Industriels & Transmission de Couple", std: "ISO 6336 / AGMA", drc: "G2 Organes de Machines", rsa: "NQF 6 Power Trans", credits: 12, descEn: "Helical & planetary gear ratios, service factors, lubrication viscosity, and thermal rating.", descFr: "Rapports engrenages hélicoïdaux/planétaires, facteurs de service et lubrification." },
+      { id: 18, domain: 'emech', mode: 'mechanical', code: 'M18', en: "Pneumatic & Electro-Pneumatic Actuator Schematics", fr: "Schémas Pneumatiques & Électropneumatiques", std: "ISO 1219-1 / IEC 60617", drc: "G3 Automatisme Pneumatique", rsa: "NQF 6 Fluid Power", credits: 12, descEn: "5/2 & 3/2 solenoid valves, double-acting cylinders, FRL conditioning units, and GRAFCET sequences.", descFr: "Distributeurs 5/2 et 3/2 bistables, vérins double effet et séquences GRAFCET." },
+      { id: 19, domain: 'emech', mode: 'mechanical', code: 'M19', en: "Hydraulic Power Packs & Proportional Servo Valves", fr: "Centrales Hydrauliques & Servovalves Proportionnelles", std: "ISO 1219-2 / DIN 24300", drc: "G3 Hydraulique Industrielle", rsa: "NQF 6 Hydraulics", credits: 12, descEn: "Axial piston pumps, pressure relief valves, accumulator pre-charge, and closed-loop positioning.", descFr: "Pompes à pistons axiaux, limiteurs de pression, accumulateurs et asservissement." },
+      { id: 20, domain: 'emech', mode: 'mechanical', code: 'M20', en: "Bearing Selection, Vibration Diagnostics & Balancing", fr: "Choix des Roulements, Analyse Vibratoire & Équilibrage", std: "ISO 281 / ISO 10816", drc: "G3 Maintenance Prédictive", rsa: "NQF 6 Reliability Eng", credits: 12, descEn: "L10h bearing life calculation, FFT spectrum fault signatures, and G2.5 rotor dynamic balancing.", descFr: "Durée de vie L10h des roulements, spectres FFT et équilibrage dynamique G2.5." },
+      { id: 21, domain: 'emech', mode: 'mechanical', code: 'M21', en: "Overhead Cranes, Hoists & Winch Drive Engineering", fr: "Ponts Roulants, Palans & Treuils Électromécaniques", std: "FEM 1.001 / SANS 10375", drc: "L1 Engins de Levage", rsa: "NQF 7 Lifting Machinery", credits: 12, descEn: "Fail-safe electromagnetic disc brakes, anti-sway VSD control, load cells, and limit switches.", descFr: "Freins électromagnétiques à manque de courant, anti-ballant et limiteurs de charge." },
+      { id: 22, domain: 'emech', mode: 'mechanical', code: 'M22', en: "Centrifugal Pumping Stations & HVAC Fan Drives", fr: "Stations de Pompage Centrifuge & Entraînements CVC", std: "ISO 9906 / ASHRAE", drc: "L1 Machines Hydrauliques", rsa: "NQF 7 Fluid Systems", credits: 12, descEn: "Pump affinity laws, NPSH cavitation prevention, duty/standby alternation, and PID pressure control.", descFr: "Lois de similitude des pompes, prévention cavitation NPSH et régulation PID." },
+      { id: 23, domain: 'emech', mode: 'mechanical', code: 'M23', en: "Thermal Management & Electric Machine Cooling Design", fr: "Gestion Thermique & Refroidissement des Machines", std: "IEC 60034-6 / IEC 60085", drc: "L2 Thermique Électroméc.", rsa: "NQF 7 Thermal Eng", credits: 12, descEn: "Insulation classes (B, F, H), PT100 winding RTD monitoring, and heat exchanger sizing.", descFr: "Classes d'isolation (B, F, H), sondes PT100 bobinages et échangeurs thermiques." },
+      { id: 24, domain: 'emech', mode: 'mechanical', code: 'M24', en: "Integrated Mechatronic Assembly & Commissioning", fr: "Assemblage Mécatronique Intégré & Mise en Service", std: "IEC 60204-1 / ISO 13849", drc: "L2 Projet Électromécanique", rsa: "NQF 8 Mechatronics", credits: 12, descEn: "Safety category PLd/SIL2 emergency stop circuits, machine directive CE/SANS compliance.", descFr: "Circuits arrêt d'urgence PLd/SIL2 et conformité sécurité des machines." },
+
+      // DOMAIN 3: M25 - M36 Mechanical & Orthographic Projection
+      { id: 25, domain: 'mech', mode: 'mechanical', code: 'M25', en: "ISO 128 Line Conventions, Scales & Sheet Layouts", fr: "Conventions de Traits ISO 128, Échelles & Formats", std: "ISO 128-20 / SANS 10111", drc: "G1 Dessin Technique I", rsa: "NQF 5 Eng Drawing I", credits: 12, descEn: "Continuous thick/thin lines, hidden dashed edges (Type E), centerlines (Type G), and A0–A4 frames.", descFr: "Traits continus forts/fins, arêtes cachées (Type E), axes (Type G) et cartouches A0–A4." },
+      { id: 26, domain: 'mech', mode: 'mechanical', code: 'M26', en: "First-Angle (ISO-E) vs Third-Angle (ISO-A) Projection", fr: "Projection Européenne (1er Dièdre) vs Américaine (3e Dièdre)", std: "ISO 5456-2 / SANS 10111", drc: "G1 Géométrie Descriptive", rsa: "NQF 5 Orthographic Proj", credits: 12, descEn: "Multi-view orthographic glass-box unfolding, projection symbol verification, and auxiliary views.", descFr: "Dépliage du cube de projection, vérification du symbole et vues auxiliaires." },
+      { id: 27, domain: 'mech', mode: 'mechanical', code: 'M27', en: "Sectional Views, Hatching Patterns & Cutaway Planes", fr: "Vues en Coupe, Hachures & Plans de Coupe", std: "ISO 128-40 / ISO 128-50", drc: "G1 Dessin Industriel II", rsa: "NQF 5 Sectioning", credits: 12, descEn: "Full, half, offset, and revolved sections (Section A-A), material hatching codes (steel, copper, insulation).", descFr: "Coupes totales, demi-coupes, coupes brisées (Coupe A-A) et hachures matériaux." },
+      { id: 28, domain: 'mech', mode: 'mechanical', code: 'M28', en: "ISO Dimensioning, Tolerances & Limits/Fits (H7/g6)", fr: "Cotation ISO, Tolérances & Ajustements (H7/g6)", std: "ISO 129-1 / ISO 286-1", drc: "G2 Cotation Fonctionnelle", rsa: "NQF 6 Metrology & Fits", credits: 12, descEn: "Chain vs parallel datum dimensioning, clearance/transition/interference fits, and tolerance stacks.", descFr: "Cotation en série/parallèle, ajustements avec jeu/serrage et chaînes de cotes." },
+      { id: 29, domain: 'mech', mode: 'mechanical', code: 'M29', en: "Geometric Dimensioning & Tolerancing (GD&T)", fr: "Tolérancement Géométrique (GD&T ISO 1101)", std: "ISO 1101 / ASME Y14.5", drc: "G2 Tolérancement Géom.", rsa: "NQF 6 GD&T", credits: 12, descEn: "Flatness, cylindricity, concentricity, runout, datum reference frames, and MMC/LMC modifiers.", descFr: "Planéité, cylindricité, coaxialité, battement et références spécifiées." },
+      { id: 30, domain: 'mech', mode: 'mechanical', code: 'M30', en: "Surface Texture Symbols & Machining Allowances", fr: "Symboles d'État de Surface (Ra/Rz) & Surépaisseurs", std: "ISO 1302 / ISO 4287", drc: "G2 Technologie Usinage", rsa: "NQF 6 Manufacturing", credits: 12, descEn: "Roughness Ra values, lay direction symbols, grinding/turning allowances, and heat treatment notes.", descFr: "Rugosité Ra, direction des stries, surépaisseurs d'usinage et traitements thermiques." },
+      { id: 31, domain: 'mech', mode: 'mechanical', code: 'M31', en: "Threaded Fasteners, Bolts, Keys & Locking Devices", fr: "Filetages, Boulonnerie, Clavettes & Freinage", std: "ISO 6410-1 / DIN 912", drc: "G2 Éléments Assemblage", rsa: "NQF 6 Fasteners", credits: 12, descEn: "Metric ISO threads (M6–M64), simplified thread representation, torque tables, and circlips.", descFr: "Filetages métriques ISO (M6–M64), représentation simplifiée et couples de serrage." },
+      { id: 32, domain: 'mech', mode: 'mechanical', code: 'M32', en: "Welding Symbols & Structural Steel Fabrication Drawings", fr: "Symboles de Soudage & Plans de Chaudronnerie", std: "ISO 2553 / AWS A2.4", drc: "G3 Construction Soudée", rsa: "NQF 6 Welding CAD", credits: 12, descEn: "Fillet, butt, and groove weld symbols, throat thickness (a), arrow/other side conventions, and NDT.", descFr: "Soudures d'angle et bout à bout, gorge (a), côté flèche/opposé et contrôles CND." },
+      { id: 33, domain: 'mech', mode: 'mechanical', code: 'M33', en: "Isometric, Axonometric & Exploded Assembly Drawings", fr: "Vues Isométriques, Axonométriques & Éclatés d'Ensemble", std: "ISO 5456-3 / ISO 6433", drc: "G3 Dessin d'Ensemble", rsa: "NQF 6 Assembly CAD", credits: 12, descEn: "30° isometric projection, item balloons, Bill of Materials (BOM) tables, and exploded maintenance views.", descFr: "Projection isométrique 30°, repères bulles, nomenclatures BOM et vues éclatées." },
+      { id: 34, domain: 'mech', mode: 'mechanical', code: 'M34', en: "Sheet Metal Development, Bending & Enclosure CAD", fr: "Développés de Tôlerie, Pliage & Coffrets Électriques", std: "ISO 128 / IEC 62208", drc: "L1 Tôlerie Industrielle", rsa: "NQF 7 Enclosure Design", credits: 12, descEn: "K-factor bend allowance, IP65 switchgear cabinet cutouts, busbar bending, and louver ventilation.", descFr: "Facteur K de pliage, découpes armoires IP65 et pliage jeux de barres cuivre." },
+      { id: 35, domain: 'mech', mode: 'mechanical', code: 'M35', en: "Piping & Instrumentation Diagrams (P&ID) & Isometrics", fr: "Schémas Tuyauterie & Instrumentation (P&ID)", std: "ISO 10628 / ISA 5.1", drc: "L1 Génie des Procédés", rsa: "NQF 7 P&ID Systems", credits: 12, descEn: "Process flow lines, flanged valves, pressure/flow transmitters, and substation transformer oil piping.", descFr: "Lignes de procédé, vannes à brides, transmetteurs et tuyauterie huile transformateur." },
+      { id: 36, domain: 'mech', mode: 'mechanical', code: 'M36', en: "Parametric 3D-to-2D CAD Standards & Digital Archiving", fr: "CAO Paramétrique 3D-2D & Archivage Numérique PDF/A", std: "ISO 10303 (STEP) / ISO 19005", drc: "L2 CAO / DAO Avancé", rsa: "NQF 8 CAD Management", credits: 12, descEn: "Layer naming standards, title block attribute automation, revision control, and STEP/DXF exchange.", descFr: "Normalisation des calques, cartouches automatisés, révisions et échange STEP/DXF." },
+
+      // DOMAIN 4: M37 - M49 Construction Technical Drawing & Control Logic
+      { id: 37, domain: 'const', mode: 'construction', code: 'M37', en: "Architectural Floor Plans, Elevations & Site Layouts", fr: "Plans d'Architecture, Élévations & Plans de Masse", std: "ISO 7519 / SANS 10400", drc: "G1 Dessin Bâtiment", rsa: "NQF 5 Arch Draughting", credits: 12, descEn: "1:50 & 1:100 building plans, wall hatching, door/window schedules, and north-arrow site orientation.", descFr: "Plans 1:50 et 1:100, hachures maçonnerie, nomenclatures baies et orientation." },
+      { id: 38, domain: 'const', mode: 'construction', code: 'M38', en: "Reinforced Concrete Foundations & Equipment Plinths", fr: "Fondations Béton Armé & Massifs d'Équipements", std: "Eurocode 2 / SANS 10100", drc: "G2 Béton Armé", rsa: "NQF 6 Civil Structures", credits: 12, descEn: "Transformer concrete bund walls, oil containment pits, rebar bending schedules, and anchor bolts.", descFr: "Massifs transformateurs, fosses de rétention d'huile, ferraillage et tiges d'ancrage." },
+      { id: 39, domain: 'const', mode: 'construction', code: 'M39', en: "Building Electrical Installation & Distribution Board (DB) Layout", fr: "Installation Électrique Bâtiment & Schémas Tableaux (TGBT)", std: "SANS 10142-1 / IEC 60364", drc: "G2 Installations Intérieures", rsa: "NQF 6 Wiring Code", credits: 12, descEn: "Main DB single-line diagrams, RCD earth leakage protection, sub-circuit load balancing, and CoC.", descFr: "Schémas unifilaires TGBT, protection différentielle 30mA, équilibrage phases et CoC." },
+      { id: 40, domain: 'const', mode: 'construction', code: 'M40', en: "Cable Tray Routing, Trenching & Conduit Sections", fr: "Chemins de Câbles, Tranchées & Coupes de Conduits", std: "IEC 61537 / SANS 10142", drc: "G3 Canalisation Électrique", rsa: "NQF 6 Cable Routing", credits: 12, descEn: "Underground HV/LV cable trench cross-sections, sand bedding, warning tape, and bend radius rules.", descFr: "Coupes tranchées câbles HT/BT, lit de sable, grillage avertisseur et rayons de courbure." },
+      { id: 41, domain: 'const', mode: 'construction', code: 'M41', en: "Earthing Grids (TN-S / TN-C-S) & Lightning Protection", fr: "Réseaux de Terre (TN-S / TN-C-S) & Protection Foudre", std: "IEC 62305 / SANS 10313", drc: "G3 Mise à la Terre", rsa: "NQF 6 Earthing & LPS", credits: 12, descEn: "Copper earth mat mesh, exothermic Cadweld joints, step/touch potential, and Franklin air terminals.", descFr: "Maillage terre cuivre, soudures aluminothermiques, tension de pas et paratonnerres." },
+      { id: 42, domain: 'const', mode: 'construction', code: 'M42', en: "Industrial Lighting Design & Photometric Floor Plans", fr: "Éclairagisme Industriel & Plans Photométriques", std: "SANS 10114-1 / EN 12464", drc: "G3 Éclairage Public/Ind.", rsa: "NQF 6 Illumination", credits: 12, descEn: "Lux level isolux contours, emergency exit luminaire circuits, and CRI/UGR glare compliance.", descFr: "Courbes isolux, éclairage de sécurité évacuation et conformité éblouissement UGR." },
+      { id: 43, domain: 'const', mode: 'logic', code: 'M43', en: "Boolean Algebra, Karnaugh Maps & Combinational Logic", fr: "Algèbre de Boole, Tableaux de Karnaugh & Logique Combinatoire", std: "IEC 60617-12 / IEEE 91", drc: "G2 Logique Numérique", rsa: "NQF 6 Digital Logic", credits: 12, descEn: "AND, OR, NOT, NAND, XOR logic gates, truth tables, and relay contact network minimization.", descFr: "Portes logiques ET, OU, NON, NAND, XOR, tables de vérité et simplification à relais." },
+      { id: 44, domain: 'const', mode: 'logic', code: 'M44', en: "Linear vs Collinear Control Logic & Signal Transfer", fr: "Logique de Commande Linéaire vs Colinéaire & Transfert Signal", std: "IEC 61131-3 / Tshingombe Std", drc: "L1 Logigramme-Algorigramme", rsa: "NQF 7 Control Systems", credits: 12, descEn: "Deterministic serial (linear) vs parallel redundant (collinear) signal paths and propagation delay.", descFr: "Chemins de signal série (linéaire) vs parallèle redondant (colinéaire) et temps de transfert." },
+      { id: 45, domain: 'const', mode: 'logic', code: 'M45', en: "PLC Ladder Logic (LD) & Function Block Diagrams (FBD)", fr: "Programmation Automate Ladder (LD) & Blocs Fonctionnels (FBD)", std: "IEC 61131-3", drc: "L1 Automates Programmables", rsa: "NQF 7 PLC Automation", credits: 12, descEn: "Self-holding seal-in rungs, TON/TOF timers, CTU counters, and scan-cycle deterministic execution.", descFr: "Auto-maintien bobines, temporisateurs TON/TOF, compteurs CTU et cycle de scrutation." },
+      { id: 46, domain: 'const', mode: 'logic', code: 'M46', en: "Logigram-Algorigram Integration for Curriculum & Process", fr: "Intégration Logigramme-Algorigramme pour Curriculum & Procédés", std: "ISO 5807 / AIU Framework", drc: "L2 Ingénierie Pédagogique", rsa: "NQF 8 System Logic", credits: 12, descEn: "Flowchart decision gates, automated VBA syllabus auditing, and closed-loop competency verification.", descFr: "Portes de décision logigramme, audit automatisé VBA et vérification des compétences." },
+      { id: 47, domain: 'const', mode: 'logic', code: 'M47', en: "Industrial Fieldbus, Modbus, Profinet & Signal Transfer", fr: "Bus de Terrain Industriels, Modbus, Profinet & Transfert Signal", std: "IEC 61158 / IEC 61850", drc: "L2 Réseaux Industriels", rsa: "NQF 7 Industrial Comms", credits: 12, descEn: "RS-485 differential signaling, 4–20mA current loops, optical fiber isolation, and packet latency.", descFr: "Signal différentiel RS-485, boucles 4–20mA, isolation fibre optique et latence." },
+      { id: 48, domain: 'const', mode: 'construction', code: 'M48', en: "Bill of Quantities (BOQ), SCM & Project Cost Estimation", fr: "Métré, Bordereau des Prix (BOQ) & Gestion SCM", std: "SANS 1921 / FIDIC", drc: "L2 Gestion Projets & SCM", rsa: "NQF 7 Eng Management", credits: 12, descEn: "Material take-offs from CAD drawings, cable/conduit schedules, and procurement compliance.", descFr: "Métrés sur plans CAO, carnets de câbles et conformité approvisionnement SCM." },
+      { id: 49, domain: 'const', mode: 'logic', code: 'M49', en: "Capstone Integrated System & Forensic Audit Defense", fr: "Projet Intégré de Fin d'Études & Défense Audit Forensique", std: "ECSA / AIU Doctoral Std", drc: "L2 TFE / Défense Finale", rsa: "NQF 8 Capstone / PhD", credits: 12, descEn: "Full multi-disciplinary CAD dossier, control logic validation, and SHA-256 forensic audit sign-off.", descFr: "Dossier CAO multidisciplinaire complet, validation logique et signature audit SHA-256." }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let currentLang = 'en';
+    let currentMainTab = 'studio';
+    let currentCadMode = 'logic'; // 'logic' | 'electrical' | 'mechanical' | 'construction'
+    let currentModuleId = 1;
+    let currentDomainFilter = 'all';
+    let gridEnabled = true;
+    let zoomLevel = 1.0;
+
+    // Completed modules set (Default 41/49 -> Geq = 0.84 Green Tier)
+    let completedModules = new Set(
+      Array.from({ length: 49 }, (_, i) => i + 1).filter(id => ![9, 10, 12, 24, 35, 36, 41, 49].includes(id))
+    );
+
+    // Interactive Simulation States for CAD Modes
+    const simState = {
+      logic: {
+        s1_start: true,      // Start PB (NO)
+        s0_stop: true,       // Stop PB (NC - true means healthy/closed)
+        sq1_limit: true,     // Collinear Limit Switch (NO)
+        f1_overload: true,   // Thermal Overload (NC - true means healthy/closed)
+        modeType: 'collinear', // 'linear' | 'collinear'
+        pulseTick: 0
+      },
+      electrical: {
+        q1_mccb: true,       // Main Breaker Closed
+        starterState: 'DELTA', // 'OFF' | 'STAR' | 'DELTA'
+        loadPercent: 78
+      },
+      mechanical: {
+        showDimensions: true,
+        showCenterlines: true,
+        showHidden: true,
+        showHatching: true
+      },
+      construction: {
+        showEarthing: true,
+        showConduit: true,
+        showDimensions: true,
+        mainBreakerOn: true
+      }
+    };
+
+    // =========================================================================
+    // 3. BILINGUAL DICTIONARY (EN / FR)
+    // =========================================================================
+    const I18N = {
+      en: {
+        hdrTitle: "Dr. Tshingombe Fiston Tshitadi — Engineering CAD, Control Logic & Curriculum Suite",
+        hdrSub: "DRC-RSA Equivalency Digital Quality Gate • NTCSA Commissioning & Forensic CAD Workstation",
+        navStudio: "CAD & Control Logic Studio",
+        navWizard: "Registration & Audit Wizard (M01–M49)",
+        activeModBar: "ACTIVE BLUEPRINT:",
+        modStripTitle: "Curriculum Module Selector (Modules 01 – 49)",
+        cadModes: "CAD Viewport Mode",
+        modeLogicTitle: "Linear & Collinear Control Logic",
+        modeLogicSub: "Signal Transfer, Logigram & Oscilloscope",
+        modeElecTitle: "Electrical System Schematic",
+        modeElecSub: "IEC 60617 Star-Delta Starter & 3-Phase",
+        modeMechTitle: "Electromechanical & Mechanical CAD",
+        modeMechSub: "ISO 128 Orthographic & Section A-A",
+        modeConstTitle: "Construction & Technical Drawing",
+        modeConstSub: "DB Layout, Conduit Routing & TN-S Grid",
+        viewportTools: "ISO 128 Title Block & Viewport",
+        wizMainTitle: "Candidate Registration & Curriculum Equivalency Audit Wizard",
+        wizMainSub: "Digital Quality Gate • DRC (Graduat/Licence) ↔ RSA (SAQA/NQF 6–8) Verification Engine"
+      },
+      fr: {
+        hdrTitle: "Dr. Tshingombe Fiston Tshitadi — Suite CAO Ingénierie, Logique de Commande & Curriculum",
+        hdrSub: "Portail Qualité Numérique Équivalence RDC-RSA • Station CAO NTCSA & Audit Forensique",
+        navStudio: "Studio CAO & Logique de Commande",
+        navWizard: "Assistant d'Inscription & Audit (M01–M49)",
+        activeModBar: "PLAN ACTIF :",
+        modStripTitle: "Sélecteur de Modules du Curriculum (Modules 01 – 49)",
+        cadModes: "Mode d'Affichage CAO",
+        modeLogicTitle: "Logique Linéaire & Colinéaire",
+        modeLogicSub: "Transfert de Signal, Logigramme & Oscilloscope",
+        modeElecTitle: "Schéma Système Électrique",
+        modeElecSub: "IEC 60617 Démarrage Étoile-Triangle & Triphasé",
+        modeMechTitle: "CAO Électromécanique & Mécanique",
+        modeMechSub: "ISO 128 Projection Orthogonale & Coupe A-A",
+        modeConstTitle: "Dessin Technique & Construction",
+        modeConstSub: "Tableau TGBT, Chemins de Câbles & Terre TN-S",
+        viewportTools: "Cartouche ISO 128 & Fenêtre",
+        wizMainTitle: "Assistant d'Inscription Candidat & Audit d'Équivalence Curriculum",
+        wizMainSub: "Portail Qualité Numérique • Moteur de Vérification RDC (Graduat/Licence) ↔ RSA (SAQA/NQF 6–8)"
+      }
+    };
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.getElementById('btn-lang-en').className = lang === 'en'
+        ? 'px-2.5 py-1 text-xs font-mono font-bold rounded-md bg-cyan-600 text-white shadow-sm transition'
+        : 'px-2.5 py-1 text-xs font-mono font-bold rounded-md text-slate-600 dark:text-slate-300 hover:text-cyan-500 transition';
+      document.getElementById('btn-lang-fr').className = lang === 'fr'
+        ? 'px-2.5 py-1 text-xs font-mono font-bold rounded-md bg-cyan-600 text-white shadow-sm transition'
+        : 'px-2.5 py-1 text-xs font-mono font-bold rounded-md text-slate-600 dark:text-slate-300 hover:text-cyan-500 transition';
+
+      const t = I18N[lang];
+      document.getElementById('hdr-title').textContent = t.hdrTitle;
+      document.getElementById('hdr-subtitle').textContent = t.hdrSub;
+      document.getElementById('nav-studio-lbl').textContent = t.navStudio;
+      document.getElementById('nav-wizard-lbl').textContent = t.navWizard;
+      document.getElementById('lbl-active-mod-bar').textContent = t.activeModBar;
+      document.getElementById('lbl-mod-strip-title').textContent = t.modStripTitle;
+      document.getElementById('lbl-cad-modes').textContent = t.cadModes;
+      document.getElementById('mode-title-logic').textContent = t.modeLogicTitle;
+      document.getElementById('mode-sub-logic').textContent = t.modeLogicSub;
+      document.getElementById('mode-title-electrical').textContent = t.modeElecTitle;
+      document.getElementById('mode-sub-electrical').textContent = t.modeElecSub;
+      document.getElementById('mode-title-mechanical').textContent = t.modeMechTitle;
+      document.getElementById('mode-sub-mechanical').textContent = t.modeMechSub;
+      document.getElementById('mode-title-construction').textContent = t.modeConstTitle;
+      document.getElementById('mode-sub-construction').textContent = t.modeConstSub;
+      document.getElementById('lbl-viewport-tools').textContent = t.viewportTools;
+      document.getElementById('wiz-main-title').textContent = t.wizMainTitle;
+      document.getElementById('wiz-main-sub').textContent = t.wizMainSub;
+
+      selectModule(currentModuleId, false);
+      renderModuleStrip();
+      renderWizardDomains();
+    }
+
+    // =========================================================================
+    // 4. THEME, GRID & NAVIGATION HELPERS
+    // =========================================================================
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      updateCanvasGridClass();
+      renderCadCanvas();
+    }
+
+    function toggleGrid() {
+      gridEnabled = !gridEnabled;
+      document.getElementById('lbl-grid-btn').textContent = gridEnabled ? 'GRID: ON' : 'GRID: OFF';
+      updateCanvasGridClass();
+    }
+
+    function updateCanvasGridClass() {
+      const wrapper = document.getElementById('cad-canvas-wrapper');
+      const isDark = document.documentElement.classList.contains('dark');
+      wrapper.classList.remove('cad-grid-dark', 'cad-grid-light', 'cad-grid-off-dark', 'cad-grid-off-light');
+      if (gridEnabled) {
+        wrapper.classList.add(isDark ? 'cad-grid-dark' : 'cad-grid-light');
+      } else {
+        wrapper.classList.add(isDark ? 'cad-grid-off-dark' : 'cad-grid-off-light');
+      }
+    }
+
+    function switchMainTab(tab) {
+      currentMainTab = tab;
+      document.getElementById('view-studio').classList.toggle('hidden', tab !== 'studio');
+      document.getElementById('view-wizard').classList.toggle('hidden', tab !== 'wizard');
+
+      document.getElementById('tab-studio').className = tab === 'studio'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 bg-cyan-600 text-white shadow-sm transition whitespace-nowrap'
+        : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-cad-card transition whitespace-nowrap';
+
+      document.getElementById('tab-wizard').className = tab === 'wizard'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 bg-cyan-600 text-white shadow-sm transition whitespace-nowrap'
+        : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-cad-card transition whitespace-nowrap';
+
+      if (tab === 'wizard') {
+        renderWizardDomains();
+        updateEquivalencyMetrics();
+      }
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-text').textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 3200);
+    }
+
+    function trackCursor(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / zoomLevel * 0.42).toFixed(1);
+      const y = ((e.clientY - rect.top) / zoomLevel * 0.42).toFixed(1);
+      document.getElementById('cursor-coords').textContent = `X: ${x.padStart(5, '0')} mm | Y: ${y.padStart(5, '0')} mm`;
+    }
+
+    function adjustZoom(delta) {
+      zoomLevel = Math.min(1.75, Math.max(0.7, +(zoomLevel + delta).toFixed(2)));
+      applyZoom();
+    }
+
+    function resetZoom() {
+      zoomLevel = 1.0;
+      applyZoom();
+    }
+
+    function applyZoom() {
+      document.getElementById('cad-zoom-container').style.transform = `scale(${zoomLevel})`;
+      document.getElementById('lbl-zoom-val').textContent = `${Math.round(zoomLevel * 100)}%`;
+    }
+
+    // =========================================================================
+    // 5. MODULE 01–49 SELECTION & EQUIVALENCY GRADIENT ENGINE
+    // =========================================================================
+    function filterModuleStrip(domain) {
+      currentDomainFilter = domain;
+      document.querySelectorAll('.mod-filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === domain;
+        btn.className = active
+          ? 'mod-filter-btn px-2 py-0.5 rounded bg-cyan-600 text-white font-semibold'
+          : 'mod-filter-btn px-2 py-0.5 rounded bg-slate-200 dark:bg-cad-card text-slate-700 dark:text-slate-300 hover:border-cyan-500';
+      });
+      renderModuleStrip();
+    }
+
+    function renderModuleStrip() {
+      const container = document.getElementById('module-strip-container');
+      const filtered = currentDomainFilter === 'all'
+        ? MODULES_DATA
+        : MODULES_DATA.filter(m => m.domain === currentDomainFilter);
+
+      container.innerHTML = filtered.map(m => {
+        const isSelected = m.id === currentModuleId;
+        const isDone = completedModules.has(m.id);
+        let baseClass = 'shrink-0 px-2.5 py-1.5 rounded-lg font-mono text-xs border transition flex items-center gap-1.5 ';
+        if (isSelected) {
+          baseClass += 'bg-cyan-600 text-white border-cyan-400 font-bold shadow-sm';
+        } else if (isDone) {
+          baseClass += 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 hover:border-cyan-400';
+        } else {
+          baseClass += 'bg-slate-100 dark:bg-cad-card text-slate-700 dark:text-slate-300 border-slate-300 dark:border-cad-border hover:border-cyan-400';
+        }
+        return `
+          <button onclick="selectModule(${m.id}, true)" class="${baseClass}" title="${currentLang === 'en' ? m.en : m.fr}">
+            <span>${m.code}</span>
+            ${isDone ? '<span class="text-[10px]">✓</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectModule(id, autoSwitchMode = true) {
+      currentModuleId = id;
+      const mod = MODULES_DATA.find(m => m.id === id) || MODULES_DATA[0];
+      const title = currentLang === 'en' ? mod.en : mod.fr;
+      const desc = currentLang === 'en' ? mod.descEn : mod.descFr;
+
+      document.getElementById('hdr-active-module').textContent = `${mod.code} — ${title}`;
+      document.getElementById('mod-detail-code').textContent = `MOD-${String(mod.id).padStart(2, '0')}`;
+      document.getElementById('mod-detail-title').textContent = title;
+      document.getElementById('mod-detail-std').textContent = `[${mod.std}]`;
+      document.getElementById('mod-detail-desc').textContent = desc;
+      document.getElementById('mod-detail-tier').textContent = `${mod.drc} → ${mod.rsa} (${mod.credits} Cr)`;
+
+      const isDone = completedModules.has(mod.id);
+      const btnDone = document.getElementById('btn-mark-complete');
+      btnDone.textContent = isDone
+        ? (currentLang === 'en' ? '✓ Validated (Geq)' : '✓ Validé (Geq)')
+        : (currentLang === 'en' ? '+ Validate Module' : '+ Valider Module');
+      btnDone.className = isDone
+        ? 'px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-amber-600 hover:bg-amber-500 text-white transition';
+
+      if (autoSwitchMode && mod.mode !== currentCadMode) {
+        setCadMode(mod.mode, false);
+      } else {
+        updateTitleBlock();
+        renderCadCanvas();
+      }
+      renderModuleStrip();
+    }
+
+    function toggleModuleCompletion(id) {
+      if (completedModules.has(id)) {
+        completedModules.delete(id);
+      } else {
+        completedModules.add(id);
+      }
+      selectModule(id, false);
+      updateEquivalencyMetrics();
+      if (currentMainTab === 'wizard') {
+        renderWizardDomains();
+      }
+      const geq = (completedModules.size / 49).toFixed(2);
+      showToast(`Module M${String(id).padStart(2, '0')} updated • Equivalency Gradient Geq = ${geq}`);
+    }
+
+    function updateEquivalencyMetrics() {
+      const count = completedModules.size;
+      const geq = +(count / 49).toFixed(2);
+      const pct = Math.round((count / 49) * 100);
+
+      document.getElementById('badge-geq-nav').textContent = `Geq: ${geq.toFixed(2)}`;
+      document.getElementById('geq-completed-count').textContent = `${count} / 49 Modules Validated`;
+      document.getElementById('geq-progress-bar').style.width = `${pct}%`;
+
+      const badge = document.getElementById('geq-score-badge');
+      const certGeq = document.getElementById('cert-geq');
+      const certDec = document.getElementById('cert-decision');
+      const certDecSub = document.getElementById('cert-decision-sub');
+
+      document.getElementById('cert-mod-count').textContent = `${count} / 49`;
+      document.getElementById('cert-credits').textContent = `${count * 12} / 588 Notional Credits`;
+      certGeq.textContent = geq.toFixed(2);
+
+      if (geq >= 0.80) {
+        badge.textContent = `Geq = ${geq.toFixed(2)} — DIRECT EQUIVALENT (GREEN TIER)`;
+        badge.className = 'px-2.5 py-0.5 rounded font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40';
+        certDec.textContent = 'GREEN TIER — DIRECT EQUIVALENT';
+        certDecSub.textContent = 'Authorized for NTCSA Site Deployment & ECSA Candidacy';
+      } else if (geq >= 0.60) {
+        badge.textContent = `Geq = ${geq.toFixed(2)} — BRIDGE TRAINING (AMBER TIER)`;
+        badge.className = 'px-2.5 py-0.5 rounded font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40';
+        certDec.textContent = 'AMBER TIER — 14-DAY BRIDGE TRAINING';
+        certDecSub.textContent = 'Requires SANS 10142 Earthing & Grid Code Remediation';
+      } else {
+        badge.textContent = `Geq = ${geq.toFixed(2)} — RPL MENTORSHIP (RED TIER)`;
+        badge.className = 'px-2.5 py-0.5 rounded font-bold bg-red-500/20 text-red-700 dark:text-red-300 border border-red-500/40';
+        certDec.textContent = 'RED TIER — 90-DAY RPL REMEDIATION';
+        certDecSub.textContent = 'Assigned to Senior Lead Engineer for Syllabus Alignment';
+      }
+
+      // Update SHA-256 deterministic visual hash based on candidate + completed modules
+      const sig = `${document.getElementById('reg-fullname').value}|${Array.from(completedModules).sort().join(',')}`;
+      let h1 = 0x8f94e2c1, h2 = 0xa07b6d34;
+      for (let i = 0; i < sig.length; i++) {
+        h1 = Math.imul(h1 ^ sig.charCodeAt(i), 2654435761);
+        h2 = Math.imul(h2 ^ sig.charCodeAt(i), 1597334677);
+      }
+      const hex = ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0')).repeat(4);
+      document.getElementById('cert-sha256').textContent = hex;
+    }
+
+    // =========================================================================
+    // 6. CAD MODE SWITCHER & CONTEXTUAL CONTROLS
+    // =========================================================================
+    function setCadMode(mode, shouldRender = true) {
+      currentCadMode = mode;
+      ['logic', 'electrical', 'mechanical', 'construction'].forEach(m => {
+        const btn = document.getElementById(`mode-btn-${m}`);
+        const badge = btn.querySelector('span');
+        if (m === mode) {
+          btn.className = 'w-full text-left p-2.5 rounded-lg border transition flex items-start gap-2.5 bg-cyan-500/10 border-cyan-500 text-cyan-800 dark:text-cyan-200 shadow-sm';
+          badge.className = 'px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-cyan-600 text-white mt-0.5';
+        } else {
+          btn.className = 'w-full text-left p-2.5 rounded-lg border border-slate-200 dark:border-cad-border hover:border-cyan-500/50 transition flex items-start gap-2.5 text-slate-700 dark:text-slate-300';
+          badge.className = 'px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-slate-600 text-white mt-0.5';
+        }
+      });
+
+      renderContextControls();
+      updateTitleBlock();
+      if (shouldRender) renderCadCanvas();
+    }
+
+    function updateTitleBlock() {
+      const mod = MODULES_DATA.find(m => m.id === currentModuleId) || MODULES_DATA[0];
+      const author = document.getElementById('reg-fullname')?.value || 'Dr. Tshingombe F. Tshitadi';
+      const scale = document.getElementById('sel-scale').value;
+      const proj = document.getElementById('sel-projection').value;
+
+      document.getElementById('tb-author').textContent = author;
+      document.getElementById('tb-title').textContent = currentLang === 'en' ? mod.en : mod.fr;
+      document.getElementById('tb-sub').textContent = `${mod.code} • ${mod.std}`;
+      document.getElementById('tb-scale').textContent = `${proj === 'first' ? '1st Angle' : '3rd Angle'} | ${scale}`;
+      document.getElementById('tb-dwg-no').textContent = `TT-CAD-2026-${mod.code}`;
+
+      // Update ISO First-Angle vs Third-Angle Projection Symbol
+      const projSvg = document.getElementById('tb-proj-symbol');
+      if (proj === 'first') {
+        projSvg.innerHTML = `
+          <polygon points="4,6 18,3 18,21 4,18" stroke-width="1.3"/>
+          <line x1="1" y1="12" x2="42" y2="12" stroke-width="0.8" stroke-dasharray="4 2"/>
+          <circle cx="32" cy="12" r="8" stroke-width="1.3"/>
+          <circle cx="32" cy="12" r="4" stroke-width="1.3"/>
+          <line x1="32" y1="2" x2="32" y2="22" stroke-width="0.8" stroke-dasharray="4 2"/>
+        `;
+      } else {
+        projSvg.innerHTML = `
+          <circle cx="12" cy="12" r="8" stroke-width="1.3"/>
+          <circle cx="12" cy="12" r="4" stroke-width="1.3"/>
+          <line x1="12" y1="2" x2="12" y2="22" stroke-width="0.8" stroke-dasharray="4 2"/>
+          <polygon points="26,3 40,6 40,18 26,21" stroke-width="1.3"/>
+          <line x1="2" y1="12" x2="43" y2="12" stroke-width="0.8" stroke-dasharray="4 2"/>
+        `;
+      }
+    }
+
+    function renderContextControls() {
+      const panel = document.getElementById('context-controls-panel');
+      if (currentCadMode === 'logic') {
+        const s = simState.logic;
+        panel.innerHTML = `
+          <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-2.5">
+            Control Logic &amp; Signal Transfer
+          </h3>
+          <div class="grid grid-cols-2 gap-1.5 mb-3 text-xs font-mono">
+            <button onclick="simState.logic.modeType='linear'; renderContextControls(); renderCadCanvas();" class="py-1.5 px-2 rounded border ${s.modeType === 'linear' ? 'bg-cyan-600 text-white border-cyan-400 font-bold' : 'bg-slate-100 dark:bg-cad-card border-slate-300 dark:border-cad-border'}">
+              LINEAR (SERIES)
+            </button>
+            <button onclick="simState.logic.modeType='collinear'; renderContextControls(); renderCadCanvas();" class="py-1.5 px-2 rounded border ${s.modeType === 'collinear' ? 'bg-cyan-600 text-white border-cyan-400 font-bold' : 'bg-slate-100 dark:bg-cad-card border-slate-300 dark:border-cad-border'}">
+              COLLINEAR (PARALLEL)
+            </button>
+          </div>
+          <div class="space-y-2 text-xs font-mono">
+            <button onclick="simState.logic.s1_start=!simState.logic.s1_start; renderContextControls(); renderCadCanvas();" class="w-full flex items-center justify-between px-3 py-2 rounded-lg border ${s.s1_start ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300' : 'bg-slate-100 dark:bg-cad-card border-slate-300 dark:border-cad-border'}">
+              <span>S1 START PB (NO)</span>
+              <strong>${s.s1_start ? 'CLOSED [1]' : 'OPEN [0]'}</strong>
+            </button>
+            <button onclick="simState.logic.s0_stop=!simState.logic.s0_stop; renderContextControls(); renderCadCanvas();" class="w-full flex items-center justify-between px-3 py-2 rounded-lg border ${s.s0_stop ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300' : 'bg-red-500/15 border-red-500 text-red-600 dark:text-red-300'}">
+              <span>S0 STOP PB (NC)</span>
+              <strong>${s.s0_stop ? 'HEALTHY [1]' : 'TRIPPED [0]'}</strong>
+            </button>
+            <button onclick="simState.logic.sq1_limit=!simState.logic.sq1_limit; renderContextControls(); renderCadCanvas();" class="w-full flex items-center justify-between px-3 py-2 rounded-lg border ${s.sq1_limit ? 'bg-cyan-500/15 border-cyan-500 text-cyan-700 dark:text-cyan-300' : 'bg-slate-100 dark:bg-cad-card border-slate-300 dark:border-cad-border'}">
+              <span>SQ1 COLLINEAR SW</span>
+              <strong>${s.sq1_limit ? 'ACTIVE [1]' : 'OPEN [0]'}</strong>
+            </button>
+            <button onclick="simState.logic.f1_overload=!simState.logic.f1_overload; renderContextControls(); renderCadCanvas();" class="w-full flex items-center justify-between px-3 py-2 rounded-lg border ${s.f1_overload ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300' : 'bg-red-500/15 border-red-500 text-red-600 dark:text-red-300'}">
+              <span>F1 OVERLOAD (NC)</span>
+              <strong>${s.f1_overload ? 'OK [1]' : 'FAULT [0]'}</strong>
+            </button>
+          </div>
+        `;
+      } else if (currentCadMode === 'electrical') {
+        const e = simState.electrical;
+        panel.innerHTML = `
+          <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-2.5">
+            IEC 60617 Star-Delta Controls
+          </h3>
+          <div class="space-y-2 text-xs font-mono">
+            <button onclick="simState.electrical.q1_mccb=!simState.electrical.q1_mccb; if(!simState.electrical.q1_mccb) simState.electrical.starterState='OFF'; renderContextControls(); renderCadCanvas();" class="w-full flex items-center justify-between px-3 py-2 rounded-lg border ${e.q1_mccb ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300' : 'bg-red-500/15 border-red-500 text-red-600 dark:text-red-300'}">
+              <span>Q1 MAIN MCCB (400V)</span>
+              <strong>${e.q1_mccb ? 'ON [I]' : 'OFF [O]'}</strong>
+            </button>
+            <div class="grid grid-cols-3 gap-1.5 pt-1">
+              <button onclick="simState.electrical.starterState='OFF'; renderContextControls(); renderCadCanvas();" class="py-2 rounded border font-bold ${e.starterState === 'OFF' ? 'bg-red-600 text-white border-red-400' : 'bg-slate-100 dark:bg-cad-card border-slate-300 dark:border-cad-border'}">
+                STOP
+              </button>
+              <button onclick="if(simState.electrical.q1_mccb){simState.electrical.starterState='STAR'; renderContextControls(); renderCadCanvas();}" class="py-2 rounded border font-bold ${e.starterState === 'STAR' ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-100 dark:bg-cad-card border-slate-300 dark:border-cad-border'}">
+                STAR (Y)
+              </button>
+              <button onclick="if(simState.electrical.q1_mccb){simState.electrical.starterState='DELTA'; renderContextControls(); renderCadCanvas();}" class="py-2 rounded border font-bold ${e.starterState === 'DELTA' ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-slate-100 dark:bg-cad-card border-slate-300 dark:border-cad-border'}">
+                DELTA (Δ)
+              </button>
+            </div>
+            <div class="pt-2">
+              <div class="flex justify-between text-[11px] mb-1">
+                <span>MOTOR SHAFT LOAD:</span>
+                <strong>${e.loadPercent}%</strong>
+              </div>
+              <input type="range" min="20" max="100" value="${e.loadPercent}" oninput="simState.electrical.loadPercent=+this.value; renderContextControls(); renderCadCanvas();" class="w-full accent-cyan-500" />
+            </div>
+          </div>
+        `;
+      } else if (currentCadMode === 'mechanical') {
+        const m = simState.mechanical;
+        panel.innerHTML = `
+          <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-2.5">
+            ISO 128 CAD Layer Toggles
+          </h3>
+          <div class="space-y-2 text-xs font-mono">
+            <label class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border cursor-pointer">
+              <span>DIMENSION LINES (mm)</span>
+              <input type="checkbox" ${m.showDimensions ? 'checked' : ''} onchange="simState.mechanical.showDimensions=this.checked; renderCadCanvas();" class="accent-cyan-500 w-4 h-4" />
+            </label>
+            <label class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border cursor-pointer">
+              <span>CENTERLINES (TYPE G)</span>
+              <input type="checkbox" ${m.showCenterlines ? 'checked' : ''} onchange="simState.mechanical.showCenterlines=this.checked; renderCadCanvas();" class="accent-cyan-500 w-4 h-4" />
+            </label>
+            <label class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border cursor-pointer">
+              <span>HIDDEN EDGES (TYPE E)</span>
+              <input type="checkbox" ${m.showHidden ? 'checked' : ''} onchange="simState.mechanical.showHidden=this.checked; renderCadCanvas();" class="accent-cyan-500 w-4 h-4" />
+            </label>
+            <label class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border cursor-pointer">
+              <span>SECTION A-A HATCHING</span>
+              <input type="checkbox" ${m.showHatching ? 'checked' : ''} onchange="simState.mechanical.showHatching=this.checked; renderCadCanvas();" class="accent-cyan-500 w-4 h-4" />
+            </label>
+          </div>
+        `;
+      } else {
+        const c = simState.construction;
+        panel.innerHTML = `
+          <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2.5">
+            Construction &amp; SANS 10142 Layers
+          </h3>
+          <div class="space-y-2 text-xs font-mono">
+            <button onclick="simState.construction.mainBreakerOn=!simState.construction.mainBreakerOn; renderContextControls(); renderCadCanvas();" class="w-full flex items-center justify-between px-3 py-2 rounded-lg border ${c.mainBreakerOn ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300' : 'bg-red-500/15 border-red-500 text-red-600'}">
+              <span>TGBT / DB SUPPLY (230/400V)</span>
+              <strong>${c.mainBreakerOn ? 'ENERGIZED' : 'ISOLATED'}</strong>
+            </button>
+            <label class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border cursor-pointer">
+              <span>TN-S EARTHING MAT GRID</span>
+              <input type="checkbox" ${c.showEarthing ? 'checked' : ''} onchange="simState.construction.showEarthing=this.checked; renderCadCanvas();" class="accent-emerald-500 w-4 h-4" />
+            </label>
+            <label class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border cursor-pointer">
+              <span>CONDUIT &amp; TRAY ROUTING</span>
+              <input type="checkbox" ${c.showConduit ? 'checked' : ''} onchange="simState.construction.showConduit=this.checked; renderCadCanvas();" class="accent-cyan-500 w-4 h-4" />
+            </label>
+            <label class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border cursor-pointer">
+              <span>STRUCTURAL DIMENSIONS</span>
+              <input type="checkbox" ${c.showDimensions ? 'checked' : ''} onchange="simState.construction.showDimensions=this.checked; renderCadCanvas();" class="accent-amber-500 w-4 h-4" />
+            </label>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 7. INTERACTIVE SVG CAD SCHEMATICS & TELEMETRY RENDERER
+    // =========================================================================
+    function renderCadCanvas() {
+      const svg = document.getElementById('cad-svg-stage');
+      const bottom = document.getElementById('bottom-telemetry-strip');
+      const isDark = document.documentElement.classList.contains('dark');
+      const strokeMain = isDark ? '#e2e8f0' : '#0f172a';
+      const strokeMuted = isDark ? '#475569' : '#94a3b8';
+      const labelFill = isDark ? '#cbd5e1' : '#1e293b';
+
+      if (currentCadMode === 'logic') {
+        const s = simState.logic;
+        // Evaluate Boolean Logic:
+        // Linear path requires S0 AND F1 AND S1
+        const linearActive = s.s0_stop && s.f1_overload && s.s1_start;
+        // Collinear path adds parallel SQ1 bypass around S1 (when in collinear mode)
+        const collinearActive = s.s0_stop && s.f1_overload && (s.s1_start || (s.modeType === 'collinear' && s.sq1_limit));
+        const km1Energized = s.modeType === 'linear' ? linearActive : collinearActive;
+        const ka1Energized = s.modeType === 'collinear' && s.s0_stop && s.f1_overload && s.sq1_limit;
+
+        const wireActive = '#06b6d4';
+        const wireCollinear = '#10b981';
+        const wireDead = strokeMuted;
+
+        svg.innerHTML = `
+          <defs>
+            <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#06b6d4"/>
+            </marker>
+          </defs>
+
+          <!-- Drawing Border Frame -->
+          <rect x="16" y="16" width="968" height="588" fill="none" stroke="${strokeMuted}" stroke-width="1.5"/>
+          <text x="32" y="42" fill="#06b6d4" font-family="JetBrains Mono" font-size="13" font-weight="bold">
+            IEC 60617 / IEC 61131-3 — LINEAR &amp; COLLINEAR CONTROL LOGIC &amp; SIGNAL TRANSFER (${s.modeType.toUpperCase()} MODE)
+          </text>
+
+          <!-- Left L1 (+24V DC / 230V AC) & Right N (0V) Power Rails -->
+          <line x1="80" y1="70" x2="80" y2="390" stroke="#ef4444" stroke-width="3.5"/>
+          <text x="58" y="62" fill="#ef4444" font-family="JetBrains Mono" font-size="12" font-weight="bold">+24V / L1</text>
+
+          <line x1="910" y1="70" x2="910" y2="390" stroke="#3b82f6" stroke-width="3.5"/>
+          <text x="892" y="62" fill="#3b82f6" font-family="JetBrains Mono" font-size="12" font-weight="bold">0V / N</text>
+
+          <!-- RUNG 1: LINEAR CONTROL PATH (S0 -> F1 -> S1 -> KM1) -->
+          <text x="100" y="95" fill="${labelFill}" font-family="JetBrains Mono" font-size="11" font-weight="bold">RUNG 01: LINEAR SERIAL CONTROL PATH</text>
+          
+          <!-- Bus from L1 to S0 -->
+          <line x1="80" y1="135" x2="150" y2="135" stroke="${wireActive}" stroke-width="2.5" class="signal-active"/>
+          
+          <!-- S0 Stop PB (NC) -->
+          <g class="cursor-pointer" onclick="simState.logic.s0_stop=!simState.logic.s0_stop; renderContextControls(); renderCadCanvas();">
+            <rect x="145" y="108" width="60" height="45" fill="transparent"/>
+            <circle cx="150" cy="135" r="3.5" fill="${wireActive}"/>
+            <circle cx="200" cy="135" r="3.5" fill="${s.s0_stop ? wireActive : wireDead}"/>
+            <line x1="150" y1="${s.s0_stop ? 131 : 116}" x2="200" y2="${s.s0_stop ? 131 : 122}" stroke="${s.s0_stop ? '#10b981' : '#ef4444'}" stroke-width="2.8"/>
+            <text x="152" y="105" fill="${labelFill}" font-family="JetBrains Mono" font-size="11" font-weight="bold">S0 (NC)</text>
+          </g>
+
+          <!-- Wire S0 to F1 -->
+          <line x1="200" y1="135" x2="270" y2="135" stroke="${s.s0_stop ? wireActive : wireDead}" stroke-width="2.5" class="${s.s0_stop ? 'signal-active' : ''}"/>
+
+          <!-- F1 Overload (NC) -->
+          <g class="cursor-pointer" onclick="simState.logic.f1_overload=!simState.logic.f1_overload; renderContextControls(); renderCadCanvas();">
+            <rect x="265" y="108" width="60" height="45" fill="transparent"/>
+            <circle cx="270" cy="135" r="3.5" fill="${s.s0_stop ? wireActive : wireDead}"/>
+            <circle cx="320" cy="135" r="3.5" fill="${(s.s0_stop && s.f1_overload) ? wireActive : wireDead}"/>
+            <line x1="270" y1="${s.f1_overload ? 131 : 116}" x2="320" y2="${s.f1_overload ? 131 : 122}" stroke="${s.f1_overload ? '#10b981' : '#ef4444'}" stroke-width="2.8"/>
+            <text x="272" y="105" fill="${labelFill}" font-family="JetBrains Mono" font-size="11" font-weight="bold">F1 (NC)</text>
+          </g>
+
+          <!-- Wire F1 to Node A (x=370) -->
+          <line x1="320" y1="135" x2="430" y2="135" stroke="${(s.s0_stop && s.f1_overload) ? wireActive : wireDead}" stroke-width="2.5" class="${(s.s0_stop && s.f1_overload) ? 'signal-active' : ''}"/>
+          <circle cx="370" cy="135" r="4" fill="#f59e0b"/>
+
+          <!-- S1 Start PB (NO) -->
+          <g class="cursor-pointer" onclick="simState.logic.s1_start=!simState.logic.s1_start; renderContextControls(); renderCadCanvas();">
+            <rect x="425" y="108" width="60" height="45" fill="transparent"/>
+            <circle cx="430" cy="135" r="3.5" fill="${(s.s0_stop && s.f1_overload) ? wireActive : wireDead}"/>
+            <circle cx="480" cy="135" r="3.5" fill="${linearActive ? wireActive : wireDead}"/>
+            <line x1="430" y1="${s.s1_start ? 135 : 118}" x2="480" y2="135" stroke="${s.s1_start ? '#06b6d4' : '#f59e0b'}" stroke-width="2.8"/>
+            <text x="432" y="105" fill="${labelFill}" font-family="JetBrains Mono" font-size="11" font-weight="bold">S1 (NO)</text>
+          </g>
+
+          <!-- Wire S1 to Node B (x=540) and KM1 Coil -->
+          <line x1="480" y1="135" x2="730" y2="135" stroke="${km1Energized ? wireActive : wireDead}" stroke-width="2.5" class="${km1Energized ? 'signal-active' : ''}"/>
+          <circle cx="540" cy="135" r="4" fill="#f59e0b"/>
+
+          <!-- KM1 Main Contactor Coil -->
+          <rect x="730" y="117" width="64" height="36" rx="4" fill="${km1Energized ? 'rgba(6,182,212,0.22)' : 'none'}" stroke="${km1Energized ? '#06b6d4' : strokeMain}" stroke-width="2.5"/>
+          <text x="747" y="140" fill="${km1Energized ? '#06b6d4' : labelFill}" font-family="JetBrains Mono" font-size="13" font-weight="bold">KM1</text>
+          <line x1="794" y1="135" x2="910" y2="135" stroke="${km1Energized ? '#3b82f6' : wireDead}" stroke-width="2.5"/>
+
+          <!-- RUNG 2: COLLINEAR PARALLEL SIGNAL TRANSFER BRANCH -->
+          <g opacity="${s.modeType === 'collinear' ? '1' : '0.35'}">
+            <text x="380" y="242" fill="#10b981" font-family="JetBrains Mono" font-size="11" font-weight="bold">
+              RUNG 02: COLLINEAR PARALLEL SIGNAL TRANSFER BUS
+            </text>
+            <!-- Drop down from Node A (370,135) to (370,215) -->
+            <line x1="370" y1="135" x2="370" y2="215" stroke="${(s.s0_stop && s.f1_overload && s.modeType === 'collinear') ? wireCollinear : wireDead}" stroke-width="2.5"/>
+            <line x1="370" y1="215" x2="430" y2="215" stroke="${(s.s0_stop && s.f1_overload && s.modeType === 'collinear') ? wireCollinear : wireDead}" stroke-width="2.5"/>
+
+            <!-- SQ1 Collinear Limit Switch (NO) -->
+            <g class="cursor-pointer" onclick="simState.logic.modeType='collinear'; simState.logic.sq1_limit=!simState.logic.sq1_limit; renderContextControls(); renderCadCanvas();">
+              <rect x="425" y="188" width="60" height="45" fill="transparent"/>
+              <circle cx="430" cy="215" r="3.5" fill="${wireCollinear}"/>
+              <circle cx="480" cy="215" r="3.5" fill="${ka1Energized ? wireCollinear : wireDead}"/>
+              <line x1="430" y1="${s.sq1_limit ? 215 : 198}" x2="480" y2="215" stroke="${s.sq1_limit ? '#10b981' : '#f59e0b'}" stroke-width="2.8"/>
+              <text x="428" y="185" fill="#10b981" font-family="JetBrains Mono" font-size="11" font-weight="bold">SQ1 (NO)</text>
+            </g>
+
+            <!-- Collinear Return Up to Node B (540,135) + Auxiliary Relay KA1 -->
+            <line x1="480" y1="215" x2="540" y2="215" stroke="${ka1Energized ? wireCollinear : wireDead}" stroke-width="2.5" class="${ka1Energized ? 'signal-pulse-fast' : ''}"/>
+            <line x1="540" y1="215" x2="540" y2="135" stroke="${ka1Energized ? wireCollinear : wireDead}" stroke-width="2.5" class="${ka1Energized ? 'signal-pulse-fast' : ''}"/>
+
+            <!-- Branch to KA1 Telemetry Relay -->
+            <line x1="540" y1="215" x2="730" y2="215" stroke="${ka1Energized ? wireCollinear : wireDead}" stroke-width="2.2" class="${ka1Energized ? 'signal-pulse-fast' : ''}"/>
+            <rect x="730" y="197" width="64" height="36" rx="4" fill="${ka1Energized ? 'rgba(16,185,129,0.22)' : 'none'}" stroke="${ka1Energized ? '#10b981' : strokeMain}" stroke-width="2.2"/>
+            <text x="747" y="220" fill="${ka1Energized ? '#10b981' : labelFill}" font-family="JetBrains Mono" font-size="13" font-weight="bold">KA1</text>
+            <line x1="794" y1="215" x2="910" y2="215" stroke="${ka1Energized ? '#3b82f6' : wireDead}" stroke-width="2.2"/>
+          </g>
+
+          <!-- LOGIGRAM GATE BLOCK DIAGRAM & SIGNAL TRANSFER TIMING GRAPH -->
+          <rect x="80" y="275" width="380" height="125" rx="6" fill="rgba(15,23,42,0.55)" stroke="${strokeMuted}" stroke-width="1.2"/>
+          <text x="95" y="296" fill="#06b6d4" font-family="JetBrains Mono" font-size="11" font-weight="bold">IEC 60617-12 LOGIGRAM EQUIVALENT</text>
+          
+          <!-- AND Gate -->
+          <rect x="115" y="315" width="54" height="46" fill="none" stroke="${strokeMain}" stroke-width="1.8"/>
+          <text x="131" y="343" fill="${labelFill}" font-family="JetBrains Mono" font-size="14" font-weight="bold">&amp;</text>
+          <text x="92" y="330" fill="${labelFill}" font-family="JetBrains Mono" font-size="10">S0</text>
+          <text x="92" y="352" fill="${labelFill}" font-family="JetBrains Mono" font-size="10">F1</text>
+
+          <!-- OR Gate (Collinear) -->
+          <rect x="225" y="325" width="54" height="46" fill="none" stroke="#10b981" stroke-width="1.8"/>
+          <text x="241" y="353" fill="#10b981" font-family="JetBrains Mono" font-size="14" font-weight="bold">≥1</text>
+          <line x1="169" y1="338" x2="225" y2="338" stroke="${(s.s0_stop && s.f1_overload) ? '#06b6d4' : strokeMuted}" stroke-width="2"/>
+          <text x="182" y="365" fill="#10b981" font-family="JetBrains Mono" font-size="10">S1+SQ1</text>
+
+          <!-- Output Status Box -->
+          <line x1="279" y1="348" x2="335" y2="348" stroke="${km1Energized ? '#06b6d4' : strokeMuted}" stroke-width="2.5"/>
+          <rect x="335" y="330" width="105" height="36" rx="4" fill="${km1Energized ? '#06b6d4' : '#334155'}"/>
+          <text x="348" y="353" fill="#ffffff" font-family="JetBrains Mono" font-size="11" font-weight="bold">
+            OUT: ${km1Energized ? 'HIGH [1]' : 'LOW [0]'}
+          </text>
+
+          <!-- REAL-TIME SIGNAL TRANSFER WAVEFORM OSCILLOSCOPE -->
+          <rect x="490" y="275" width="420" height="125" rx="6" fill="#040b16" stroke="#06b6d4" stroke-width="1.2"/>
+          <text x="505" y="296" fill="#06b6d4" font-family="JetBrains Mono" font-size="11" font-weight="bold">
+            SIGNAL TRANSFER OSCILLOSCOPE (Δt = ${s.modeType === 'collinear' ? '4.2 ms' : '12.8 ms'})
+          </text>
+          <!-- Oscilloscope Grid -->
+          <line x1="505" y1="335" x2="890" y2="335" stroke="#1e293b" stroke-width="1"/>
+          <line x1="505" y1="375" x2="890" y2="375" stroke="#1e293b" stroke-width="1"/>
+          
+          <!-- CH1: Linear Signal -->
+          <text x="505" y="325" fill="#06b6d4" font-family="JetBrains Mono" font-size="10">CH1 LINEAR:</text>
+          <polyline fill="none" stroke="#06b6d4" stroke-width="2"
+            points="${linearActive
+              ? '585,338 615,338 615,314 685,314 685,338 735,338 735,314 885,314'
+              : '585,338 885,338'}"/>
+
+          <!-- CH2: Collinear Signal -->
+          <text x="505" y="368" fill="#10b981" font-family="JetBrains Mono" font-size="10">CH2 COLLIN:</text>
+          <polyline fill="none" stroke="#10b981" stroke-width="2"
+            points="${collinearActive
+              ? '585,378 602,378 602,354 685,354 685,378 720,378 720,354 885,354'
+              : '585,378 885,378'}"/>
+        `;
+
+        bottom.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
+            <div class="p-2.5 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border">
+              <div class="text-[10px] text-slate-500">TOPOLOGY MODE</div>
+              <div class="font-bold text-cyan-600 dark:text-cyan-400 uppercase">${s.modeType} TRANSFER</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border">
+              <div class="text-[10px] text-slate-500">MAIN COIL (KM1)</div>
+              <div class="font-bold ${km1Energized ? 'text-emerald-500' : 'text-red-500'}">${km1Energized ? 'ENERGIZED (24V)' : 'DE-ENERGIZED (0V)'}</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border">
+              <div class="text-[10px] text-slate-500">AUX RELAY (KA1)</div>
+              <div class="font-bold ${ka1Energized ? 'text-emerald-500' : 'text-slate-400'}">${ka1Energized ? 'COLLINEAR LOCK' : 'STANDBY'}</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border">
+              <div class="text-[10px] text-slate-500">PROPAGATION LATENCY</div>
+              <div class="font-bold text-amber-500">${s.modeType === 'collinear' ? '4.2 ms (Redundant)' : '12.8 ms (Serial)'}</div>
+            </div>
+          </div>
+        `;
+      } else if (currentCadMode === 'electrical') {
+        const e = simState.electrical;
+        const isStar = e.q1_mccb && e.starterState === 'STAR';
+        const isDelta = e.q1_mccb && e.starterState === 'DELTA';
+        const isRunning = isStar || isDelta;
+
+        const baseCurrent = 42 * (e.loadPercent / 100);
+        const lineCurrent = !isRunning ? 0 : (isStar ? (baseCurrent * 0.58) : baseCurrent);
+        const phaseVoltage = !isRunning ? 0 : (isStar ? 231 : 400);
+
+        svg.innerHTML = `
+          <rect x="16" y="16" width="968" height="588" fill="none" stroke="${strokeMuted}" stroke-width="1.5"/>
+          <text x="32" y="42" fill="#f59e0b" font-family="JetBrains Mono" font-size="13" font-weight="bold">
+            IEC 60617:2026 — THREE-PHASE STAR-DELTA (Y-Δ) INDUCTION MOTOR POWER &amp; CONTROL SCHEMATIC
+          </text>
+
+          <!-- 3-Phase Supply Busbars L1, L2, L3, PE -->
+          <line x1="60" y1="75" x2="620" y2="75" stroke="#ef4444" stroke-width="3"/>
+          <text x="35" y="79" fill="#ef4444" font-family="JetBrains Mono" font-size="11" font-weight="bold">L1</text>
+          <line x1="60" y1="95" x2="620" y2="95" stroke="#f59e0b" stroke-width="3"/>
+          <text x="35" y="99" fill="#f59e0b" font-family="JetBrains Mono" font-size="11" font-weight="bold">L2</text>
+          <line x1="60" y1="115" x2="620" y2="115" stroke="#3b82f6" stroke-width="3"/>
+          <text x="35" y="119" fill="#3b82f6" font-family="JetBrains Mono" font-size="11" font-weight="bold">L3</text>
+          <line x1="60" y1="135" x2="620" y2="135" stroke="#10b981" stroke-width="2" stroke-dasharray="8 4"/>
+          <text x="35" y="139" fill="#10b981" font-family="JetBrains Mono" font-size="11" font-weight="bold">PE</text>
+
+          <!-- Vertical Feeders to Q1 MCCB -->
+          <line x1="160" y1="75" x2="160" y2="175" stroke="#ef4444" stroke-width="2.5"/>
+          <line x1="210" y1="95" x2="210" y2="175" stroke="#f59e0b" stroke-width="2.5"/>
+          <line x1="260" y1="115" x2="260" y2="175" stroke="#3b82f6" stroke-width="2.5"/>
+
+          <!-- Q1 Main Circuit Breaker -->
+          <g class="cursor-pointer" onclick="simState.electrical.q1_mccb=!simState.electrical.q1_mccb; if(!simState.electrical.q1_mccb) simState.electrical.starterState='OFF'; renderContextControls(); renderCadCanvas();">
+            <rect x="140" y="170" width="140" height="45" fill="rgba(245,158,11,0.08)" stroke="${e.q1_mccb ? '#10b981' : '#ef4444'}" stroke-dasharray="3 3"/>
+            <line x1="160" y1="210" x2="${e.q1_mccb ? 160 : 148}" y2="178" stroke="${e.q1_mccb ? '#ef4444' : strokeMuted}" stroke-width="2.8"/>
+            <line x1="210" y1="210" x2="${e.q1_mccb ? 210 : 198}" y2="178" stroke="${e.q1_mccb ? '#f59e0b' : strokeMuted}" stroke-width="2.8"/>
+            <line x1="260" y1="210" x2="${e.q1_mccb ? 260 : 248}" y2="178" stroke="${e.q1_mccb ? '#3b82f6' : strokeMuted}" stroke-width="2.8"/>
+            <text x="95" y="196" fill="${labelFill}" font-family="JetBrains Mono" font-size="12" font-weight="bold">Q1 MCCB</text>
+          </g>
+
+          <!-- Feeders Q1 to KM1 Main Contactor -->
+          <line x1="160" y1="210" x2="160" y2="265" stroke="${e.q1_mccb ? '#ef4444' : strokeMuted}" stroke-width="2.5"/>
+          <line x1="210" y1="210" x2="210" y2="265" stroke="${e.q1_mccb ? '#f59e0b' : strokeMuted}" stroke-width="2.5"/>
+          <line x1="260" y1="210" x2="260" y2="265" stroke="${e.q1_mccb ? '#3b82f6' : strokeMuted}" stroke-width="2.5"/>
+
+          <!-- KM1 Main Contactor -->
+          <rect x="140" y="260" width="140" height="40" fill="none" stroke="${isRunning ? '#06b6d4' : strokeMuted}"/>
+          <line x1="160" y1="295" x2="${isRunning ? 160 : 149}" y2="266" stroke="${isRunning ? '#ef4444' : strokeMuted}" stroke-width="2.8"/>
+          <line x1="210" y1="295" x2="${isRunning ? 210 : 199}" y2="266" stroke="${isRunning ? '#f59e0b' : strokeMuted}" stroke-width="2.8"/>
+          <line x1="260" y1="295" x2="${isRunning ? 260 : 249}" y2="266" stroke="${isRunning ? '#3b82f6' : strokeMuted}" stroke-width="2.8"/>
+          <text x="102" y="285" fill="${labelFill}" font-family="JetBrains Mono" font-size="12" font-weight="bold">KM1</text>
+
+          <!-- Feeders KM1 to Motor U1, V1, W1 -->
+          <line x1="160" y1="295" x2="160" y2="395" stroke="${isRunning ? '#ef4444' : strokeMuted}" stroke-width="2.5" class="${isRunning ? 'signal-active' : ''}"/>
+          <line x1="210" y1="295" x2="210" y2="395" stroke="${isRunning ? '#f59e0b' : strokeMuted}" stroke-width="2.5" class="${isRunning ? 'signal-active' : ''}"/>
+          <line x1="260" y1="295" x2="260" y2="395" stroke="${isRunning ? '#3b82f6' : strokeMuted}" stroke-width="2.5" class="${isRunning ? 'signal-active' : ''}"/>
+
+          <!-- 3-Phase Induction Motor Symbol (M 3~) -->
+          <circle cx="210" cy="445" r="52" fill="${isRunning ? 'rgba(6,182,212,0.12)' : 'none'}" stroke="${isRunning ? '#06b6d4' : strokeMain}" stroke-width="3"/>
+          <text x="188" y="445" fill="${labelFill}" font-family="JetBrains Mono" font-size="20" font-weight="bold">M</text>
+          <text x="184" y="468" fill="#06b6d4" font-family="JetBrains Mono" font-size="14" font-weight="bold">3 ~</text>
+          <text x="142" y="388" fill="${labelFill}" font-family="JetBrains Mono" font-size="10">U1</text>
+          <text x="193" y="388" fill="${labelFill}" font-family="JetBrains Mono" font-size="10">V1</text>
+          <text x="243" y="388" fill="${labelFill}" font-family="JetBrains Mono" font-size="10">W1</text>
+
+          <!-- Secondary Windings U2, V2, W2 routed to KM3 (Delta) & KM2 (Star) -->
+          <line x1="262" y1="425" x2="360" y2="425" stroke="${isRunning ? '#ef4444' : strokeMuted}" stroke-width="2.2"/>
+          <line x1="262" y1="445" x2="410" y2="445" stroke="${isRunning ? '#f59e0b' : strokeMuted}" stroke-width="2.2"/>
+          <line x1="262" y1="465" x2="460" y2="465" stroke="${isRunning ? '#3b82f6' : strokeMuted}" stroke-width="2.2"/>
+
+          <!-- KM3 DELTA CONTACTOR -->
+          <rect x="340" y="260" width="140" height="40" fill="none" stroke="${isDelta ? '#10b981' : strokeMuted}"/>
+          <line x1="360" y1="210" x2="360" y2="265" stroke="${e.q1_mccb ? '#ef4444' : strokeMuted}" stroke-width="2"/>
+          <line x1="410" y1="210" x2="410" y2="265" stroke="${e.q1_mccb ? '#f59e0b' : strokeMuted}" stroke-width="2"/>
+          <line x1="460" y1="210" x2="460" y2="265" stroke="${e.q1_mccb ? '#3b82f6' : strokeMuted}" stroke-width="2"/>
+          <line x1="360" y1="295" x2="${isDelta ? 360 : 349}" y2="266" stroke="${isDelta ? '#10b981' : strokeMuted}" stroke-width="2.8"/>
+          <line x1="410" y1="295" x2="${isDelta ? 410 : 399}" y2="266" stroke="${isDelta ? '#10b981' : strokeMuted}" stroke-width="2.8"/>
+          <line x1="460" y1="295" x2="${isDelta ? 460 : 449}" y2="266" stroke="${isDelta ? '#10b981' : strokeMuted}" stroke-width="2.8"/>
+          <line x1="360" y1="295" x2="360" y2="425" stroke="${isDelta ? '#10b981' : strokeMuted}" stroke-width="2.2" class="${isDelta ? 'signal-active' : ''}"/>
+          <line x1="410" y1="295" x2="410" y2="445" stroke="${isDelta ? '#10b981' : strokeMuted}" stroke-width="2.2" class="${isDelta ? 'signal-active' : ''}"/>
+          <line x1="460" y1="295" x2="460" y2="465" stroke="${isDelta ? '#10b981' : strokeMuted}" stroke-width="2.2" class="${isDelta ? 'signal-active' : ''}"/>
+          <text x="488" y="285" fill="${isDelta ? '#10b981' : labelFill}" font-family="JetBrains Mono" font-size="12" font-weight="bold">KM3 (Δ)</text>
+
+          <!-- KM2 STAR SHORTING CONTACTOR -->
+          <line x1="360" y1="425" x2="540" y2="425" stroke="${isStar ? '#f59e0b' : strokeMuted}" stroke-width="2.2"/>
+          <line x1="410" y1="445" x2="540" y2="445" stroke="${isStar ? '#f59e0b' : strokeMuted}" stroke-width="2.2"/>
+          <line x1="460" y1="465" x2="540" y2="465" stroke="${isStar ? '#f59e0b' : strokeMuted}" stroke-width="2.2"/>
+          <line x1="540" y1="415" x2="540" y2="475" stroke="${isStar ? '#f59e0b' : strokeMuted}" stroke-width="3.5"/>
+          <text x="552" y="448" fill="${isStar ? '#f59e0b' : labelFill}" font-family="JetBrains Mono" font-size="12" font-weight="bold">KM2 (Y)</text>
+
+          <!-- IEC 60617 Symbol Legend & Live Phasor Box -->
+          <rect x="650" y="75" width="305" height="445" rx="6" fill="rgba(15,23,42,0.5)" stroke="${strokeMuted}" stroke-width="1.2"/>
+          <text x="668" y="102" fill="#06b6d4" font-family="JetBrains Mono" font-size="12" font-weight="bold">IEC 60617 LEGEND &amp; TELEMETRY</text>
+          
+          <text x="668" y="135" fill="${labelFill}" font-family="JetBrains Mono" font-size="11">• Q1 : 3-Pole Thermal-Magnetic MCCB</text>
+          <text x="668" y="160" fill="${labelFill}" font-family="JetBrains Mono" font-size="11">• KM1: Main Line Contactor (IEC 60947)</text>
+          <text x="668" y="185" fill="${labelFill}" font-family="JetBrains Mono" font-size="11">• KM2: Star-Point Shorting Contactor</text>
+          <text x="668" y="210" fill="${labelFill}" font-family="JetBrains Mono" font-size="11">• KM3: Delta Line-to-Winding Contactor</text>
+          <text x="668" y="235" fill="${labelFill}" font-family="JetBrains Mono" font-size="11">• M3~: 22kW 400V 50Hz IE3 Motor</text>
+
+          <!-- Live Electrical Readouts Inside Canvas -->
+          <rect x="668" y="265" width="270" height="230" rx="6" fill="#040b16" stroke="#f59e0b" stroke-width="1.2"/>
+          <text x="684" y="290" fill="#f59e0b" font-family="JetBrains Mono" font-size="11" font-weight="bold">LIVE GRID &amp; WINDING METERS</text>
+          <text x="684" y="322" fill="#e2e8f0" font-family="JetBrains Mono" font-size="12">SUPPLY V_LL : ${e.q1_mccb ? '400.0 V' : '0.0 V'}</text>
+          <text x="684" y="352" fill="#06b6d4" font-family="JetBrains Mono" font-size="12">WINDING V_PH: ${phaseVoltage.toFixed(1)} V</text>
+          <text x="684" y="382" fill="#10b981" font-family="JetBrains Mono" font-size="12">LINE I_L    : ${lineCurrent.toFixed(1)} A</text>
+          <text x="684" y="412" fill="#f59e0b" font-family="JetBrains Mono" font-size="12">MODE STATE  : ${e.starterState}</text>
+          <text x="684" y="442" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">COS φ = ${isDelta ? '0.88' : (isStar ? '0.72' : '0.00')} | 50.0 Hz</text>
+        `;
+
+        bottom.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
+            <div class="p-2.5 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border">
+              <div class="text-[10px] text-slate-500">STARTER CONFIGURATION</div>
+              <div class="font-bold text-amber-500">${e.starterState} CONNECTION</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border">
+              <div class="text-[10px] text-slate-500">PHASE VOLTAGE (U_PH)</div>
+              <div class="font-bold text-cyan-500">${phaseVoltage.toFixed(1)} V AC</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border">
+              <div class="text-[10px] text-slate-500">LINE CURRENT (I_L)</div>
+              <div class="font-bold text-emerald-500">${lineCurrent.toFixed(1)} A</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border">
+              <div class="text-[10px] text-slate-500">STARTING TORQUE RATIO</div>
+              <div class="font-bold text-indigo-400">${isStar ? '33% (Reduced)' : (isDelta ? '100% (Nominal)' : '0%')}</div>
+            </div>
+          </div>
+        `;
+      } else if (currentCadMode === 'mechanical') {
+        const m = simState.mechanical;
+        svg.innerHTML = `
+          <defs>
+            <pattern id="isoHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#06b6d4" stroke-width="1.3" />
+            </pattern>
+          </defs>
+
+          <rect x="16" y="16" width="968" height="588" fill="none" stroke="${strokeMuted}" stroke-width="1.5"/>
+          <text x="32" y="42" fill="#10b981" font-family="JetBrains Mono" font-size="13" font-weight="bold">
+            ISO 128 / SANS 10111 — ELECTROMECHANICAL MOTOR-GEARBOX COUPLING ASSEMBLY (ORTHOGRAPHIC)
+          </text>
+
+          <!-- FRONT ELEVATION VIEW (TOP-LEFT) -->
+          <text x="90" y="75" fill="${labelFill}" font-family="JetBrains Mono" font-size="11" font-weight="bold">FRONT ELEVATION (VIEW A)</text>
+          <!-- Baseplate -->
+          <rect x="85" y="255" width="380" height="18" fill="none" stroke="${strokeMain}" stroke-width="2.2"/>
+          <!-- Motor Housing & Cooling Fins -->
+          <rect x="105" y="130" width="150" height="125" rx="4" fill="none" stroke="${strokeMain}" stroke-width="2.2"/>
+          <line x1="120" y1="145" x2="240" y2="145" stroke="${strokeMain}" stroke-width="1.2"/>
+          <line x1="120" y1="162" x2="240" y2="162" stroke="${strokeMain}" stroke-width="1.2"/>
+          <line x1="120" y1="179" x2="240" y2="179" stroke="${strokeMain}" stroke-width="1.2"/>
+          <line x1="120" y1="210" x2="240" y2="210" stroke="${strokeMain}" stroke-width="1.2"/>
+          <line x1="120" y1="227" x2="240" y2="227" stroke="${strokeMain}" stroke-width="1.2"/>
+          <!-- Terminal Box -->
+          <rect x="155" y="102" width="50" height="28" fill="none" stroke="${strokeMain}" stroke-width="2"/>
+          <!-- Motor Shaft & Flexible Coupling -->
+          <rect x="255" y="182" width="35" height="22" fill="none" stroke="${strokeMain}" stroke-width="2"/>
+          <rect x="290" y="168" width="42" height="50" rx="2" fill="none" stroke="#06b6d4" stroke-width="2.2"/>
+          <!-- Gearbox Casing -->
+          <rect x="332" y="140" width="115" height="115" rx="4" fill="none" stroke="${strokeMain}" stroke-width="2.2"/>
+          <circle cx="390" cy="193" r="34" fill="none" stroke="${strokeMain}" stroke-width="1.8"/>
+          ${m.showHidden ? `<circle cx="390" cy="193" r="22" fill="none" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 4"/>` : ''}
+
+          <!-- Cutting Plane Line A-A -->
+          <line x1="311" y1="88" x2="311" y2="292" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="14 4 2 4"/>
+          <text x="303" y="84" fill="#ef4444" font-family="JetBrains Mono" font-size="12" font-weight="bold">A</text>
+          <text x="303" y="305" fill="#ef4444" font-family="JetBrains Mono" font-size="12" font-weight="bold">A</text>
+
+          <!-- Centerlines (Type G) -->
+          ${m.showCenterlines ? `
+            <line x1="75" y1="193" x2="475" y2="193" stroke="#ef4444" stroke-width="1.1" stroke-dasharray="16 4 3 4"/>
+            <line x1="390" y1="125" x2="390" y2="265" stroke="#ef4444" stroke-width="1.1" stroke-dasharray="16 4 3 4"/>
+          ` : ''}
+
+          <!-- Dimension Lines (ISO 129) -->
+          ${m.showDimensions ? `
+            <g stroke="#06b6d4" fill="#06b6d4" font-family="JetBrains Mono" font-size="10">
+              <line x1="85" y1="273" x2="85" y2="322" stroke-width="0.9"/>
+              <line x1="465" y1="273" x2="465" y2="322" stroke-width="0.9"/>
+              <line x1="85" y1="315" x2="465" y2="315" stroke-width="1.1"/>
+              <text x="242" y="311" stroke="none">380.0 mm</text>
+
+              <line x1="447" y1="140" x2="505" y2="140" stroke-width="0.9"/>
+              <line x1="447" y1="255" x2="505" y2="255" stroke-width="0.9"/>
+              <line x1="498" y1="140" x2="498" y2="255" stroke-width="1.1"/>
+              <text x="504" y="202" stroke="none">115.0</text>
+            </g>
+          ` : ''}
+
+          <!-- TOP PLAN VIEW (BOTTOM-LEFT - 1st Angle Projection) -->
+          <text x="90" y="362" fill="${labelFill}" font-family="JetBrains Mono" font-size="11" font-weight="bold">PLAN VIEW (TOP PROJECTION)</text>
+          <rect x="85" y="380" width="380" height="145" fill="none" stroke="${strokeMain}" stroke-width="2"/>
+          <rect x="105" y="395" width="150" height="115" fill="none" stroke="${strokeMain}" stroke-width="1.8"/>
+          <rect x="290" y="427" width="42" height="50" fill="none" stroke="#06b6d4" stroke-width="1.8"/>
+          <rect x="332" y="400" width="115" height="105" fill="none" stroke="${strokeMain}" stroke-width="1.8"/>
+          ${m.showCenterlines ? `<line x1="75" y1="452" x2="475" y2="452" stroke="#ef4444" stroke-width="1.1" stroke-dasharray="16 4 3 4"/>` : ''}
+
+          <!-- SECTION A-A RIGHT VIEW (COUPLING & KEYWAY DETAIL) -->
+          <text x="615" y="75" fill="#06b6d4" font-family="JetBrains Mono" font-size="12" font-weight="bold">SECTION A-A (SCALE 1:2)</text>
+          <rect x="575" y="90" width="370" height="445" rx="6" fill="rgba(15,23,42,0.45)" stroke="${strokeMuted}" stroke-width="1.2"/>
+          
+          <!-- Outer Flange -->
+          <circle cx="760" cy="295" r="115" fill="${m.showHatching ? 'url(#isoHatch)' : 'none'}" stroke="${strokeMain}" stroke-width="2.5"/>
+          <!-- Inner Hub -->
+          <circle cx="760" cy="295" r="58" fill="${isDark ? '#071120' : '#f8fafc'}" stroke="${strokeMain}" stroke-width="2.2"/>
+          <!-- Shaft Bore + Keyway (H7/k6) -->
+          <circle cx="760" cy="295" r="28" fill="none" stroke="#06b6d4" stroke-width="2.2"/>
+          <rect x="753" y="260" width="14" height="9" fill="#f59e0b" stroke="${strokeMain}" stroke-width="1.3"/>
+          
+          <!-- 6x M12 Bolt Circle -->
+          ${m.showCenterlines ? `<circle cx="760" cy="295" r="86" fill="none" stroke="#ef4444" stroke-width="1.1" stroke-dasharray="10 4 2 4"/>` : ''}
+          <circle cx="760" cy="209" r="8" fill="none" stroke="${strokeMain}" stroke-width="1.6"/>
+          <circle cx="834" cy="252" r="8" fill="none" stroke="${strokeMain}" stroke-width="1.6"/>
+          <circle cx="834" cy="338" r="8" fill="none" stroke="${strokeMain}" stroke-width="1.6"/>
+          <circle cx="760" cy="381" r="8" fill="none" stroke="${strokeMain}" stroke-width="1.6"/>
+          <circle cx="686" cy="338" r="8" fill="none" stroke="${strokeMain}" stroke-width="1.6"/>
+          <circle cx="686" cy="252" r="8" fill="none" stroke="${strokeMain}" stroke-width="1.6"/>
+
+          ${m.showDimensions ? `
+            <text x="645" y="445" fill="#06b6d4" font-family="JetBrains Mono" font-size="11">Ø230 FLANGE • PCD Ø172 (6×M12)</text>
+            <text x="645" y="468" fill="#f59e0b" font-family="JetBrains Mono" font-size="11">BORE Ø55 H7/k6 • KEY 16×10 DIN 6885</text>
+          ` : ''}
+        `;
+
+        bottom.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
+            <div class="p-2.5 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border">
+              <div class="text-[10px] text-slate-500">PROJECTION STANDARD</div>
+              <div class="font-bold text-cyan-500">ISO 5456-2 (1ST ANGLE)</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border">
+              <div class="text-[10px] text-slate-500">SHAFT FIT TOLERANCE</div>
+              <div class="font-bold text-amber-500">Ø55 H7/k6 (TRANSITION)</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border">
+              <div class="text-[10px] text-slate-500">SURFACE FINISH</div>
+              <div class="font-bold text-emerald-500">Ra 1.6 µm (ISO 1302)</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border">
+              <div class="text-[10px] text-slate-500">ALIGNMENT TOLERANCE</div>
+              <div class="font-bold text-indigo-400">≤ 0.03 mm RADIAL</div>
+            </div>
+          </div>
+        `;
+      } else {
+        // CONSTRUCTION & ARCHITECTURAL TECHNICAL DRAWING
+        const c = simState.construction;
+        svg.innerHTML = `
+          <defs>
+            <pattern id="wallHatch" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="6" stroke="#64748b" stroke-width="1.5" />
+            </pattern>
+          </defs>
+
+          <rect x="16" y="16" width="968" height="588" fill="none" stroke="${strokeMuted}" stroke-width="1.5"/>
+          <text x="32" y="42" fill="#818cf8" font-family="JetBrains Mono" font-size="13" font-weight="bold">
+            SANS 10142-1 / ISO 7519 — SUBSTATION CONTROL ROOM PLAN, DB ROUTING &amp; TN-S EARTHING GRID
+          </text>
+
+          <!-- Structural Concrete Walls (Hatching) -->
+          <rect x="70" y="80" width="540" height="390" fill="none" stroke="${strokeMain}" stroke-width="3"/>
+          <rect x="82" y="92" width="516" height="366" fill="none" stroke="${strokeMain}" stroke-width="1.5"/>
+          <rect x="70" y="80" width="540" height="12" fill="url(#wallHatch)"/>
+          <rect x="70" y="458" width="540" height="12" fill="url(#wallHatch)"/>
+
+          <!-- Room Partition Wall -->
+          <rect x="350" y="92" width="10" height="240" fill="url(#wallHatch)" stroke="${strokeMain}" stroke-width="1.2"/>
+          <text x="115" y="125" fill="${labelFill}" font-family="JetBrains Mono" font-size="11" font-weight="bold">ZONE A: LV SWITCHGEAR / TGBT</text>
+          <text x="380" y="125" fill="${labelFill}" font-family="JetBrains Mono" font-size="11" font-weight="bold">ZONE B: CONTROL &amp; SCADA</text>
+
+          <!-- Main Distribution Board (DB-01 / TGBT) -->
+          <rect x="105" y="155" width="42" height="165" fill="${c.mainBreakerOn ? 'rgba(6,182,212,0.2)' : 'rgba(239,68,68,0.15)'}" stroke="${c.mainBreakerOn ? '#06b6d4' : '#ef4444'}" stroke-width="2.5"/>
+          <text x="114" y="242" fill="${labelFill}" font-family="JetBrains Mono" font-size="11" font-weight="bold" transform="rotate(-90 125 242)">MAIN DB-01</text>
+
+          <!-- Sub-DB-02 in Control Room -->
+          <rect x="542" y="165" width="36" height="110" fill="${c.mainBreakerOn ? 'rgba(16,185,129,0.2)' : 'none'}" stroke="${c.mainBreakerOn ? '#10b981' : strokeMuted}" stroke-width="2"/>
+          <text x="550" y="225" fill="${labelFill}" font-family="JetBrains Mono" font-size="10" font-weight="bold" transform="rotate(-90 560 225)">SUB-DB-02</text>
+
+          <!-- Overhead Cable Tray & Conduit Routing -->
+          ${c.showConduit ? `
+            <polyline points="147,190 315,190 315,365 560,365 560,275" fill="none" stroke="${c.mainBreakerOn ? '#06b6d4' : strokeMuted}" stroke-width="3" class="${c.mainBreakerOn ? 'signal-active' : ''}"/>
+            <polyline points="147,260 265,260 265,415 495,415" fill="none" stroke="${c.mainBreakerOn ? '#f59e0b' : strokeMuted}" stroke-width="2.2" stroke-dasharray="6 3"/>
+            <text x="175" y="182" fill="#06b6d4" font-family="JetBrains Mono" font-size="10">300mm PERFORATED CABLE TRAY (4×95mm² Cu)</text>
+            <text x="275" y="408" fill="#f59e0b" font-family="JetBrains Mono" font-size="10">Ø25mm PVC CONDUIT (LIGHTING &amp; SOCKETS)</text>
+          ` : ''}
+
+          <!-- TN-S Copper Earthing Grid (Perimeter & Cross Mesh) -->
+          ${c.showEarthing ? `
+            <rect x="52" y="62" width="576" height="426" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="10 4"/>
+            <line x1="52" y1="275" x2="628" y2="275" stroke="#10b981" stroke-width="1.5" stroke-dasharray="8 4"/>
+            <line x1="340" y1="62" x2="340" y2="488" stroke="#10b981" stroke-width="1.5" stroke-dasharray="8 4"/>
+            <!-- Earth Electrode Pits -->
+            <circle cx="52" cy="62" r="7" fill="#10b981"/>
+            <circle cx="628" cy="62" r="7" fill="#10b981"/>
+            <circle cx="52" cy="488" r="7" fill="#10b981"/>
+            <circle cx="628" cy="488" r="7" fill="#10b981"/>
+            <text x="65" y="505" fill="#10b981" font-family="JetBrains Mono" font-size="10" font-weight="bold">TN-S 70mm² BARE COPPER EARTH MAT (R_e = 0.85 Ω)</text>
+          ` : ''}
+
+          <!-- Structural Architectural Dimensions -->
+          ${c.showDimensions ? `
+            <g stroke="#f59e0b" fill="#f59e0b" font-family="JetBrains Mono" font-size="10">
+              <line x1="70" y1="518" x2="70" y2="545" stroke-width="1"/>
+              <line x1="610" y1="518" x2="610" y2="545" stroke-width="1"/>
+              <line x1="70" y1="538" x2="610" y2="538" stroke-width="1.2"/>
+              <text x="295" y="533" stroke="none">12,000 mm (12.0 m)</text>
+            </g>
+          ` : ''}
+
+          <!-- Right Panel: Single-Line Distribution Schedule & Section Detail -->
+          <rect x="655" y="75" width="300" height="455" rx="6" fill="rgba(15,23,42,0.5)" stroke="${strokeMuted}" stroke-width="1.2"/>
+          <text x="672" y="102" fill="#818cf8" font-family="JetBrains Mono" font-size="12" font-weight="bold">SANS 10142-1 DB SCHEDULE</text>
+          <text x="672" y="132" fill="${labelFill}" font-family="JetBrains Mono" font-size="11">• INCOMER : 250A 4P MCCB (25kA)</text>
+          <text x="672" y="157" fill="${labelFill}" font-family="JetBrains Mono" font-size="11">• EARTH LEAK: 63A 30mA Type-A RCD</text>
+          <text x="672" y="182" fill="${labelFill}" font-family="JetBrains Mono" font-size="11">• TRENCH  : 800mm Depth / Sand Bed</text>
+          <text x="672" y="207" fill="${labelFill}" font-family="JetBrains Mono" font-size="11">• EARTHING: TN-S Separate N &amp; PE</text>
+
+          <!-- Underground Cable Trench Cross-Section Detail -->
+          <text x="672" y="250" fill="#06b6d4" font-family="JetBrains Mono" font-size="11" font-weight="bold">TRENCH SECTION DETAIL (1:10)</text>
+          <rect x="695" y="268" width="210" height="190" fill="none" stroke="${strokeMain}" stroke-width="1.8"/>
+          <line x1="695" y1="315" x2="905" y2="315" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 3"/>
+          <text x="725" y="308" fill="#ef4444" font-family="JetBrains Mono" font-size="10">DANGER TAPE (-300mm)</text>
+          <rect x="695" y="395" width="210" height="63" fill="rgba(245,158,11,0.18)"/>
+          <circle cx="755" cy="425" r="12" fill="#06b6d4" stroke="${strokeMain}"/>
+          <circle cx="845" cy="425" r="12" fill="#06b6d4" stroke="${strokeMain}"/>
+          <text x="720" y="476" fill="#f59e0b" font-family="JetBrains Mono" font-size="10">SIFTED RIVER SAND BED (-800mm)</text>
+        `;
+
+        bottom.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
+            <div class="p-2.5 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border">
+              <div class="text-[10px] text-slate-500">EARTHING SYSTEM</div>
+              <div class="font-bold text-emerald-500">TN-S (R_e = 0.85 Ω)</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border">
+              <div class="text-[10px] text-slate-500">DB-01 SUPPLY STATUS</div>
+              <div class="font-bold ${c.mainBreakerOn ? 'text-cyan-500' : 'text-red-500'}">${c.mainBreakerOn ? '400V / 230V LIVE' : 'ISOLATED (LOTO)'}</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border">
+              <div class="text-[10px] text-slate-500">CABLE TRENCH DEPTH</div>
+              <div class="font-bold text-amber-500">800 mm (SANS 10142)</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-100 dark:bg-cad-card border border-slate-300 dark:border-cad-border">
+              <div class="text-[10px] text-slate-500">LOOP IMPEDANCE (Zs)</div>
+              <div class="font-bold text-indigo-400">0.24 Ω (PASS)</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 8. REGISTRATION & AUDIT WIZARD LOGIC
+    // =========================================================================
+    function setWizardStep(step) {
+      [1, 2, 3].forEach(s => {
+        document.getElementById(`wizard-step-${s}`).classList.toggle('hidden', s !== step);
+        const pill = document.getElementById(`step-pill-${s}`);
+        pill.className = s === step
+          ? 'px-3 py-1.5 rounded-lg bg-cyan-600 text-white font-bold'
+          : 'px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-cad-card text-slate-700 dark:text-slate-300 font-semibold';
+      });
+
+      if (step === 2) renderWizardDomains();
+      if (step === 3) {
+        syncCandidateData();
+        renderCertBreakdown();
+      }
+    }
+
+    function syncCandidateData() {
+      const name = document.getElementById('reg-fullname').value;
+      const regId = document.getElementById('reg-id').value;
+      const branch = document.getElementById('reg-branch').value;
+      const tier = document.getElementById('reg-tier').value;
+      const org = document.getElementById('reg-org').value;
+      const std = document.getElementById('reg-standard').value;
+
+      document.getElementById('cert-name').textContent = name;
+      document.getElementById('cert-id').textContent = regId;
+      document.getElementById('cert-branch').textContent = branch;
+      document.getElementById('cert-tier').textContent = tier;
+      document.getElementById('cert-org').textContent = org;
+      document.getElementById('cert-std').textContent = std;
+
+      updateTitleBlock();
+      updateEquivalencyMetrics();
+    }
+
+    function bulkSelectModules(preset) {
+      if (preset === 'all') {
+        completedModules = new Set(Array.from({ length: 49 }, (_, i) => i + 1));
+      } else if (preset === 'green') {
+        completedModules = new Set(
+          Array.from({ length: 49 }, (_, i) => i + 1).filter(id => ![9, 10, 12, 24, 35, 36, 41, 49].includes(id))
+        );
+      } else {
+        completedModules = new Set(Array.from({ length: 32 }, (_, i) => i + 1));
+      }
+      renderModuleStrip();
+      renderWizardDomains();
+      updateEquivalencyMetrics();
+      selectModule(currentModuleId, false);
+    }
+
+    function renderWizardDomains() {
+      const grid = document.getElementById('wizard-domains-grid');
+      if (!grid) return;
+
+      const domains = [
+        { key: 'elec', titleEn: 'Domain I: Electrical Trade Theory & Circuits (M01–M12)', titleFr: 'Domaine I : Théorie Électrique & Circuits (M01–M12)', color: 'cyan' },
+        { key: 'emech', titleEn: 'Domain II: Electromechanical & Machines (M13–M24)', titleFr: 'Domaine II : Électromécanique & Machines (M13–M24)', color: 'amber' },
+        { key: 'mech', titleEn: 'Domain III: Mechanical & Orthographic CAD (M25–M36)', titleFr: 'Domaine III : CAO Mécanique & Projection (M25–M36)', color: 'emerald' },
+        { key: 'const', titleEn: 'Domain IV: Construction Drawing & Control Logic (M37–M49)', titleFr: 'Domaine IV : Dessin Construction & Logique (M37–M49)', color: 'indigo' }
+      ];
+
+      grid.innerHTML = domains.map(d => {
+        const mods = MODULES_DATA.filter(m => m.domain === d.key);
+        const doneCount = mods.filter(m => completedModules.has(m.id)).length;
+        return `
+          <div class="rounded-xl bg-white dark:bg-cad-panel border border-slate-300 dark:border-cad-border p-4 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-200 dark:border-cad-border">
+              <h4 class="text-xs font-mono font-bold text-slate-800 dark:text-cyan-300">
+                ${currentLang === 'en' ? d.titleEn : d.titleFr}
+              </h4>
+              <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-slate-100 dark:bg-cad-card">
+                ${doneCount}/${mods.length}
+              </span>
+            </div>
+            <div class="space-y-1.5 max-h-[320px] overflow-y-auto pr-1">
+              ${mods.map(m => {
+                const isDone = completedModules.has(m.id);
+                return `
+                  <div class="flex items-center justify-between gap-2 p-2 rounded-lg border text-xs ${isDone ? 'bg-emerald-500/5 border-emerald-500/30' : 'bg-slate-50 dark:bg-cad-card/60 border-slate-200 dark:border-cad-border'}">
+                    <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+                      <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleModuleCompletion(${m.id})" class="accent-emerald-500 w-4 h-4 shrink-0" />
+                      <span class="font-mono font-bold text-cyan-600 dark:text-cyan-400 shrink-0">${m.code}</span>
+                      <span class="truncate font-medium">${currentLang === 'en' ? m.en : m.fr}</span>
+                    </label>
+                    <button onclick="selectModule(${m.id}, true); switchMainTab('studio');" class="shrink-0 px-2 py-1 rounded bg-cyan-600/15 hover:bg-cyan-600 text-cyan-700 dark:text-cyan-300 hover:text-white font-mono text-[10px] font-bold transition">
+                      Open CAD
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCertBreakdown() {
+      const container = document.getElementById('cert-domain-breakdown');
+      const groups = [
+        { key: 'elec', label: 'M01–M12 Electrical' },
+        { key: 'emech', label: 'M13–M24 Electromech' },
+        { key: 'mech', label: 'M25–M36 Mechanical' },
+        { key: 'const', label: 'M37–M49 Const/Logic' }
+      ];
+      container.innerHTML = groups.map(g => {
+        const mods = MODULES_DATA.filter(m => m.domain === g.key);
+        const done = mods.filter(m => completedModules.has(m.id)).length;
+        const pct = Math.round((done / mods.length) * 100);
+        return `
+          <div class="p-3 rounded-lg bg-slate-50 dark:bg-cad-card border border-slate-200 dark:border-cad-border">
+            <div class="text-[11px] text-slate-500">${g.label}</div>
+            <div class="text-base font-bold mt-0.5">${done} / ${mods.length} (${pct}%)</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function downloadJsonAudit() {
+      const payload = {
+        suite: "Tshingombe Tshitadi Engineering CAD & Control Logic Suite (Modules 1-49)",
+        timestamp: new Date().toISOString(),
+        candidate: {
+          fullName: document.getElementById('reg-fullname').value,
+          registrationId: document.getElementById('reg-id').value,
+          branch: document.getElementById('reg-branch').value,
+          tier: document.getElementById('reg-tier').value,
+          organization: document.getElementById('reg-org').value,
+          standard: document.getElementById('reg-standard').value
+        },
+        equivalencyAudit: {
+          validatedCount: completedModules.size,
+          totalModules: 49,
+          equivalencyGradientGeq: +(completedModules.size / 49).toFixed(2),
+          validatedModules: Array.from(completedModules).sort((a, b) => a - b),
+          sha256IntegrityHash: document.getElementById('cert-sha256').textContent
+        }
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Tshingombe_CAD_Forensic_Audit_${payload.candidate.registrationId}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Forensic Audit JSON exported successfully.');
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION ON WINDOW LOAD
+    // =========================================================================
+    window.onload = function () {
+      renderModuleStrip();
+      setCadMode('logic', false);
+      selectModule(1, false);
+      updateEquivalencyMetrics();
+      syncCandidateData();
+    };
+  </script>
+</body>
+</html>

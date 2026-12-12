@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Electrical Engineering PoE Wizard & Modules 1–40 Tracker — Tshingombe Tshitadi Fiston</title>
+  <style>
+    :root {
+      --bg-app: #0b1120;
+      --bg-surface: #111827;
+      --bg-card: #1e293b;
+      --bg-card-hover: #263348;
+      --bg-input: #0f172a;
+      --border: #334155;
+      --border-focus: #38bdf8;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #0284c7;
+      --accent-blue-light: #38bdf8;
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: rgba(245, 158, 11, 0.14);
+      --accent-emerald: #10b981;
+      --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+      --accent-rose: #f43f5e;
+      --shadow-lg: 0 12px 28px -6px rgba(0, 0, 0, 0.45);
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    body.light-theme {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --bg-input: #f8fafc;
+      --border: #cbd5e1;
+      --border-focus: #0284c7;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Header & Dashboard */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #0c4a6e 100%);
+      color: #f8fafc;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 1.25rem 1.5rem;
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .brand-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      font-family: var(--font-mono);
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-title p {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+
+    .btn-primary:hover {
+      background: #0369a1;
+    }
+
+    .btn-amber {
+      background: #f59e0b;
+      color: #0f172a;
+    }
+
+    .btn-amber:hover {
+      background: #fbbf24;
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-primary);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-card-hover);
+    }
+
+    /* Candidate KPI Bar */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .kpi-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      backdrop-filter: blur(6px);
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-bottom: 0.25rem;
+    }
+
+    .kpi-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #f8fafc;
+      font-family: var(--font-mono);
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: #38bdf8;
+      margin-top: 0.15rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.45rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #10b981);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Main Container & Navigation Tabs */
+    .main-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 1.25rem 1.5rem 3rem;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background: var(--bg-surface);
+      padding: 0.5rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-btn {
+      flex: 1 1 220px;
+      padding: 0.75rem 1rem;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-card-hover);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Form Controls */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 1.25rem;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .card-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    /* Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .step-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .step-item.active {
+      border-color: var(--accent-blue-light);
+      background: rgba(2, 132, 199, 0.12);
+    }
+
+    .step-item.completed {
+      border-color: var(--accent-emerald);
+    }
+
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .step-item.active .step-num {
+      background: var(--accent-blue);
+      color: #fff;
+      border-color: var(--accent-blue-light);
+    }
+
+    .step-item.completed .step-num {
+      background: var(--accent-emerald);
+      color: #fff;
+      border-color: var(--accent-emerald);
+    }
+
+    .step-meta span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .step-meta strong {
+      font-size: 0.88rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      font-family: inherit;
+      transition: border-color 0.2s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--border-focus);
+    }
+
+    .check-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 0.25rem;
+    }
+
+    .pill-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.85rem;
+      border-radius: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .pill-check input {
+      accent-color: var(--accent-amber);
+      width: 16px;
+      height: 16px;
+    }
+
+    .wizard-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .error-banner {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid var(--accent-rose);
+      color: #fda4af;
+      padding: 0.7rem 1rem;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    body.light-theme .error-banner {
+      color: #be123c;
+    }
+
+    /* PoE Summary Sheet */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .summary-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+
+    .summary-box h4 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-amber);
+      margin-bottom: 0.65rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.86rem;
+      padding: 0.3rem 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+
+    .summary-row span:first-child {
+      color: var(--text-secondary);
+    }
+
+    .summary-row strong {
+      text-align: right;
+    }
+
+    .saqa-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-top: 0.5rem;
+    }
+
+    .saqa-table th,
+    .saqa-table td {
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .saqa-table th {
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* Diagram & Control Loop Explorer */
+    .diagram-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .diag-btn {
+      padding: 0.6rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .diag-btn.active {
+      background: var(--accent-amber);
+      color: #0f172a;
+      border-color: var(--accent-amber);
+    }
+
+    .diagram-viewport {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      overflow-x: auto;
+    }
+
+    .diagram-caption {
+      margin-top: 0.85rem;
+      padding: 0.85rem 1rem;
+      background: var(--bg-input);
+      border-left: 4px solid var(--accent-blue-light);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .sim-controls {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .slider-block label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .slider-block input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-amber);
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      height: 360px;
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      position: relative;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Modules 1-40 Tracker */
+    .tracker-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .tracker-controls input {
+      flex: 1 1 260px;
+    }
+
+    .tracker-controls select {
+      flex: 0 1 320px;
+    }
+
+    .modules-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 1rem;
+    }
+
+    .mod-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      transition: border-color 0.2s ease;
+    }
+
+    .mod-card.done-all {
+      border-color: var(--accent-emerald);
+    }
+
+    .mod-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .mod-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+    }
+
+    .mod-cat {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .mod-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .mod-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .mod-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding-top: 0.35rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .mod-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.3rem 0.55rem;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .mod-check-label input {
+      accent-color: var(--accent-emerald);
+    }
+
+    .mod-note {
+      font-size: 0.8rem !important;
+      padding: 0.45rem 0.65rem !important;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--accent-emerald);
+      padding: 0.75rem 1.15rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .stepper {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .sim-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .stepper {
+        grid-template-columns: 1fr;
+      }
+      .modules-list {
+        grid-template-columns: 1fr;
+      }
+      .app-header, .main-wrap {
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+    }
+
+    @media print {
+      .nav-tabs, .header-actions, .wizard-footer, .diagram-toolbar, .tracker-controls, .toast {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .card, .summary-box, .mod-card {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #999 !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header & Candidate Dashboard -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-block">
+          <div class="brand-badge">EE-N6</div>
+          <div class="brand-title">
+            <h1 id="hdrName">Tshingombe Tshitadi Fiston</h1>
+            <p id="hdrSub">National N-Diploma: Electrical Engineering (SAQA ID 90674 | Programme 5090840) — St. Peace College &amp; City Power</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-outline" id="btnTheme" type="button">Toggle Light/Dark</button>
+          <button class="btn btn-primary" id="btnExportJson" type="button">Export JSON Backup</button>
+          <button class="btn btn-amber" id="btnPrintPoe" type="button">Print / Save PoE Report</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Modules 1–40 Mastery</div>
+          <div class="kpi-value" id="kpiOverallPct">0%</div>
+          <div class="progress-track"><div class="progress-fill" id="kpiOverallBar" style="width: 0%"></div></div>
+          <div class="kpi-sub" id="kpiOverallDetail">0 / 120 checkpoints completed</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">NATED N1–N6 Status</div>
+          <div class="kpi-value" id="kpiNatedStatus">N1 – N6</div>
+          <div class="kpi-sub" id="kpiNatedSub">NQF Level 6 • 360 Credits</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Workplace Logbook</div>
+          <div class="kpi-value" id="kpiEmployer">City Power</div>
+          <div class="kpi-sub" id="kpiForemanSub">0 / 40 Modules Foreman Signed</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Regulatory Alignment</div>
+          <div class="kpi-value">DHET / QCTO / SETA</div>
+          <div class="kpi-sub" id="kpiSetaSub">SANS 10142 &amp; OHS Act Verified</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- Primary Navigation Tabs -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="tab-wizard" type="button">1. PoE Registration Wizard (4 Steps)</button>
+      <button class="tab-btn" data-tab="tab-diagrams" type="button">2. Electrical &amp; Control Loop Diagrams</button>
+      <button class="tab-btn" data-tab="tab-modules" type="button">3. Modules 1–40 Study &amp; Logbook Tracker</button>
+    </nav>
+
+    <!-- TAB 1: MULTI-STEP REGISTRATION WIZARD -->
+    <section id="tab-wizard" class="tab-panel active">
+      <div class="stepper" id="wizardStepper">
+        <div class="step-item active" data-step="1">
+          <div class="step-num">1</div>
+          <div class="step-meta"><span>Step 1</span><strong>Candidate Identity</strong></div>
+        </div>
+        <div class="step-item" data-step="2">
+          <div class="step-num">2</div>
+          <div class="step-meta"><span>Step 2</span><strong>Academic Profile</strong></div>
+        </div>
+        <div class="step-item" data-step="3">
+          <div class="step-num">3</div>
+          <div class="step-meta"><span>Step 3</span><strong>Workplace &amp; Logbook</strong></div>
+        </div>
+        <div class="step-item" data-step="4">
+          <div class="step-num">4</div>
+          <div class="step-meta"><span>Step 4</span><strong>Review &amp; PoE Summary</strong></div>
+        </div>
+      </div>
+
+      <div class="error-banner" id="wizardError"></div>
+
+      <!-- Step 1 -->
+      <div class="card wizard-step" data-step-panel="1">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Step 1: Candidate Identity &amp; Contact Verification</h2>
+            <p class="card-subtitle">Official learner identification for DHET, SAQA, and City Power site access permits.</p>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="fullName">Full Name &amp; Surname *</label>
+            <input type="text" id="fullName" value="Tshingombe Tshitadi Fiston" required />
+          </div>
+          <div class="form-group">
+            <label for="phone">Contact Phone Number *</label>
+            <input type="tel" id="phone" value="0725298946" required />
+          </div>
+          <div class="form-group">
+            <label for="email">Email Address *</label>
+            <input type="email" id="email" value="tshingombefiston@gmail.com" required />
+          </div>
+          <div class="form-group">
+            <label for="idPermit">ID / Passport / Study Permit Number *</label>
+            <input type="text" id="idPermit" value="2004007064381" placeholder="Enter RSA ID or Study Permit ID" required />
+          </div>
+          <div class="form-group full">
+            <label for="address">Residential Address *</label>
+            <input type="text" id="address" value="Yeoville, Johannesburg / 1416 Paka" required />
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="card wizard-step" data-step-panel="2" style="display:none;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Step 2: Academic Profile &amp; NATED Progression</h2>
+            <p class="card-subtitle">TVET College curriculum alignment under SAQA ID 90674 (NQF Level 6, 360 Credits).</p>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="institution">Training Institution *</label>
+            <input type="text" id="institution" value="St. Peace College" required />
+          </div>
+          <div class="form-group">
+            <label for="qualification">Qualification &amp; SAQA Registration *</label>
+            <input type="text" id="qualification" value="National N-Diploma: Electrical Engineering (SAQA ID: 90674, NQF Level 6, 360 Credits)" required />
+          </div>
+          <div class="form-group">
+            <label for="dhetExamNo">DHET Examination Registration Number *</label>
+            <input type="text" id="dhetExamNo" value="210002023812" required />
+          </div>
+          <div class="form-group">
+            <label for="icassStatus">ICASS (40%) &amp; ISAT (Practical) Status</label>
+            <select id="icassStatus">
+              <option value="ICASS & ISAT Verified (Competent)">ICASS &amp; ISAT Verified (Competent)</option>
+              <option value="ICASS Completed — Awaiting ISAT Trade Moderation">ICASS Completed — Awaiting ISAT Trade Moderation</option>
+              <option value="In Progress (PoE Evidence Compiling)">In Progress (PoE Evidence Compiling)</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>NATED Levels Completed (Select N1–N6) *</label>
+            <div class="check-pills" id="natedCheckboxes">
+              <label class="pill-check"><input type="checkbox" value="N1" checked /> N1 (SAQA 67109)</label>
+              <label class="pill-check"><input type="checkbox" value="N2" checked /> N2 (SAQA 67375)</label>
+              <label class="pill-check"><input type="checkbox" value="N3" checked /> N3 (SAQA 67491)</label>
+              <label class="pill-check"><input type="checkbox" value="N4" checked /> N4 (SAQA 66881)</label>
+              <label class="pill-check"><input type="checkbox" value="N5" checked /> N5 (SAQA 66960)</label>
+              <label class="pill-check"><input type="checkbox" value="N6" checked /> N6 (SAQA 67005)</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="card wizard-step" data-step-panel="3" style="display:none;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Step 3: Workplace Placement &amp; Logbook Compliance</h2>
+            <p class="card-subtitle">18-to-24 month experiential training logbook and occupational safety induction.</p>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="hostEmployer">Host Employer / Utility *</label>
+            <input type="text" id="hostEmployer" value="City Power" required />
+          </div>
+          <div class="form-group">
+            <label for="setaBody">SETA Accreditation Body *</label>
+            <select id="setaBody">
+              <option value="EWSETA (Energy & Water SETA)">EWSETA (Energy &amp; Water SETA)</option>
+              <option value="MERSETA (Manufacturing, Engineering & Related Services)">MERSETA (Manufacturing, Engineering &amp; Related Services)</option>
+              <option value="CHIETA (Chemical Industries Education & Training Authority)">CHIETA (Chemical Industries Education &amp; Training Authority)</option>
+              <option value="SASSETA (Safety & Security SETA)">SASSETA (Safety &amp; Security SETA)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="progCode">Logbook Programme Code *</label>
+            <input type="text" id="progCode" value="5090840" required />
+          </div>
+          <div class="form-group">
+            <label for="foremanName">Foreman / Registered Artisan / Pr.Eng Supervisor *</label>
+            <input type="text" id="foremanName" value="Eng. M. Smith (Pr.Eng / Trade Supervisor)" required />
+          </div>
+          <div class="form-group">
+            <label for="startDate">Placement Start Date *</label>
+            <input type="date" id="startDate" value="2023-02-01" required />
+          </div>
+          <div class="form-group">
+            <label for="deptUnit">Assigned Engineering Unit</label>
+            <input type="text" id="deptUnit" value="Distribution Metering, Substation Protection & Panel Control" />
+          </div>
+          <div class="form-group full">
+            <label>Mandatory Workplace Safety Induction Checkboxes *</label>
+            <div class="check-pills" id="safetyCheckboxes">
+              <label class="pill-check"><input type="checkbox" value="SANS 10142" checked /> SANS 10142 Wiring Code</label>
+              <label class="pill-check"><input type="checkbox" value="OHS Act" checked /> OHS Act (Act 85 of 1993)</label>
+              <label class="pill-check"><input type="checkbox" value="OSHA LOTO" checked /> OSHA Lock-Out / Tag-Out (LOTO)</label>
+              <label class="pill-check"><input type="checkbox" value="PPE" checked /> HV/LV Insulated PPE &amp; Arc Flash</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="card wizard-step" data-step-panel="4" style="display:none;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Step 4: Portfolio of Evidence (PoE) Registration Summary</h2>
+            <p class="card-subtitle">Verified registration sheet ready for DHET, SAQA, QCTO, and City Power submission.</p>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button class="btn btn-primary" id="btnSummaryJson" type="button">Download PoE JSON</button>
+            <button class="btn btn-amber" id="btnSummaryPrint" type="button">Print Registration Sheet</button>
+          </div>
+        </div>
+
+        <div class="summary-grid" id="poeSummaryCards"></div>
+
+        <h3 style="font-size:0.95rem; margin-bottom:0.5rem; color:var(--accent-blue-light);">Aligned SAQA Unit Standards &amp; Practical Logbook Competencies</h3>
+        <div style="overflow-x:auto;">
+          <table class="saqa-table">
+            <thead>
+              <tr>
+                <th>SAQA Unit ID</th>
+                <th>Unit Standard Description</th>
+                <th>NQF / Credits</th>
+                <th>Workplace Evidence Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>258968</strong></td>
+                <td>Commission domestic, commercial, and industrial electrical installations</td>
+                <td>Level 4 • 12 Credits</td>
+                <td>Verified via City Power Metering &amp; DB Sign-off</td>
+              </tr>
+              <tr>
+                <td><strong>10259</strong></td>
+                <td>Fault find, repair, and maintain three-phase electrical systems &amp; motors</td>
+                <td>Level 4 • 15 Credits</td>
+                <td>Verified via Star-Delta &amp; Control Panel Diagnostics</td>
+              </tr>
+              <tr>
+                <td><strong>258937</strong></td>
+                <td>Install and maintain low-voltage Distribution Board (DB) protection</td>
+                <td>Level 3 • 10 Credits</td>
+                <td>Verified under SANS 10142 Earth Leakage &amp; Breaker Tests</td>
+              </tr>
+              <tr>
+                <td><strong>116466</strong></td>
+                <td>Inspect and test electrical circuits and issue compliance documentation</td>
+                <td>Level 4 • 14 Credits</td>
+                <td>Verified via Insulation Resistance &amp; Continuity Logs</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="padding:1rem 1.5rem;">
+        <div class="wizard-footer" style="margin-top:0; padding-top:0; border-top:none;">
+          <button class="btn btn-ghost" id="btnPrevStep" type="button">← Previous Step</button>
+          <span id="stepIndicatorText" style="font-size:0.85rem; color:var(--text-secondary); font-weight:600;">Step 1 of 4</span>
+          <button class="btn btn-primary" id="btnNextStep" type="button">Save &amp; Next Step →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ELECTRICAL & ELECTROMECHANICAL DIAGRAM & CONTROL LOOP EXPLORER -->
+    <section id="tab-diagrams" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Electrical, Electromechanical &amp; Control Loop Diagram Explorer</h2>
+            <p class="card-subtitle">Interactive engineering schematics and live closed-loop step-response simulator.</p>
+          </div>
+        </div>
+
+        <div class="diagram-toolbar" id="diagramSwitcher">
+          <button class="diag-btn active" data-diag="substation" type="button">(a) Substation One-Line (2×1600kVA 10kV/0.4kV)</button>
+          <button class="diag-btn" data-diag="stardelta" type="button">(b) Star-Delta / DOL 3-Phase Motor Schematic</button>
+          <button class="diag-btn" data-diag="panel" type="button">(c) Electromechanical Panel Wiring Layout</button>
+          <button class="diag-btn" data-diag="control" type="button">(d) Closed-Loop Linear vs. Non-Linear Simulator</button>
+        </div>
+
+        <!-- SVG Viewport for (a), (b), (c) -->
+        <div id="svgDiagramContainer">
+          <div class="diagram-viewport" id="svgHost"></div>
+          <div class="diagram-caption" id="svgCaption"></div>
+        </div>
+
+        <!-- Simulator Viewport for (d) -->
+        <div id="controlSimContainer" style="display:none;">
+          <div class="sim-layout">
+            <div class="sim-controls">
+              <div class="slider-block">
+                <label><span>Controller Gain (K)</span><strong id="valK">1.20</strong></label>
+                <input type="range" id="sliderK" min="0.4" max="2.5" step="0.05" value="1.20" />
+              </div>
+              <div class="slider-block">
+                <label><span>Time Constant (τ seconds)</span><strong id="valTau">1.50 s</strong></label>
+                <input type="range" id="sliderTau" min="0.5" max="4.0" step="0.1" value="1.50" />
+              </div>
+              <div class="slider-block">
+                <label><span>Actuator Saturation Limit</span><strong id="valSat">1.05</strong></label>
+                <input type="range" id="sliderSat" min="0.75" max="1.35" step="0.05" value="1.05" />
+              </div>
+              <div style="font-size:0.8rem; color:var(--text-secondary); line-height:1.45; border-top:1px solid var(--border); padding-top:0.75rem;">
+                <strong>Transfer Function:</strong><br/>
+                <code>G(s) = Y(s)/X(s) = K / (τs + 1)</code><br/><br/>
+                Compares idealized <strong>Linear First-Order Response</strong> against a <strong>Non-Linear Rate &amp; Saturation Limited Loop</strong> (typical of motor drives and power actuators).
+              </div>
+            </div>
+            <div>
+              <div class="canvas-wrap">
+                <canvas id="controlCanvas"></canvas>
+              </div>
+              <div class="diagram-caption" style="margin-top:0.75rem;">
+                <strong>Closed-Loop Analysis:</strong> Cyan curve = Linear model; Amber curve = Non-linear actuator-limited response with overshoot/clamping; Dashed line = Unit Step Setpoint (1.0).
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MODULES 1-40 STUDY & LOGBOOK TRACKER -->
+    <section id="tab-modules" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Modules 1–40 Study &amp; Workplace Logbook Tracker</h2>
+            <p class="card-subtitle">Track NATED theory mastery, City Power practical logbook tasks, and Foreman sign-offs.</p>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button class="btn btn-ghost" id="btnResetModules" type="button">Reset Progress</button>
+          </div>
+        </div>
+
+        <div class="tracker-controls">
+          <input type="text" id="modSearch" placeholder="Search module number, formula, equipment, or SAQA topic..." />
+          <select id="modCatFilter">
+            <option value="ALL">All Categories (Modules 1–40)</option>
+            <option value="cat1">Modules 1–10: Fundamentals, Cables &amp; Materials</option>
+            <option value="cat2">Modules 11–20: Industrial Flow, Drawings &amp; Standards</option>
+            <option value="cat3">Modules 21–30: Electrical Machines, Switchgear &amp; Grid</option>
+            <option value="cat4">Modules 31–40: Control Loops, Metering &amp; Governance</option>
+          </select>
+        </div>
+
+        <div class="modules-list" id="modulesGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toastMsg">Saved to local storage</div>
+
+  <script>
+    (function () {
+      const STORAGE_REG_KEY = "ttf_poe_registration_v1";
+      const STORAGE_MOD_KEY = "ttf_poe_modules40_v1";
+
+      // 40 Individual Modules Dataset
+      const MODULES_DATA = [
+        { id: 1, cat: "cat1", catLabel: "Modules 1–10: Fundamentals, Cables & Materials", title: "DC Circuit Laws & Kirchhoff's Rules", desc: "Ohm's Law, Junction Rule (ΣI_in = ΣI_out), Loop Rule (ΣV = 0), and internal resistance V_terminal = E - Ir." },
+        { id: 2, cat: "cat1", catLabel: "Modules 1–10: Fundamentals, Cables & Materials", title: "Thevenin & Norton Network Theorems", desc: "Simplifying complex series-parallel resistive networks into equivalent voltage and current sources." },
+        { id: 3, cat: "cat1", catLabel: "Modules 1–10: Fundamentals, Cables & Materials", title: "Capacitance & RC Time Constants", desc: "Capacitor charging i(t) = (E/R)e^(-t/RC), discharging curves, and time constant τ = RC calculations." },
+        { id: 4, cat: "cat1", catLabel: "Modules 1–10: Fundamentals, Cables & Materials", title: "Electrical Power & Domestic Energy Costing", desc: "P = VI = I²R = V²/R, kWh consumption audits for geysers, stoves, and municipal tariff estimation." },
+        { id: 5, cat: "cat1", catLabel: "Modules 1–10: Fundamentals, Cables & Materials", title: "AC Sinusoidal Waveforms & RMS Values", desc: "Peak-to-peak vs. RMS values (V_rms = 0.707 V_peak), frequency, period, and phase angles." },
+        { id: 6, cat: "cat1", catLabel: "Modules 1–10: Fundamentals, Cables & Materials", title: "Inductive Reactance & The Power Triangle", desc: "X_L = 2πfL, complex operator j, Apparent Power S = P + jQ, and power factor correction." },
+        { id: 7, cat: "cat1", catLabel: "Modules 1–10: Fundamentals, Cables & Materials", title: "Conductor Resistance & Cable Sizing", desc: "R = ρl/A, copper vs. aluminum resistivity, AWG to mm² conversion, and 3% critical voltage drop limits." },
+        { id: 8, cat: "cat1", catLabel: "Modules 1–10: Fundamentals, Cables & Materials", title: "Joule Heating & AC Skin Effect", desc: "Thermal dissipation H = I²Rt, current density limits, and AC surface current concentration." },
+        { id: 9, cat: "cat1", catLabel: "Modules 1–10: Fundamentals, Cables & Materials", title: "Dielectric Materials & MPa Stress Testing", desc: "PVC, XLPE, ceramic, and HV glass insulation ratings; elastic vs. plastic mechanical deformation." },
+        { id: 10, cat: "cat1", catLabel: "Modules 1–10: Fundamentals, Cables & Materials", title: "Armored Cable Termination & Jointing", desc: "SWA cable glanding, ferruling, hydraulic crimping, soldering, and insulation resistance verification." },
+
+        { id: 11, cat: "cat2", catLabel: "Modules 11–20: Industrial Flow, Drawings & Standards", title: "Electromagnetism & Magnetic Hysteresis", desc: "Flux density B, MMF, ferromagnetic B-H hysteresis curves, and core loss minimization." },
+        { id: 12, cat: "cat2", catLabel: "Modules 11–20: Industrial Flow, Drawings & Standards", title: "Faraday's Law & PMMC Instrumentation", desc: "Induced EMF E = N(dΦ/dt), deflecting/controlling torque in PMMC meters, shunts, and multipliers." },
+        { id: 13, cat: "cat2", catLabel: "Modules 11–20: Industrial Flow, Drawings & Standards", title: "Factory Material Flow & Manufacturing Algorigrams", desc: "Raw material intake, inspection, cutting/forming, assembly, and QC flow for lighting/appliances." },
+        { id: 14, cat: "cat2", catLabel: "Modules 11–20: Industrial Flow, Drawings & Standards", title: "Critical Path Analysis (CPA) & Break-Even Costing", desc: "Earliest Time (ET), Latest Time (LT), work-study timing, and fixed vs. marginal cost analysis." },
+        { id: 15, cat: "cat2", catLabel: "Modules 11–20: Industrial Flow, Drawings & Standards", title: "Orthographic & Isometric Engineering Projection", desc: "Converting 3D mechanical/electrical enclosures into 2D front, top, and side workshop views." },
+        { id: 16, cat: "cat2", catLabel: "Modules 11–20: Industrial Flow, Drawings & Standards", title: "Architectural Electrical Plans & DB Schedules", desc: "Lighting/socket legends, feeder breaker schedules, load balancing, and As-Built drawing revisions." },
+        { id: 17, cat: "cat2", catLabel: "Modules 11–20: Industrial Flow, Drawings & Standards", title: "One-Line & Three-Line Power Diagrams", desc: "Substation single-line flow representation vs. detailed polyphase A/B/C three-line schematics." },
+        { id: 18, cat: "cat2", catLabel: "Modules 11–20: Industrial Flow, Drawings & Standards", title: "Control Schematics & Physical Wiring Diagrams", desc: "Translating relay/contactor ladder logic into numbered terminal strip point-to-point wiring." },
+        { id: 19, cat: "cat2", catLabel: "Modules 11–20: Industrial Flow, Drawings & Standards", title: "SANS 10142-1 Wiring Code & CoC Testing", desc: "Earth continuity, loop impedance, earth leakage trip time, and Certificate of Compliance rules." },
+        { id: 20, cat: "cat2", catLabel: "Modules 11–20: Industrial Flow, Drawings & Standards", title: "IEC / SABS / MIL-STD Component Marking", desc: "Terminal identification, polarity labels, high-voltage caution plates, and ESD protection." },
+
+        { id: 21, cat: "cat3", catLabel: "Modules 21–30: Electrical Machines, Switchgear & Grid", title: "DC Generators & Armature Reaction", desc: "Generated EMF E = 2ΦZNp/60c, full-load terminal voltage V_T = E_a - I_a R_a, and commutation." },
+        { id: 22, cat: "cat3", catLabel: "Modules 21–30: Electrical Machines, Switchgear & Grid", title: "DC Motors: Torque, Speed & Starting", desc: "Back EMF E_b, shunt/series/compound characteristics, face-plate starters, and speed regulation." },
+        { id: 23, cat: "cat3", catLabel: "Modules 21–30: Electrical Machines, Switchgear & Grid", title: "Single-Phase Transformers & Equivalent Circuits", desc: "Turns ratio N1/N2, primary/secondary impedance referral (R_o2, X_o2), and open/short-circuit tests." },
+        { id: 24, cat: "cat3", catLabel: "Modules 21–30: Electrical Machines, Switchgear & Grid", title: "Three-Phase Transformers & Voltage Regulation", desc: "Star-Delta, Delta-Star, and Zig-Zag vector groups; % voltage regulation under lagging/leading PF." },
+        { id: 25, cat: "cat3", catLabel: "Modules 21–30: Electrical Machines, Switchgear & Grid", title: "Three-Phase Induction Motors & Starters", desc: "Synchronous speed N_s = 120f/p, rotor slip, DOL, Automatic Star-Delta, and Autotransformer starters." },
+        { id: 26, cat: "cat3", catLabel: "Modules 21–30: Electrical Machines, Switchgear & Grid", title: "Synchronous Machines & Stepper Motors", desc: "Alternator excitation, V-curves, power factor correction, and stepper motor step angle β = 360°/N_s." },
+        { id: 27, cat: "cat3", catLabel: "Modules 21–30: Electrical Machines, Switchgear & Grid", title: "High-Voltage Circuit Breakers (OCB, VCB, SF6, ACB)", desc: "Arc quenching media, dielectric strength, breaking capacity (MVA), and switchgear maintenance." },
+        { id: 28, cat: "cat3", catLabel: "Modules 21–30: Electrical Machines, Switchgear & Grid", title: "Protective Relays & Fault Discrimination", desc: "Overcurrent, earth-fault, Buchholz, and breaker-failure relay logic for selective grid isolation." },
+        { id: 29, cat: "cat3", catLabel: "Modules 21–30: Electrical Machines, Switchgear & Grid", title: "Distribution Substation Dimensioning (2×1600kVA)", desc: "10kV/0.4kV substation continuous current, short-circuit current (I_cc), earthing grids, and busbars." },
+        { id: 30, cat: "cat3", catLabel: "Modules 21–30: Electrical Machines, Switchgear & Grid", title: "Power Generation, Thermodynamics & HV Transmission", desc: "Steam/hydro turbine efficiency η = W/Q, step-up transmission (275kV), and line loss reduction." },
+
+        { id: 31, cat: "cat4", catLabel: "Modules 31–40: Control Loops, Metering & Governance", title: "Power Semiconductors & Rectification", desc: "Diodes, BJTs, MOSFETs, Thyristors (SCR), Triacs, and controlled AC-DC conversion circuits." },
+        { id: 32, cat: "cat4", catLabel: "Modules 31–40: Control Loops, Metering & Governance", title: "PCB Soldering, Desoldering & Fault Diagnosis", desc: "Component testing with multimeters/oscilloscopes, eliminating dry joints, and thermal sink design." },
+        { id: 33, cat: "cat4", catLabel: "Modules 31–40: Control Loops, Metering & Governance", title: "PLC Ladder Logic & Industrial Automation", desc: "Digital I/O interfacing, interlocking timers/counters, and automated motor sequence control." },
+        { id: 34, cat: "cat4", catLabel: "Modules 31–40: Control Loops, Metering & Governance", title: "Embedded Microcontrollers, PIC Timers & D/A Conversion", desc: "5-bit/8-bit D/A scaling, digital tachometers for motor RPM, and analog sensor acquisition." },
+        { id: 35, cat: "cat4", catLabel: "Modules 31–40: Control Loops, Metering & Governance", title: "Linear Control Systems & Transfer Functions", desc: "Block diagram algebra, Laplace transfer functions G(s) = K/(τs+1), and steady-state error." },
+        { id: 36, cat: "cat4", catLabel: "Modules 31–40: Control Loops, Metering & Governance", title: "Non-Linear Control Loops & Actuator Limits", desc: "Analyzing saturation, hysteresis, dead-bands, and closed-loop feedback linearization." },
+        { id: 37, cat: "cat4", catLabel: "Modules 31–40: Control Loops, Metering & Governance", title: "Smart Metering Infrastructure (AMI) & CT Metering", desc: "Single/three-phase prepaid & postpaid metering, PLC/GPRS gateways, and remote kWh telemetry." },
+        { id: 38, cat: "cat4", catLabel: "Modules 31–40: Control Loops, Metering & Governance", title: "Grid Technical Loss Modeling & Forensic Calibration", desc: "Node voltage drop ΔU_ri = Σ(R_i P_i + X_i Q_i), tamper detection, and SANAS ISO/IEC 17025 standards." },
+        { id: 39, cat: "cat4", catLabel: "Modules 31–40: Control Loops, Metering & Governance", title: "OHS Act, LOTO, Hearing Conservation & Grid Safety", desc: "Permit-to-Work (PTW), substation grounding, EMF compliance, and occupational risk control." },
+        { id: 40, cat: "cat4", catLabel: "Modules 31–40: Control Loops, Metering & Governance", title: "DHET / SAQA / QCTO PoE & Trade Test Readiness", desc: "Consolidating ICASS/ISAT results, SAQA ID 90674 credits, and 18-month City Power Foreman sign-off." }
+      ];
+
+      // Default Registration State
+      const DEFAULT_REG = {
+        fullName: "Tshingombe Tshitadi Fiston",
+        phone: "0725298946",
+        email: "tshingombefiston@gmail.com",
+        idPermit: "2004007064381",
+        address: "Yeoville, Johannesburg / 1416 Paka",
+        institution: "St. Peace College",
+        qualification: "National N-Diploma: Electrical Engineering (SAQA ID: 90674, NQF Level 6, 360 Credits)",
+        dhetExamNo: "210002023812",
+        icassStatus: "ICASS & ISAT Verified (Competent)",
+        natedLevels: ["N1", "N2", "N3", "N4", "N5", "N6"],
+        hostEmployer: "City Power",
+        setaBody: "EWSETA (Energy & Water SETA)",
+        progCode: "5090840",
+        foremanName: "Eng. M. Smith (Pr.Eng / Trade Supervisor)",
+        startDate: "2023-02-01",
+        deptUnit: "Distribution Metering, Substation Protection & Panel Control",
+        safetyChecks: ["SANS 10142", "OHS Act", "OSHA LOTO", "PPE"]
+      };
+
+      let regState = loadRegState();
+      let modState = loadModState();
+      let currentStep = 1;
+      let currentDiagram = "substation";
+
+      function loadRegState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_REG_KEY);
+          return saved ? Object.assign({}, DEFAULT_REG, JSON.parse(saved)) : Object.assign({}, DEFAULT_REG);
+        } catch (e) {
+          return Object.assign({}, DEFAULT_REG);
+        }
+      }
+
+      function saveRegState() {
+        try {
+          localStorage.setItem(STORAGE_REG_KEY, JSON.stringify(regState));
+        } catch (e) {}
+      }
+
+      function loadModState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_MOD_KEY);
+          return saved ? JSON.parse(saved) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveModState() {
+        try {
+          localStorage.setItem(STORAGE_MOD_KEY, JSON.stringify(modState));
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toastMsg");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      // Populate Form Inputs from regState
+      function hydrateForm() {
+        document.getElementById("fullName").value = regState.fullName;
+        document.getElementById("phone").value = regState.phone;
+        document.getElementById("email").value = regState.email;
+        document.getElementById("idPermit").value = regState.idPermit;
+        document.getElementById("address").value = regState.address;
+
+        document.getElementById("institution").value = regState.institution;
+        document.getElementById("qualification").value = regState.qualification;
+        document.getElementById("dhetExamNo").value = regState.dhetExamNo;
+        document.getElementById("icassStatus").value = regState.icassStatus;
+
+        document.querySelectorAll("#natedCheckboxes input").forEach(cb => {
+          cb.checked = regState.natedLevels.includes(cb.value);
+        });
+
+        document.getElementById("hostEmployer").value = regState.hostEmployer;
+        document.getElementById("setaBody").value = regState.setaBody;
+        document.getElementById("progCode").value = regState.progCode;
+        document.getElementById("foremanName").value = regState.foremanName;
+        document.getElementById("startDate").value = regState.startDate;
+        document.getElementById("deptUnit").value = regState.deptUnit;
+
+        document.querySelectorAll("#safetyCheckboxes input").forEach(cb => {
+          cb.checked = regState.safetyChecks.includes(cb.value);
+        });
+      }
+
+      // Read Inputs into regState
+      function captureStepData(step) {
+        if (step === 1) {
+          regState.fullName = document.getElementById("fullName").value.trim();
+          regState.phone = document.getElementById("phone").value.trim();
+          regState.email = document.getElementById("email").value.trim();
+          regState.idPermit = document.getElementById("idPermit").value.trim();
+          regState.address = document.getElementById("address").value.trim();
+        } else if (step === 2) {
+          regState.institution = document.getElementById("institution").value.trim();
+          regState.qualification = document.getElementById("qualification").value.trim();
+          regState.dhetExamNo = document.getElementById("dhetExamNo").value.trim();
+          regState.icassStatus = document.getElementById("icassStatus").value;
+          regState.natedLevels = Array.from(document.querySelectorAll("#natedCheckboxes input:checked")).map(c => c.value);
+        } else if (step === 3) {
+          regState.hostEmployer = document.getElementById("hostEmployer").value.trim();
+          regState.setaBody = document.getElementById("setaBody").value;
+          regState.progCode = document.getElementById("progCode").value.trim();
+          regState.foremanName = document.getElementById("foremanName").value.trim();
+          regState.startDate = document.getElementById("startDate").value;
+          regState.deptUnit = document.getElementById("deptUnit").value.trim();
+          regState.safetyChecks = Array.from(document.querySelectorAll("#safetyCheckboxes input:checked")).map(c => c.value);
+        }
+        saveRegState();
+        updateDashboardKPIs();
+      }
+
+      function validateStep(step) {
+        captureStepData(step);
+        const errBox = document.getElementById("wizardError");
+        let msg = "";
+
+        if (step === 1) {
+          if (!regState.fullName || !regState.phone || !regState.email || !regState.idPermit || !regState.address) {
+            msg = "Please complete all required Candidate Identity fields before proceeding.";
+          }
+        } else if (step === 2) {
+          if (!regState.institution || !regState.qualification || !regState.dhetExamNo) {
+            msg = "Please provide Institution, Qualification, and DHET Exam Number.";
+          } else if (regState.natedLevels.length === 0) {
+            msg = "Please select at least one NATED level (N1–N6).";
+          }
+        } else if (step === 3) {
+          if (!regState.hostEmployer || !regState.progCode || !regState.foremanName || !regState.startDate) {
+            msg = "Please complete Host Employer, Programme Code, Foreman Name, and Start Date.";
+          } else if (regState.safetyChecks.length === 0) {
+            msg = "Please verify at least one Workplace Safety Induction standard.";
+          }
+        }
+
+        if (msg) {
+          errBox.textContent = msg;
+          errBox.style.display = "block";
+          return false;
+        }
+        errBox.style.display = "none";
+        return true;
+      }
+
+      function goToStep(step) {
+        currentStep = Math.max(1, Math.min(4, step));
+        document.querySelectorAll(".wizard-step").forEach(panel => {
+          panel.style.display = Number(panel.dataset.stepPanel) === currentStep ? "block" : "none";
+        });
+
+        document.querySelectorAll("#wizardStepper .step-item").forEach(item => {
+          const s = Number(item.dataset.step);
+          item.classList.toggle("active", s === currentStep);
+          item.classList.toggle("completed", s < currentStep);
+        });
+
+        document.getElementById("stepIndicatorText").textContent = `Step ${currentStep} of 4`;
+        document.getElementById("btnPrevStep").style.visibility = currentStep === 1 ? "hidden" : "visible";
+        document.getElementById("btnNextStep").textContent = currentStep === 4 ? "Save Final PoE Record ✓" : "Save & Next Step →";
+
+        if (currentStep === 4) {
+          renderPoeSummary();
+        }
+      }
+
+      function renderPoeSummary() {
+        const host = document.getElementById("poeSummaryCards");
+        const completedMods = MODULES_DATA.filter(m => {
+          const st = modState[m.id] || {};
+          return st.theory && st.practical && st.foreman;
+        }).length;
+
+        host.innerHTML = `
+          <div class="summary-box">
+            <h4>1. Candidate &amp; Permit Details</h4>
+            <div class="summary-row"><span>Full Name:</span><strong>${escapeHtml(regState.fullName)}</strong></div>
+            <div class="summary-row"><span>ID / Permit No:</span><strong>${escapeHtml(regState.idPermit)}</strong></div>
+            <div class="summary-row"><span>Phone / Email:</span><strong>${escapeHtml(regState.phone)} • ${escapeHtml(regState.email)}</strong></div>
+            <div class="summary-row"><span>Location:</span><strong>${escapeHtml(regState.address)}</strong></div>
+          </div>
+          <div class="summary-box">
+            <h4>2. Academic &amp; SAQA Credentials</h4>
+            <div class="summary-row"><span>College:</span><strong>${escapeHtml(regState.institution)}</strong></div>
+            <div class="summary-row"><span>Qualification:</span><strong>${escapeHtml(regState.qualification)}</strong></div>
+            <div class="summary-row"><span>DHET Exam ID:</span><strong>${escapeHtml(regState.dhetExamNo)}</strong></div>
+            <div class="summary-row"><span>NATED Levels:</span><strong>${regState.natedLevels.join(", ") || "None"}</strong></div>
+            <div class="summary-row"><span>ICASS / ISAT:</span><strong>${escapeHtml(regState.icassStatus)}</strong></div>
+          </div>
+          <div class="summary-box">
+            <h4>3. Workplace Placement &amp; Safety</h4>
+            <div class="summary-row"><span>Host Utility:</span><strong>${escapeHtml(regState.hostEmployer)}</strong></div>
+            <div class="summary-row"><span>SETA Body:</span><strong>${escapeHtml(regState.setaBody)}</strong></div>
+            <div class="summary-row"><span>Programme Code:</span><strong>${escapeHtml(regState.progCode)}</strong></div>
+            <div class="summary-row"><span>Supervisor:</span><strong>${escapeHtml(regState.foremanName)}</strong></div>
+            <div class="summary-row"><span>Safety Induction:</span><strong>${regState.safetyChecks.join(", ")}</strong></div>
+            <div class="summary-row"><span>Modules Signed Off:</span><strong>${completedMods} / 40 Complete</strong></div>
+          </div>
+        `;
+      }
+
+      // Update Header KPI Cards
+      function updateDashboardKPIs() {
+        document.getElementById("hdrName").textContent = regState.fullName || "Tshingombe Tshitadi Fiston";
+        document.getElementById("hdrSub").textContent = `${regState.qualification} — ${regState.institution} & ${regState.hostEmployer}`;
+
+        let totalChecks = 0;
+        let foremanCount = 0;
+        MODULES_DATA.forEach(m => {
+          const st = modState[m.id] || {};
+          if (st.theory) totalChecks++;
+          if (st.practical) totalChecks++;
+          if (st.foreman) {
+            totalChecks++;
+            foremanCount++;
+          }
+        });
+
+        const pct = Math.round((totalChecks / 120) * 100);
+        document.getElementById("kpiOverallPct").textContent = `${pct}%`;
+        document.getElementById("kpiOverallBar").style.width = `${pct}%`;
+        document.getElementById("kpiOverallDetail").textContent = `${totalChecks} / 120 checkpoints completed`;
+
+        const natedText = regState.natedLevels.length ? regState.natedLevels.join("–") : "Pending";
+        document.getElementById("kpiNatedStatus").textContent = natedText;
+        document.getElementById("kpiNatedSub").textContent = `DHET ID: ${regState.dhetExamNo} • NQF 6`;
+
+        document.getElementById("kpiEmployer").textContent = regState.hostEmployer;
+        document.getElementById("kpiForemanSub").textContent = `${foremanCount} / 40 Modules Foreman Signed`;
+        document.getElementById("kpiSetaSub").textContent = `${regState.setaBody.split(" ")[0]} • ${regState.safetyChecks.length} Safety Standards`;
+      }
+
+      // Render Modules 1-40 Tracker
+      function renderModules() {
+        const query = document.getElementById("modSearch").value.trim().toLowerCase();
+        const catFilter = document.getElementById("modCatFilter").value;
+        const grid = document.getElementById("modulesGrid");
+
+        const filtered = MODULES_DATA.filter(m => {
+          const matchesCat = catFilter === "ALL" || m.cat === catFilter;
+          const noteText = (modState[m.id]?.note || "").toLowerCase();
+          const matchesText = !query ||
+            `module ${m.id}`.includes(query) ||
+            m.title.toLowerCase().includes(query) ||
+            m.desc.toLowerCase().includes(query) ||
+            noteText.includes(query);
+          return matchesCat && matchesText;
+        });
+
+        grid.innerHTML = filtered.map(m => {
+          const st = modState[m.id] || { theory: false, practical: false, foreman: false, note: "" };
+          const allDone = st.theory && st.practical && st.foreman;
+          return `
+            <article class="mod-card ${allDone ? "done-all" : ""}" data-mod-id="${m.id}">
+              <div class="mod-top">
+                <span class="mod-badge">MODULE ${String(m.id).padStart(2, "0")}</span>
+                <span class="mod-cat">${escapeHtml(m.catLabel.split(":")[0])}</span>
+              </div>
+              <h3 class="mod-title">${escapeHtml(m.title)}</h3>
+              <p class="mod-desc">${escapeHtml(m.desc)}</p>
+              <div class="mod-checks">
+                <label class="mod-check-label">
+                  <input type="checkbox" data-field="theory" ${st.theory ? "checked" : ""} /> NATED Theory
+                </label>
+                <label class="mod-check-label">
+                  <input type="checkbox" data-field="practical" ${st.practical ? "checked" : ""} /> City Power Logbook
+                </label>
+                <label class="mod-check-label">
+                  <input type="checkbox" data-field="foreman" ${st.foreman ? "checked" : ""} /> Foreman Sign-off
+                </label>
+              </div>
+              <input type="text" class="mod-note" data-field="note" placeholder="Add practical task date, meter/panel ID, or formula notes..." value="${escapeHtml(st.note || "")}" />
+            </article>
+          `;
+        }).join("");
+      }
+
+      // Diagram SVGs & Explanations
+      const DIAGRAMS = {
+        substation: {
+          caption: "<strong>Substation One-Line Diagram (2 × 1600 kVA, 10 kV / 0.4 kV):</strong> Dual 10 kV incoming feeders supply Medium Voltage VCB switchgear feeding parallel transformers T1 and T2 (3200 kVA total peak capacity) with an interlocked Low Voltage 400 V busbar coupler.",
+          svg: `
+            <svg viewBox="0 0 860 360" width="100%" height="auto" style="min-width:680px; font-family:monospace;">
+              <rect width="860" height="360" fill="#090d16"/>
+              <text x="20" y="28" fill="#38bdf8" font-size="14" font-weight="bold">SUBSTATION ONE-LINE DIAGRAM: 2 x 1600 kVA (10 kV / 0.4 kV) — IEC 60909</text>
+              <!-- 10kV Bus -->
+              <line x1="120" y1="65" x2="740" y2="65" stroke="#f59e0b" stroke-width="5"/>
+              <text x="125" y="54" fill="#fbbf24" font-size="12">10 kV MV INCOMING BUSBAR (Feeder A &amp; Feeder B)</text>
+              <!-- Left Branch T1 -->
+              <line x1="250" y1="65" x2="250" y2="105" stroke="#e2e8f0" stroke-width="2"/>
+              <rect x="234" y="105" width="32" height="32" fill="#1e293b" stroke="#f43f5e" stroke-width="2"/>
+              <text x="240" y="125" fill="#fda4af" font-size="11">VCB1</text>
+              <line x1="250" y1="137" x2="250" y2="165" stroke="#e2e8f0" stroke-width="2"/>
+              <circle cx="250" cy="185" r="20" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+              <circle cx="250" cy="212" r="20" fill="none" stroke="#10b981" stroke-width="2.5"/>
+              <text x="280" y="195" fill="#f8fafc" font-size="12" font-weight="bold">T1: 1600 kVA</text>
+              <text x="280" y="212" fill="#94a3b8" font-size="11">10kV/0.4kV Dyn11</text>
+              <line x1="250" y1="232" x2="250" y2="262" stroke="#e2e8f0" stroke-width="2"/>
+              <rect x="234" y="262" width="32" height="28" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+              <text x="238" y="280" fill="#6ee7b7" font-size="11">ACB1</text>
+              <line x1="250" y1="290" x2="250" y2="315" stroke="#e2e8f0" stroke-width="2"/>
+              <!-- Right Branch T2 -->
+              <line x1="610" y1="65" x2="610" y2="105" stroke="#e2e8f0" stroke-width="2"/>
+              <rect x="594" y="105" width="32" height="32" fill="#1e293b" stroke="#f43f5e" stroke-width="2"/>
+              <text x="600" y="125" fill="#fda4af" font-size="11">VCB2</text>
+              <line x1="610" y1="137" x2="610" y2="165" stroke="#e2e8f0" stroke-width="2"/>
+              <circle cx="610" cy="185" r="20" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+              <circle cx="610" cy="212" r="20" fill="none" stroke="#10b981" stroke-width="2.5"/>
+              <text x="640" y="195" fill="#f8fafc" font-size="12" font-weight="bold">T2: 1600 kVA</text>
+              <text x="640" y="212" fill="#94a3b8" font-size="11">10kV/0.4kV Dyn11</text>
+              <line x1="610" y1="232" x2="610" y2="262" stroke="#e2e8f0" stroke-width="2"/>
+              <rect x="594" y="262" width="32" height="28" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+              <text x="598" y="280" fill="#6ee7b7" font-size="11">ACB2</text>
+              <line x1="610" y1="290" x2="610" y2="315" stroke="#e2e8f0" stroke-width="2"/>
+              <!-- 0.4kV LV Busbars & Bus Coupler -->
+              <line x1="120" y1="315" x2="395" y2="315" stroke="#10b981" stroke-width="5"/>
+              <line x1="465" y1="315" x2="740" y2="315" stroke="#10b981" stroke-width="5"/>
+              <rect x="395" y="301" width="70" height="28" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+              <text x="404" y="319" fill="#fbbf24" font-size="11">COUPLER</text>
+              <text x="125" y="340" fill="#6ee7b7" font-size="12">0.4 kV LV BUSBAR SECTION A (I_FL = 2309 A)</text>
+              <text x="510" y="340" fill="#6ee7b7" font-size="12">0.4 kV LV BUSBAR SECTION B</text>
+            </svg>
+          `
+        },
+        stardelta: {
+          caption: "<strong>Automatic Star-Delta Three-Phase Induction Motor Control Schematic:</strong> Pressing START energizes Main Contactor (KM1) and Star Contactor (KM3) via Timer (KT1) for reduced starting current (1/3 DOL), then transitions cleanly to Delta Contactor (KM2) with electrical interlocking.",
+          svg: `
+            <svg viewBox="0 0 860 360" width="100%" height="auto" style="min-width:680px; font-family:monospace;">
+              <rect width="860" height="360" fill="#090d16"/>
+              <text x="20" y="28" fill="#38bdf8" font-size="14" font-weight="bold">THREE-PHASE STAR-DELTA MOTOR STARTER &amp; INTERLOCK LOGIC</text>
+              <!-- Power Rails L1 L2 L3 -->
+              <line x1="60" y1="55" x2="430" y2="55" stroke="#f43f5e" stroke-width="2.5"/>
+              <line x1="60" y1="75" x2="430" y2="75" stroke="#f59e0b" stroke-width="2.5"/>
+              <line x1="60" y1="95" x2="430" y2="95" stroke="#38bdf8" stroke-width="2.5"/>
+              <text x="25" y="60" fill="#f43f5e" font-size="12">L1</text>
+              <text x="25" y="80" fill="#f59e0b" font-size="12">L2</text>
+              <text x="25" y="100" fill="#38bdf8" font-size="12">L3</text>
+              <!-- Main Contactor KM1 & Overload -->
+              <rect x="110" y="125" width="90" height="34" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+              <text x="122" y="146" fill="#f8fafc" font-size="12">KM1 (MAIN)</text>
+              <line x1="130" y1="55" x2="130" y2="125" stroke="#e2e8f0" stroke-width="1.8"/>
+              <line x1="155" y1="75" x2="155" y2="125" stroke="#e2e8f0" stroke-width="1.8"/>
+              <line x1="180" y1="95" x2="180" y2="125" stroke="#e2e8f0" stroke-width="1.8"/>
+              <rect x="110" y="178" width="90" height="30" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+              <text x="124" y="197" fill="#fbbf24" font-size="11">F2 OVERLOAD</text>
+              <line x1="155" y1="159" x2="155" y2="178" stroke="#e2e8f0" stroke-width="2"/>
+              <!-- Motor -->
+              <circle cx="155" cy="268" r="36" fill="#0f172a" stroke="#10b981" stroke-width="3"/>
+              <text x="135" y="265" fill="#10b981" font-size="13" font-weight="bold">M 3~</text>
+              <text x="129" y="281" fill="#94a3b8" font-size="10">U1 V1 W1</text>
+              <line x1="155" y1="208" x2="155" y2="232" stroke="#e2e8f0" stroke-width="2"/>
+              <!-- Delta & Star Contactors -->
+              <rect x="260" y="145" width="95" height="34" rx="4" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+              <text x="268" y="166" fill="#6ee7b7" font-size="11">KM2 (DELTA)</text>
+              <rect x="260" y="215" width="95" height="34" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+              <text x="272" y="236" fill="#fbbf24" font-size="11">KM3 (STAR)</text>
+              <line x1="191" y1="268" x2="307" y2="268" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4"/>
+              <line x1="307" y1="179" x2="307" y2="268" stroke="#94a3b8" stroke-width="2"/>
+              <!-- Control Ladder Right Side -->
+              <rect x="470" y="55" width="360" height="275" rx="8" fill="#111827" stroke="#334155" stroke-width="1.5"/>
+              <text x="490" y="80" fill="#fbbf24" font-size="12" font-weight="bold">230V AC CONTROL &amp; INTERLOCK CIRCUIT</text>
+              <text x="490" y="112" fill="#e2e8f0" font-size="12">L ──[F2 NC]──[STOP]──┬──[START]──┬──(KM1 COIL)── N</text>
+              <text x="490" y="142" fill="#94a3b8" font-size="12">                     └──[KM1 NO]─┘</text>
+              <text x="490" y="182" fill="#fbbf24" font-size="12">  ──[KM1 NO]──┬──[KT1 NC]──[KM2 NC]──(KM3 STAR)── N</text>
+              <text x="490" y="215" fill="#6ee7b7" font-size="12">              ├──[KT1 NO]──[KM3 NC]──(KM2 DELTA)─ N</text>
+              <text x="490" y="248" fill="#38bdf8" font-size="12">              └──(KT1 STAR-DELTA TIMER: 8.0s)──── N</text>
+              <text x="490" y="295" fill="#fda4af" font-size="11">Safety Note: KM2 NC &amp; KM3 NC prevent phase-to-phase short.</text>
+            </svg>
+          `
+        },
+        panel: {
+          caption: "<strong>Electromechanical Distribution &amp; PLC Control Panel Layout (SANS 10142):</strong> Shows physical DIN-rail arrangement of Main Isolator, Earth Leakage Unit (30mA), MCB bank, PLC CPU/I-O module, Motor Contactors, and numbered Terminal Block Strip.",
+          svg: `
+            <svg viewBox="0 0 860 360" width="100%" height="auto" style="min-width:680px; font-family:monospace;">
+              <rect width="860" height="360" fill="#090d16"/>
+              <rect x="40" y="20" width="780" height="320" rx="10" fill="#111827" stroke="#475569" stroke-width="3"/>
+              <text x="60" y="46" fill="#38bdf8" font-size="13" font-weight="bold">INDUSTRIAL CONTROL &amp; METERING ENCLOSURE (IP65 — SANS 10142)</text>
+              <!-- Top DIN Rail -->
+              <line x1="65" y1="105" x2="795" y2="105" stroke="#64748b" stroke-width="6"/>
+              <rect x="80" y="68" width="90" height="72" rx="4" fill="#1e293b" stroke="#f43f5e" stroke-width="2"/>
+              <text x="92" y="96" fill="#fda4af" font-size="11" font-weight="bold">MAIN 80A</text>
+              <text x="92" y="114" fill="#e2e8f0" font-size="10">ISOLATOR</text>
+
+              <rect x="185" y="68" width="95" height="72" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+              <text x="196" y="96" fill="#fbbf24" font-size="11" font-weight="bold">ELCB 30mA</text>
+              <text x="196" y="114" fill="#e2e8f0" font-size="10">EARTH LEAK</text>
+
+              <rect x="295" y="68" width="165" height="72" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+              <text x="310" y="96" fill="#38bdf8" font-size="11" font-weight="bold">MCB BANK (Q1–Q6)</text>
+              <text x="310" y="114" fill="#94a3b8" font-size="10">20A / 16A / 10A Curves</text>
+
+              <rect x="480" y="68" width="150" height="72" rx="4" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+              <text x="495" y="96" fill="#6ee7b7" font-size="11" font-weight="bold">SMART kWh METER</text>
+              <text x="495" y="114" fill="#94a3b8" font-size="10">3-Ph CT / RS485 AMI</text>
+
+              <rect x="645" y="68" width="135" height="72" rx="4" fill="#1e293b" stroke="#a855f7" stroke-width="2"/>
+              <text x="660" y="96" fill="#d8b4fe" font-size="11" font-weight="bold">24V DC PSU</text>
+              <text x="660" y="114" fill="#94a3b8" font-size="10">PLC &amp; Sensor Rail</text>
+
+              <!-- Middle DIN Rail -->
+              <line x1="65" y1="210" x2="795" y2="210" stroke="#64748b" stroke-width="6"/>
+              <rect x="80" y="172" width="230" height="74" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+              <text x="98" y="202" fill="#38bdf8" font-size="12" font-weight="bold">PLC / PIC CONTROLLER</text>
+              <text x="98" y="220" fill="#94a3b8" font-size="10">8x DI | 6x DO | 2x AI (0-10V)</text>
+
+              <rect x="335" y="172" width="130" height="74" rx="4" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+              <text x="350" y="202" fill="#6ee7b7" font-size="11" font-weight="bold">CONTACTOR KM1</text>
+              <text x="350" y="220" fill="#94a3b8" font-size="10">+ Thermal Relay</text>
+
+              <rect x="485" y="172" width="130" height="74" rx="4" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+              <text x="500" y="202" fill="#6ee7b7" font-size="11" font-weight="bold">CONTACTOR KM2</text>
+              <text x="500" y="220" fill="#94a3b8" font-size="10">+ Aux Interlock</text>
+
+              <rect x="635" y="172" width="145" height="74" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+              <text x="650" y="202" fill="#fbbf24" font-size="11" font-weight="bold">PHASE RELAY</text>
+              <text x="650" y="220" fill="#94a3b8" font-size="10">Under/Over Volt Prot</text>
+
+              <!-- Bottom Terminal Strip & Earth Bar -->
+              <rect x="80" y="275" width="490" height="42" rx="4" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>
+              <text x="95" y="300" fill="#f8fafc" font-size="11">TERMINAL STRIP X1: [L1][L2][L3][N] | [1][2][3][4][5][6][7][8] (Ferruled &amp; Numbered)</text>
+              <rect x="590" y="275" width="190" height="42" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+              <text x="605" y="300" fill="#6ee7b7" font-size="11" font-weight="bold">COPPER EARTH BAR (PE)</text>
+            </svg>
+          `
+        }
+      };
+
+      function renderDiagramView() {
+        const svgContainer = document.getElementById("svgDiagramContainer");
+        const simContainer = document.getElementById("controlSimContainer");
+
+        if (currentDiagram === "control") {
+          svgContainer.style.display = "none";
+          simContainer.style.display = "block";
+          drawControlCanvas();
+        } else {
+          simContainer.style.display = "none";
+          svgContainer.style.display = "block";
+          const data = DIAGRAMS[currentDiagram];
+          document.getElementById("svgHost").innerHTML = data.svg;
+          document.getElementById("svgCaption").innerHTML = data.caption;
+        }
+      }
+
+      // Live Canvas Plotter for Closed-Loop Linear vs Non-Linear Control System
+      function drawControlCanvas() {
+        const canvas = document.getElementById("controlCanvas");
+        if (!canvas || canvas.offsetParent === null) return;
+
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H = rect.height;
+        const padL = 48, padR = 20, padT = 24, padB = 36;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const K = parseFloat(document.getElementById("sliderK").value);
+        const tau = parseFloat(document.getElementById("sliderTau").value);
+        const satLimit = parseFloat(document.getElementById("sliderSat").value);
+
+        document.getElementById("valK").textContent = K.toFixed(2);
+        document.getElementById("valTau").textContent = `${tau.toFixed(2)} s`;
+        document.getElementById("valSat").textContent = satLimit.toFixed(2);
+
+        // Background
+        ctx.fillStyle = "#090d16";
+        ctx.fillRect(0, 0, W, H);
+
+        // Grid lines
+        const maxY = 1.5;
+        const maxT = 10.0;
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 1;
+        ctx.font = "11px monospace";
+        ctx.fillStyle = "#94a3b8";
+
+        for (let yVal = 0; yVal <= maxY; yVal += 0.25) {
+          const py = padT + plotH - (yVal / maxY) * plotH;
+          ctx.beginPath();
+          ctx.moveTo(padL, py);
+          ctx.lineTo(padL + plotW, py);
+          ctx.stroke();
+          ctx.fillText(yVal.toFixed(2), 8, py + 4);
+        }
+
+        for (let tVal = 0; tVal <= maxT; tVal += 2) {
+          const px = padL + (tVal / maxT) * plotW;
+          ctx.beginPath();
+          ctx.moveTo(px, padT);
+          ctx.lineTo(px, padT + plotH);
+          ctx.stroke();
+          ctx.fillText(`${tVal}s`, px - 8, H - 12);
+        }
+
+        // Setpoint line (1.0)
+        const pySet = padT + plotH - (1.0 / maxY) * plotH;
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padL, pySet);
+        ctx.lineTo(padL + plotW, pySet);
+        ctx.stroke();
+        ctx.restore();
+
+        // Simulate Closed-Loop Step Response (dt = 0.05s)
+        const dt = 0.05;
+        const steps = Math.floor(maxT / dt);
+
+        // Closed-loop effective gain & time constant for first-order plant G(s)=K/(tau*s + 1) with unity feedback
+        const ySteadyLinear = K / (1 + K);
+        const tauCL = tau / (1 + K);
+
+        // Linear Curve
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = i * dt;
+          const yLin = ySteadyLinear * (1 - Math.exp(-t / tauCL));
+          const px = padL + (t / maxT) * plotW;
+          const py = padT + plotH - (Math.min(maxY, yLin) / maxY) * plotH;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Non-Linear Actuator-Limited & Underdamped Curve
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        let yNL = 0;
+        let vNL = 0;
+        const wn = (1.6 * Math.sqrt(K)) / tau;
+        const zeta = 0.42;
+
+        for (let i = 0; i <= steps; i++) {
+          const t = i * dt;
+          const err = 1.0 - yNL;
+          // Rate limit + saturation clamping
+          let accel = wn * wn * err - 2 * zeta * wn * vNL;
+          accel = Math.max(-1.8, Math.min(1.8, accel));
+          vNL += accel * dt;
+          yNL += vNL * dt;
+          if (yNL > satLimit) {
+            yNL = satLimit;
+            vNL = Math.min(0, vNL);
+          }
+          if (yNL < 0) yNL = 0;
+
+          const px = padL + (t / maxT) * plotW;
+          const py = padT + plotH - (Math.min(maxY, yNL) / maxY) * plotH;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Legend
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(padL + 14, padT + 10, 14, 3);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(`Linear Loop (Steady = ${ySteadyLinear.toFixed(2)})`, padL + 34, padT + 15);
+
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(padL + 14, padT + 28, 14, 3);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(`Non-Linear Loop (Sat Limit = ${satLimit.toFixed(2)})`, padL + 34, padT + 33);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function exportJsonReport() {
+        captureStepData(currentStep);
+        const payload = {
+          generatedAt: new Date().toISOString(),
+          candidateRegistration: regState,
+          modulesProgress: MODULES_DATA.map(m => ({
+            module: m.id,
+            title: m.title,
+            category: m.catLabel,
+            status: modState[m.id] || { theory: false, practical: false, foreman: false, note: "" }
+          }))
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `PoE_Registration_Modules40_${regState.fullName.replace(/\s+/g, "_")}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("PoE JSON backup downloaded");
+      }
+
+      // Event Bindings
+      window.addEventListener("DOMContentLoaded", () => {
+        hydrateForm();
+        updateDashboardKPIs();
+        renderModules();
+        renderDiagramView();
+
+        // Primary Tabs
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            const target = document.getElementById(btn.dataset.tab);
+            target.classList.add("active");
+            if (btn.dataset.tab === "tab-diagrams" && currentDiagram === "control") {
+              drawControlCanvas();
+            }
+          });
+        });
+
+        // Stepper Navigation
+        document.querySelectorAll("#wizardStepper .step-item").forEach(item => {
+          item.addEventListener("click", () => {
+            const targetStep = Number(item.dataset.step);
+            if (targetStep > currentStep && !validateStep(currentStep)) return;
+            goToStep(targetStep);
+          });
+        });
+
+        document.getElementById("btnPrevStep").addEventListener("click", () => {
+          captureStepData(currentStep);
+          goToStep(currentStep - 1);
+        });
+
+        document.getElementById("btnNextStep").addEventListener("click", () => {
+          if (!validateStep(currentStep)) return;
+          if (currentStep < 4) {
+            goToStep(currentStep + 1);
+            showToast(`Step ${currentStep - 1} saved`);
+          } else {
+            showToast("Final PoE Registration Record Saved!");
+          }
+        });
+
+        // Auto-save form changes
+        document.getElementById("tab-wizard").addEventListener("change", () => {
+          captureStepData(currentStep);
+        });
+
+        // Diagram Switcher
+        document.querySelectorAll("#diagramSwitcher .diag-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#diagramSwitcher .diag-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            currentDiagram = btn.dataset.diag;
+            renderDiagramView();
+          });
+        });
+
+        // Control Loop Sliders
+        ["sliderK", "sliderTau", "sliderSat"].forEach(id => {
+          document.getElementById(id).addEventListener("input", drawControlCanvas);
+        });
+
+        window.addEventListener("resize", () => {
+          if (currentDiagram === "control") drawControlCanvas();
+        });
+
+        // Modules 1-40 Filtering & Updates
+        document.getElementById("modSearch").addEventListener("input", renderModules);
+        document.getElementById("modCatFilter").addEventListener("change", renderModules);
+
+        document.getElementById("modulesGrid").addEventListener("change", e => {
+          const card = e.target.closest(".mod-card");
+          if (!card) return;
+          const id = Number(card.dataset.modId);
+          const field = e.target.dataset.field;
+          if (!modState[id]) modState[id] = { theory: false, practical: false, foreman: false, note: "" };
+
+          if (field === "note") {
+            modState[id].note = e.target.value;
+          } else {
+            modState[id][field] = e.target.checked;
+          }
+          saveModState();
+          updateDashboardKPIs();
+          const st = modState[id];
+          card.classList.toggle("done-all", !!(st.theory && st.practical && st.foreman));
+          showToast(`Module ${id} updated`);
+        });
+
+        // Header & Summary Buttons
+        document.getElementById("btnTheme").addEventListener("click", () => {
+          document.body.classList.toggle("light-theme");
+        });
+
+        document.getElementById("btnExportJson").addEventListener("click", exportJsonReport);
+        document.getElementById("btnSummaryJson").addEventListener("click", exportJsonReport);
+
+        document.getElementById("btnPrintPoe").addEventListener("click", () => {
+          captureStepData(currentStep);
+          renderPoeSummary();
+          window.print();
+        });
+
+        document.getElementById("btnSummaryPrint").addEventListener("click", () => {
+          window.print();
+        });
+
+        document.getElementById("btnResetModules").addEventListener("click", () => {
+          modState = {};
+          saveModState();
+          renderModules();
+          updateDashboardKPIs();
+          showToast("Modules 1–40 progress reset");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registre & Assistant d'Enregistrement — Tshingombe Tshitadi | CHU</title>
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --surface: #ffffff;
+      --surface-alt: #eef3f8;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #0d9488;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 10px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    header h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.35rem;
+      letter-spacing: 0.2px;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .badge-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 20px auto 40px auto;
+      padding: 0 18px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi .label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .kpi .val {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--primary-dark);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(360px, 470px) 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(15, 76, 129, 0.25);
+      border-color: var(--primary);
+    }
+
+    textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.05s ease, opacity 0.15s ease;
+    }
+
+    button:active { transform: scale(0.99); }
+    button:hover { opacity: 0.92; }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-secondary { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--line); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .filters input, .filters select {
+      max-width: 230px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--primary-dark);
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    tr:hover td { background: #f8fafc; }
+
+    .status {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .st-ok { background: var(--ok-bg); color: var(--ok); }
+    .st-warn { background: var(--warn-bg); color: var(--warn); }
+    .st-err { background: var(--danger-bg); color: var(--danger); }
+
+    .svg-box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fafcff;
+      padding: 10px;
+      overflow-x: auto;
+    }
+
+    .help-text {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--primary-dark);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 999;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>Registre &amp; Assistant d'Enregistrement — Tshingombe Tshitadi | CHU</h1>
+        <p>Suivi matriculaire, système IT, Ecobank, paie (<em>retardc</em>), badges/accréditations, <em>roster</em> &amp; preuves POE — Hôpital du Cinquantenaire / CHU (Kinshasa, RDC)</p>
+      </div>
+      <div class="badge-pill">Portefeuille Lettres 01–40 &amp; POE</div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">Total Enregistrements</div>
+        <div class="val" id="kpi-total">0</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Enregistrements Validés</div>
+        <div class="val" id="kpi-ok" style="color: var(--ok);">0</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Anomalies / En Attente</div>
+        <div class="val" id="kpi-warn" style="color: var(--warn);">0</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Bloqués / Non Mécanisés</div>
+        <div class="val" id="kpi-err" style="color: var(--danger);">0</div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div>
+        <div class="card">
+          <h2>
+            <span id="form-title">Nouvel Enregistrement</span>
+            <span id="edit-badge" style="font-size:0.75rem; color:var(--accent); display:none;">Mode édition</span>
+          </h2>
+          <form id="reg-form">
+            <input type="hidden" id="rec-id" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="agent-nom">Nom &amp; Prénom / Entité *</label>
+                <input type="text" id="agent-nom" required placeholder="Ex. : Tshingombe Tshitadi Fiston" />
+              </div>
+              <div class="form-group">
+                <label for="matricule">Matricule / Réf. Dossier</label>
+                <input type="text" id="matricule" placeholder="Ex. : MAT-CHU-001 ou En attente" />
+              </div>
+              <div class="form-group">
+                <label for="service-dept">Service / Département</label>
+                <select id="service-dept">
+                  <option value="Service Technique &amp; Électricité">Service Technique &amp; Électricité</option>
+                  <option value="Plomberie &amp; Zones Sensibles">Plomberie &amp; Zones Sensibles</option>
+                  <option value="Direction Technique">Direction Technique</option>
+                  <option value="Ressources Humaines (DRH)">Ressources Humaines (DRH)</option>
+                  <option value="Service Informatique (IT)">Service Informatique (IT)</option>
+                  <option value="Trésorerie / Paie / Ecobank">Trésorerie / Paie / Ecobank</option>
+                  <option value="Sous-traitance / Journalier">Sous-traitance / Journalier</option>
+                  <option value="Inspection du Travail / Juridique / Audit">Inspection du Travail / Juridique / Audit</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="type-reg">Type d'Enregistrement</label>
+                <select id="type-reg">
+                  <option value="Matricule &amp; Mécanisation">Matricule &amp; Mécanisation</option>
+                  <option value="Système IT (Registration System)">Système IT (Registration System)</option>
+                  <option value="Carte / Flux Ecobank">Carte / Flux Ecobank</option>
+                  <option value="Badge, Accréditation &amp; Clearance">Badge, Accréditation &amp; Clearance</option>
+                  <option value="Roster, Quarts &amp; Shift Notes">Roster, Quarts &amp; Shift Notes</option>
+                  <option value="Preuve POE / Lettre 01–40">Preuve POE / Lettre 01–40</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="ref-lettre">Réf. Lettre (01–40) / Cote POE</label>
+                <input type="text" id="ref-lettre" placeholder="Ex. : Lettre 07 / POE-03" />
+              </div>
+              <div class="form-group">
+                <label for="date-effet">Date / Échéance (Term)</label>
+                <input type="date" id="date-effet" />
+              </div>
+              <div class="form-group">
+                <label for="statut-reg">Statut d'Enregistrement</label>
+                <select id="statut-reg">
+                  <option value="Validé">Validé</option>
+                  <option value="En attente / Anomalie">En attente / Anomalie</option>
+                  <option value="Bloqué / Retardc">Bloqué / Retardc</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="instance-cible">Instance / Suivi</label>
+                <select id="instance-cible">
+                  <option value="Audit &amp; DRH">Audit &amp; DRH</option>
+                  <option value="Inspection du Travail">Inspection du Travail</option>
+                  <option value="Direction Juridique">Direction Juridique</option>
+                  <option value="Service IT &amp; Ecobank">Service IT &amp; Ecobank</option>
+                  <option value="Direction Technique / CHU">Direction Technique / CHU</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label for="observations">Observations / Détails (Paie, Ecobank, Badge, Litige)</label>
+                <textarea id="observations" placeholder="Précisez les retards de paie (retardc), numéro de carte/compte, validité du badge ou preuve POE..."></textarea>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="submit" class="btn-primary" id="btn-save">Enregistrer dans le registre</button>
+              <button type="button" class="btn-secondary" id="btn-reset">Réinitialiser le formulaire</button>
+              <button type="button" class="btn-secondary" id="btn-demo">Charger exemples CHU</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Schéma de Flux d'Enregistrement &amp; Contrôle (CHU)</h2>
+          <div class="svg-box">
+            <svg width="100%" height="190" viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schéma du flux d'enregistrement CHU">
+              <defs>
+                <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f4c81"/>
+                </marker>
+              </defs>
+              <rect x="12" y="20" width="135" height="54" rx="8" fill="#e0f2fe" stroke="#0f4c81" stroke-width="1.5"/>
+              <text x="79" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#093256">1. Agent / Service</text>
+              <text x="79" y="58" text-anchor="middle" font-size="10" fill="#334155">Roster, Badge, POE</text>
+
+              <line x1="147" y1="47" x2="184" y2="47" stroke="#0f4c81" stroke-width="1.6" marker-end="url(#arr)"/>
+
+              <rect x="188" y="20" width="135" height="54" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+              <text x="255" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#14532d">2. Système IT &amp; RH</text>
+              <text x="255" y="58" text-anchor="middle" font-size="10" fill="#334155">Matricule &amp; Mécanisation</text>
+
+              <line x1="323" y1="47" x2="360" y2="47" stroke="#0f4c81" stroke-width="1.6" marker-end="url(#arr)"/>
+
+              <rect x="364" y="20" width="125" height="54" rx="8" fill="#fefce8" stroke="#b45309" stroke-width="1.5"/>
+              <text x="426" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#78350f">3. Paie &amp; Ecobank</text>
+              <text x="426" y="58" text-anchor="middle" font-size="10" fill="#334155">Rapprochement retardc</text>
+
+              <line x1="489" y1="47" x2="516" y2="47" stroke="#0f4c81" stroke-width="1.6" marker-end="url(#arr)"/>
+
+              <rect x="520" y="20" width="108" height="54" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+              <text x="574" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">4. Portefeuille POE</text>
+              <text x="574" y="58" text-anchor="middle" font-size="10" fill="#334155">Lettres 01–40 &amp; Preuves</text>
+
+              <rect x="90" y="112" width="460" height="56" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <text x="320" y="135" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Instances de Recours &amp; Contrôle</text>
+              <text x="320" y="153" text-anchor="middle" font-size="10.5" fill="#475569">Inspection du Travail  •  Direction Juridique  •  Audit Interne  •  Fonction Publique / Santé</text>
+
+              <line x1="255" y1="74" x2="255" y2="110" stroke="#0f4c81" stroke-width="1.4" marker-end="url(#arr)"/>
+              <line x1="426" y1="74" x2="426" y2="110" stroke="#0f4c81" stroke-width="1.4" marker-end="url(#arr)"/>
+              <line x1="574" y1="74" x2="520" y2="110" stroke="#0f4c81" stroke-width="1.4" marker-end="url(#arr)"/>
+            </svg>
+          </div>
+          <p class="help-text">Les données sont sauvegardées localement dans votre navigateur (<code>localStorage</code>) et peuvent être exportées en JSON ou CSV à tout moment.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Registre des Enregistrements (<span id="count-label">0</span>)</span>
+        </h2>
+
+        <div class="toolbar">
+          <div class="filters">
+            <input type="search" id="search-input" placeholder="Rechercher nom, matricule, lettre, POE..." />
+            <select id="filter-statut">
+              <option value="ALL">Tous statuts</option>
+              <option value="Validé">Validé</option>
+              <option value="En attente / Anomalie">En attente / Anomalie</option>
+              <option value="Bloqué / Retardc">Bloqué / Retardc</option>
+            </select>
+            <select id="filter-type">
+              <option value="ALL">Tous types</option>
+              <option value="Matricule &amp; Mécanisation">Matricule &amp; Mécanisation</option>
+              <option value="Système IT (Registration System)">Système IT (Registration System)</option>
+              <option value="Carte / Flux Ecobank">Carte / Flux Ecobank</option>
+              <option value="Badge, Accréditation &amp; Clearance">Badge, Accréditation &amp; Clearance</option>
+              <option value="Roster, Quarts &amp; Shift Notes">Roster, Quarts &amp; Shift Notes</option>
+              <option value="Preuve POE / Lettre 01–40">Preuve POE / Lettre 01–40</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-accent btn-sm" id="btn-csv">Exporter CSV</button>
+            <button type="button" class="btn-secondary btn-sm" id="btn-json">Exporter JSON</button>
+            <button type="button" class="btn-danger btn-sm" id="btn-clear">Vider registre</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nom / Entité</th>
+                <th>Matricule</th>
+                <th>Type &amp; Service</th>
+                <th>Réf. / Échéance</th>
+                <th>Statut</th>
+                <th>Observations</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="reg-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "chu_tshingombe_registration_v1";
+
+    const DEMO_RECORDS = [
+      {
+        id: "REC-001",
+        nom: "Tshingombe Tshitadi Fiston",
+        matricule: "MAT-TECH-CHU",
+        service: "Service Technique & Électricité",
+        type: "Matricule & Mécanisation",
+        refLettre: "Lettre 07 / POE-01",
+        dateEffet: "2026-12-07",
+        statut: "En attente / Anomalie",
+        instance: "Audit & DRH",
+        observations: "Suivi mécanisation, régularité paie/retardc, habilitations techniques et dossier portefeuille Lettres 01–40."
+      },
+      {
+        id: "REC-002",
+        nom: "Enregistrement Carte & Flux Ecobank",
+        matricule: "ECO-CHU-019",
+        service: "Trésorerie / Paie / Ecobank",
+        type: "Carte / Flux Ecobank",
+        refLettre: "Lettre 08 / POE-03",
+        dateEffet: "2026-11-30",
+        statut: "Bloqué / Retardc",
+        instance: "Audit & DRH",
+        observations: "Vérification des écritures, retards/impayés cumulés (retardc) et rapprochement des justificatifs bancaires."
+      },
+      {
+        id: "REC-003",
+        nom: "Système IT — Registration System & Accès",
+        matricule: "IT-REG-042",
+        service: "Service Informatique (IT)",
+        type: "Système IT (Registration System)",
+        refLettre: "Lettre 06 / POE-02",
+        dateEffet: "2026-12-02",
+        statut: "En attente / Anomalie",
+        instance: "Service IT & Ecobank",
+        observations: "Demande de traçabilité d'enregistrement, mise à jour matricule et correction des anomalies d'inscription."
+      },
+      {
+        id: "REC-004",
+        nom: "Badge, Accréditation & Plomberie (SOP-TECH-PLOMB-004)",
+        matricule: "BAD-PLOMB-004",
+        service: "Plomberie & Zones Sensibles",
+        type: "Badge, Accréditation & Clearance",
+        refLettre: "Lettre 12 / POE-05",
+        dateEffet: "2026-12-07",
+        statut: "Validé",
+        instance: "Direction Technique / CHU",
+        observations: "Accréditation zones sensibles, cartographie vannes, registres de quart et décharges clearance."
+      }
+    ];
+
+    let records = [];
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          records = JSON.parse(raw);
+        } else {
+          records = [...DEMO_RECORDS];
+          saveRecords();
+        }
+      } catch (e) {
+        records = [...DEMO_RECORDS];
+      }
+    }
+
+    function saveRecords() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {}
+    }
+
+    function statusBadge(statut) {
+      if (statut === "Validé") return `<span class="status st-ok">${escapeHtml(statut)}</span>`;
+      if (statut === "Bloqué / Retardc") return `<span class="status st-err">${escapeHtml(statut)}</span>`;
+      return `<span class="status st-warn">${escapeHtml(statut)}</span>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateKPIs() {
+      document.getElementById("kpi-total").textContent = records.length;
+      document.getElementById("kpi-ok").textContent = records.filter(r => r.statut === "Validé").length;
+      document.getElementById("kpi-warn").textContent = records.filter(r => r.statut === "En attente / Anomalie").length;
+      document.getElementById("kpi-err").textContent = records.filter(r => r.statut === "Bloqué / Retardc").length;
+    }
+
+    function renderTable() {
+      updateKPIs();
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const fStatut = document.getElementById("filter-statut").value;
+      const fType = document.getElementById("filter-type").value;
+
+      const filtered = records.filter(r => {
+        if (fStatut !== "ALL" && r.statut !== fStatut) return false;
+        if (fType !== "ALL" && r.type !== fType) return false;
+        if (!q) return true;
+        const hay = `${r.nom} ${r.matricule} ${r.service} ${r.type} ${r.refLettre} ${r.instance} ${r.observations}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      document.getElementById("count-label").textContent = filtered.length;
+      const tbody = document.getElementById("reg-tbody");
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b; padding:20px;">Aucun enregistrement trouvé pour ces critères.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr>
+          <td><strong>${escapeHtml(r.nom)}</strong><br/><span style="font-size:0.76rem; color:#64748b;">${escapeHtml(r.instance)}</span></td>
+          <td><code>${escapeHtml(r.matricule || "—")}</code></td>
+          <td>${escapeHtml(r.type)}<br/><span style="font-size:0.76rem; color:#64748b;">${escapeHtml(r.service)}</span></td>
+          <td>${escapeHtml(r.refLettre || "—")}<br/><span style="font-size:0.76rem; color:#64748b;">${escapeHtml(r.dateEffet || "—")}</span></td>
+          <td>${statusBadge(r.statut)}</td>
+          <td style="max-width:250px;">${escapeHtml(r.observations || "—")}</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn-secondary btn-sm" onclick="editRecord('${escapeHtml(r.id)}')">Modifier</button>
+            <button type="button" class="btn-danger btn-sm" onclick="deleteRecord('${escapeHtml(r.id)}')">Suppr.</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function resetForm() {
+      document.getElementById("reg-form").reset();
+      document.getElementById("rec-id").value = "";
+      document.getElementById("form-title").textContent = "Nouvel Enregistrement";
+      document.getElementById("edit-badge").style.display = "none";
+      document.getElementById("date-effet").value = "2026-12-07";
+    }
+
+    window.editRecord = function(id) {
+      const rec = records.find(r => r.id === id);
+      if (!rec) return;
+      document.getElementById("rec-id").value = rec.id;
+      document.getElementById("agent-nom").value = rec.nom;
+      document.getElementById("matricule").value = rec.matricule;
+      document.getElementById("service-dept").value = rec.service;
+      document.getElementById("type-reg").value = rec.type;
+      document.getElementById("ref-lettre").value = rec.refLettre;
+      document.getElementById("date-effet").value = rec.dateEffet;
+      document.getElementById("statut-reg").value = rec.statut;
+      document.getElementById("instance-cible").value = rec.instance;
+      document.getElementById("observations").value = rec.observations;
+      document.getElementById("form-title").textContent = "Modifier Enregistrement (" + rec.id + ")";
+      document.getElementById("edit-badge").style.display = "inline-block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.deleteRecord = function(id) {
+      records = records.filter(r => r.id !== id);
+      saveRecords();
+      renderTable();
+      showToast("Enregistrement supprimé.");
+    };
+
+    document.getElementById("reg-form").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const existingId = document.getElementById("rec-id").value;
+      const item = {
+        id: existingId || ("REC-" + String(Date.now()).slice(-5)),
+        nom: document.getElementById("agent-nom").value.trim(),
+        matricule: document.getElementById("matricule").value.trim(),
+        service: document.getElementById("service-dept").value,
+        type: document.getElementById("type-reg").value,
+        refLettre: document.getElementById("ref-lettre").value.trim(),
+        dateEffet: document.getElementById("date-effet").value,
+        statut: document.getElementById("statut-reg").value,
+        instance: document.getElementById("instance-cible").value,
+        observations: document.getElementById("observations").value.trim()
+      };
+
+      if (!item.nom) return;
+
+      if (existingId) {
+        records = records.map(r => r.id === existingId ? item : r);
+        showToast("Enregistrement mis à jour.");
+      } else {
+        records.unshift(item);
+        showToast("Nouvel enregistrement ajouté.");
+      }
+
+      saveRecords();
+      renderTable();
+      resetForm();
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", resetForm);
+
+    document.getElementById("btn-demo").addEventListener("click", function() {
+      records = [...DEMO_RECORDS];
+      saveRecords();
+      renderTable();
+      showToast("Exemples CHU chargés.");
+    });
+
+    document.getElementById("btn-clear").addEventListener("click", function() {
+      if (!confirm("Effacer tous les enregistrements locaux ?")) return;
+      records = [];
+      saveRecords();
+      renderTable();
+      showToast("Registre vidé.");
+    });
+
+    document.getElementById("btn-json").addEventListener("click", function() {
+      const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "registre_tshingombe_tshitadi_chu.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Export JSON téléchargé.");
+    });
+
+    document.getElementById("btn-csv").addEventListener("click", function() {
+      const headers = ["ID", "Nom/Entite", "Matricule", "Service", "Type", "Ref_Lettre_POE", "Date_Effet", "Statut", "Instance", "Observations"];
+      const csvRows = [
+        headers.join(";"),
+        ...records.map(r => [
+          r.id, r.nom, r.matricule, r.service, r.type, r.refLettre, r.dateEffet, r.statut, r.instance, r.observations
+        ].map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(";"))
+      ];
+      const blob = new Blob(["﻿" + csvRows.join("
+")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "registre_tshingombe_tshitadi_chu.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Export CSV téléchargé.");
+    });
+
+    document.getElementById("search-input").addEventListener("input", renderTable);
+    document.getElementById("filter-statut").addEventListener("change", renderTable);
+    document.getElementById("filter-type").addEventListener("change", renderTable);
+
+    loadRecords();
+    document.getElementById("date-effet").value = "2026-12-07";
+    renderTable();
+  </script>
+</body>
+</html>

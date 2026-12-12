@@ -1,0 +1,2252 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi Registration &amp; Engineering Studio Wizard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slatebg: '#090d16',
+            panel: '#111827',
+            panel2: '#182234',
+            line: '#263349',
+            accent: '#38bdf8',
+            amberop: '#f59e0b',
+            emeraldop: '#10b981',
+            crimsonop: '#ef4444',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #090d16;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b101b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27354d;
+      border-radius: 6px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #384c6e;
+    }
+    canvas.cad-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#090d16] text-slate-100 selection:bg-sky-500/30 selection:text-sky-200">
+  <!-- Top Engineering Header Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-[#0d1422]/95 backdrop-blur">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center shrink-0">
+          <!-- Inline SVG engineering emblem -->
+          <svg class="w-5 h-5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2v4" />
+            <path d="M5 12h14" />
+            <path d="M12 18v4" />
+            <circle cx="12" cy="12" r="4" />
+            <path d="m4.93 4.93 2.83 2.83" />
+            <path d="m16.24 16.24 2.83 2.83" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">
+              Tshingombe Tshitadi Registration &amp; Engineering Studio Wizard
+            </h1>
+            <span class="px-2 py-0.5 text-[11px] font-mono-num rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+              PCP-CHU-01 · IP65
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 truncate">
+            CHU – Boulevard du 24 Novembre – Bandalungwa · 30 Poles (3×10, 6–8m, 4000K LED, 10–20 lux) + 1m Garden Bollards
+          </p>
+        </div>
+      </div>
+
+      <!-- Live Telemetry Summary Pills -->
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono-num">
+        <div class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" id="header-sys-dot"></span>
+          <span class="text-slate-400">HMI:</span>
+          <span class="text-emerald-300 font-semibold" id="header-hmi-mode">AUTO</span>
+        </div>
+        <div class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hidden md:flex items-center gap-1.5">
+          <span class="text-slate-400">LOAD:</span>
+          <span class="text-sky-300 font-semibold" id="header-kw-pill">0.00 kW</span>
+        </div>
+        <div class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hidden lg:flex items-center gap-1.5">
+          <span class="text-slate-400">I<sub>eq</sub>:</span>
+          <span class="text-amber-300 font-semibold" id="header-amp-pill">0.0 A</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary Studio Navigation Tabs -->
+    <nav class="max-w-[1600px] mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-1.5 overflow-x-auto" aria-label="Engineering Studio Modules">
+      <button type="button" data-tab="registration" class="studio-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-2 border">
+        <span>1. Registration Wizard</span>
+      </button>
+      <button type="button" data-tab="control" class="studio-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-2 border">
+        <span>2. Control Logic &amp; PLC/HMI</span>
+      </button>
+      <button type="button" data-tab="linear-cad" class="studio-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-2 border">
+        <span>3. Linear &amp; Collinear CAD</span>
+      </button>
+      <button type="button" data-tab="drawings" class="studio-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-2 border">
+        <span>4. Electrical, Mech &amp; Trench Drawings</span>
+      </button>
+      <button type="button" data-tab="calc" class="studio-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-2 border">
+        <span>5. Photometrics, Power &amp; Fuse Calc</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Toast / Status Banner (replaces alert/confirm) -->
+  <div id="status-toast" class="fixed bottom-4 right-4 z-50 max-w-sm hidden rounded-xl border border-sky-400/40 bg-[#121c2e]/95 px-4 py-3 text-xs sm:text-sm text-slate-100 shadow-2xl backdrop-blur">
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
+        <span id="status-toast-msg">Ready.</span>
+      </div>
+      <button type="button" id="status-toast-close" class="text-slate-400 hover:text-white text-xs font-mono-num">✕</button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: MULTI-STEP REGISTRATION WIZARD & ENGINEER PROFILE              -->
+    <!-- ===================================================================== -->
+    <section id="panel-registration" class="studio-panel space-y-5">
+      <div class="rounded-2xl bg-[#111827] border border-slate-800 p-4 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-800">
+          <div>
+            <span class="text-xs font-mono-num uppercase tracking-wider text-sky-400">Step-by-Step Corridor Registration</span>
+            <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">Engineer Registration &amp; CHU Corridor System Profile</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">
+              Configure engineer credentials, CHU – Bd du 24 Novembre – Bandalungwa corridor asset quantities, LED parameters, tariff, and export dossiers.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-load-chu-preset" class="px-3 py-2 rounded-lg text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/40 hover:bg-sky-500/25 transition">
+              Load CHU Corridor Defaults
+            </button>
+            <button type="button" id="btn-export-json" class="px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">
+              Export JSON
+            </button>
+            <button type="button" id="btn-export-csv" class="px-3 py-2 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 transition">
+              Export CSV
+            </button>
+            <button type="button" id="btn-copy-summary" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition">
+              Copy Summary Report
+            </button>
+          </div>
+        </div>
+
+        <!-- Stepper Progress Bar -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 my-5">
+          <button type="button" data-wizard-step="1" class="wizard-step-btn p-3 rounded-xl border text-left transition">
+            <div class="text-[11px] font-mono-num opacity-75">STEP 01</div>
+            <div class="text-xs sm:text-sm font-semibold">Engineer Identity</div>
+          </button>
+          <button type="button" data-wizard-step="2" class="wizard-step-btn p-3 rounded-xl border text-left transition">
+            <div class="text-[11px] font-mono-num opacity-75">STEP 02</div>
+            <div class="text-xs sm:text-sm font-semibold">Corridor &amp; Poles/Bollards</div>
+          </button>
+          <button type="button" data-wizard-step="3" class="wizard-step-btn p-3 rounded-xl border text-left transition">
+            <div class="text-[11px] font-mono-num opacity-75">STEP 03</div>
+            <div class="text-xs sm:text-sm font-semibold">Electrical &amp; Tariff</div>
+          </button>
+          <button type="button" data-wizard-step="4" class="wizard-step-btn p-3 rounded-xl border text-left transition">
+            <div class="text-[11px] font-mono-num opacity-75">STEP 04</div>
+            <div class="text-xs sm:text-sm font-semibold">Dossier &amp; Export</div>
+          </button>
+        </div>
+
+        <!-- Wizard Step 1: Engineer Identity -->
+        <div id="wizard-pane-1" class="wizard-pane space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-engineer-name">Lead Engineer / Applicant Name</label>
+              <input id="reg-engineer-name" type="text" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-license-id">Engineering Registration / License ID</label>
+              <input id="reg-license-id" type="text" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono-num focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-role">Role / Specialty</label>
+              <input id="reg-role" type="text" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-organization">Institution / Utility / Contractor</label>
+              <input id="reg-organization" type="text" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-email">Contact Email</label>
+              <input id="reg-email" type="email" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-phone">Phone / Dispatch Contact</label>
+              <input id="reg-phone" type="text" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono-num focus:border-sky-400 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Wizard Step 2: Corridor & Asset Quantities -->
+        <div id="wizard-pane-2" class="wizard-pane hidden space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-corridor">Corridor / Site Designation</label>
+              <select id="reg-corridor" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none">
+                <option value="CHU – Boulevard du 24 Novembre – Bandalungwa">CHU – Boulevard du 24 Novembre – Bandalungwa</option>
+                <option value="CHU Main Gate & Emergency Approach – Bd du 24 Novembre">CHU Main Gate &amp; Emergency Approach – Bd du 24 Novembre</option>
+                <option value="CHU Parking & Garden Zone – Bandalungwa Link">CHU Parking &amp; Garden Zone – Bandalungwa Link</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-panel-id">Main Control Panel Tag</label>
+              <input id="reg-panel-id" type="text" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono-num focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-pole-lines">Parking Pole Lines (Default: 3)</label>
+              <input id="reg-pole-lines" type="number" min="1" max="10" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono-num focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-poles-per-line">Poles per Line (Default: 10 → 30 Poles)</label>
+              <input id="reg-poles-per-line" type="number" min="1" max="50" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono-num focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-pole-height">Pole Mounting Height (m, 6–8m)</label>
+              <input id="reg-pole-height" type="number" min="3" max="16" step="0.5" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono-num focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-bollards">1m Garden Bollards Count</label>
+              <input id="reg-bollards" type="number" min="0" max="200" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono-num focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-plinth-mm">Concrete Plinth Height (mm, 600–800mm)</label>
+              <input id="reg-plinth-mm" type="number" min="200" max="1500" step="50" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono-num focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-trench-mm">Trench Depth (mm, 600–800mm)</label>
+              <input id="reg-trench-mm" type="number" min="300" max="1500" step="50" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono-num focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-spigot-mm">Spigot Diameter (mm, Default: 60mm)</label>
+              <input id="reg-spigot-mm" type="number" min="40" max="120" step="2" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono-num focus:border-sky-400 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Wizard Step 3: Electrical & Tariff -->
+        <div id="wizard-pane-3" class="wizard-pane hidden space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-voltage-scheme">System Voltage Scheme</label>
+              <select id="reg-voltage-scheme" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none">
+                <option value="230V/400V 3P+N+PE (50Hz)">230V/400V 3P+N+PE (50Hz)</option>
+                <option value="230V Single-Phase Line Feeder">230V Single-Phase Line Feeder</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-pole-watt">Pole 4000K LED Luminaire (W)</label>
+              <input id="reg-pole-watt" type="number" min="20" max="400" step="5" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono-num focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-bollard-watt">1m Bollard 4000K LED (W)</label>
+              <input id="reg-bollard-watt" type="number" min="5" max="100" step="1" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono-num focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-pf">Driver Power Factor (PF, 0.5–1.0)</label>
+              <input id="reg-pf" type="number" min="0.5" max="1.0" step="0.01" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono-num focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-hours">Operating Hours / Day (h)</label>
+              <input id="reg-hours" type="number" min="1" max="24" step="0.5" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono-num focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-tariff">Tariff Rate ($ / kWh)</label>
+              <input id="reg-tariff" type="number" min="0.01" max="5" step="0.01" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono-num focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-target-lux">Target Illuminance (lux, 10–20 lux)</label>
+              <input id="reg-target-lux" type="number" min="5" max="100" step="1" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono-num focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5" for="reg-efficacy">LED Luminaire Efficacy (lm/W)</label>
+              <input id="reg-efficacy" type="number" min="60" max="220" step="5" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono-num focus:border-sky-400 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Wizard Step 4: Dossier & Live Export Preview -->
+        <div id="wizard-pane-4" class="wizard-pane hidden space-y-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 space-y-2.5">
+              <div class="text-xs font-mono-num uppercase tracking-wider text-emerald-400">Registered Summary Dossier</div>
+              <div id="dossier-summary-html" class="text-xs sm:text-sm text-slate-300 space-y-1.5"></div>
+            </div>
+            <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono-num uppercase tracking-wider text-sky-400">Live JSON Payload</span>
+                <span class="text-[11px] font-mono-num text-slate-400">Editable / Exportable</span>
+              </div>
+              <pre id="dossier-json-preview" class="text-[11px] font-mono-num text-sky-200/90 overflow-auto max-h-60 whitespace-pre-wrap"></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step Navigation Buttons -->
+        <div class="flex items-center justify-between pt-5 mt-6 border-t border-slate-800">
+          <button type="button" id="btn-wizard-prev" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
+            ← Previous Step
+          </button>
+          <div class="text-xs font-mono-num text-slate-400" id="wizard-step-indicator">Step 1 of 4</div>
+          <button type="button" id="btn-wizard-next" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 text-slate-950 hover:bg-sky-400 transition">
+            Next Step →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: CONTROL LOGIC SYSTEM SIMULATOR & LADDER / TRUTH-TABLE VIEW    -->
+    <!-- ===================================================================== -->
+    <section id="panel-control" class="studio-panel hidden space-y-5">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <!-- Left 7 Cols: 7" HMI & PLC Field/Safety Controls -->
+        <div class="xl:col-span-7 rounded-2xl bg-[#111827] border border-slate-800 p-4 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
+            <div>
+              <span class="text-xs font-mono-num uppercase tracking-wider text-sky-400">PCP-CHU-01 · 7" HMI &amp; PLC Logic</span>
+              <h2 class="text-lg sm:text-xl font-bold text-white">Control Logic System Simulator</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-sim-tick" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/40 hover:bg-sky-500/25 transition">
+                Advance Stagger Step (+1s)
+              </button>
+              <button type="button" id="btn-sim-reset-faults" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">
+                Reset RCD / MCB Faults
+              </button>
+            </div>
+          </div>
+
+          <!-- 7" HMI Mode Selector & Safety Interlocks -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button type="button" data-hmi-mode="AUTO" class="hmi-mode-btn p-3.5 rounded-xl border text-left transition">
+              <div class="text-[11px] font-mono-num text-slate-400">7" HMI MODE</div>
+              <div class="text-sm font-bold text-white mt-0.5">AUTO (Astro + Lux)</div>
+              <div class="text-[11px] text-slate-400 mt-1">Staggered K1 → K2 → K3</div>
+            </button>
+            <button type="button" data-hmi-mode="MANUAL" class="hmi-mode-btn p-3.5 rounded-xl border text-left transition">
+              <div class="text-[11px] font-mono-num text-slate-400">7" HMI MODE</div>
+              <div class="text-sm font-bold text-white mt-0.5">MANUAL FORCE ON</div>
+              <div class="text-[11px] text-slate-400 mt-1">Operator direct energize</div>
+            </button>
+            <button type="button" data-hmi-mode="HOSPITAL_OVERRIDE" class="hmi-mode-btn p-3.5 rounded-xl border text-left transition">
+              <div class="text-[11px] font-mono-num text-amber-300">EMERGENCY PRIORITY</div>
+              <div class="text-sm font-bold text-amber-200 mt-0.5">HOSPITAL OVERRIDE</div>
+              <div class="text-[11px] text-slate-300 mt-1">CHU critical corridor ON</div>
+            </button>
+          </div>
+
+          <!-- Hardware Switches, Sensors & Fault Injectors -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold text-white">100A 4P Isolator</div>
+                <div class="text-[11px] text-slate-400">Incoming main switch</div>
+              </div>
+              <button type="button" id="toggle-isolator-100a" class="px-3 py-1.5 rounded-lg text-xs font-mono-num font-bold transition"></button>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold text-white">Safety Relay · E-Stop</div>
+                <div class="text-[11px] text-slate-400">NC safety loop</div>
+              </div>
+              <button type="button" id="toggle-estop" class="px-3 py-1.5 rounded-lg text-xs font-mono-num font-bold transition"></button>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold text-white">Photocell / Astro Dusk</div>
+                <div class="text-[11px] text-slate-400">Night threshold active</div>
+              </div>
+              <button type="button" id="toggle-dusk" class="px-3 py-1.5 rounded-lg text-xs font-mono-num font-bold transition"></button>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold text-white">300mA RCD Trip</div>
+                <div class="text-[11px] text-slate-400">Earth leakage fault</div>
+              </div>
+              <button type="button" id="toggle-rcd-fault" class="px-3 py-1.5 rounded-lg text-xs font-mono-num font-bold transition"></button>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold text-white">MCB Bank (6A–16A) Trip</div>
+                <div class="text-[11px] text-slate-400">Branch overcurrent fault</div>
+              </div>
+              <button type="button" id="toggle-mcb-fault" class="px-3 py-1.5 rounded-lg text-xs font-mono-num font-bold transition"></button>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold text-white">Type 1+2 SPD Status</div>
+                <div class="text-[11px] text-slate-400">Surge arrestor health</div>
+              </div>
+              <button type="button" id="toggle-spd-ok" class="px-3 py-1.5 rounded-lg text-xs font-mono-num font-bold transition"></button>
+            </div>
+          </div>
+
+          <!-- Contactors K1-K3 & 20 Interface Relays Matrix -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">Staggered 25A 3P Contactors (K1–K3) &amp; 20 Interface Relays</h3>
+              <span class="text-xs font-mono-num text-slate-400" id="sim-stagger-counter">Stagger Timer: 0.0s</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="contactor-cards"></div>
+
+            <div class="pt-2">
+              <div class="text-xs font-medium text-slate-400 mb-2">20x Interface Relays Status Bank (R01–R20)</div>
+              <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5" id="interface-relays-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Ladder Logic Rungs, Truth Table & Event Log -->
+        <div class="xl:col-span-5 space-y-5">
+          <div class="rounded-2xl bg-[#111827] border border-slate-800 p-4 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">PLC Ladder &amp; Truth-Table Evaluation</h3>
+              <span class="text-[11px] font-mono-num px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">LIVE SCAN</span>
+            </div>
+            <div id="ladder-rungs-container" class="space-y-2 text-xs font-mono-num"></div>
+
+            <div class="overflow-x-auto pt-2">
+              <table class="w-full text-left border-collapse text-[11px] font-mono-num">
+                <thead>
+                  <tr class="border-b border-slate-700 text-slate-400">
+                    <th class="py-1.5 pr-2">E-Stop</th>
+                    <th class="py-1.5 pr-2">100A/RCD/MCB</th>
+                    <th class="py-1.5 pr-2">HMI Mode</th>
+                    <th class="py-1.5">Permissive</th>
+                  </tr>
+                </thead>
+                <tbody id="truth-table-body" class="divide-y divide-slate-800/80"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-[#111827] border border-slate-800 p-4 sm:p-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">PCP-CHU-01 Event &amp; Alarm Log</h3>
+              <button type="button" id="btn-clear-sim-log" class="text-xs text-slate-400 hover:text-white font-mono-num">Clear</button>
+            </div>
+            <div id="sim-event-log" class="space-y-1.5 max-h-60 overflow-y-auto text-xs font-mono-num pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: LINEAR & COLLINEAR DRAWING DESIGN TOOL (INTERACTIVE CANVAS)    -->
+    <!-- ===================================================================== -->
+    <section id="panel-linear-cad" class="studio-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Canvas Area -->
+        <div class="lg:col-span-8 rounded-2xl bg-[#111827] border border-slate-800 p-4 flex flex-col space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+            <div>
+              <span class="text-xs font-mono-num uppercase tracking-wider text-sky-400">Corridor Alignment &amp; Pole Spacing</span>
+              <h2 class="text-base sm:text-lg font-bold text-white">Linear &amp; Collinear Drawing Design Tool</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <button type="button" id="cad-tool-add" class="px-2.5 py-1.5 rounded-lg font-semibold border transition">+ Add Point</button>
+              <button type="button" id="cad-tool-select" class="px-2.5 py-1.5 rounded-lg font-semibold border transition">Select / Drag</button>
+              <button type="button" id="cad-collinear-snap" class="px-2.5 py-1.5 rounded-lg font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 transition">
+                Align Collinear
+              </button>
+              <button type="button" id="cad-preset-3lines" class="px-2.5 py-1.5 rounded-lg font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/40 hover:bg-sky-500/25 transition">
+                3×10 CHU Line Preset
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 bg-slate-900/80 px-3 py-2 rounded-xl border border-slate-800">
+            <div class="flex flex-wrap items-center gap-4">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="cad-toggle-grid" checked class="rounded accent-sky-400" />
+                <span>Grid (1m)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="cad-toggle-dims" checked class="rounded accent-sky-400" />
+                <span>Lengths &amp; Angles</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="cad-toggle-snap" checked class="rounded accent-sky-400" />
+                <span>0°/45°/90° Snap</span>
+              </label>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="cad-undo-btn" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono-num">Undo</button>
+              <button type="button" id="cad-clear-btn" class="px-2.5 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-mono-num">Clear</button>
+              <button type="button" id="cad-export-png" class="px-2.5 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-mono-num">Export PNG</button>
+              <button type="button" id="cad-export-json" class="px-2.5 py-1 rounded bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 font-mono-num">Export JSON</button>
+            </div>
+          </div>
+
+          <div class="relative w-full h-[420px] sm:h-[480px] rounded-xl overflow-hidden border border-slate-800 bg-[#080d17]">
+            <canvas id="linear-cad-canvas" class="cad-canvas"></canvas>
+          </div>
+          <p class="text-[11px] text-slate-400">
+            Click on the canvas to place collinear/linear nodes (poles, bollards, trench bends) or drag existing nodes. Use <strong>Align Collinear</strong> to project intermediate points onto a straight line between the first and last node.
+          </p>
+        </div>
+
+        <!-- Inspector & Segment Table -->
+        <div class="lg:col-span-4 rounded-2xl bg-[#111827] border border-slate-800 p-4 sm:p-5 space-y-4">
+          <h3 class="text-sm font-bold text-white border-b border-slate-800 pb-2">Geometry, Collinearity &amp; Segment Inspector</h3>
+          <div id="cad-metrics-summary" class="grid grid-cols-2 gap-2.5 text-xs font-mono-num"></div>
+
+          <div>
+            <div class="text-xs font-semibold text-slate-300 mb-2">Segments (Length · Spacing · Azimuth)</div>
+            <div id="cad-segments-list" class="space-y-1.5 max-h-52 overflow-y-auto text-xs font-mono-num pr-1"></div>
+          </div>
+
+          <div>
+            <div class="text-xs font-semibold text-slate-300 mb-2">Nodes (X, Y in meters)</div>
+            <div id="cad-nodes-list" class="space-y-1.5 max-h-44 overflow-y-auto text-xs font-mono-num pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: MULTI-DISCIPLINE TECHNICAL DRAWING VIEWS (ELECTRICAL, MECH, CIV) -->
+    <!-- ===================================================================== -->
+    <section id="panel-drawings" class="studio-panel hidden space-y-5">
+      <div class="rounded-2xl bg-[#111827] border border-slate-800 p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-slate-800">
+          <div>
+            <span class="text-xs font-mono-num uppercase tracking-wider text-sky-400">CHU – Bd du 24 Novembre – Bandalungwa</span>
+            <h2 class="text-lg sm:text-xl font-bold text-white">Multi-Discipline Technical Drawings</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-drawing-tab="electrical" class="drawing-subtab px-3.5 py-2 rounded-lg text-xs font-semibold border transition">
+              Electrical &amp; Lighting Schematic
+            </button>
+            <button type="button" data-drawing-tab="mechanical" class="drawing-subtab px-3.5 py-2 rounded-lg text-xs font-semibold border transition">
+              Mechanical Detail (Plinth, Spigot, Bollard)
+            </button>
+            <button type="button" data-drawing-tab="construction" class="drawing-subtab px-3.5 py-2 rounded-lg text-xs font-semibold border transition">
+              Construction &amp; Trench Profile
+            </button>
+            <button type="button" id="btn-export-drawing-png" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">
+              Export Drawing PNG
+            </button>
+          </div>
+        </div>
+
+        <div class="relative w-full h-[460px] sm:h-[540px] rounded-xl overflow-hidden border border-slate-800 bg-[#070b14]">
+          <canvas id="tech-drawing-canvas" class="cad-canvas"></canvas>
+        </div>
+
+        <div id="drawing-legend-notes" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-300"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 5: PHOTOMETRIC, ELECTRICAL, ENERGY & FUSE / AMPERAGE CALCULATOR -->
+    <!-- ===================================================================== -->
+    <section id="panel-calc" class="studio-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Inputs -->
+        <div class="lg:col-span-5 rounded-2xl bg-[#111827] border border-slate-800 p-4 sm:p-6 space-y-4">
+          <div class="border-b border-slate-800 pb-3">
+            <span class="text-xs font-mono-num uppercase tracking-wider text-sky-400">Engineering Calculations</span>
+            <h2 class="text-lg font-bold text-white">Photometric, Electrical, Energy &amp; Fuse Calculator</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+            <div>
+              <label class="block text-slate-300 font-medium mb-1" for="calc-poles">Parking Poles Qty</label>
+              <input id="calc-poles" type="number" min="1" max="200" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white font-mono-num" />
+            </div>
+            <div>
+              <label class="block text-slate-300 font-medium mb-1" for="calc-bollards">1m Bollards Qty</label>
+              <input id="calc-bollards" type="number" min="0" max="300" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white font-mono-num" />
+            </div>
+            <div>
+              <label class="block text-slate-300 font-medium mb-1" for="calc-pole-w">Pole LED Wattage (W)</label>
+              <input id="calc-pole-w" type="number" min="10" max="500" step="5" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white font-mono-num" />
+            </div>
+            <div>
+              <label class="block text-slate-300 font-medium mb-1" for="calc-bollard-w">Bollard LED Wattage (W)</label>
+              <input id="calc-bollard-w" type="number" min="2" max="150" step="1" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white font-mono-num" />
+            </div>
+            <div>
+              <label class="block text-slate-300 font-medium mb-1" for="calc-efficacy">Efficacy (lm/W)</label>
+              <input id="calc-efficacy" type="number" min="50" max="230" step="5" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white font-mono-num" />
+            </div>
+            <div>
+              <label class="block text-slate-300 font-medium mb-1" for="calc-beam-deg">Beam Spread Angle (deg)</label>
+              <input id="calc-beam-deg" type="number" min="10" max="160" step="5" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white font-mono-num" />
+            </div>
+            <div>
+              <label class="block text-slate-300 font-medium mb-1" for="calc-height">Mounting Height / Dist (m)</label>
+              <input id="calc-height" type="number" min="1" max="20" step="0.5" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white font-mono-num" />
+            </div>
+            <div>
+              <label class="block text-slate-300 font-medium mb-1" for="calc-uf">Utilization &amp; Maint. Factor (UF·MF)</label>
+              <input id="calc-uf" type="number" min="0.2" max="1.0" step="0.05" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white font-mono-num" />
+            </div>
+            <div>
+              <label class="block text-slate-300 font-medium mb-1" for="calc-voltage">Line / Phase Voltage (V)</label>
+              <select id="calc-voltage" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white font-mono-num">
+                <option value="230">230 V (Single-Phase / Line-Neutral)</option>
+                <option value="400">400 V (Three-Phase Line-Line)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 font-medium mb-1" for="calc-pf">Power Factor (PF)</label>
+              <input id="calc-pf" type="number" min="0.4" max="1.0" step="0.01" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white font-mono-num" />
+            </div>
+            <div>
+              <label class="block text-slate-300 font-medium mb-1" for="calc-inrush-mult">Inrush / Safety Margin Factor</label>
+              <input id="calc-inrush-mult" type="number" min="1.1" max="4.0" step="0.1" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white font-mono-num" />
+            </div>
+            <div>
+              <label class="block text-slate-300 font-medium mb-1" for="calc-hours">Hours / Day &amp; Tariff ($/kWh)</label>
+              <div class="flex gap-1.5">
+                <input id="calc-hours" type="number" min="1" max="24" step="0.5" class="w-1/2 rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-white font-mono-num" />
+                <input id="calc-tariff" type="number" min="0.01" max="5" step="0.01" class="w-1/2 rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-white font-mono-num" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Calculation Results -->
+        <div class="lg:col-span-7 rounded-2xl bg-[#111827] border border-slate-800 p-4 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-xs font-mono-num uppercase tracking-wider text-emerald-400">Real-Time Formula Engine</span>
+              <h3 class="text-lg font-bold text-white">Photometric, Current, Fuse &amp; Energy Outputs</h3>
+            </div>
+            <span class="text-xs font-mono-num text-slate-400">10–20 lux CHU Target</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5" id="calc-cards-grid"></div>
+
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 space-y-2 text-xs font-mono-num">
+            <div class="text-slate-300 font-semibold">Reference Engineering Equations Applied:</div>
+            <div class="text-slate-400">• Luminous Flux: Φ (lm) = P<sub>active</sub> (W) × η (lm/W)</div>
+            <div class="text-slate-400">• Solid Angle &amp; Candela: Ω = 2π(1 − cos(θ/2)) sr · I (cd) ≈ Φ / Ω (or E × d²)</div>
+            <div class="text-slate-400">• Illuminance: E (lux) = (Φ × UF × MF) / A<sub>lit</sub> (target CHU parking/corridor: 10–20 lux)</div>
+            <div class="text-slate-400">• Apparent Power &amp; Amperage: S (VA) = P / PF · I<sub>1φ</sub> = S / V · I<sub>3φ</sub> = S / (√3 × V)</div>
+            <div class="text-slate-400">• Energy &amp; Cost: E<sub>day</sub> (kWh) = P<sub>kW</sub> × t<sub>h</sub> · Monthly (30d) &amp; Annual (365d) × Tariff</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // -----------------------------------------------------------------------
+      // CENTRAL APPLICATION STATE (CHU Corridor Engineering Defaults)
+      // -----------------------------------------------------------------------
+      const state = {
+        activeTab: 'registration',
+        wizardStep: 1,
+        profile: {
+          engineerName: 'Tshingombe Tshitadi',
+          licenseId: 'ENG-RDC-CHU-2026-084',
+          role: 'Senior Electrical & Corridor Lighting Engineer',
+          organization: 'CHU – Bd du 24 Novembre – Bandalungwa Corridor Project',
+          email: 't.tshitadi@chu-corridor-eng.cd',
+          phone: '+243 81 000 0000',
+          corridor: 'CHU – Boulevard du 24 Novembre – Bandalungwa',
+          panelId: 'PCP-CHU-01',
+          poleLines: 3,
+          polesPerLine: 10,
+          poleHeightM: 7.0,
+          bollardsCount: 16,
+          plinthHeightMm: 700,
+          trenchDepthMm: 700,
+          spigotMm: 60,
+          voltageScheme: '230V/400V 3P+N+PE (50Hz)',
+          poleWatt: 100,
+          bollardWatt: 18,
+          pf: 0.95,
+          hoursPerDay: 12,
+          tariffPerKwh: 0.18,
+          targetLux: 15,
+          efficacyLmW: 135,
+        },
+        control: {
+          hmiMode: 'AUTO', // 'AUTO' | 'MANUAL' | 'HOSPITAL_OVERRIDE'
+          isolator100A: true,
+          estopOk: true, // true = E-Stop released (safe to run), false = E-Stop pressed
+          duskActive: true,
+          rcdFault: false,
+          mcbFault: false,
+          spdOk: true,
+          staggerStep: 3, // 0..3: 1=K1, 2=K2, 3=K3 energized
+          relays: Array.from({ length: 20 }, (_, i) => i < 12),
+          logs: [],
+        },
+        cad: {
+          tool: 'add', // 'add' | 'select'
+          grid: true,
+          dims: true,
+          snapAngle: true,
+          selectedIndex: null,
+          draggingIndex: null,
+          nodes: [
+            { x: 0, y: 2, label: 'PCP-01' },
+            { x: 14, y: 2, label: 'L1-P01' },
+            { x: 28, y: 2, label: 'L1-P02' },
+            { x: 42, y: 2, label: 'L1-P03' },
+            { x: 56, y: 2, label: 'L1-P04' },
+          ],
+          history: [],
+        },
+        drawingSubtab: 'electrical', // 'electrical' | 'mechanical' | 'construction'
+        calc: {
+          poles: 30,
+          bollards: 16,
+          poleW: 100,
+          bollardW: 18,
+          efficacy: 135,
+          beamDeg: 110,
+          heightM: 7.0,
+          uf: 0.72,
+          voltage: 230,
+          pf: 0.95,
+          inrushMult: 1.5,
+          hours: 12,
+          tariff: 0.18,
+        },
+      };
+
+      // Toast helper (no alert/confirm)
+      let toastTimer = null;
+      function showToast(message) {
+        const toast = document.getElementById('status-toast');
+        const msgEl = document.getElementById('status-toast-msg');
+        if (!toast || !msgEl) return;
+        msgEl.textContent = message;
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 3400);
+      }
+
+      document.getElementById('status-toast-close').addEventListener('click', () => {
+        document.getElementById('status-toast').classList.add('hidden');
+      });
+
+      // Clipboard helper with execCommand fallback
+      function copyTextSafe(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(successMsg),
+            () => fallbackCopy(text, successMsg)
+          );
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg);
+        } catch (err) {
+          showToast('Copy unavailable in this browser context.');
+        }
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        try {
+          const blob = new Blob([content], { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast(`Exported ${filename}`);
+        } catch (err) {
+          showToast(`Export failed: ${err.message}`);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // SHARED ENGINEERING COMPUTATIONS
+      // -----------------------------------------------------------------------
+      function computeMetrics() {
+        const p = state.profile;
+        const c = state.calc;
+        const totalPoles = Math.max(0, Number(c.poles) || 0);
+        const totalBollards = Math.max(0, Number(c.bollards) || 0);
+        const poleW = Math.max(0, Number(c.poleW) || 0);
+        const bollardW = Math.max(0, Number(c.bollardW) || 0);
+        const efficacy = Math.max(1, Number(c.efficacy) || 135);
+        const beamDeg = Math.min(175, Math.max(5, Number(c.beamDeg) || 110));
+        const heightM = Math.max(0.5, Number(c.heightM) || 7);
+        const uf = Math.min(1, Math.max(0.1, Number(c.uf) || 0.72));
+        const voltage = Number(c.voltage) === 400 ? 400 : 230;
+        const pf = Math.min(1, Math.max(0.2, Number(c.pf) || 0.95));
+        const inrushMult = Math.max(1, Number(c.inrushMult) || 1.5);
+        const hours = Math.max(0, Number(c.hours) || 12);
+        const tariff = Math.max(0, Number(c.tariff) || 0.18);
+
+        const activePowerW = totalPoles * poleW + totalBollards * bollardW;
+        const activePowerKw = activePowerW / 1000;
+        const apparentPowerVa = activePowerW / pf;
+        const apparentPowerKva = apparentPowerVa / 1000;
+
+        // Current calculation: if 400V 3-phase is selected, I = S / (sqrt(3)*400); if 230V, I = S / 230
+        const currentA = voltage === 400
+          ? apparentPowerVa / (Math.sqrt(3) * 400)
+          : apparentPowerVa / 230;
+
+        const designCurrentA = currentA * inrushMult;
+        const standardBreakers = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160];
+        const recommendedFuseA = standardBreakers.find((b) => b >= designCurrentA) || 160;
+
+        // Photometrics
+        const totalFluxLm = activePowerW * efficacy;
+        const perPoleFluxLm = poleW * efficacy;
+        const halfRad = ((beamDeg / 2) * Math.PI) / 180;
+        const solidAngleSr = 2 * Math.PI * (1 - Math.cos(halfRad));
+        const candelaCd = solidAngleSr > 0 ? perPoleFluxLm / solidAngleSr : 0;
+
+        // Illuminated footprint radius at mounting height
+        const radiusM = heightM * Math.tan(halfRad);
+        const areaPerPoleM2 = Math.max(1, Math.PI * radiusM * radiusM);
+        const totalLitAreaM2 = Math.max(1, totalPoles * areaPerPoleM2 + totalBollards * 12);
+        const avgIlluminanceLux = (totalFluxLm * uf) / totalLitAreaM2;
+
+        // Energy & cost
+        const dailyKwh = activePowerKw * hours;
+        const monthlyKwh = dailyKwh * 30;
+        const annualKwh = dailyKwh * 365;
+        const dailyCost = dailyKwh * tariff;
+        const monthlyCost = monthlyKwh * tariff;
+        const annualCost = annualKwh * tariff;
+
+        return {
+          totalPoles,
+          totalBollards,
+          activePowerW,
+          activePowerKw,
+          apparentPowerVa,
+          apparentPowerKva,
+          currentA,
+          designCurrentA,
+          recommendedFuseA,
+          totalFluxLm,
+          perPoleFluxLm,
+          solidAngleSr,
+          candelaCd,
+          radiusM,
+          areaPerPoleM2,
+          avgIlluminanceLux,
+          dailyKwh,
+          monthlyKwh,
+          annualKwh,
+          dailyCost,
+          monthlyCost,
+          annualCost,
+          voltage,
+          pf,
+          corridor: p.corridor,
+          panelId: p.panelId,
+        };
+      }
+
+      function updateHeaderTelemetry() {
+        const m = computeMetrics();
+        const activeFactor = getEnergizedFraction();
+        const liveKw = m.activePowerKw * activeFactor;
+        const liveAmp = m.currentA * activeFactor;
+        document.getElementById('header-hmi-mode').textContent = state.control.hmiMode.replace('_', ' ');
+        document.getElementById('header-kw-pill').textContent = `${liveKw.toFixed(2)} kW`;
+        document.getElementById('header-amp-pill').textContent = `${liveAmp.toFixed(1)} A`;
+        const dot = document.getElementById('header-sys-dot');
+        if (!state.control.estopOk || state.control.rcdFault || state.control.mcbFault || !state.control.isolator100A) {
+          dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        } else if (state.control.hmiMode === 'HOSPITAL_OVERRIDE') {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // TOP STUDIO TAB NAVIGATION
+      // -----------------------------------------------------------------------
+      function setActiveTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.studio-panel').forEach((sec) => {
+          sec.classList.toggle('hidden', sec.id !== `panel-${tabName}`);
+        });
+        document.querySelectorAll('.studio-tab').forEach((btn) => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = active
+            ? 'studio-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 border bg-sky-500/20 text-sky-200 border-sky-400/50 shadow-sm'
+            : 'studio-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-2 border bg-slate-900/70 text-slate-400 border-slate-800 hover:text-white hover:border-slate-700';
+        });
+
+        if (tabName === 'linear-cad') {
+          resizeAndRenderCad();
+        } else if (tabName === 'drawings') {
+          resizeAndRenderTechnicalDrawing();
+        } else if (tabName === 'calc') {
+          renderCalculator();
+        } else if (tabName === 'registration') {
+          renderWizard();
+        } else if (tabName === 'control') {
+          renderControlSimulator();
+        }
+      }
+
+      document.querySelectorAll('.studio-tab').forEach((btn) => {
+        btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+      });
+
+      // -----------------------------------------------------------------------
+      // 1. MULTI-STEP REGISTRATION WIZARD
+      // -----------------------------------------------------------------------
+      const wizardFieldMap = [
+        ['reg-engineer-name', 'engineerName', 'string'],
+        ['reg-license-id', 'licenseId', 'string'],
+        ['reg-role', 'role', 'string'],
+        ['reg-organization', 'organization', 'string'],
+        ['reg-email', 'email', 'string'],
+        ['reg-phone', 'phone', 'string'],
+        ['reg-corridor', 'corridor', 'string'],
+        ['reg-panel-id', 'panelId', 'string'],
+        ['reg-pole-lines', 'poleLines', 'number'],
+        ['reg-poles-per-line', 'polesPerLine', 'number'],
+        ['reg-pole-height', 'poleHeightM', 'number'],
+        ['reg-bollards', 'bollardsCount', 'number'],
+        ['reg-plinth-mm', 'plinthHeightMm', 'number'],
+        ['reg-trench-mm', 'trenchDepthMm', 'number'],
+        ['reg-spigot-mm', 'spigotMm', 'number'],
+        ['reg-voltage-scheme', 'voltageScheme', 'string'],
+        ['reg-pole-watt', 'poleWatt', 'number'],
+        ['reg-bollard-watt', 'bollardWatt', 'number'],
+        ['reg-pf', 'pf', 'number'],
+        ['reg-hours', 'hoursPerDay', 'number'],
+        ['reg-tariff', 'tariffPerKwh', 'number'],
+        ['reg-target-lux', 'targetLux', 'number'],
+        ['reg-efficacy', 'efficacyLmW', 'number'],
+      ];
+
+      function syncProfileToInputs() {
+        wizardFieldMap.forEach(([elId, key]) => {
+          const el = document.getElementById(elId);
+          if (el) el.value = state.profile[key];
+        });
+      }
+
+      function syncInputsToCalcAndDrawings() {
+        state.calc.poles = state.profile.poleLines * state.profile.polesPerLine;
+        state.calc.bollards = state.profile.bollardsCount;
+        state.calc.poleW = state.profile.poleWatt;
+        state.calc.bollardW = state.profile.bollardWatt;
+        state.calc.pf = state.profile.pf;
+        state.calc.hours = state.profile.hoursPerDay;
+        state.calc.tariff = state.profile.tariffPerKwh;
+        state.calc.efficacy = state.profile.efficacyLmW;
+        state.calc.heightM = state.profile.poleHeightM;
+      }
+
+      wizardFieldMap.forEach(([elId, key, type]) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          state.profile[key] = type === 'number' ? Number(el.value) || 0 : el.value;
+          syncInputsToCalcAndDrawings();
+          renderWizard();
+          updateHeaderTelemetry();
+        });
+      });
+
+      function setWizardStep(step) {
+        state.wizardStep = Math.min(4, Math.max(1, step));
+        renderWizard();
+      }
+
+      document.querySelectorAll('.wizard-step-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setWizardStep(Number(btn.dataset.wizardStep)));
+      });
+      document.getElementById('btn-wizard-prev').addEventListener('click', () => setWizardStep(state.wizardStep - 1));
+      document.getElementById('btn-wizard-next').addEventListener('click', () => setWizardStep(state.wizardStep + 1));
+
+      document.getElementById('btn-load-chu-preset').addEventListener('click', () => {
+        state.profile = {
+          engineerName: 'Tshingombe Tshitadi',
+          licenseId: 'ENG-RDC-CHU-2026-084',
+          role: 'Senior Electrical & Corridor Lighting Engineer',
+          organization: 'CHU – Bd du 24 Novembre – Bandalungwa Corridor Project',
+          email: 't.tshitadi@chu-corridor-eng.cd',
+          phone: '+243 81 000 0000',
+          corridor: 'CHU – Boulevard du 24 Novembre – Bandalungwa',
+          panelId: 'PCP-CHU-01',
+          poleLines: 3,
+          polesPerLine: 10,
+          poleHeightM: 7.0,
+          bollardsCount: 16,
+          plinthHeightMm: 700,
+          trenchDepthMm: 700,
+          spigotMm: 60,
+          voltageScheme: '230V/400V 3P+N+PE (50Hz)',
+          poleWatt: 100,
+          bollardWatt: 18,
+          pf: 0.95,
+          hoursPerDay: 12,
+          tariffPerKwh: 0.18,
+          targetLux: 15,
+          efficacyLmW: 135,
+        };
+        syncProfileToInputs();
+        syncInputsToCalcAndDrawings();
+        renderWizard();
+        renderCalculator();
+        updateHeaderTelemetry();
+        showToast('CHU corridor baseline profile loaded.');
+      });
+
+      function buildDossierPayload() {
+        const m = computeMetrics();
+        const totalPoles = state.profile.poleLines * state.profile.polesPerLine;
+        return {
+          registrationTimestamp: new Date().toISOString(),
+          engineer: {
+            name: state.profile.engineerName,
+            licenseId: state.profile.licenseId,
+            role: state.profile.role,
+            organization: state.profile.organization,
+            email: state.profile.email,
+            phone: state.profile.phone,
+          },
+          corridorSystem: {
+            corridor: state.profile.corridor,
+            controlPanel: state.profile.panelId,
+            enclosureRating: 'IP65',
+            switchgear: '100A 4P Isolator, Type 1+2 SPD, 300mA RCD, 20-way MCB (6A-16A), 3x 25A 3P Contactors (K1-K3), 20x Interface Relays, PLC, 7" HMI, Safety Relay (E-Stop & Hospital Override)',
+            parkingPolesTotal: totalPoles,
+            poleArrangement: `${state.profile.poleLines} lines x ${state.profile.polesPerLine} poles`,
+            poleHeightM: state.profile.poleHeightM,
+            luminaireCct: '4000K LED',
+            targetIlluminanceLux: state.profile.targetLux,
+            gardenBollards1m: state.profile.bollardsCount,
+            plinthHeightMm: state.profile.plinthHeightMm,
+            trenchDepthMm: state.profile.trenchDepthMm,
+            spigotDiameterMm: state.profile.spigotMm,
+          },
+          electricalAndEnergySummary: {
+            voltageScheme: state.profile.voltageScheme,
+            activePowerKw: Number(m.activePowerKw.toFixed(3)),
+            apparentPowerKva: Number(m.apparentPowerKva.toFixed(3)),
+            powerFactor: state.profile.pf,
+            estimatedCurrentA: Number(m.currentA.toFixed(2)),
+            recommendedFuseOrMcbA: m.recommendedFuseA,
+            totalFluxLm: Math.round(m.totalFluxLm),
+            estimatedAvgLux: Number(m.avgIlluminanceLux.toFixed(1)),
+            dailyKwh: Number(m.dailyKwh.toFixed(2)),
+            monthlyKwh: Number(m.monthlyKwh.toFixed(2)),
+            annualKwh: Number(m.annualKwh.toFixed(2)),
+            dailyCostUsd: Number(m.dailyCost.toFixed(2)),
+            monthlyCostUsd: Number(m.monthlyCost.toFixed(2)),
+            annualCostUsd: Number(m.annualCost.toFixed(2)),
+          },
+        };
+      }
+
+      function buildSummaryText() {
+        const d = buildDossierPayload();
+        const e = d.electricalAndEnergySummary;
+        return [
+          `ENGINEER DOSSIER — ${d.engineer.name} (${d.engineer.licenseId})`,
+          `Corridor: ${d.corridorSystem.corridor} | Panel: ${d.corridorSystem.controlPanel} (IP65)`,
+          `Poles: ${d.corridorSystem.parkingPolesTotal} (${d.corridorSystem.poleArrangement}, ${d.corridorSystem.poleHeightM}m, 4000K LED) | 1m Bollards: ${d.corridorSystem.gardenBollards1m}`,
+          `Civil/Mech: Plinth ${d.corridorSystem.plinthHeightMm}mm, Trench ${d.corridorSystem.trenchDepthMm}mm, Spigot ${d.corridorSystem.spigotDiameterMm}mm`,
+          `Electrical: ${e.voltageScheme} | P=${e.activePowerKw} kW, S=${e.apparentPowerKva} kVA, PF=${e.powerFactor}, I=${e.estimatedCurrentA} A, Rec. MCB/Fuse=${e.recommendedFuseA} A`,
+          `Photometrics: ${e.totalFluxLm} lm total | Est. Avg ${e.estimatedAvgLux} lux (Target ${d.corridorSystem.targetIlluminanceLux} lux)`,
+          `Energy & Cost: ${e.dailyKwh} kWh/day ($${e.dailyCostUsd}/d) | ${e.monthlyKwh} kWh/mo ($${e.monthlyCostUsd}/mo) | ${e.annualKwh} kWh/yr ($${e.annualCostUsd}/yr)`,
+        ].join('\n');
+      }
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        downloadFile('tshingombe_chu_corridor_registration.json', JSON.stringify(buildDossierPayload(), null, 2), 'application/json');
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const d = buildDossierPayload();
+        const rows = [
+          ['Field', 'Value'],
+          ['Engineer Name', d.engineer.name],
+          ['License ID', d.engineer.licenseId],
+          ['Role', d.engineer.role],
+          ['Corridor', d.corridorSystem.corridor],
+          ['Control Panel', d.corridorSystem.controlPanel],
+          ['Parking Poles Total', d.corridorSystem.parkingPolesTotal],
+          ['Pole Height (m)', d.corridorSystem.poleHeightM],
+          ['1m Garden Bollards', d.corridorSystem.gardenBollards1m],
+          ['Plinth Height (mm)', d.corridorSystem.plinthHeightMm],
+          ['Trench Depth (mm)', d.corridorSystem.trenchDepthMm],
+          ['Spigot Diameter (mm)', d.corridorSystem.spigotDiameterMm],
+          ['Active Power (kW)', d.electricalAndEnergySummary.activePowerKw],
+          ['Apparent Power (kVA)', d.electricalAndEnergySummary.apparentPowerKva],
+          ['Power Factor', d.electricalAndEnergySummary.powerFactor],
+          ['Current (A)', d.electricalAndEnergySummary.estimatedCurrentA],
+          ['Recommended Fuse/MCB (A)', d.electricalAndEnergySummary.recommendedFuseA],
+          ['Total Flux (lm)', d.electricalAndEnergySummary.totalFluxLm],
+          ['Daily Energy (kWh)', d.electricalAndEnergySummary.dailyKwh],
+          ['Monthly Energy (kWh)', d.electricalAndEnergySummary.monthlyKwh],
+          ['Annual Energy (kWh)', d.electricalAndEnergySummary.annualKwh],
+          ['Monthly Cost ($)', d.electricalAndEnergySummary.monthlyCostUsd],
+          ['Annual Cost ($)', d.electricalAndEnergySummary.annualCostUsd],
+        ];
+        const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        downloadFile('tshingombe_chu_corridor_registration.csv', csv, 'text/csv;charset=utf-8;');
+      });
+
+      document.getElementById('btn-copy-summary').addEventListener('click', () => {
+        copyTextSafe(buildSummaryText(), 'Summary report copied to clipboard.');
+      });
+
+      function renderWizard() {
+        document.querySelectorAll('.wizard-pane').forEach((pane, idx) => {
+          pane.classList.toggle('hidden', idx + 1 !== state.wizardStep);
+        });
+        document.querySelectorAll('.wizard-step-btn').forEach((btn) => {
+          const s = Number(btn.dataset.wizardStep);
+          btn.className = s === state.wizardStep
+            ? 'wizard-step-btn p-3 rounded-xl border text-left transition bg-sky-500/15 border-sky-400 text-white'
+            : s < state.wizardStep
+              ? 'wizard-step-btn p-3 rounded-xl border text-left transition bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
+              : 'wizard-step-btn p-3 rounded-xl border text-left transition bg-slate-900/70 border-slate-800 text-slate-400 hover:border-slate-700';
+        });
+        document.getElementById('wizard-step-indicator').textContent = `Step ${state.wizardStep} of 4`;
+
+        const d = buildDossierPayload();
+        const totalPoles = state.profile.poleLines * state.profile.polesPerLine;
+        document.getElementById('dossier-summary-html').innerHTML = `
+          <div><span class="text-slate-400">Engineer:</span> <strong class="text-white">${escapeHtml(d.engineer.name)}</strong> (${escapeHtml(d.engineer.licenseId)})</div>
+          <div><span class="text-slate-400">Corridor:</span> <strong class="text-sky-300">${escapeHtml(d.corridorSystem.corridor)}</strong></div>
+          <div><span class="text-slate-400">Lighting Assets:</span> ${totalPoles} poles (${state.profile.poleLines}×${state.profile.polesPerLine} @ ${state.profile.poleHeightM}m, 4000K, ${state.profile.targetLux} lux) + ${state.profile.bollardsCount} × 1m bollards</div>
+          <div><span class="text-slate-400">Civil &amp; Mech:</span> Plinth ${state.profile.plinthHeightMm}mm · Trench ${state.profile.trenchDepthMm}mm · Spigot ${state.profile.spigotMm}mm</div>
+          <div><span class="text-slate-400">Electrical &amp; Energy:</span> ${d.electricalAndEnergySummary.activePowerKw} kW (${d.electricalAndEnergySummary.apparentPowerKva} kVA) · ${d.electricalAndEnergySummary.estimatedCurrentA} A · Rec. MCB ${d.electricalAndEnergySummary.recommendedFuseA} A · ${d.electricalAndEnergySummary.dailyKwh} kWh/day</div>
+        `;
+        document.getElementById('dossier-json-preview').textContent = JSON.stringify(d, null, 2);
+      }
+
+      // -----------------------------------------------------------------------
+      // 2. CONTROL LOGIC SYSTEM SIMULATOR (PCP-CHU-01 PLC / 7" HMI / K1-K3)
+      // -----------------------------------------------------------------------
+      function getPermissiveHealthy() {
+        const c = state.control;
+        return c.isolator100A && c.estopOk && !c.rcdFault && !c.mcbFault;
+      }
+
+      function getCommandRequested() {
+        const c = state.control;
+        if (c.hmiMode === 'HOSPITAL_OVERRIDE') return true;
+        if (c.hmiMode === 'MANUAL') return true;
+        return c.duskActive; // AUTO mode
+      }
+
+      function getContactorStates() {
+        const permissive = getPermissiveHealthy();
+        const cmd = getCommandRequested();
+        if (!permissive || !cmd) {
+          return { k1: false, k2: false, k3: false };
+        }
+        if (state.control.hmiMode === 'HOSPITAL_OVERRIDE') {
+          // Hospital override energizes all critical lines immediately
+          return { k1: true, k2: true, k3: true };
+        }
+        return {
+          k1: state.control.staggerStep >= 1,
+          k2: state.control.staggerStep >= 2,
+          k3: state.control.staggerStep >= 3,
+        };
+      }
+
+      function getEnergizedFraction() {
+        const ks = getContactorStates();
+        const activeCount = (ks.k1 ? 1 : 0) + (ks.k2 ? 1 : 0) + (ks.k3 ? 1 : 0);
+        return activeCount / 3;
+      }
+
+      function pushSimLog(text, level = 'info') {
+        const now = new Date().toTimeString().split(' ')[0];
+        state.control.logs.unshift({ time: now, text, level });
+        if (state.control.logs.length > 35) state.control.logs.pop();
+      }
+
+      pushSimLog('PCP-CHU-01 PLC booted. HMI=AUTO, 100A 4P CLOSED, Safety Relay OK.', 'ok');
+      pushSimLog('Stagger sequence complete: K1, K2, K3 energized for CHU corridor.', 'info');
+
+      function styleToggleButton(btn, isActive, activeText, inactiveText, dangerWhenOff = false) {
+        if (!btn) return;
+        if (isActive) {
+          btn.textContent = activeText;
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-mono-num font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition';
+        } else {
+          btn.textContent = inactiveText;
+          btn.className = dangerWhenOff
+            ? 'px-3 py-1.5 rounded-lg text-xs font-mono-num font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30 transition'
+            : 'px-3 py-1.5 rounded-lg text-xs font-mono-num font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition';
+        }
+      }
+
+      function renderControlSimulator() {
+        const c = state.control;
+        const ks = getContactorStates();
+        const permissive = getPermissiveHealthy();
+
+        document.querySelectorAll('.hmi-mode-btn').forEach((btn) => {
+          const mode = btn.dataset.hmiMode;
+          const active = c.hmiMode === mode;
+          if (mode === 'HOSPITAL_OVERRIDE') {
+            btn.className = active
+              ? 'hmi-mode-btn p-3.5 rounded-xl border text-left transition bg-amber-500/25 border-amber-400 ring-1 ring-amber-400/50'
+              : 'hmi-mode-btn p-3.5 rounded-xl border text-left transition bg-amber-500/10 border-amber-500/30 hover:bg-amber-500/15';
+          } else {
+            btn.className = active
+              ? 'hmi-mode-btn p-3.5 rounded-xl border text-left transition bg-sky-500/20 border-sky-400'
+              : 'hmi-mode-btn p-3.5 rounded-xl border text-left transition bg-slate-900 border-slate-800 hover:border-slate-700';
+          }
+        });
+
+        styleToggleButton(document.getElementById('toggle-isolator-100a'), c.isolator100A, 'CLOSED', 'OPEN', true);
+        styleToggleButton(document.getElementById('toggle-estop'), c.estopOk, 'SAFE (OK)', 'E-STOP TRIP', true);
+        styleToggleButton(document.getElementById('toggle-dusk'), c.duskActive, 'DUSK / ON', 'DAY / OFF', false);
+        styleToggleButton(document.getElementById('toggle-rcd-fault'), !c.rcdFault, 'NO TRIP', '300mA TRIP', true);
+        styleToggleButton(document.getElementById('toggle-mcb-fault'), !c.mcbFault, '6A–16A OK', 'MCB TRIP', true);
+        styleToggleButton(document.getElementById('toggle-spd-ok'), c.spdOk, 'SPD 1+2 OK', 'SPD FAULT', true);
+
+        document.getElementById('sim-stagger-counter').textContent = `Stagger Step: ${c.staggerStep}/3 (${(c.staggerStep * 1.5).toFixed(1)}s)`;
+
+        const contactorMeta = [
+          { id: 'K1', label: 'Line 1 Feeder (10 Poles + Bollards A)', on: ks.k1, mcb: 'MCB 01–07 (6A–16A)' },
+          { id: 'K2', label: 'Line 2 Feeder (10 Poles + Bollards B)', on: ks.k2, mcb: 'MCB 08–14 (6A–16A)' },
+          { id: 'K3', label: 'Line 3 Feeder (10 Poles + CHU Access)', on: ks.k3, mcb: 'MCB 15–20 (6A–16A)' },
+        ];
+
+        document.getElementById('contactor-cards').innerHTML = contactorMeta
+          .map(
+            (item) => `
+          <div class="p-3.5 rounded-xl border ${item.on ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-slate-900 border-slate-800'}">
+            <div class="flex items-center justify-between">
+              <span class="font-mono-num text-sm font-bold ${item.on ? 'text-emerald-300' : 'text-slate-400'}">25A 3P · ${item.id}</span>
+              <span class="text-[11px] font-mono-num px-2 py-0.5 rounded ${item.on ? 'bg-emerald-500/20 text-emerald-200' : 'bg-slate-800 text-slate-400'}">${item.on ? 'ENERGIZED' : 'OPEN'}</span>
+            </div>
+            <div class="text-xs text-slate-300 mt-1.5">${item.label}</div>
+            <div class="text-[11px] font-mono-num text-slate-400 mt-1">${item.mcb}</div>
+          </div>
+        `
+          )
+          .join('');
+
+        // 20 Interface Relays (R01..R20)
+        const relaysHtml = c.relays
+          .map((isOn, idx) => {
+            const active = permissive && (c.hmiMode === 'HOSPITAL_OVERRIDE' ? idx < 20 : isOn && (ks.k1 || ks.k2 || ks.k3));
+            const num = String(idx + 1).padStart(2, '0');
+            return `<button type="button" data-relay-idx="${idx}" title="Toggle Interface Relay R${num}" class="relay-toggle-btn py-1.5 rounded text-[11px] font-mono-num font-semibold border transition ${
+              active
+                ? 'bg-sky-500/20 text-sky-200 border-sky-400/50'
+                : 'bg-slate-900 text-slate-500 border-slate-800 hover:border-slate-700'
+            }">R${num}</button>`;
+          })
+          .join('');
+        const relayGrid = document.getElementById('interface-relays-grid');
+        relayGrid.innerHTML = relaysHtml;
+        relayGrid.querySelectorAll('.relay-toggle-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.relayIdx);
+            c.relays[idx] = !c.relays[idx];
+            pushSimLog(`Interface Relay R${String(idx + 1).padStart(2, '0')} set to ${c.relays[idx] ? 'ARMED' : 'MASKED'}.`, 'info');
+            renderControlSimulator();
+          });
+        });
+
+        // Ladder rungs
+        const rungs = [
+          {
+            rung: 'RUNG 001 [SAFETY & ISOLATION]',
+            expr: `100A_4P (${c.isolator100A ? '1' : '0'}) · SAFETY_OK (${c.estopOk ? '1' : '0'}) · /RCD_TRIP (${!c.rcdFault ? '1' : '0'}) · /MCB_TRIP (${!c.mcbFault ? '1' : '0'})`,
+            ok: permissive,
+          },
+          {
+            rung: 'RUNG 002 [HMI & HOSPITAL OVERRIDE]',
+            expr: `HOSP_OVRD (${c.hmiMode === 'HOSPITAL_OVERRIDE' ? '1' : '0'}) + MANUAL (${c.hmiMode === 'MANUAL' ? '1' : '0'}) + AUTO_DUSK (${c.hmiMode === 'AUTO' && c.duskActive ? '1' : '0'})`,
+            ok: permissive && getCommandRequested(),
+          },
+          {
+            rung: 'RUNG 003 [STAGGERED K1–K3 COILS]',
+            expr: `K1=${ks.k1 ? 1 : 0} | K2=${ks.k2 ? 1 : 0} | K3=${ks.k3 ? 1 : 0} | SPD_1+2=${c.spdOk ? 'OK' : 'WARN'}`,
+            ok: ks.k1 || ks.k2 || ks.k3,
+          },
+        ];
+
+        document.getElementById('ladder-rungs-container').innerHTML = rungs
+          .map(
+            (r) => `
+          <div class="p-2.5 rounded-lg border ${r.ok ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' : 'bg-slate-900 border-slate-800 text-slate-400'}">
+            <div class="flex items-center justify-between text-[11px] font-bold">
+              <span>${r.rung}</span>
+              <span>${r.ok ? 'TRUE' : 'FALSE'}</span>
+            </div>
+            <div class="text-[11px] mt-1 opacity-90">${r.expr}</div>
+          </div>
+        `
+          )
+          .join('');
+
+        // Truth table
+        const rows = [
+          { estop: 'OK (1)', prot: 'OK (1)', mode: 'HOSPITAL_OVERRIDE', out: 'ALL ZONES ON (Priority)' },
+          { estop: 'OK (1)', prot: 'OK (1)', mode: 'AUTO + Dusk (1)', out: 'Staggered K1 → K2 → K3 ON' },
+          { estop: 'OK (1)', prot: 'OK (1)', mode: 'AUTO + Day (0)', out: 'Standby OFF (0)' },
+          { estop: 'TRIP (0)', prot: 'ANY', mode: 'ANY', out: 'SAFE DROP-OUT (Safety Relay)' },
+          { estop: 'ANY', prot: 'RCD/MCB Trip', mode: 'ANY', out: 'PROTECTED TRIP ISOLATION' },
+        ];
+
+        document.getElementById('truth-table-body').innerHTML = rows
+          .map((row) => {
+            const isCurrent =
+              (row.mode.startsWith('HOSPITAL_OVERRIDE') && c.hmiMode === 'HOSPITAL_OVERRIDE' && c.estopOk && permissive) ||
+              (row.mode.startsWith('AUTO + Dusk') && c.hmiMode === 'AUTO' && c.duskActive && c.estopOk && permissive) ||
+              (row.mode.startsWith('AUTO + Day') && c.hmiMode === 'AUTO' && !c.duskActive && c.estopOk && permissive) ||
+              (row.estop.startsWith('TRIP') && !c.estopOk) ||
+              (row.prot.startsWith('RCD') && (!permissive && c.estopOk && c.isolator100A));
+            return `<tr class="${isCurrent ? 'bg-sky-500/15 text-sky-200 font-semibold' : 'text-slate-300'}">
+              <td class="py-1.5 pr-2">${row.estop}</td>
+              <td class="py-1.5 pr-2">${row.prot}</td>
+              <td class="py-1.5 pr-2">${row.mode}</td>
+              <td class="py-1.5">${row.out}</td>
+            </tr>`;
+          })
+          .join('');
+
+        // Event log
+        document.getElementById('sim-event-log').innerHTML = c.logs
+          .map((l) => {
+            const color = l.level === 'warn' ? 'text-amber-300 border-amber-500/30 bg-amber-500/10' : l.level === 'err' ? 'text-rose-300 border-rose-500/30 bg-rose-500/10' : 'text-slate-300 border-slate-800 bg-slate-900/80';
+            return `<div class="px-2.5 py-1.5 rounded border ${color}"><span class="text-slate-500">[${l.time}]</span> ${escapeHtml(l.text)}</div>`;
+          })
+          .join('');
+
+        updateHeaderTelemetry();
+      }
+
+      document.querySelectorAll('.hmi-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.control.hmiMode = btn.dataset.hmiMode;
+          if (state.control.hmiMode !== 'AUTO' && state.control.staggerStep === 0) {
+            state.control.staggerStep = 3;
+          }
+          pushSimLog(`7" HMI mode switched to ${state.control.hmiMode}.`, state.control.hmiMode === 'HOSPITAL_OVERRIDE' ? 'warn' : 'info');
+          renderControlSimulator();
+        });
+      });
+
+      document.getElementById('toggle-isolator-100a').addEventListener('click', () => {
+        state.control.isolator100A = !state.control.isolator100A;
+        pushSimLog(`100A 4P Isolator ${state.control.isolator100A ? 'CLOSED' : 'OPENED'}.`, state.control.isolator100A ? 'info' : 'warn');
+        renderControlSimulator();
+      });
+
+      document.getElementById('toggle-estop').addEventListener('click', () => {
+        state.control.estopOk = !state.control.estopOk;
+        pushSimLog(state.control.estopOk ? 'Safety Relay reset: E-Stop circuit healthy.' : 'E-STOP ACTIVATED via Safety Relay — K1–K3 dropped out!', state.control.estopOk ? 'info' : 'err');
+        renderControlSimulator();
+      });
+
+      document.getElementById('toggle-dusk').addEventListener('click', () => {
+        state.control.duskActive = !state.control.duskActive;
+        if (state.control.duskActive && state.control.staggerStep === 0) {
+          state.control.staggerStep = 1;
+        }
+        pushSimLog(`Photocell / Astronomical trigger set to ${state.control.duskActive ? 'DUSK (NIGHT)' : 'DAYLIGHT'}.`, 'info');
+        renderControlSimulator();
+      });
+
+      document.getElementById('toggle-rcd-fault').addEventListener('click', () => {
+        state.control.rcdFault = !state.control.rcdFault;
+        pushSimLog(state.control.rcdFault ? '300mA RCD TRIPPED due to earth leakage fault!' : '300mA RCD re-closed.', state.control.rcdFault ? 'err' : 'info');
+        renderControlSimulator();
+      });
+
+      document.getElementById('toggle-mcb-fault').addEventListener('click', () => {
+        state.control.mcbFault = !state.control.mcbFault;
+        pushSimLog(state.control.mcbFault ? 'Branch MCB (6A–16A) tripped on overcurrent!' : 'Branch MCB (6A–16A) restored.', state.control.mcbFault ? 'err' : 'info');
+        renderControlSimulator();
+      });
+
+      document.getElementById('toggle-spd-ok').addEventListener('click', () => {
+        state.control.spdOk = !state.control.spdOk;
+        pushSimLog(state.control.spdOk ? 'Type 1+2 SPD status normal.' : 'Type 1+2 SPD end-of-life / surge indicator active!', state.control.spdOk ? 'info' : 'warn');
+        renderControlSimulator();
+      });
+
+      document.getElementById('btn-sim-tick').addEventListener('click', () => {
+        state.control.staggerStep = (state.control.staggerStep + 1) % 4;
+        const ks = getContactorStates();
+        pushSimLog(`Stagger step -> ${state.control.staggerStep}/3 (K1:${ks.k1 ? 1 : 0}, K2:${ks.k2 ? 1 : 0}, K3:${ks.k3 ? 1 : 0}).`, 'info');
+        renderControlSimulator();
+      });
+
+      document.getElementById('btn-sim-reset-faults').addEventListener('click', () => {
+        state.control.rcdFault = false;
+        state.control.mcbFault = false;
+        state.control.estopOk = true;
+        state.control.isolator100A = true;
+        state.control.spdOk = true;
+        state.control.staggerStep = 3;
+        pushSimLog('All faults cleared; K1–K3 restored to normal sequence.', 'ok');
+        renderControlSimulator();
+      });
+
+      document.getElementById('btn-clear-sim-log').addEventListener('click', () => {
+        state.control.logs = [];
+        renderControlSimulator();
+      });
+
+      // -----------------------------------------------------------------------
+      // 3. LINEAR & COLLINEAR DRAWING DESIGN TOOL (HTML5 CANVAS)
+      // -----------------------------------------------------------------------
+      const cadCanvas = document.getElementById('linear-cad-canvas');
+      const cadCtx = cadCanvas.getContext('2d');
+      const CAD_SCALE = 10; // 10 px per meter
+
+      function pushCadHistory() {
+        state.cad.history.push(JSON.parse(JSON.stringify(state.cad.nodes)));
+        if (state.cad.history.length > 25) state.cad.history.shift();
+      }
+
+      function updateCadToolButtons() {
+        const addBtn = document.getElementById('cad-tool-add');
+        const selBtn = document.getElementById('cad-tool-select');
+        addBtn.className = state.cad.tool === 'add'
+          ? 'px-2.5 py-1.5 rounded-lg font-semibold border bg-sky-500/20 text-sky-200 border-sky-400'
+          : 'px-2.5 py-1.5 rounded-lg font-semibold border bg-slate-900 text-slate-300 border-slate-700';
+        selBtn.className = state.cad.tool === 'select'
+          ? 'px-2.5 py-1.5 rounded-lg font-semibold border bg-sky-500/20 text-sky-200 border-sky-400'
+          : 'px-2.5 py-1.5 rounded-lg font-semibold border bg-slate-900 text-slate-300 border-slate-700';
+      }
+
+      document.getElementById('cad-tool-add').addEventListener('click', () => {
+        state.cad.tool = 'add';
+        updateCadToolButtons();
+      });
+      document.getElementById('cad-tool-select').addEventListener('click', () => {
+        state.cad.tool = 'select';
+        updateCadToolButtons();
+      });
+
+      document.getElementById('cad-collinear-snap').addEventListener('click', () => {
+        const nodes = state.cad.nodes;
+        if (nodes.length < 3) {
+          showToast('Add at least 3 points to project intermediate points onto a collinear line.');
+          return;
+        }
+        pushCadHistory();
+        const a = nodes[0];
+        const b = nodes[nodes.length - 1];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq > 0.0001) {
+          for (let i = 1; i < nodes.length - 1; i++) {
+            const t = ((nodes[i].x - a.x) * dx + (nodes[i].y - a.y) * dy) / lenSq;
+            nodes[i].x = Number((a.x + t * dx).toFixed(2));
+            nodes[i].y = Number((a.y + t * dy).toFixed(2));
+          }
+        }
+        renderCadInspector();
+        renderLinearCad();
+        showToast('Intermediate nodes aligned collinearily.');
+      });
+
+      document.getElementById('cad-preset-3lines').addEventListener('click', () => {
+        pushCadHistory();
+        const pts = [];
+        for (let i = 0; i < 10; i++) {
+          pts.push({
+            x: Number((6 + i * 7.5).toFixed(1)),
+            y: 4,
+            label: `L1-P${String(i + 1).padStart(2, '0')}`,
+          });
+        }
+        state.cad.nodes = pts;
+        renderCadInspector();
+        renderLinearCad();
+        showToast('Loaded collinear 10-pole parking row (7.5m spacing).');
+      });
+
+      document.getElementById('cad-toggle-grid').addEventListener('change', (e) => {
+        state.cad.grid = e.target.checked;
+        renderLinearCad();
+      });
+      document.getElementById('cad-toggle-dims').addEventListener('change', (e) => {
+        state.cad.dims = e.target.checked;
+        renderLinearCad();
+      });
+      document.getElementById('cad-toggle-snap').addEventListener('change', (e) => {
+        state.cad.snapAngle = e.target.checked;
+      });
+
+      document.getElementById('cad-undo-btn').addEventListener('click', () => {
+        if (state.cad.history.length > 0) {
+          state.cad.nodes = state.cad.history.pop();
+          renderCadInspector();
+          renderLinearCad();
+          showToast('Undid last CAD change.');
+        }
+      });
+
+      document.getElementById('cad-clear-btn').addEventListener('click', () => {
+        pushCadHistory();
+        state.cad.nodes = [{ x: 0, y: 2, label: 'PCP-01' }];
+        state.cad.selectedIndex = 0;
+        renderCadInspector();
+        renderLinearCad();
+        showToast('Cleared CAD path to origin node.');
+      });
+
+      document.getElementById('cad-export-png').addEventListener('click', () => {
+        renderLinearCad();
+        downloadFile('chu_linear_collinear_layout.png', cadCanvas.toDataURL('image/png'), 'image/png');
+      });
+
+      document.getElementById('cad-export-json').addEventListener('click', () => {
+        downloadFile('chu_linear_collinear_geometry.json', JSON.stringify({ nodes: state.cad.nodes }, null, 2), 'application/json');
+      });
+
+      function canvasToWorld(clientX, clientY) {
+        const rect = cadCanvas.getBoundingClientRect();
+        const px = clientX - rect.left;
+        const py = clientY - rect.top;
+        const marginX = 42;
+        const marginY = 36;
+        const wx = Math.max(0, (px - marginX) / CAD_SCALE);
+        const wy = Math.max(0, (py - marginY) / CAD_SCALE);
+        return { x: Number(wx.toFixed(2)), y: Number(wy.toFixed(2)) };
+      }
+
+      function worldToCanvas(wx, wy) {
+        return { x: 42 + wx * CAD_SCALE, y: 36 + wy * CAD_SCALE };
+      }
+
+      function applyAngleSnap(prev, curr) {
+        if (!state.cad.snapAngle || !prev) return curr;
+        const dx = curr.x - prev.x;
+        const dy = curr.y - prev.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 0.25) return curr;
+        const angle = Math.atan2(dy, dx);
+        const step = Math.PI / 4; // 45 deg
+        const snappedAngle = Math.round(angle / step) * step;
+        return {
+          x: Number((prev.x + dist * Math.cos(snappedAngle)).toFixed(2)),
+          y: Number((prev.y + dist * Math.sin(snappedAngle)).toFixed(2)),
+        };
+      }
+
+      function findHitNode(wx, wy) {
+        for (let i = state.cad.nodes.length - 1; i >= 0; i--) {
+          if (Math.hypot(state.cad.nodes[i].x - wx, state.cad.nodes[i].y - wy) <= 1.1) {
+            return i;
+          }
+        }
+        return -1;
+      }
+
+      cadCanvas.addEventListener('pointerdown', (e) => {
+        const pt = canvasToWorld(e.clientX, e.clientY);
+        const hit = findHitNode(pt.x, pt.y);
+        if (hit >= 0) {
+          pushCadHistory();
+          state.cad.selectedIndex = hit;
+          state.cad.draggingIndex = hit;
+          renderCadInspector();
+          renderLinearCad();
+          return;
+        }
+        if (state.cad.tool === 'add') {
+          pushCadHistory();
+          const prev = state.cad.nodes[state.cad.nodes.length - 1];
+          const snapped = applyAngleSnap(prev, pt);
+          const idx = state.cad.nodes.length;
+          state.cad.nodes.push({
+            x: snapped.x,
+            y: snapped.y,
+            label: `PT-${String(idx + 1).padStart(2, '0')}`,
+          });
+          state.cad.selectedIndex = idx;
+          renderCadInspector();
+          renderLinearCad();
+        }
+      });
+
+      cadCanvas.addEventListener('pointermove', (e) => {
+        if (state.cad.draggingIndex === null) return;
+        const pt = canvasToWorld(e.clientX, e.clientY);
+        const prev = state.cad.draggingIndex > 0 ? state.cad.nodes[state.cad.draggingIndex - 1] : null;
+        const snapped = applyAngleSnap(prev, pt);
+        state.cad.nodes[state.cad.draggingIndex].x = snapped.x;
+        state.cad.nodes[state.cad.draggingIndex].y = snapped.y;
+        renderCadInspector();
+        renderLinearCad();
+      });
+
+      window.addEventListener('pointerup', () => {
+        state.cad.draggingIndex = null;
+      });
+
+      function computeCollinearityDeviationM() {
+        const nodes = state.cad.nodes;
+        if (nodes.length < 3) return 0;
+        const a = nodes[0];
+        const b = nodes[nodes.length - 1];
+        const denom = Math.hypot(b.x - a.x, b.y - a.y);
+        if (denom < 0.001) return 0;
+        let maxDev = 0;
+        for (let i = 1; i < nodes.length - 1; i++) {
+          const p = nodes[i];
+          const dist = Math.abs((b.y - a.y) * p.x - (b.x - a.x) * p.y + b.x * a.y - b.y * a.x) / denom;
+          if (dist > maxDev) maxDev = dist;
+        }
+        return maxDev;
+      }
+
+      function renderCadInspector() {
+        const nodes = state.cad.nodes;
+        let totalLen = 0;
+        const segs = [];
+        for (let i = 1; i < nodes.length; i++) {
+          const dx = nodes[i].x - nodes[i - 1].x;
+          const dy = nodes[i].y - nodes[i - 1].y;
+          const len = Math.hypot(dx, dy);
+          totalLen += len;
+          const deg = ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360;
+          segs.push({ idx: i, from: nodes[i - 1].label, to: nodes[i].label, len, deg });
+        }
+        const avgSpacing = segs.length > 0 ? totalLen / segs.length : 0;
+        const maxDev = computeCollinearityDeviationM();
+
+        document.getElementById('cad-metrics-summary').innerHTML = `
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="text-slate-400 text-[11px]">TOTAL RUN</div>
+            <div class="text-sky-300 font-bold text-sm mt-0.5">${totalLen.toFixed(1)} m</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="text-slate-400 text-[11px]">AVG SPACING</div>
+            <div class="text-emerald-300 font-bold text-sm mt-0.5">${avgSpacing.toFixed(1)} m</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="text-slate-400 text-[11px]">NODES COUNT</div>
+            <div class="text-white font-bold text-sm mt-0.5">${nodes.length} pts</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="text-slate-400 text-[11px]">MAX COLLINEAR Δ</div>
+            <div class="${maxDev < 0.05 ? 'text-emerald-300' : 'text-amber-300'} font-bold text-sm mt-0.5">${maxDev.toFixed(2)} m</div>
+          </div>
+        `;
+
+        document.getElementById('cad-segments-list').innerHTML = segs.length
+          ? segs
+              .map(
+                (s) => `<div class="p-2 rounded bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+                  <span class="text-slate-300">${s.from} → ${s.to}</span>
+                  <span class="text-sky-300">${s.len.toFixed(1)}m · ${s.deg.toFixed(0)}°</span>
+                </div>`
+              )
+              .join('')
+          : '<div class="text-slate-500">Add a second point to inspect segment length &amp; angle.</div>';
+
+        document.getElementById('cad-nodes-list').innerHTML = nodes
+          .map(
+            (n, idx) => `<div class="p-2 rounded bg-slate-900/90 border ${state.cad.selectedIndex === idx ? 'border-sky-400 bg-sky-500/10' : 'border-slate-800 bg-slate-900/90'} flex items-center justify-between">
+              <span class="font-semibold text-white">${escapeHtml(n.label)}</span>
+              <span class="text-slate-300">(${n.x.toFixed(1)}m, ${n.y.toFixed(1)}m)</span>
+            </div>`
+          )
+          .join('');
+      }
+
+      function resizeAndRenderCad() {
+        const parent = cadCanvas.parentElement;
+        if (!parent) return;
+        const dpr = window.devicePixelRatio || 1;
+        const w = parent.clientWidth;
+        const h = parent.clientHeight;
+        cadCanvas.width = Math.max(1, Math.floor(w * dpr));
+        cadCanvas.height = Math.max(1, Math.floor(h * dpr));
+        cadCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        renderLinearCad();
+      }
+
+      function renderLinearCad() {
+        const parent = cadCanvas.parentElement;
+        if (!parent) return;
+        const w = parent.clientWidth;
+        const h = parent.clientHeight;
+        cadCtx.clearRect(0, 0, w, h);
+        cadCtx.fillStyle = '#070c16';
+        cadCtx.fillRect(0, 0, w, h);
+
+        if (state.cad.grid) {
+          cadCtx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+          cadCtx.lineWidth = 1;
+          for (let x = 42; x < w; x += CAD_SCALE * 2) {
+            cadCtx.beginPath();
+            cadCtx.moveTo(x, 0);
+            cadCtx.lineTo(x, h);
+            cadCtx.stroke();
+          }
+          for (let y = 36; y < h; y += CAD_SCALE * 2) {
+            cadCtx.beginPath();
+            cadCtx.moveTo(0, y);
+            cadCtx.lineTo(w, y);
+            cadCtx.stroke();
+          }
+        }
+
+        const nodes = state.cad.nodes;
+        if (nodes.length >= 2) {
+          // Reference collinear guideline from first to last node
+          const pStart = worldToCanvas(nodes[0].x, nodes[0].y);
+          const pEnd = worldToCanvas(nodes[nodes.length - 1].x, nodes[nodes.length - 1].y);
+          cadCtx.save();
+          cadCtx.setLineDash([6, 6]);
+          cadCtx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+          cadCtx.lineWidth = 1.5;
+          cadCtx.beginPath();
+          cadCtx.moveTo(pStart.x, pStart.y);
+          cadCtx.lineTo(pEnd.x, pEnd.y);
+          cadCtx.stroke();
+          cadCtx.restore();
+
+          // Actual polyline segments
+          cadCtx.strokeStyle = '#38bdf8';
+          cadCtx.lineWidth = 2.5;
+          cadCtx.beginPath();
+          nodes.forEach((n, i) => {
+            const cp = worldToCanvas(n.x, n.y);
+            if (i === 0) cadCtx.moveTo(cp.x, cp.y);
+            else cadCtx.lineTo(cp.x, cp.y);
+          });
+          cadCtx.stroke();
+
+          if (state.cad.dims) {
+            for (let i = 1; i < nodes.length; i++) {
+              const a = worldToCanvas(nodes[i - 1].x, nodes[i - 1].y);
+              const b = worldToCanvas(nodes[i].x, nodes[i].y);
+              const len = Math.hypot(nodes[i].x - nodes[i - 1].x, nodes[i].y - nodes[i - 1].y);
+              const deg = ((Math.atan2(nodes[i].y - nodes[i - 1].y, nodes[i].x - nodes[i - 1].x) * 180) / Math.PI + 360) % 360;
+              const mx = (a.x + b.x) / 2;
+              const my = (a.y + b.y) / 2 - 8;
+              cadCtx.fillStyle = '#bae6fd';
+              cadCtx.font = '11px "JetBrains Mono", monospace';
+              cadCtx.textAlign = 'center';
+              cadCtx.fillText(`${len.toFixed(1)}m · ${deg.toFixed(0)}°`, mx, my);
+            }
+          }
+        }
+
+        // Draw nodes
+        nodes.forEach((n, idx) => {
+          const cp = worldToCanvas(n.x, n.y);
+          const selected = state.cad.selectedIndex === idx;
+          cadCtx.beginPath();
+          cadCtx.arc(cp.x, cp.y, selected ? 7 : 5.5, 0, Math.PI * 2);
+          cadCtx.fillStyle = idx === 0 ? '#f59e0b' : selected ? '#34d399' : '#38bdf8';
+          cadCtx.fill();
+          cadCtx.lineWidth = 2;
+          cadCtx.strokeStyle = '#080d17';
+          cadCtx.stroke();
+
+          cadCtx.fillStyle = '#e2e8f0';
+          cadCtx.font = '11px "JetBrains Mono", monospace';
+          cadCtx.textAlign = 'left';
+          cadCtx.fillText(`${n.label} (${n.x.toFixed(1)},${n.y.toFixed(1)})`, cp.x + 9, cp.y + 4);
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // 4. MULTI-DISCIPLINE TECHNICAL DRAWINGS (ELECTRICAL, MECH, TRENCH)
+      // -----------------------------------------------------------------------
+      const techCanvas = document.getElementById('tech-drawing-canvas');
+      const techCtx = techCanvas.getContext('2d');
+
+      function updateDrawingSubtabs() {
+        document.querySelectorAll('.drawing-subtab').forEach((btn) => {
+          const active = btn.dataset.drawingTab === state.drawingSubtab;
+          btn.className = active
+            ? 'drawing-subtab px-3.5 py-2 rounded-lg text-xs font-semibold border bg-sky-500/20 text-sky-200 border-sky-400'
+            : 'drawing-subtab px-3.5 py-2 rounded-lg text-xs font-semibold border bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-600';
+        });
+      }
+
+      document.querySelectorAll('.drawing-subtab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.drawingSubtab = btn.dataset.drawingTab;
+          updateDrawingSubtabs();
+          resizeAndRenderTechnicalDrawing();
+        });
+      });
+
+      document.getElementById('btn-export-drawing-png').addEventListener('click', () => {
+        renderTechnicalDrawing();
+        downloadFile(`chu_${state.drawingSubtab}_drawing.png`, techCanvas.toDataURL('image/png'), 'image/png');
+      });
+
+      function resizeAndRenderTechnicalDrawing() {
+        const parent = techCanvas.parentElement;
+        if (!parent) return;
+        const dpr = window.devicePixelRatio || 1;
+        const w = parent.clientWidth;
+        const h = parent.clientHeight;
+        techCanvas.width = Math.max(1, Math.floor(w * dpr));
+        techCanvas.height = Math.max(1, Math.floor(h * dpr));
+        techCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        renderTechnicalDrawing();
+      }
+
+      function drawBox(ctx, x, y, w, h, title, sub, strokeColor = '#38bdf8', fillColor = '#0f1b2d') {
+        ctx.fillStyle = fillColor;
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 11.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(title, x + w / 2, y + 18);
+
+        if (sub) {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '10px "Inter", sans-serif';
+          ctx.fillText(sub, x + w / 2, y + 33);
+        }
+      }
+
+      function renderTechnicalDrawing() {
+        const parent = techCanvas.parentElement;
+        if (!parent) return;
+        const w = parent.clientWidth;
+        const h = parent.clientHeight;
+        techCtx.clearRect(0, 0, w, h);
+        techCtx.fillStyle = '#070b14';
+        techCtx.fillRect(0, 0, w, h);
+
+        // CAD border & title block
+        techCtx.strokeStyle = '#1e293b';
+        techCtx.lineWidth = 1.5;
+        techCtx.strokeRect(12, 12, w - 24, h - 24);
+
+        const notesEl = document.getElementById('drawing-legend-notes');
+
+        if (state.drawingSubtab === 'electrical') {
+          const ks = getContactorStates();
+          techCtx.fillStyle = '#38bdf8';
+          techCtx.font = 'bold 13px "JetBrains Mono", monospace';
+          techCtx.textAlign = 'left';
+          techCtx.fillText('DWG-ELEC-01 · PCP-CHU-01 (IP65) SINGLE-LINE & PLC/HMI CONTROL ARCHITECTURE', 26, 36);
+
+          // Main bus & protection chain
+          drawBox(techCtx, 28, 62, 155, 48, '100A 4P ISOLATOR', state.control.isolator100A ? 'CLOSED · INCOMING' : 'OPEN · ISOLATED', state.control.isolator100A ? '#38bdf8' : '#ef4444');
+          drawBox(techCtx, 205, 62, 155, 48, 'TYPE 1+2 SPD', state.control.spdOk ? 'SURGE PROT. OK' : 'SPD FAULT', state.control.spdOk ? '#10b981' : '#f59e0b');
+          drawBox(techCtx, 382, 62, 155, 48, '300mA RCD', !state.control.rcdFault ? 'EARTH LEAK OK' : 'RCD TRIPPED', !state.control.rcdFault ? '#38bdf8' : '#ef4444');
+          drawBox(techCtx, 559, 62, 185, 48, '20-WAY MCB (6A–16A)', !state.control.mcbFault ? 'BRANCHES HEALTHY' : 'MCB TRIPPED', !state.control.mcbFault ? '#38bdf8' : '#ef4444');
+
+          // Arrows across main chain
+          techCtx.strokeStyle = '#64748b';
+          techCtx.lineWidth = 1.5;
+          [183, 360, 537].forEach((x0) => {
+            techCtx.beginPath();
+            techCtx.moveTo(x0, 86);
+            techCtx.lineTo(x0 + 22, 86);
+            techCtx.stroke();
+          });
+
+          // Control & Safety block
+          drawBox(techCtx, 28, 145, 225, 76, 'PLC + 7" HMI TOUCHSCREEN', `MODE: ${state.control.hmiMode} · DUSK: ${state.control.duskActive ? 'ON' : 'OFF'}`, '#a855f7');
+          drawBox(techCtx, 275, 145, 235, 76, 'SAFETY RELAY · E-STOP & OVERRIDE', state.control.estopOk ? 'E-STOP SAFE · HOSP PRIORITY READY' : 'E-STOP ACTIVE — DROP OUT', state.control.estopOk ? '#f59e0b' : '#ef4444');
+          drawBox(techCtx, 532, 145, 212, 76, '20x INTERFACE RELAYS', 'R01–R20 · PILOT & STATUS I/O', '#38bdf8');
+
+          // 3x 25A 3P Contactors K1-K3 and Corridor Loads
+          const feeders = [
+            { k: 'K1 (25A 3P)', on: ks.k1, load: `LINE 1 · 10 POLES (${state.profile.poleHeightM}m, 4000K) + BOLLARDS`, x: 28 },
+            { k: 'K2 (25A 3P)', on: ks.k2, load: `LINE 2 · 10 POLES (${state.profile.poleHeightM}m, 4000K) + BOLLARDS`, x: 275 },
+            { k: 'K3 (25A 3P)', on: ks.k3, load: `LINE 3 · 10 POLES (${state.profile.poleHeightM}m) + 1m BOLLARDS`, x: 522 },
+          ];
+
+          feeders.forEach((f) => {
+            drawBox(techCtx, f.x, 260, 222, 54, f.k, f.on ? 'CONTACTOR CLOSED' : 'CONTACTOR OPEN', f.on ? '#10b981' : '#475569');
+            techCtx.strokeStyle = f.on ? '#10b981' : '#475569';
+            techCtx.beginPath();
+            techCtx.moveTo(f.x + 111, 314);
+            techCtx.lineTo(f.x + 111, 345);
+            techCtx.stroke();
+            drawBox(techCtx, f.x, 345, 222, 64, 'CORRIDOR FEEDER', f.load, f.on ? '#38bdf8' : '#334155');
+          });
+
+          notesEl.innerHTML = `
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800"><strong class="text-sky-300">Main Protection:</strong> 100A 4P isolator, Type 1+2 SPD, 300mA RCD, and 20-way MCB bank (6A–16A) inside IP65 PCP-CHU-01.</div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800"><strong class="text-amber-300">Safety &amp; Override:</strong> Safety relay handles E-Stop drop-out while Hospital Override prioritizes critical CHU corridor illumination.</div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800"><strong class="text-emerald-300">Load Switching:</strong> Staggered K1, K2, K3 (25A 3P) and 20 interface relays serve 30 parking poles (3×10) and 1m garden bollards.</div>
+          `;
+        } else if (state.drawingSubtab === 'mechanical') {
+          const ph = Number(state.profile.plinthHeightMm) || 700;
+          const sp = Number(state.profile.spigotMm) || 60;
+          const poleH = Number(state.profile.poleHeightM) || 7.0;
+
+          techCtx.fillStyle = '#38bdf8';
+          techCtx.font = 'bold 13px "JetBrains Mono", monospace';
+          techCtx.textAlign = 'left';
+          techCtx.fillText(`DWG-MECH-02 · RAISED PLINTH (${ph}mm), ANCHOR BOLTS, ${sp}mm SPIGOT, ${poleH}m POLE & 1m BOLLARD`, 26, 36);
+
+          // Raised concrete plinth elevation
+          const gx = 90;
+          const gy = 380;
+          techCtx.strokeStyle = '#64748b';
+          techCtx.lineWidth = 2;
+          techCtx.beginPath();
+          techCtx.moveTo(30, gy);
+          techCtx.lineTo(w - 30, gy);
+          techCtx.stroke();
+
+          // Plinth block above ground
+          techCtx.fillStyle = '#1e293b';
+          techCtx.strokeStyle = '#94a3b8';
+          techCtx.fillRect(gx, gy - 85, 130, 85);
+          techCtx.strokeRect(gx, gy - 85, 130, 85);
+
+          // Base plate & anchor bolts
+          techCtx.fillStyle = '#38bdf8';
+          techCtx.fillRect(gx + 15, gy - 95, 100, 10);
+
+          // Pole shaft tapering up to spigot
+          techCtx.strokeStyle = '#e2e8f0';
+          techCtx.lineWidth = 5;
+          techCtx.beginPath();
+          techCtx.moveTo(gx + 65, gy - 95);
+          techCtx.lineTo(gx + 65, 110);
+          techCtx.stroke();
+
+          // 60mm spigot & 4000K LED luminaire head
+          techCtx.strokeStyle = '#f59e0b';
+          techCtx.lineWidth = 3;
+          techCtx.beginPath();
+          techCtx.moveTo(gx + 65, 110);
+          techCtx.lineTo(gx + 145, 92);
+          techCtx.stroke();
+
+          techCtx.fillStyle = '#10b981';
+          techCtx.fillRect(gx + 135, 86, 46, 14);
+
+          // Cable gland & downward drip loop callout
+          techCtx.strokeStyle = '#34d399';
+          techCtx.lineWidth = 2;
+          techCtx.beginPath();
+          techCtx.moveTo(gx + 65, gy - 55);
+          techCtx.quadraticCurveTo(gx + 32, gy - 35, gx + 42, gy - 12);
+          techCtx.stroke();
+
+          // 1m Garden Bollard on right
+          const bx = 470;
+          techCtx.fillStyle = '#1e293b';
+          techCtx.strokeStyle = '#38bdf8';
+          techCtx.lineWidth = 2;
+          techCtx.fillRect(bx, gy - 90, 38, 90);
+          techCtx.strokeRect(bx, gy - 90, 38, 90);
+          techCtx.fillStyle = '#38bdf8';
+          techCtx.fillRect(bx - 4, gy - 102, 46, 12);
+
+          // Dimension labels
+          techCtx.fillStyle = '#e2e8f0';
+          techCtx.font = '11px "JetBrains Mono", monospace';
+          techCtx.fillText(`POLE H = ${poleH.toFixed(1)}m (4000K LED)`, gx + 188, 97);
+          techCtx.fillStyle = '#f59e0b';
+          techCtx.fillText(`SPIGOT Ø${sp}mm`, gx + 80, 128);
+          techCtx.fillStyle = '#cbd5e1';
+          techCtx.fillText(`RAISED PLINTH: ${ph}mm`, gx + 8, gy - 42);
+          techCtx.fillStyle = '#34d399';
+          techCtx.fillText('GLAND + DRIP LOOP', gx - 55, gy - 16);
+          techCtx.fillStyle = '#bae6fd';
+          techCtx.fillText('1.0m GARDEN BOLLARD', bx - 20, gy - 112);
+
+          notesEl.innerHTML = `
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800"><strong class="text-sky-300">Plinth &amp; Anchors:</strong> ${ph}mm raised concrete plinth (600–800mm range) with leveled base plate and anchor bolts for stability.</div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800"><strong class="text-amber-300">Spigot &amp; Luminaire:</strong> ${sp}mm spigot mounting at ${poleH.toFixed(1)}m height (6–8m range) carrying 4000K LED luminaire (10–20 lux target).</div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800"><strong class="text-emerald-300">Weather Sealing:</strong> Cable glands and downward drip loops shed rainwater away from cable entries and terminals.</div>
+          `;
+        } else {
+          const td = Number(state.profile.trenchDepthMm) || 700;
+          const ph = Number(state.profile.plinthHeightMm) || 700;
+
+          techCtx.fillStyle = '#38bdf8';
+          techCtx.font = 'bold 13px "JetBrains Mono", monospace';
+          techCtx.textAlign = 'left';
+          techCtx.fillText(`DWG-CIV-03 · ${td}mm TRENCH SECTION, DUCT, WARNING TAPE, DRAW PIT & PLINTH (CHU CORRIDOR)`, 26, 36);
+
+          const surfY = 175;
+          const trenchBottomY = 335;
+
+          // Ground line
+          techCtx.strokeStyle = '#94a3b8';
+          techCtx.lineWidth = 2;
+          techCtx.beginPath();
+          techCtx.moveTo(26, surfY);
+          techCtx.lineTo(w - 26, surfY);
+          techCtx.stroke();
+
+          // Trench cut-out
+          techCtx.fillStyle = 'rgba(30, 41, 59, 0.55)';
+          techCtx.fillRect(150, surfY, 340, trenchBottomY - surfY);
+          techCtx.strokeStyle = '#38bdf8';
+          techCtx.strokeRect(150, surfY, 340, trenchBottomY - surfY);
+
+          // Warning tape line
+          techCtx.save();
+          techCtx.setLineDash([8, 5]);
+          techCtx.strokeStyle = '#f59e0b';
+          techCtx.lineWidth = 2;
+          techCtx.beginPath();
+          techCtx.moveTo(155, surfY + 42);
+          techCtx.lineTo(485, surfY + 42);
+          techCtx.stroke();
+          techCtx.restore();
+
+          // Protective duct & cable
+          techCtx.strokeStyle = '#10b981';
+          techCtx.lineWidth = 6;
+          techCtx.beginPath();
+          techCtx.moveTo(155, trenchBottomY - 34);
+          techCtx.lineTo(485, trenchBottomY - 34);
+          techCtx.stroke();
+
+          // Draw pit on right
+          techCtx.fillStyle = '#0f172a';
+          techCtx.strokeStyle = '#e2e8f0';
+          techCtx.fillRect(530, surfY - 8, 95, 110);
+          techCtx.strokeRect(530, surfY - 8, 95, 110);
+
+          // Plinth on left
+          techCtx.fillStyle = '#334155';
+          techCtx.fillRect(55, surfY - 75, 65, 75);
+          techCtx.strokeRect(55, surfY - 75, 65, 75);
+
+          techCtx.fillStyle = '#e2e8f0';
+          techCtx.font = '11px "JetBrains Mono", monospace';
+          techCtx.fillText(`PLINTH (${ph}mm)`, 46, surfY - 84);
+          techCtx.fillStyle = '#f59e0b';
+          techCtx.fillText('WARNING TAPE', 265, surfY + 36);
+          techCtx.fillStyle = '#34d399';
+          techCtx.fillText('PROTECTIVE DUCT + CABLE', 235, trenchBottomY - 46);
+          techCtx.fillStyle = '#38bdf8';
+          techCtx.fillText(`TRENCH DEPTH: ${td}mm (600–800mm)`, 210, trenchBottomY + 20);
+          techCtx.fillStyle = '#bae6fd';
+          techCtx.fillText('DRAW PIT', 545, surfY - 16);
+
+          notesEl.innerHTML = `
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800"><strong class="text-sky-300">Trench &amp; Duct:</strong> ${td}mm trench depth (600–800mm spec) with protective duct and warning tape along CHU – Bd du 24 Novembre – Bandalungwa.</div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800"><strong class="text-amber-300">Draw Pits:</strong> Accessible pull/junction chambers along runs to simplify cable pulling, inspection, and fault localization.</div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800"><strong class="text-emerald-300">Corridor Continuity:</strong> Coordinates civil works with ${ph}mm raised plinths and IP65 PCP-CHU-01 panel routing.</div>
+          `;
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 5. PHOTOMETRIC, ELECTRICAL, ENERGY & FUSE / AMPERAGE CALCULATOR
+      // -----------------------------------------------------------------------
+      const calcFieldMap = [
+        ['calc-poles', 'poles'],
+        ['calc-bollards', 'bollards'],
+        ['calc-pole-w', 'poleW'],
+        ['calc-bollard-w', 'bollardW'],
+        ['calc-efficacy', 'efficacy'],
+        ['calc-beam-deg', 'beamDeg'],
+        ['calc-height', 'heightM'],
+        ['calc-uf', 'uf'],
+        ['calc-voltage', 'voltage'],
+        ['calc-pf', 'pf'],
+        ['calc-inrush-mult', 'inrushMult'],
+        ['calc-hours', 'hours'],
+        ['calc-tariff', 'tariff'],
+      ];
+
+      function syncCalcToInputs() {
+        calcFieldMap.forEach(([elId, key]) => {
+          const el = document.getElementById(elId);
+          if (el) el.value = state.calc[key];
+        });
+      }
+
+      calcFieldMap.forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          state.calc[key] = Number(el.value) || 0;
+          renderCalculator();
+          updateHeaderTelemetry();
+        });
+      });
+
+      function renderCalculator() {
+        const m = computeMetrics();
+        const luxStatus = m.avgIlluminanceLux >= 10 && m.avgIlluminanceLux <= 20
+          ? 'Within 10–20 lux CHU target'
+          : m.avgIlluminanceLux < 10
+            ? 'Below 10 lux target'
+            : 'Above 20 lux target';
+
+        const cards = [
+          {
+            label: 'LUMINOUS FLUX (Φ)',
+            value: `${Math.round(m.totalFluxLm).toLocaleString()} lm`,
+            sub: `${Math.round(m.perPoleFluxLm).toLocaleString()} lm / pole (${state.calc.efficacy} lm/W)`,
+            accent: 'text-sky-300',
+          },
+          {
+            label: 'ILLUMINANCE (E)',
+            value: `${m.avgIlluminanceLux.toFixed(1)} lux`,
+            sub: `${luxStatus} · R ≈ ${m.radiusM.toFixed(1)}m`,
+            accent: m.avgIlluminanceLux >= 10 && m.avgIlluminanceLux <= 20 ? 'text-emerald-300' : 'text-amber-300',
+          },
+          {
+            label: 'LUMINOUS INTENSITY (I)',
+            value: `${Math.round(m.candelaCd).toLocaleString()} cd`,
+            sub: `Ω = ${m.solidAngleSr.toFixed(2)} sr (${state.calc.beamDeg}° beam)`,
+            accent: 'text-purple-300',
+          },
+          {
+            label: 'ACTIVE & APPARENT POWER',
+            value: `${m.activePowerKw.toFixed(2)} kW / ${m.apparentPowerKva.toFixed(2)} kVA`,
+            sub: `${Math.round(m.activePowerW).toLocaleString()} W @ PF ${m.pf.toFixed(2)}`,
+            accent: 'text-white',
+          },
+          {
+            label: 'AMPERAGE & REC. FUSE/MCB',
+            value: `${m.currentA.toFixed(1)} A → ${m.recommendedFuseA} A`,
+            sub: `Design I<sub>d</sub> = ${m.designCurrentA.toFixed(1)} A (${m.voltage}V · ×${state.calc.inrushMult})`,
+            accent: 'text-amber-300',
+          },
+          {
+            label: 'ENERGY (kWh) & COST',
+            value: `${m.dailyKwh.toFixed(1)} kWh/day`,
+            sub: `${m.monthlyKwh.toFixed(0)} kWh/mo ($${m.monthlyCost.toFixed(2)}) · ${m.annualKwh.toFixed(0)} kWh/yr ($${m.annualCost.toFixed(2)})`,
+            accent: 'text-emerald-300',
+          },
+        ];
+
+        document.getElementById('calc-cards-grid').innerHTML = cards
+          .map(
+            (c) => `
+          <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
+            <div class="text-[11px] font-mono-num text-slate-400">${c.label}</div>
+            <div class="text-lg font-bold font-mono-num ${c.accent}">${c.value}</div>
+            <div class="text-[11px] text-slate-400 leading-snug">${c.sub}</div>
+          </div>
+        `
+          )
+          .join('');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Window resize handling for active canvas
+      window.addEventListener('resize', () => {
+        if (state.activeTab === 'linear-cad') resizeAndRenderCad();
+        if (state.activeTab === 'drawings') resizeAndRenderTechnicalDrawing();
+      });
+
+      // Initialize all views
+      syncProfileToInputs();
+      syncCalcToInputs();
+      updateCadToolButtons();
+      updateDrawingSubtabs();
+      renderWizard();
+      renderControlSimulator();
+      renderCadInspector();
+      renderCalculator();
+      setActiveTab('registration');
+    })();
+  </script>
+</body>
+</html>

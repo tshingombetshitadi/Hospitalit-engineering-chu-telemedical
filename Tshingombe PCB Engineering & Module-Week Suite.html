@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe PCB — Engineering Registration, Module-Week Tracker & Technical Control Suite</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            industrial: {
+              950: '#0a0f1c',
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#334155',
+              accent: '#0284c7',
+              amber: '#d97706',
+              emerald: '#059669'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar and tabular numbers for industrial dashboard precision */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .cad-grid {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-600 selection:text-white">
+
+  <!-- Top Industrial Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- PCB / Circuit Emblem SVG -->
+        <div class="w-10 h-10 rounded-lg bg-sky-600/20 border border-sky-500/40 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <circle cx="8" cy="8" r="1.5" fill="currentColor" />
+            <circle cx="16" cy="16" r="1.5" fill="currentColor" />
+            <path d="M8 9.5V14h6.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M16 8h-4v3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">TSHINGOMBE PCB</h1>
+            <span class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">
+              SAQA 72575 / NQF 06
+            </span>
+          </div>
+          <p id="header-subtitle" class="text-xs text-slate-300">
+            Engineering Registration, Module-Week Tracker &amp; Technical Control Suite
+          </p>
+        </div>
+      </div>
+
+      <!-- Navigation & Language Toggle -->
+      <div class="flex items-center justify-between md:justify-end gap-2 flex-wrap">
+        <nav class="flex items-center bg-slate-800/90 p-1 rounded-lg border border-slate-700" aria-label="Primary sections">
+          <button type="button" onclick="switchTab('registration')" id="tab-btn-registration"
+            class="tab-btn px-3 py-1.5 rounded-md text-xs font-semibold transition bg-sky-600 text-white shadow-sm">
+            <span data-i18n="navReg">1. Registration</span>
+          </button>
+          <button type="button" onclick="switchTab('tracker')" id="tab-btn-tracker"
+            class="tab-btn px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white">
+            <span data-i18n="navTracker">2. Week 1–14 Engine</span>
+          </button>
+          <button type="button" onclick="switchTab('control')" id="tab-btn-control"
+            class="tab-btn px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white">
+            <span data-i18n="navControl">3. Control &amp; CAD</span>
+          </button>
+        </nav>
+
+        <!-- EN / FR Bilingual Switch -->
+        <div class="flex items-center bg-slate-800 p-1 rounded-lg border border-slate-700">
+          <button type="button" id="lang-en" onclick="setLanguage('en')"
+            class="px-2.5 py-1 rounded text-xs font-mono font-semibold bg-amber-500 text-slate-950 transition">
+            EN
+          </button>
+          <button type="button" id="lang-fr" onclick="setLanguage('fr')"
+            class="px-2.5 py-1 rounded text-xs font-mono font-semibold text-slate-300 hover:text-white transition">
+            FR
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick KPI Status Ribbon -->
+    <div class="bg-slate-950/80 border-t border-slate-800/80 px-4 sm:px-6 lg:px-8 py-2">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs text-slate-300">
+        <div class="flex items-center gap-4 flex-wrap">
+          <span>
+            <strong class="text-white" data-i18n="kpiRegistered">Registered Records:</strong>
+            <span id="kpi-count" class="font-mono text-sky-400 font-semibold tabular-nums">0</span>
+          </span>
+          <span class="hidden sm:inline text-slate-600">|</span>
+          <span>
+            <strong class="text-white" data-i18n="kpiActiveWeek">Triggered Module Week:</strong>
+            <span id="kpi-week" class="font-mono text-amber-400 font-semibold tabular-nums">Week 01</span>
+          </span>
+          <span class="hidden sm:inline text-slate-600">|</span>
+          <span>
+            <strong class="text-white" data-i18n="kpiCompletion">ELO Checklist Progress:</strong>
+            <span id="kpi-progress" class="font-mono text-emerald-400 font-semibold tabular-nums">0%</span>
+          </span>
+        </div>
+        <div class="font-mono text-[11px] text-slate-400">
+          ECSA / NQF-06 / NRF-SARAO / CAD-IEC
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Inline Notification Banner (Replaces alert/confirm) -->
+  <div id="toast-banner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+    <div id="toast-inner" class="rounded-lg border px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between shadow-sm">
+      <span id="toast-message">Notification</span>
+      <button type="button" onclick="hideToast()" class="ml-4 text-xs font-bold uppercase tracking-wider opacity-75 hover:opacity-100">
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: APPLICANT & PROJECT REGISTRATION WIZARD + LIVE ROSTER      -->
+    <!-- ===================================================================== -->
+    <section id="section-registration" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Registration Form Card -->
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-900 px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-white" data-i18n="regFormTitle">
+                Candidate &amp; Project Intake Wizard
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5" data-i18n="regFormSub">
+                NQF, Diploma SAQA 72575/100953, UCPD/UCD &amp; NRF/SARAO Registry
+              </p>
+            </div>
+            <span class="px-2 py-1 rounded bg-sky-500/20 text-sky-300 font-mono text-[11px]">INTAKE v2.6</span>
+          </div>
+
+          <form id="registration-form" class="p-5 space-y-4" novalidate>
+            <div>
+              <label for="reg-name" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblName">
+                Candidate or PCB Project Name *
+              </label>
+              <input type="text" id="reg-name" required placeholder="e.g., K. Tshingombe — 3-Phase Protection PCB"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600 focus:border-sky-600" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="reg-id" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblId">
+                  Candidate / Project ID *
+                </label>
+                <input type="text" id="reg-id" required placeholder="PCB-2026-004"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-600" />
+              </div>
+
+              <div>
+                <label for="reg-semester" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblSemester">
+                  Target Semester (S1–S4) *
+                </label>
+                <select id="reg-semester"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-600">
+                  <option value="S1">S1 — Foundation Electrotechnology</option>
+                  <option value="S2">S2 — Circuit, Analog &amp; Digital Systems</option>
+                  <option value="S3">S3 — Intermediate Stream Specialization</option>
+                  <option value="S4" selected>S4 — Advanced Capstone &amp; Commissioning</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="reg-stream" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblStream">
+                Engineering Stream *
+              </label>
+              <select id="reg-stream"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-600">
+                <option value="Power Engineering">Power Engineering / Génie Électrique &amp; Puissance</option>
+                <option value="Process Instrumentation">Process Instrumentation / Instrumentation &amp; Contrôle</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="reg-qual" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblQual">
+                Qualification / NQF &amp; Research Status *
+              </label>
+              <select id="reg-qual"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-600">
+                <option value="Certificate (NQF 4/5)">Certificate (NQF Level 4/5 Entry)</option>
+                <option value="National Diploma SAQA 72575 (NQF 6)" selected>National Diploma SAQA 72575 (NQF Level 6 — 360 Cr)</option>
+                <option value="Diploma SAQA 100953 (HEQSF NQF 6)">Diploma in Electrical Engineering SAQA 100953 (HEQSF)</option>
+                <option value="UCPD / UCD Exemption Review">UCPD / UCD Credit &amp; Exemption Review</option>
+                <option value="NRF / SARAO Doctoral Research Applicant">NRF / SARAO Doctoral &amp; Research Register</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="reg-week" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblTrigWeek">
+                  Triggered Module Week (1–14)
+                </label>
+                <select id="reg-week"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono bg-white focus:outline-none focus:ring-2 focus:ring-sky-600">
+                  <!-- Populated by JS -->
+                </select>
+              </div>
+              <div>
+                <label for="reg-notes" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblScope">
+                  PCB / Research Focus Note
+                </label>
+                <input type="text" id="reg-notes" placeholder="e.g., Collinear signal / PID loop"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600" />
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-wrap items-center gap-2">
+              <button type="submit"
+                class="flex-1 bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs uppercase tracking-wider px-4 py-2.5 rounded-lg shadow-sm transition cursor-pointer">
+                <span data-i18n="btnRegister">+ Register &amp; Trigger Week</span>
+              </button>
+              <button type="button" onclick="seedSampleRecords()"
+                class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs px-3 py-2.5 rounded-lg border border-slate-300 transition cursor-pointer">
+                <span data-i18n="btnSeed">Load Samples</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Live Searchable / Filterable Roster Card -->
+        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+          <div class="bg-slate-900 px-5 py-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-white" data-i18n="rosterTitle">
+                Live Engineering &amp; Research Roster
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5" data-i18n="rosterSub">
+                Click any row to synchronize the Week 1–14 Module Engine to that candidate
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="exportRecords('json')"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-mono text-xs font-semibold transition cursor-pointer">
+                JSON
+              </button>
+              <button type="button" onclick="exportRecords('csv')"
+                class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs font-semibold transition cursor-pointer">
+                CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Toolbar -->
+          <div class="p-4 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="text" id="roster-search" oninput="renderRoster()" placeholder="Search name, ID, NQF, NRF..."
+              class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-sky-600" />
+            <select id="roster-filter-stream" onchange="renderRoster()"
+              class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-sky-600">
+              <option value="ALL">All Streams / Toutes Filières</option>
+              <option value="Power Engineering">Power Engineering</option>
+              <option value="Process Instrumentation">Process Instrumentation</option>
+            </select>
+            <select id="roster-filter-sem" onchange="renderRoster()"
+              class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-sky-600">
+              <option value="ALL">All Semesters (S1–S4)</option>
+              <option value="S1">S1</option>
+              <option value="S2">S2</option>
+              <option value="S3">S3</option>
+              <option value="S4">S4</option>
+            </select>
+          </div>
+
+          <!-- Responsive Table -->
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-100/70 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  <th class="py-2.5 px-4">ID</th>
+                  <th class="py-2.5 px-4" data-i18n="thCandidate">Candidate / Project</th>
+                  <th class="py-2.5 px-4" data-i18n="thStream">Stream &amp; Sem</th>
+                  <th class="py-2.5 px-4" data-i18n="thQual">NQF / Status</th>
+                  <th class="py-2.5 px-4 text-center" data-i18n="thWeek">Week</th>
+                  <th class="py-2.5 px-4 text-right" data-i18n="thAction">Action</th>
+                </tr>
+              </thead>
+              <tbody id="roster-tbody" class="divide-y divide-slate-200 text-xs">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: WEEK-TRIGGERED MODULE ENGINE (WEEKS 1–14)                  -->
+    <!-- ===================================================================== -->
+    <section id="section-tracker" class="space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 px-5 py-4 border-b border-slate-800 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-white" data-i18n="engineTitle">
+              Week-Triggered Module Engine (Weeks 1–14) — SAQA 72575 ELO 1 &amp; ELO 2
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5" data-i18n="engineSub">
+              Select any teaching week to trigger stream milestones, lab tasks, and verifiable ELO deliverables
+            </p>
+          </div>
+
+          <div class="flex items-center gap-3 flex-wrap">
+            <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
+              <span class="text-[11px] text-slate-400" data-i18n="activeContext">Active Context:</span>
+              <span id="tracker-context-badge" class="font-mono text-xs text-amber-400 font-semibold">S4 • Dual Stream</span>
+            </div>
+            <button type="button" onclick="resetChecklistProgress()"
+              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/50 text-slate-300 hover:text-rose-200 border border-slate-700 text-xs font-medium transition cursor-pointer">
+              <span data-i18n="btnResetChecks">Reset Checks</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 14-Week Interactive Selector Grid -->
+        <div class="p-4 bg-slate-50 border-b border-slate-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-600" data-i18n="selectWeekLbl">
+              Select Semester Teaching Week (W01 – W14):
+            </span>
+            <span id="phase-badge" class="text-xs font-mono font-semibold px-2.5 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-200">
+              Phase 1: Foundations &amp; Problem Framing
+            </span>
+          </div>
+          <div id="week-selector-grid" class="grid grid-cols-7 sm:grid-cols-14 gap-1.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Active Week Detailed Milestone & Deliverable Cards -->
+        <div class="p-5 space-y-5">
+          <!-- Week Header Banner -->
+          <div class="rounded-xl bg-slate-900 text-white p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="active-week-pill" class="px-2.5 py-0.5 rounded bg-amber-500 text-slate-950 font-mono text-xs font-bold">
+                  WEEK 01
+                </span>
+                <span id="active-elo-tag" class="px-2.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 font-mono text-xs">
+                  ELO 1: Technical Practice
+                </span>
+              </div>
+              <h3 id="active-week-title" class="text-base sm:text-lg font-bold text-white pt-1">
+                System Specification, Operating Principles &amp; Baseline State
+              </h3>
+              <p id="active-week-criteria" class="text-xs text-slate-300 leading-relaxed">
+                SAQA 72575 Criteria: Operating principles of components, devices, and systems explained; applicable standards/codes described; initial and desired states specified.
+              </p>
+            </div>
+
+            <!-- Progress Ring / Bar -->
+            <div class="bg-slate-800/90 border border-slate-700 rounded-lg p-3 min-w-[210px]">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="text-slate-300 font-medium" data-i18n="overallCompletion">14-Week ELO Progress</span>
+                <span id="tracker-progress-text" class="font-mono font-bold text-emerald-400 tabular-nums">0 / 56 (0%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden">
+                <div id="tracker-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                <span id="week-progress-sub">Week 01: 0/4 done</span>
+                <span>NQF-06</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Side-by-Side Power vs Process Instrumentation Stream Cards -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Power Engineering Card -->
+            <div class="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+              <div class="bg-sky-950 text-white px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                  <h4 class="text-xs font-bold uppercase tracking-wider" data-i18n="powerStreamHeader">
+                    Power Engineering Stream (S4 Modules)
+                  </h4>
+                </div>
+                <span class="font-mono text-[11px] text-sky-300">PWR-400</span>
+              </div>
+              <div class="p-4 space-y-3">
+                <div class="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200/80">
+                  <strong class="text-slate-900 block mb-1" data-i18n="lblFocus">Technical Focus &amp; Lab Task:</strong>
+                  <span id="power-focus-text"></span>
+                </div>
+                <div class="space-y-2" id="power-checklist">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Process Instrumentation Card -->
+            <div class="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+              <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                  <h4 class="text-xs font-bold uppercase tracking-wider" data-i18n="instStreamHeader">
+                    Process Instrumentation Stream (S4 Modules)
+                  </h4>
+                </div>
+                <span class="font-mono text-[11px] text-emerald-300">INS-400</span>
+              </div>
+              <div class="p-4 space-y-3">
+                <div class="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200/80">
+                  <strong class="text-slate-900 block mb-1" data-i18n="lblFocus2">Technical Focus &amp; Lab Task:</strong>
+                  <span id="inst-focus-text"></span>
+                </div>
+                <div class="space-y-2" id="inst-checklist">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: TECHNICAL CONTROL, NICHOLS CHART, SUPPLY & CAD SCHEMATIC   -->
+    <!-- ===================================================================== -->
+    <section id="section-control" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- 3A. Nominal vs. Maximum Rating & Supply/Fiscality Estimator -->
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="bg-slate-900 px-5 py-4 border-b border-slate-800">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-white" data-i18n="calcTitle">
+              Nominal vs. Max Rating &amp; Supply Fiscality
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5" data-i18n="calcSub">
+              3-Phase Power Sizing, Safety Withstand &amp; Procurement Budget Estimator
+            </p>
+          </div>
+
+          <div class="p-5 space-y-4 flex-1">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="calc-voltage" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblVnom">
+                  Nominal Voltage V<sub>nom</sub> (V)
+                </label>
+                <input type="number" id="calc-voltage" value="400" min="12" max="33000" step="10" oninput="updatePowerCalculator()"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono tabular-nums focus:ring-2 focus:ring-sky-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="calc-current" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblInom">
+                  Nominal Current I<sub>nom</sub> (A)
+                </label>
+                <input type="number" id="calc-current" value="32" min="1" max="5000" step="1" oninput="updatePowerCalculator()"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono tabular-nums focus:ring-2 focus:ring-sky-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label for="calc-pf" class="block text-xs font-semibold text-slate-700 mb-1">
+                  cos(&phi;) PF
+                </label>
+                <input type="number" id="calc-pf" value="0.88" min="0.1" max="1.0" step="0.01" oninput="updatePowerCalculator()"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono tabular-nums focus:ring-2 focus:ring-sky-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="calc-sf" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblSafety">
+                  Safety Factor
+                </label>
+                <input type="number" id="calc-sf" value="1.25" min="1.0" max="3.0" step="0.05" oninput="updatePowerCalculator()"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono tabular-nums focus:ring-2 focus:ring-sky-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="calc-qty" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblUnits">
+                  Supply Units
+                </label>
+                <input type="number" id="calc-qty" value="4" min="1" max="500" step="1" oninput="updatePowerCalculator()"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono tabular-nums focus:ring-2 focus:ring-sky-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="calc-unit-cost" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblUnitCost">
+                  Unit Supply Cost (ZAR / USD)
+                </label>
+                <input type="number" id="calc-unit-cost" value="4850" min="0" step="50" oninput="updatePowerCalculator()"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono tabular-nums focus:ring-2 focus:ring-sky-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="calc-tax" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblTax">
+                  Fiscality / VAT &amp; Duty (%)
+                </label>
+                <input type="number" id="calc-tax" value="15" min="0" max="60" step="0.5" oninput="updatePowerCalculator()"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono tabular-nums focus:ring-2 focus:ring-sky-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- Readout Telemetry Grid -->
+            <div class="rounded-xl bg-slate-900 text-white p-4 space-y-3 border border-slate-800">
+              <div class="grid grid-cols-2 gap-3 border-b border-slate-800 pb-3">
+                <div>
+                  <span class="text-[11px] text-slate-400 block" data-i18n="resPnom">Nominal Active Power (3&phi;)</span>
+                  <span id="out-pnom" class="text-base font-mono font-bold text-sky-400 tabular-nums">19.51 kW</span>
+                </div>
+                <div>
+                  <span class="text-[11px] text-slate-400 block" data-i18n="resPmax">Max Withstand Power</span>
+                  <span id="out-pmax" class="text-base font-mono font-bold text-amber-400 tabular-nums">24.39 kW</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3 border-b border-slate-800 pb-3">
+                <div>
+                  <span class="text-[11px] text-slate-400 block" data-i18n="resVmax">Max Rated Voltage / Current</span>
+                  <span id="out-vi-max" class="text-xs font-mono font-semibold text-slate-200 tabular-nums">500 V / 40.0 A</span>
+                </div>
+                <div>
+                  <span class="text-[11px] text-slate-400 block" data-i18n="resSnom">Nominal Apparent Power</span>
+                  <span id="out-snom" class="text-xs font-mono font-semibold text-slate-200 tabular-nums">22.17 kVA</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-0.5">
+                <div>
+                  <span class="text-[11px] text-slate-400 block" data-i18n="resSubtotal">Net Supply + Fiscal Tax</span>
+                  <span id="out-fiscal-sub" class="text-xs font-mono text-slate-300 tabular-nums">19,400 + 2,910</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-[11px] text-emerald-400 font-semibold uppercase block" data-i18n="resTotalBudget">Total Fiscal Budget</span>
+                  <span id="out-total-budget" class="text-lg font-mono font-extrabold text-emerald-400 tabular-nums">22,310.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3B. Interactive Nichols Chart & Linear/Collinear Signal Vector Visualizer -->
+        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="bg-slate-900 px-5 py-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-white" data-i18n="nicholsTitle">
+                Nichols Chart &amp; Linear / Collinear Signal Analysis
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">
+                G(j&omega;) = K / [ s(&tau;s + 1)(0.25&tau;s + 1) ] — Open-Loop Gain (dB) vs. Phase (&deg;)
+              </p>
+            </div>
+            <div class="flex items-center gap-2 font-mono text-xs">
+              <span id="badge-gm" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 tabular-nums">
+                GM: +12.4 dB
+              </span>
+              <span id="badge-pm" class="px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 tabular-nums">
+                PM: 48.2&deg;
+              </span>
+            </div>
+          </div>
+
+          <div class="p-5 space-y-4 flex-1 flex flex-col">
+            <!-- Sliders for Gain K, Time Constant tau, and Collinear Angle -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>Loop Gain (K)</span>
+                  <span id="val-gain" class="font-mono text-sky-700 tabular-nums">1.80</span>
+                </div>
+                <input type="range" id="slider-gain" min="0.2" max="8.0" step="0.1" value="1.8" oninput="updateControlPlots()"
+                  class="w-full accent-sky-600 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>Time Const (&tau; s)</span>
+                  <span id="val-tau" class="font-mono text-sky-700 tabular-nums">0.60 s</span>
+                </div>
+                <input type="range" id="slider-tau" min="0.15" max="2.0" step="0.05" value="0.60" oninput="updateControlPlots()"
+                  class="w-full accent-sky-600 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span data-i18n="lblCollinear">Signal Phase Shift (&Delta;&theta;)</span>
+                  <span id="val-collinear" class="font-mono text-amber-700 tabular-nums">0&deg; (Collinear)</span>
+                </div>
+                <input type="range" id="slider-collinear" min="0" max="90" step="5" value="0" oninput="updateControlPlots()"
+                  class="w-full accent-amber-600 cursor-pointer" />
+              </div>
+            </div>
+
+            <!-- Dual Responsive Canvases: Nichols Chart + Linear/Collinear Vector Plot -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 flex-1 items-stretch">
+              <div class="md:col-span-8 flex flex-col">
+                <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-1 flex justify-between">
+                  <span>Nichols Locus (Gain dB vs Phase deg)</span>
+                  <span id="stability-status" class="font-bold text-emerald-600">STABLE CLOSED-LOOP</span>
+                </div>
+                <div class="relative w-full h-60 rounded-xl border border-slate-300 bg-slate-950 overflow-hidden">
+                  <canvas id="nichols-canvas" class="w-full h-full block"></canvas>
+                </div>
+              </div>
+
+              <div class="md:col-span-4 flex flex-col">
+                <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-1">
+                  <span>Linear / Collinear Vectors</span>
+                </div>
+                <div class="relative w-full h-60 rounded-xl border border-slate-300 bg-slate-950 overflow-hidden">
+                  <canvas id="vector-canvas" class="w-full h-full block"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3C. Clean SVG Technical Schematic & Mechanical/Electromechanical Orthographic Block Preview -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 px-5 py-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-white" data-i18n="cadTitle">
+              Electrical Schematic &amp; Electromechanical Orthographic Construction Drawing
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5" data-i18n="cadSub">
+              IEC 60617 3-Phase Feeder, Protection Breaker, PID Feedback Loop &amp; Enclosure Dimensional Callouts (mm)
+            </p>
+          </div>
+          <span class="font-mono text-xs px-2.5 py-1 rounded bg-slate-800 text-amber-300 border border-slate-700">
+            DWG NO: TSH-PCB-S4-001 • REV B
+          </span>
+        </div>
+
+        <div class="p-4 sm:p-6 cad-grid">
+          <div class="w-full overflow-x-auto">
+            <svg viewBox="0 0 1040 360" class="w-full h-auto min-w-[740px] rounded-xl border border-slate-300 bg-white shadow-inner" role="img" aria-label="Electrical schematic and mechanical orthographic enclosure diagram">
+              <defs>
+                <marker id="arrow-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+                </marker>
+                <marker id="arrow-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+                </marker>
+              </defs>
+
+              <!-- Outer Engineering Title Border -->
+              <rect x="10" y="10" width="1020" height="340" rx="6" fill="none" stroke="#1e293b" stroke-width="1.5" />
+              <line x1="650" y1="10" x2="650" y2="350" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="6 4" />
+
+              <!-- LEFT PANEL: ELECTRICAL POWER & INSTRUMENTATION SCHEMATIC -->
+              <text x="26" y="34" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0f172a">
+                A. ELECTRICAL SCHEMATIC (3-PHASE FEEDER + CONTROL LOOP)
+              </text>
+
+              <!-- 3-Phase Busbars L1, L2, L3, PE -->
+              <g stroke="#0f172a" stroke-width="2">
+                <line x1="40" y1="65" x2="590" y2="65" stroke="#dc2626" />
+                <line x1="40" y1="85" x2="590" y2="85" stroke="#d97706" />
+                <line x1="40" y1="105" x2="590" y2="105" stroke="#0284c7" />
+                <line x1="40" y1="125" x2="590" y2="125" stroke="#059669" stroke-dasharray="8 4" />
+              </g>
+              <g font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">
+                <text x="44" y="61" fill="#dc2626">L1 (400V)</text>
+                <text x="44" y="81" fill="#d97706">L2</text>
+                <text x="44" y="101" fill="#0284c7">L3</text>
+                <text x="44" y="121" fill="#059669">PE</text>
+              </g>
+
+              <!-- Vertical Drop to MCCB Breaker Q1 -->
+              <g stroke="#1e293b" stroke-width="1.8">
+                <line x1="150" y1="65" x2="150" y2="155" />
+                <line x1="175" y1="85" x2="175" y2="155" />
+                <line x1="200" y1="105" x2="200" y2="155" />
+                <!-- Breaker Contacts -->
+                <line x1="150" y1="155" x2="140" y2="175" />
+                <line x1="175" y1="155" x2="165" y2="175" />
+                <line x1="200" y1="155" x2="190" y2="175" />
+                <!-- Mechanical Link -->
+                <line x1="145" y1="165" x2="195" y2="165" stroke-dasharray="3 2" stroke="#64748b" />
+                <!-- Lower Feeder to Inverter / Drive -->
+                <line x1="150" y1="178" x2="150" y2="215" />
+                <line x1="175" y1="178" x2="175" y2="215" />
+                <line x1="200" y1="178" x2="200" y2="215" />
+              </g>
+              <text x="212" y="170" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#0f172a">Q1 MCCB</text>
+              <text id="svg-breaker-rating" x="212" y="183" font-family="JetBrains Mono, monospace" font-size="9" fill="#475569">40A / 10kA</text>
+
+              <!-- VFD / Power Electronics Block -->
+              <rect x="125" y="215" width="105" height="54" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8" />
+              <text x="177" y="238" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0f172a">VFD / IGBT</text>
+              <text x="177" y="254" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#0369a1">PWM DRIVE</text>
+
+              <!-- Connection to 3-Phase Induction Motor M1 -->
+              <line x1="177" y1="269" x2="177" y2="292" stroke="#1e293b" stroke-width="2" />
+              <circle cx="177" cy="314" r="22" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+              <text x="177" y="318" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0f172a">M1~</text>
+              <text id="svg-motor-kw" x="208" y="318" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#0f172a">19.51 kW</text>
+
+              <!-- Instrumentation & PID Control Loop (Right side of Left Panel) -->
+              <rect x="335" y="150" width="115" height="54" rx="6" fill="#fefce8" stroke="#d97706" stroke-width="1.8" />
+              <text x="392" y="173" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0f172a">PLC / PID</text>
+              <text x="392" y="189" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#b45309">4-20mA / HART</text>
+
+              <!-- Sensor Transmitter PT/FT -->
+              <circle cx="535" cy="177" r="24" fill="#ecfdf5" stroke="#059669" stroke-width="1.8" />
+              <text x="535" y="175" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#065f46">PT-101</text>
+              <text x="535" y="188" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#047857">0..10 bar</text>
+
+              <!-- Control Signal Arrows -->
+              <line x1="335" y1="177" x2="234" y2="232" stroke="#0284c7" stroke-width="1.6" marker-end="url(#arrow-sky)" />
+              <text x="276" y="196" font-family="JetBrains Mono, monospace" font-size="9" fill="#0284c7">0-10V Ref</text>
+
+              <line x1="511" y1="177" x2="454" y2="177" stroke="#059669" stroke-width="1.6" marker-end="url(#arrow-sky)" />
+              <text x="482" y="169" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#059669">PV</text>
+
+              <!-- Mechanical Shaft Coupling Dashed Line -->
+              <line x1="199" y1="314" x2="535" y2="314" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 3" />
+              <line x1="535" y1="314" x2="535" y2="203" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 3" />
+              <text x="370" y="306" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#475569">PROCESS FEEDBACK LOOP</text>
+
+              <!-- RIGHT PANEL: MECHANICAL / ELECTROMECHANICAL ORTHOGRAPHIC CABINET DRAWING -->
+              <text x="670" y="34" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0f172a">
+                B. ORTHOGRAPHIC ENCLOSURE &amp; PCB MOUNT
+              </text>
+
+              <!-- Front Elevation Cabinet -->
+              <rect x="705" y="75" width="150" height="205" rx="3" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8" />
+              <rect x="717" y="88" width="126" height="65" rx="2" fill="#e2e8f0" stroke="#475569" stroke-width="1.2" />
+              <text x="780" y="118" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#1e293b">TSHINGOMBE PCB</text>
+              <text x="780" y="131" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#475569">CTRL RACK IP55</text>
+
+              <!-- DIN Rail & Terminals inside Cabinet -->
+              <rect x="717" y="168" width="126" height="32" fill="#f1f5f9" stroke="#64748b" stroke-width="1" />
+              <line x1="717" y1="184" x2="843" y2="184" stroke="#94a3b8" stroke-width="2" />
+              <text x="780" y="218" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#475569">DIN-35 / BUSBARS</text>
+
+              <!-- Mounting Feet -->
+              <rect x="715" y="280" width="22" height="10" fill="#334155" />
+              <rect x="823" y="280" width="22" height="10" fill="#334155" />
+
+              <!-- Side Elevation View -->
+              <rect x="900" y="75" width="75" height="205" rx="3" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8" />
+              <line x1="914" y1="75" x2="914" y2="280" stroke="#64748b" stroke-width="1" stroke-dasharray="4 3" />
+              <text x="938" y="182" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#475569" transform="rotate(-90 938 182)">
+                SIDE VIEW
+              </text>
+
+              <!-- Orthographic Dimension Lines (Width 600mm, Depth 300mm, Height 800mm) -->
+              <g stroke="#475569" stroke-width="1" font-family="JetBrains Mono, monospace" font-size="9" fill="#334155">
+                <!-- Width 600mm -->
+                <line x1="705" y1="58" x2="855" y2="58" marker-start="url(#arrow-dim)" marker-end="url(#arrow-dim)" />
+                <text x="780" y="53" text-anchor="middle">600 mm</text>
+                <!-- Depth 300mm -->
+                <line x1="900" y1="58" x2="975" y2="58" marker-start="url(#arrow-dim)" marker-end="url(#arrow-dim)" />
+                <text x="937" y="53" text-anchor="middle">300 mm</text>
+                <!-- Height 800mm -->
+                <line x1="685" y1="75" x2="685" y2="280" marker-start="url(#arrow-dim)" marker-end="url(#arrow-dim)" />
+                <text x="678" y="180" text-anchor="middle" transform="rotate(-90 678 180)">800 mm</text>
+              </g>
+
+              <!-- Title Block Footer inside SVG -->
+              <rect x="665" y="305" width="350" height="34" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" />
+              <text x="675" y="320" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#0f172a">
+                TOLERANCE: ±0.5mm | PROJECTION: ISO-E (1ST ANGLE)
+              </text>
+              <text x="675" y="332" font-family="JetBrains Mono, monospace" font-size="8" fill="#475569">
+                STANDARD: IEC 60617 / SANS 10142-1 | SCALE 1:10
+              </text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 py-4 px-4 sm:px-6 lg:px-8 text-xs">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>Tshingombe PCB — Engineering Registration, Module-Week Engine &amp; Control Suite</span>
+      <span class="font-mono text-[11px]">SAQA ID 72575 / 100953 • NQF Level 06 • ELO 1 &amp; ELO 2</span>
+    </div>
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    // =========================================================================
+    // 1. BILINGUAL DICTIONARY (EN / FR)
+    // =========================================================================
+    const I18N = {
+      en: {
+        navReg: "1. Registration",
+        navTracker: "2. Week 1–14 Engine",
+        navControl: "3. Control & CAD",
+        kpiRegistered: "Registered Records:",
+        kpiActiveWeek: "Triggered Module Week:",
+        kpiCompletion: "ELO Checklist Progress:",
+        regFormTitle: "Candidate & Project Intake Wizard",
+        regFormSub: "NQF, Diploma SAQA 72575/100953, UCPD/UCD & NRF/SARAO Registry",
+        lblName: "Candidate or PCB Project Name *",
+        lblId: "Candidate / Project ID *",
+        lblSemester: "Target Semester (S1–S4) *",
+        lblStream: "Engineering Stream *",
+        lblQual: "Qualification / NQF & Research Status *",
+        lblTrigWeek: "Triggered Module Week (1–14)",
+        lblScope: "PCB / Research Focus Note",
+        btnRegister: "+ Register & Trigger Week",
+        btnSeed: "Load Samples",
+        rosterTitle: "Live Engineering & Research Roster",
+        rosterSub: "Click any row to synchronize the Week 1–14 Module Engine to that candidate",
+        thCandidate: "Candidate / Project",
+        thStream: "Stream & Sem",
+        thQual: "NQF / Status",
+        thWeek: "Week",
+        thAction: "Action",
+        engineTitle: "Week-Triggered Module Engine (Weeks 1–14) — SAQA 72575 ELO 1 & ELO 2",
+        engineSub: "Select any teaching week to trigger stream milestones, lab tasks, and verifiable ELO deliverables",
+        activeContext: "Active Context:",
+        btnResetChecks: "Reset Checks",
+        selectWeekLbl: "Select Semester Teaching Week (W01 – W14):",
+        overallCompletion: "14-Week ELO Progress",
+        powerStreamHeader: "Power Engineering Stream (S4 Modules)",
+        instStreamHeader: "Process Instrumentation Stream (S4 Modules)",
+        lblFocus: "Technical Focus & Lab Task:",
+        lblFocus2: "Technical Focus & Lab Task:",
+        calcTitle: "Nominal vs. Max Rating & Supply Fiscality",
+        calcSub: "3-Phase Power Sizing, Safety Withstand & Procurement Budget Estimator",
+        lblVnom: "Nominal Voltage Vnom (V)",
+        lblInom: "Nominal Current Inom (A)",
+        lblSafety: "Safety Factor",
+        lblUnits: "Supply Units",
+        lblUnitCost: "Unit Supply Cost (ZAR / USD)",
+        lblTax: "Fiscality / VAT & Duty (%)",
+        resPnom: "Nominal Active Power (3φ)",
+        resPmax: "Max Withstand Power",
+        resVmax: "Max Rated Voltage / Current",
+        resSnom: "Nominal Apparent Power",
+        resSubtotal: "Net Supply + Fiscal Tax",
+        resTotalBudget: "Total Fiscal Budget",
+        nicholsTitle: "Nichols Chart & Linear / Collinear Signal Analysis",
+        lblCollinear: "Signal Phase Shift (Δθ)",
+        cadTitle: "Electrical Schematic & Electromechanical Orthographic Construction Drawing",
+        cadSub: "IEC 60617 3-Phase Feeder, Protection Breaker, PID Feedback Loop & Enclosure Dimensional Callouts (mm)"
+      },
+      fr: {
+        navReg: "1. Inscription",
+        navTracker: "2. Moteur Semaines 1–14",
+        navControl: "3. Contrôle & CAO",
+        kpiRegistered: "Dossiers Enregistrés :",
+        kpiActiveWeek: "Semaine Déclenchée :",
+        kpiCompletion: "Progression ELO :",
+        regFormTitle: "Assistant d'Inscription Candidat & Projet PCB",
+        regFormSub: "Registre NQF, Diplôme SAQA 72575/100953, Exemption UCPD/UCD & Recherche NRF/SARAO",
+        lblName: "Nom du Candidat ou Projet PCB *",
+        lblId: "Identifiant Candidat / Projet *",
+        lblSemester: "Semestre Cible (S1–S4) *",
+        lblStream: "Filière d'Ingénierie *",
+        lblQual: "Statut Qualification / NQF & Recherche *",
+        lblTrigWeek: "Semaine de Module Déclenchée (1–14)",
+        lblScope: "Note Technique PCB / Recherche",
+        btnRegister: "+ Enregistrer & Déclencher",
+        btnSeed: "Charger Exemples",
+        rosterTitle: "Registre Actif Ingénierie & Recherche",
+        rosterSub: "Cliquez sur une ligne pour synchroniser le moteur Semaines 1–14 avec ce dossier",
+        thCandidate: "Candidat / Projet",
+        thStream: "Filière & Sem",
+        thQual: "Statut NQF",
+        thWeek: "Sem.",
+        thAction: "Action",
+        engineTitle: "Moteur de Modules Déclenché par Semaine (1–14) — SAQA 72575 ELO 1 & ELO 2",
+        engineSub: "Sélectionnez une semaine pour afficher les jalons, travaux pratiques et livrables ELO",
+        activeContext: "Contexte Actif :",
+        btnResetChecks: "Réinitialiser",
+        selectWeekLbl: "Sélectionner la Semaine d'Enseignement (S01 – S14) :",
+        overallCompletion: "Progression ELO (14 Sem.)",
+        powerStreamHeader: "Filière Génie Électrique & Puissance (S4)",
+        instStreamHeader: "Filière Instrumentation & Contrôle de Procédés (S4)",
+        lblFocus: "Focus Technique & Travaux Pratiques :",
+        lblFocus2: "Focus Technique & Travaux Pratiques :",
+        calcTitle: "Calculateur Nominal vs. Max & Fiscalité Fourniture",
+        calcSub: "Dimensionnement Triphasé, Marge de Sécurité & Budget Fiscal d'Approvisionnement",
+        lblVnom: "Tension Nominale Vnom (V)",
+        lblInom: "Courant Nominal Inom (A)",
+        lblSafety: "Facteur Sécurité",
+        lblUnits: "Unités Fournies",
+        lblUnitCost: "Coût Unitaire (ZAR / USD)",
+        lblTax: "Fiscalité / TVA & Douane (%)",
+        resPnom: "Puissance Active Nominale (3φ)",
+        resPmax: "Puissance Max Admissible",
+        resVmax: "Tension / Courant Max Assignés",
+        resSnom: "Puissance Apparente Nominale",
+        resSubtotal: "Fourniture Nette + Taxe Fiscale",
+        resTotalBudget: "Budget Fiscal Total",
+        nicholsTitle: "Abaque de Nichols & Analyse de Signaux Linéaires / Colinéaires",
+        lblCollinear: "Déphasage Signal (Δθ)",
+        cadTitle: "Schéma Électrique & Dessin Orthographique de Construction Électromécanique",
+        cadSub: "Départ Triphasé IEC 60617, Disjoncteur, Boucle PID & Cotes Dimensionnelles Coffret (mm)"
+      }
+    };
+
+    // =========================================================================
+    // 2. SAQA 72575 14-WEEK CURRICULUM DATASET (POWER VS INSTRUMENTATION)
+    // =========================================================================
+    const CURRICULUM_WEEKS = [
+      {
+        week: 1,
+        phase: "Phase 1: Foundations & Problem Framing",
+        elo: "ELO 1: Technical Practice",
+        title: "System Specification, Operating Principles & Baseline State",
+        criteria: "Explain operating principles and applicable standards/codes; specify initial and desired states for the work package.",
+        powerFocus: "Review synchronous/induction machine limits, SANS/IEC power standards, and inverter topologies; establish baseline grid/load states.",
+        powerTasks: [
+          "Explain 3-phase machine & inverter operating principles (ELO 1)",
+          "Document initial vs. desired electrical work-package state"
+        ],
+        instFocus: "Review PID control strategies, control valves/actuators, industrial fieldbuses, and ISA/IEC instrumentation standards.",
+        instTasks: [
+          "Define process variables, loop standards & baseline state (ELO 1)",
+          "Submit baseline instrumentation & alarm specification sheet"
+        ]
+      },
+      {
+        week: 2,
+        phase: "Phase 1: Foundations & Problem Framing",
+        elo: "ELO 1: Technical Practice",
+        title: "Requirements Gathering, Constraints & System Modeling",
+        criteria: "Gather and structure information; identify technical variables, cause-effect relationships, contextual constraints, and build system models.",
+        powerFocus: "Gather load/fault data; identify thermal, safety, and environmental constraints; build per-unit and phasor circuit models.",
+        powerTasks: [
+          "Structure contextual safety & resource constraints",
+          "Deliver per-unit / phasor network model file"
+        ],
+        instFocus: "Gather process dynamics, signal-conditioning, and safety constraints; model loop transfer functions and signal chains.",
+        instTasks: [
+          "Document process cause-effect variables & constraints",
+          "Deliver dynamic loop transfer-function & signal model"
+        ]
+      },
+      {
+        week: 3,
+        phase: "Phase 1: Foundations & Problem Framing",
+        elo: "ELO 1 & ELO 2: Criteria & Analysis",
+        title: "Technical Criteria, Fault Levels & Stability/Valve Sizing",
+        criteria: "Develop comprehensive technical criteria for the solution and document the requirements analysis.",
+        powerFocus: "Calculate symmetrical/unsymmetrical fault currents and machine torque-speed curves; define protection acceptance criteria.",
+        powerTasks: [
+          "Complete symmetrical & unsymmetrical fault-level worksheet",
+          "Document technical acceptance criteria for protection & drives"
+        ],
+        instFocus: "Analyze stability margins, dead-time delays, noise filtering, and control valve sizing (Cv, rangeability, fail-safe action).",
+        instTasks: [
+          "Complete control valve Cv sizing & stability margin sheet",
+          "Document loop technical acceptance criteria"
+        ]
+      },
+      {
+        week: 4,
+        phase: "Phase 2: Analysis, Synthesis & Design Options",
+        elo: "ELO 1: Option Synthesis",
+        title: "Synthesizing Protection, Control & Architecture Options",
+        criteria: "Establish design latitude within constraints; apply engineering science and calculations to propose alternative solutions.",
+        powerFocus: "Propose alternative protection relay coordination schemes, excitation strategies, and power electronic converter/drive topologies.",
+        powerTasks: [
+          "Synthesize 2+ viable protection & converter drive options",
+          "Document engineering calculations supporting each option"
+        ],
+        instFocus: "Propose alternative PID/cascade control schemes, actuator/valve selections, and PLC/SCADA/DCS or fieldbus architectures.",
+        instTasks: [
+          "Synthesize 2+ viable control & fieldbus architecture options",
+          "Document signal conditioning & actuator calculations"
+        ]
+      },
+      {
+        week: 5,
+        phase: "Phase 2: Analysis, Synthesis & Design Options",
+        elo: "ELO 1 & ELO 2: Risk & Cost Evaluation",
+        title: "Economic, Safety/Risk & Constraint Trade-Off Evaluation",
+        criteria: "Judge candidate solutions against technical and economic criteria; evaluate immediate risks and environmental/safety impacts.",
+        powerFocus: "Evaluate candidate power/drive options against fault withstand ratings, arc-flash/safety risks, and lifecycle costs.",
+        powerTasks: [
+          "Complete technical vs. lifecycle cost trade-off matrix",
+          "Assess immediate safety, thermal & environmental risks"
+        ],
+        instFocus: "Evaluate candidate instrumentation/control options against process safety/HAZOP risks, operational limits, and hardware costs.",
+        instTasks: [
+          "Complete control reliability vs. hardware cost matrix",
+          "Assess process safety, alarm & fail-safe risk impacts"
+        ]
+      },
+      {
+        week: 6,
+        phase: "Phase 2: Analysis, Synthesis & Design Options",
+        elo: "ELO 1 & ELO 2: Engineering Judgment",
+        title: "Option Selection, Engineering Judgment & Scope Escalation",
+        criteria: "Present reasoned technical and cost arguments; exercise engineering judgment to select and document the preferred option.",
+        powerFocus: "Select preferred power/protection/drive design; escalate any out-of-competency high-voltage sign-offs to supervisor.",
+        powerTasks: [
+          "Present reasoned technical & cost justification for chosen design",
+          "Document scope boundaries & authority escalation notes"
+        ],
+        instFocus: "Select preferred instrumentation/control design; escalate SIL/safety-critical sign-offs and document chosen architecture.",
+        instTasks: [
+          "Present reasoned technical & cost justification for control loop",
+          "Document chosen architecture & authority sign-off boundaries"
+        ]
+      },
+      {
+        week: 7,
+        phase: "Phase 2: Analysis, Synthesis & Design Options",
+        elo: "ELO 2: Project & Fiscal Management",
+        title: "Work Breakdown, Budgeting & Procurement Planning",
+        criteria: "Create project plans, set priorities, prepare budgets/resource costs, and manage procurement specifications.",
+        powerFocus: "Build project schedules, resource cost estimates, and supplier specifications for the S4 power rig or PCB capstone.",
+        powerTasks: [
+          "Submit WBS project schedule & critical-path priorities",
+          "Submit bill of materials, fiscal budget & procurement spec"
+        ],
+        instFocus: "Build project schedules, task priorities, instrumentation BOM costings, and vendor procurement specifications.",
+        instTasks: [
+          "Submit control commissioning schedule & task priorities",
+          "Submit instrumentation BOM, fiscal budget & procurement spec"
+        ]
+      },
+      {
+        week: 8,
+        phase: "Phase 3: Implementation, Testing & Fault Diagnosis",
+        elo: "ELO 1 & ELO 2: Drawings & Calibration",
+        title: "Drawing Interpretation, Assembly & Instrument Calibration",
+        criteria: "Read and interpret engineering drawings/specifications; identify, prepare, calibrate, and maintain test equipment safely.",
+        powerFocus: "Interpret single-line and wiring schematics; inspect and calibrate multimeters, oscilloscopes, power analyzers, and insulation testers.",
+        powerTasks: [
+          "Verify single-line & schematic wiring interpretation checklist",
+          "Complete test-instrument calibration & safety pre-check log"
+        ],
+        instFocus: "Interpret P&IDs, loop diagrams, and datasheets; prepare and calibrate transmitters, signal conditioners, and loop calibrators.",
+        instTasks: [
+          "Verify P&ID & loop diagram interpretation checklist",
+          "Complete transmitter & loop calibrator zero/span log"
+        ]
+      },
+      {
+        week: 9,
+        phase: "Phase 3: Implementation, Testing & Fault Diagnosis",
+        elo: "ELO 1 & ELO 2: Installation & Teamwork",
+        title: "Equipment Installation, Wiring & Bench Commissioning",
+        criteria: "Construct/install equipment to specification; apply quality management procedures and coordinate effective teamwork.",
+        powerFocus: "Assemble power electronic converters, machine test rigs, and protection relays to spec; coordinate team safety roles.",
+        powerTasks: [
+          "Assemble & wire power/converter rig per approved drawing",
+          "Log quality-management inspection & team role sign-off"
+        ],
+        instFocus: "Wire sensors, actuators, signal conditioners, and PLC/controller I/O to spec; configure tags, scaling, and bus links.",
+        instTasks: [
+          "Wire field I/O, scaling & bus links per loop schematic",
+          "Log quality-management inspection & team role sign-off"
+        ]
+      },
+      {
+        week: 10,
+        phase: "Phase 3: Implementation, Testing & Fault Diagnosis",
+        elo: "ELO 1: Measurement & Limit Verification",
+        title: "Parameter Measurement, Loop Tuning & Limit Verification",
+        criteria: "Use test equipment safely to measure operating parameters; interpret results against specified operating limits.",
+        powerFocus: "Measure 3-phase voltages, currents, power factor, THD harmonics, speed/torque, and relay pick-up/trip times.",
+        powerTasks: [
+          "Record live electrical & harmonic measurements safely",
+          "Compare measured parameters against rated operating limits"
+        ],
+        instFocus: "Tune PID parameters; test setpoint tracking and load disturbances; measure settling time, overshoot, and steady-state error.",
+        instTasks: [
+          "Execute PID tuning & record step/disturbance response",
+          "Verify settling, overshoot & signal integrity against limits"
+        ]
+      },
+      {
+        week: 11,
+        phase: "Phase 3: Implementation, Testing & Fault Diagnosis",
+        elo: "ELO 1 & ELO 2: Fault Tracing & Change Control",
+        title: "Fault Tracing, Degradation Analysis & Corrective Action",
+        criteria: "Diagnose and trace faults or degrading devices; replace faulty components and document justified modifications.",
+        powerFocus: "Diagnose induced faults (switching losses, overheating, relay miscoordination, insulation drop); replace parts and log changes.",
+        powerTasks: [
+          "Isolate & trace injected circuit/protection fault systematically",
+          "Replace faulty component & document justified modification"
+        ],
+        instFocus: "Diagnose loop faults (sensor drift, valve stiction/hysteresis, ground loops, bus noise); recalibrate/replace and log changes.",
+        instTasks: [
+          "Isolate & trace injected sensor/actuator/bus fault",
+          "Correct fault & document justified loop modification"
+        ]
+      },
+      {
+        week: 12,
+        phase: "Phase 4: Optimization, Commissioning & Assessment",
+        elo: "ELO 1: Performance Monitoring",
+        title: "Ongoing Performance Monitoring & Corrective Cycles",
+        criteria: "Identify monitoring criteria; collect ongoing performance data against set criteria and adopt problem-solving cycles.",
+        powerFocus: "Monitor ongoing efficiency, thermal/load margin, harmonic distortion, and trip reliability; refine converter/relay settings.",
+        powerTasks: [
+          "Log cyclic thermal, efficiency & harmonic trend data",
+          "Apply corrective problem-solving cycle to optimize margin"
+        ],
+        instFocus: "Monitor ongoing loop stability, calibration drift, alarm frequency, and energy/utility efficiency; refine tuning.",
+        instTasks: [
+          "Log cyclic loop stability, drift & alarm rate metrics",
+          "Apply corrective problem-solving cycle to optimize control"
+        ]
+      },
+      {
+        week: 13,
+        phase: "Phase 4: Optimization, Commissioning & Assessment",
+        elo: "ELO 2: Technical & Oral Communication",
+        title: "Technical Reporting, Cost/Schedule Review & Oral Briefing",
+        criteria: "Prepare clear, technically and editorially sound reports, cost/schedule reviews, manuals, and oral presentations.",
+        powerFocus: "Compile final power engineering report, budget/schedule variance summary, O&M manual, and stakeholder presentation.",
+        powerTasks: [
+          "Submit final technical report, O&M manual & cost review",
+          "Deliver structured oral engineering briefing with visuals"
+        ],
+        instFocus: "Compile final commissioning/control report, calibration/maintenance manual, budget review, and client presentation.",
+        instTasks: [
+          "Submit final commissioning report, manual & cost review",
+          "Deliver structured oral engineering briefing with visuals"
+        ]
+      },
+      {
+        week: 14,
+        phase: "Phase 4: Optimization, Commissioning & Assessment",
+        elo: "ELO 1 & ELO 2: Integrated Assessment",
+        title: "Integrated Assessment & Portfolio Completion",
+        criteria: "Demonstrate integrated competence across observation, demonstration, simulation, written/oral checks, project, and portfolio.",
+        powerFocus: "Complete final practical observation/demonstration, simulation check, capstone defense, and full SAQA 72575 portfolio.",
+        powerTasks: [
+          "Complete practical observation / demonstration & oral check",
+          "Submit verified S4 Power Engineering assessment portfolio"
+        ],
+        instFocus: "Complete final loop commissioning demonstration, simulation check, capstone defense, and full SAQA 72575 portfolio.",
+        instTasks: [
+          "Complete loop commissioning demonstration & oral check",
+          "Submit verified S4 Process Instrumentation portfolio"
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEYS = {
+      RECORDS: 'tshingombe_pcb_records_v1',
+      CHECKLIST: 'tshingombe_pcb_checklist_v1',
+      ACTIVE_WEEK: 'tshingombe_pcb_active_week_v1',
+      LANG: 'tshingombe_pcb_lang_v1'
+    };
+
+    let state = {
+      lang: localStorage.getItem(STORAGE_KEYS.LANG) || 'en',
+      activeTab: 'registration',
+      activeWeek: parseInt(localStorage.getItem(STORAGE_KEYS.ACTIVE_WEEK) || '1', 10),
+      records: [],
+      checklist: {}
+    };
+
+    // Load persisted records or initialize with realistic domain records
+    function loadPersistedState() {
+      try {
+        const savedRecords = localStorage.getItem(STORAGE_KEYS.RECORDS);
+        if (savedRecords) {
+          state.records = JSON.parse(savedRecords);
+        } else {
+          state.records = getDefaultRecords();
+          saveRecords();
+        }
+      } catch (e) {
+        state.records = getDefaultRecords();
+      }
+
+      try {
+        const savedChecks = localStorage.getItem(STORAGE_KEYS.CHECKLIST);
+        state.checklist = savedChecks ? JSON.parse(savedChecks) : {};
+      } catch (e) {
+        state.checklist = {};
+      }
+    }
+
+    function getDefaultRecords() {
+      return [
+        {
+          id: "PCB-2026-001",
+          name: "Tshingombe K. — 3-Phase Protection & Inverter PCB",
+          stream: "Power Engineering",
+          semester: "S4",
+          qualification: "National Diploma SAQA 72575 (NQF 6)",
+          week: 10,
+          notes: "Harmonic & relay trip verification",
+          createdAt: "2026-11-18"
+        },
+        {
+          id: "NRF-SARAO-014",
+          name: "Mbeki N. — Collinear RF Signal & Nichols Compensation",
+          stream: "Process Instrumentation",
+          semester: "S4",
+          qualification: "NRF / SARAO Doctoral Research Applicant",
+          week: 6,
+          notes: "Linear/collinear array phase margin tuning",
+          createdAt: "2026-11-22"
+        },
+        {
+          id: "UCD-EXM-009",
+          name: "Kabongo L. — Industrial PID & Fieldbus Control Rig",
+          stream: "Process Instrumentation",
+          semester: "S3",
+          qualification: "UCPD / UCD Exemption Review",
+          week: 8,
+          notes: "4-20mA transmitter calibration & P&ID",
+          createdAt: "2026-11-28"
+        }
+      ];
+    }
+
+    function saveRecords() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(state.records));
+      } catch (e) {
+        showToast("Storage warning: Unable to persist to localStorage.", "amber");
+      }
+      updateKpiRibbon();
+    }
+
+    function saveChecklist() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.CHECKLIST, JSON.stringify(state.checklist));
+      } catch (e) {
+        // Ignore storage quota issues gracefully
+      }
+      updateKpiRibbon();
+    }
+
+    // =========================================================================
+    // 4. UI NAVIGATION, BILINGUAL TOGGLE & NOTIFICATIONS
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      const sections = ['registration', 'tracker', 'control'];
+      sections.forEach(sec => {
+        const el = document.getElementById(`section-${sec}`);
+        const btn = document.getElementById(`tab-btn-${sec}`);
+        if (el) {
+          // Keep all visible on large viewports or focus cleanly; here we highlight active tab & scroll smoothly
+          if (sec === tabName) {
+            btn.classList.add('bg-sky-600', 'text-white', 'shadow-sm');
+            btn.classList.remove('text-slate-300');
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else {
+            btn.classList.remove('bg-sky-600', 'text-white', 'shadow-sm');
+            btn.classList.add('text-slate-300');
+          }
+        }
+      });
+
+      if (tabName === 'control') {
+        setTimeout(updateControlPlots, 60);
+      }
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      localStorage.setItem(STORAGE_KEYS.LANG, lang);
+
+      const enBtn = document.getElementById('lang-en');
+      const frBtn = document.getElementById('lang-fr');
+      if (lang === 'en') {
+        enBtn.className = 'px-2.5 py-1 rounded text-xs font-mono font-semibold bg-amber-500 text-slate-950 transition';
+        frBtn.className = 'px-2.5 py-1 rounded text-xs font-mono font-semibold text-slate-300 hover:text-white transition';
+      } else {
+        frBtn.className = 'px-2.5 py-1 rounded text-xs font-mono font-semibold bg-amber-500 text-slate-950 transition';
+        enBtn.className = 'px-2.5 py-1 rounded text-xs font-mono font-semibold text-slate-300 hover:text-white transition';
+      }
+
+      const dict = I18N[lang] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(node => {
+        const key = node.getAttribute('data-i18n');
+        if (dict[key]) {
+          node.textContent = dict[key];
+        }
+      });
+    }
+
+    let toastTimeout = null;
+    function showToast(msg, tone = 'sky') {
+      const banner = document.getElementById('toast-banner');
+      const inner = document.getElementById('toast-inner');
+      const text = document.getElementById('toast-message');
+      text.textContent = msg;
+
+      inner.className = 'rounded-lg border px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between shadow-sm ';
+      if (tone === 'emerald') {
+        inner.className += 'bg-emerald-50 border-emerald-300 text-emerald-900';
+      } else if (tone === 'amber') {
+        inner.className += 'bg-amber-50 border-amber-300 text-amber-900';
+      } else if (tone === 'rose') {
+        inner.className += 'bg-rose-50 border-rose-300 text-rose-900';
+      } else {
+        inner.className += 'bg-sky-50 border-sky-300 text-sky-900';
+      }
+
+      banner.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(hideToast, 4500);
+    }
+
+    function hideToast() {
+      document.getElementById('toast-banner').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 5. REGISTRATION FORM, ROSTER TABLE & JSON/CSV EXPORT
+    // =========================================================================
+    function populateWeekDropdown() {
+      const select = document.getElementById('reg-week');
+      select.innerHTML = '';
+      CURRICULUM_WEEKS.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.week;
+        opt.textContent = `Week ${String(item.week).padStart(2, '0')} — ${item.title.slice(0, 38)}...`;
+        select.appendChild(opt);
+      });
+    }
+
+    document.getElementById('registration-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const id = document.getElementById('reg-id').value.trim();
+      const semester = document.getElementById('reg-semester').value;
+      const stream = document.getElementById('reg-stream').value;
+      const qualification = document.getElementById('reg-qual').value;
+      const week = parseInt(document.getElementById('reg-week').value, 10) || 1;
+      const notes = document.getElementById('reg-notes').value.trim();
+
+      if (!name || !id) {
+        showToast("Please enter both Candidate/Project Name and ID before registering.", "rose");
+        return;
+      }
+
+      const newEntry = {
+        id,
+        name,
+        stream,
+        semester,
+        qualification,
+        week,
+        notes: notes || "Standard SAQA 72575 work package",
+        createdAt: new Date().toISOString().slice(0, 10)
+      };
+
+      // Replace if same ID exists, otherwise prepend
+      const existingIdx = state.records.findIndex(r => r.id.toLowerCase() === id.toLowerCase());
+      if (existingIdx >= 0) {
+        state.records[existingIdx] = newEntry;
+      } else {
+        state.records.unshift(newEntry);
+      }
+
+      saveRecords();
+      renderRoster();
+      selectModuleWeek(week, `${semester} • ${stream}`);
+
+      document.getElementById('reg-name').value = '';
+      document.getElementById('reg-id').value = '';
+      document.getElementById('reg-notes').value = '';
+
+      showToast(`Registered "${name}" (${id}) and triggered Week ${String(week).padStart(2, '0')}.`, "emerald");
+    });
+
+    function seedSampleRecords() {
+      const defaults = getDefaultRecords();
+      defaults.forEach(sample => {
+        if (!state.records.some(r => r.id === sample.id)) {
+          state.records.push(sample);
+        }
+      });
+      saveRecords();
+      renderRoster();
+      showToast("Sample engineering & NRF/SARAO records loaded into roster.", "sky");
+    }
+
+    function deleteRecord(id) {
+      state.records = state.records.filter(r => r.id !== id);
+      saveRecords();
+      renderRoster();
+      showToast(`Removed record ${id} from local registry.`, "amber");
+    }
+
+    function renderRoster() {
+      const tbody = document.getElementById('roster-tbody');
+      const query = (document.getElementById('roster-search').value || '').toLowerCase().trim();
+      const streamFilter = document.getElementById('roster-filter-stream').value;
+      const semFilter = document.getElementById('roster-filter-sem').value;
+
+      const filtered = state.records.filter(rec => {
+        const matchesStream = streamFilter === 'ALL' || rec.stream === streamFilter;
+        const matchesSem = semFilter === 'ALL' || rec.semester === semFilter;
+        const matchesQuery = !query ||
+          rec.name.toLowerCase().includes(query) ||
+          rec.id.toLowerCase().includes(query) ||
+          rec.qualification.toLowerCase().includes(query) ||
+          (rec.notes && rec.notes.toLowerCase().includes(query));
+        return matchesStream && matchesSem && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 px-4 text-center text-slate-500 text-xs">
+              No matching records found. Register a candidate or click "Load Samples".
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(rec => {
+        const streamBadge = rec.stream === 'Power Engineering'
+          ? 'bg-amber-100 text-amber-900 border-amber-200'
+          : 'bg-emerald-100 text-emerald-900 border-emerald-200';
+        return `
+          <tr onclick="syncRosterRow('${escapeHtml(rec.id)}')" class="hover:bg-sky-50/70 transition cursor-pointer group">
+            <td class="py-3 px-4 font-mono font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(rec.id)}</td>
+            <td class="py-3 px-4">
+              <div class="font-semibold text-slate-900 group-hover:text-sky-700">${escapeHtml(rec.name)}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(rec.notes || '')}</div>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold border ${streamBadge}">
+                ${escapeHtml(rec.semester)} • ${rec.stream === 'Power Engineering' ? 'Power' : 'Instrumentation'}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-slate-700 max-w-[200px]">
+              <div class="truncate font-medium" title="${escapeHtml(rec.qualification)}">${escapeHtml(rec.qualification)}</div>
+              <div class="text-[10px] font-mono text-slate-400">${escapeHtml(rec.createdAt)}</div>
+            </td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded bg-slate-900 text-amber-400 font-mono text-[11px] font-bold">
+                W${String(rec.week).padStart(2, '0')}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-right whitespace-nowrap" onclick="event.stopPropagation()">
+              <button type="button" onclick="deleteRecord('${escapeHtml(rec.id)}')"
+                class="text-xs text-slate-400 hover:text-rose-600 font-semibold px-2 py-1 rounded hover:bg-rose-50 transition cursor-pointer"
+                title="Delete record">
+                ✕
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function syncRosterRow(id) {
+      const rec = state.records.find(r => r.id === id);
+      if (!rec) return;
+      selectModuleWeek(rec.week, `${rec.semester} • ${rec.stream} (${rec.id})`);
+      showToast(`Synchronized Module Engine to ${rec.name} — Week ${String(rec.week).padStart(2, '0')}.`, "sky");
+    }
+
+    function exportRecords(format) {
+      if (state.records.length === 0) {
+        showToast("No records available to export.", "amber");
+        return;
+      }
+
+      let content = '';
+      let mime = 'text/plain;charset=utf-8';
+      let filename = `tshingombe_pcb_registry_${new Date().toISOString().slice(0, 10)}.${format}`;
+
+      if (format === 'json') {
+        content = JSON.stringify(state.records, null, 2);
+        mime = 'application/json;charset=utf-8';
+      } else {
+        const headers = ['ID', 'Name', 'Stream', 'Semester', 'Qualification_NQF', 'Triggered_Week', 'Notes', 'Created_At'];
+        const rows = state.records.map(r => [
+          r.id, r.name, r.stream, r.semester, r.qualification, r.week, r.notes, r.createdAt
+        ].map(val => `"${String(val ?? '').replace(/"/g, '""')}"`).join(','));
+        content = [headers.join(','), ...rows].join('\n');
+        mime = 'text/csv;charset=utf-8';
+      }
+
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast(`Exported ${state.records.length} record(s) as ${filename}.`, "emerald");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // 6. WEEK-TRIGGERED MODULE ENGINE (WEEKS 1–14)
+    // =========================================================================
+    function renderWeekSelector() {
+      const grid = document.getElementById('week-selector-grid');
+      grid.innerHTML = CURRICULUM_WEEKS.map(item => {
+        const isActive = item.week === state.activeWeek;
+        const weekDoneCount = getWeekCompletedCount(item.week);
+        const isComplete = weekDoneCount === 4;
+
+        let btnClass = 'py-2 px-1 rounded-lg font-mono text-xs font-bold border transition flex flex-col items-center justify-center cursor-pointer ';
+        if (isActive) {
+          btnClass += 'bg-sky-600 text-white border-sky-700 shadow-sm ring-2 ring-sky-300';
+        } else if (isComplete) {
+          btnClass += 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100';
+        } else if (weekDoneCount > 0) {
+          btnClass += 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100';
+        } else {
+          btnClass += 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+        }
+
+        return `
+          <button type="button" onclick="selectModuleWeek(${item.week})" class="${btnClass}">
+            <span>W${String(item.week).padStart(2, '0')}</span>
+            <span class="text-[9px] font-normal opacity-80">${weekDoneCount}/4</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectModuleWeek(weekNum, contextLabel = null) {
+      state.activeWeek = Math.min(14, Math.max(1, weekNum));
+      localStorage.setItem(STORAGE_KEYS.ACTIVE_WEEK, String(state.activeWeek));
+
+      if (contextLabel) {
+        document.getElementById('tracker-context-badge').textContent = contextLabel;
+      }
+
+      const data = CURRICULUM_WEEKS[state.activeWeek - 1];
+      document.getElementById('phase-badge').textContent = data.phase;
+      document.getElementById('active-week-pill').textContent = `WEEK ${String(data.week).padStart(2, '0')}`;
+      document.getElementById('active-elo-tag').textContent = data.elo;
+      document.getElementById('active-week-title').textContent = data.title;
+      document.getElementById('active-week-criteria').textContent = `SAQA 72575 Criteria: ${data.criteria}`;
+
+      document.getElementById('power-focus-text').textContent = data.powerFocus;
+      document.getElementById('inst-focus-text').textContent = data.instFocus;
+
+      renderStreamChecklist('power', data.week, data.powerTasks);
+      renderStreamChecklist('inst', data.week, data.instTasks);
+      renderWeekSelector();
+      updateKpiRibbon();
+    }
+
+    function renderStreamChecklist(streamKey, weekNum, tasks) {
+      const container = document.getElementById(`${streamKey}-checklist`);
+      container.innerHTML = tasks.map((task, idx) => {
+        const checkId = `w${weekNum}_${streamKey}_${idx}`;
+        const checked = !!state.checklist[checkId];
+        return `
+          <label for="${checkId}" class="flex items-start gap-2.5 p-2.5 rounded-lg border ${checked ? 'bg-emerald-50/70 border-emerald-300' : 'bg-white border-slate-200 hover:bg-slate-50'} transition cursor-pointer">
+            <input type="checkbox" id="${checkId}" ${checked ? 'checked' : ''} onchange="toggleDeliverable('${checkId}')"
+              class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+            <span class="text-xs leading-snug ${checked ? 'line-through text-slate-500' : 'text-slate-800 font-medium'}">
+              ${escapeHtml(task)}
+            </span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleDeliverable(checkId) {
+      state.checklist[checkId] = !state.checklist[checkId];
+      if (!state.checklist[checkId]) {
+        delete state.checklist[checkId];
+      }
+      saveChecklist();
+      selectModuleWeek(state.activeWeek);
+    }
+
+    function resetChecklistProgress() {
+      state.checklist = {};
+      saveChecklist();
+      selectModuleWeek(state.activeWeek);
+      showToast("All Week 1–14 ELO checklist items reset.", "amber");
+    }
+
+    function getWeekCompletedCount(weekNum) {
+      let count = 0;
+      for (let i = 0; i < 2; i++) {
+        if (state.checklist[`w${weekNum}_power_${i}`]) count++;
+        if (state.checklist[`w${weekNum}_inst_${i}`]) count++;
+      }
+      return count;
+    }
+
+    function updateKpiRibbon() {
+      const totalTasks = CURRICULUM_WEEKS.length * 4; // 56 total deliverables across 14 weeks
+      const completedTasks = Object.values(state.checklist).filter(Boolean).length;
+      const pct = Math.round((completedTasks / totalTasks) * 100);
+      const weekDone = getWeekCompletedCount(state.activeWeek);
+
+      document.getElementById('kpi-count').textContent = state.records.length;
+      document.getElementById('kpi-week').textContent = `Week ${String(state.activeWeek).padStart(2, '0')}`;
+      document.getElementById('kpi-progress').textContent = `${pct}%`;
+
+      document.getElementById('tracker-progress-text').textContent = `${completedTasks} / ${totalTasks} (${pct}%)`;
+      document.getElementById('tracker-progress-bar').style.width = `${pct}%`;
+      document.getElementById('week-progress-sub').textContent = `Week ${String(state.activeWeek).padStart(2, '0')}: ${weekDone}/4 done`;
+    }
+
+    // =========================================================================
+    // 7. NOMINAL VS MAX RATING & SUPPLY / FISCALITY CALCULATOR
+    // =========================================================================
+    function updatePowerCalculator() {
+      const vNom = Math.max(0, parseFloat(document.getElementById('calc-voltage').value) || 0);
+      const iNom = Math.max(0, parseFloat(document.getElementById('calc-current').value) || 0);
+      const pf = Math.min(1, Math.max(0.1, parseFloat(document.getElementById('calc-pf').value) || 0.85));
+      const sf = Math.max(1, parseFloat(document.getElementById('calc-sf').value) || 1.25);
+      const qty = Math.max(1, parseInt(document.getElementById('calc-qty').value, 10) || 1);
+      const unitCost = Math.max(0, parseFloat(document.getElementById('calc-unit-cost').value) || 0);
+      const taxPct = Math.max(0, parseFloat(document.getElementById('calc-tax').value) || 0);
+
+      // 3-phase apparent power S = sqrt(3) * V * I; active power P = S * pf
+      const sNomKva = (Math.sqrt(3) * vNom * iNom) / 1000;
+      const pNomKw = sNomKva * pf;
+      const pMaxKw = pNomKw * sf;
+      const vMax = vNom * sf;
+      const iMax = iNom * sf;
+
+      // Supply & fiscality totals
+      const netSupply = qty * unitCost;
+      const fiscalTax = netSupply * (taxPct / 100);
+      const totalBudget = netSupply + fiscalTax;
+
+      document.getElementById('out-pnom').textContent = `${pNomKw.toFixed(2)} kW`;
+      document.getElementById('out-pmax').textContent = `${pMaxKw.toFixed(2)} kW`;
+      document.getElementById('out-vi-max').textContent = `${vMax.toFixed(0)} V / ${iMax.toFixed(1)} A`;
+      document.getElementById('out-snom').textContent = `${sNomKva.toFixed(2)} kVA`;
+
+      document.getElementById('out-fiscal-sub').textContent =
+        `${netSupply.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} + ${fiscalTax.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+      document.getElementById('out-total-budget').textContent =
+        totalBudget.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      // Sync SVG schematic callouts dynamically
+      const breakerLabel = document.getElementById('svg-breaker-rating');
+      const motorLabel = document.getElementById('svg-motor-kw');
+      if (breakerLabel) breakerLabel.textContent = `${Math.ceil(iMax)}A / 10kA`;
+      if (motorLabel) motorLabel.textContent = `${pNomKw.toFixed(2)} kW`;
+    }
+
+    // =========================================================================
+    // 8. INTERACTIVE NICHOLS CHART & LINEAR/COLLINEAR VECTOR CANVAS
+    // =========================================================================
+    function updateControlPlots() {
+      const K = parseFloat(document.getElementById('slider-gain').value) || 1.8;
+      const tau = parseFloat(document.getElementById('slider-tau').value) || 0.6;
+      const angleDeg = parseFloat(document.getElementById('slider-collinear').value) || 0;
+
+      document.getElementById('val-gain').textContent = K.toFixed(2);
+      document.getElementById('val-tau').textContent = `${tau.toFixed(2)} s`;
+      document.getElementById('val-collinear').textContent =
+        angleDeg === 0 ? `0° (Collinear)` : `${angleDeg}° (Linear Offset)`;
+
+      drawNicholsChart(K, tau);
+      drawVectorPlot(K, angleDeg);
+    }
+
+    function drawNicholsChart(K, tau) {
+      const canvas = document.getElementById('nichols-canvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Coordinate mapping: Phase [-270 deg .. -60 deg], Gain [-40 dB .. +40 dB]
+      const minPhase = -270;
+      const maxPhase = -60;
+      const minDb = -40;
+      const maxDb = 40;
+      const padL = 38, padR = 14, padT = 14, padB = 24;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const xOf = deg => padL + ((deg - minPhase) / (maxPhase - minPhase)) * plotW;
+      const yOf = db => padT + ((maxDb - db) / (maxDb - minDb)) * plotH;
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.lineWidth = 1;
+      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.fillStyle = '#94a3b8';
+
+      for (let p = -270; p <= -60; p += 30) {
+        const x = xOf(p);
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, padT + plotH);
+        ctx.stroke();
+        ctx.fillText(`${p}°`, x - 12, h - 7);
+      }
+
+      for (let g = -40; g <= 40; g += 20) {
+        const y = yOf(g);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+        ctx.fillText(`${g}dB`, 4, y + 3);
+      }
+
+      // Highlight 0 dB axis and -180 deg axis
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padL, yOf(0));
+      ctx.lineTo(padL + plotW, yOf(0));
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(xOf(-180), padT);
+      ctx.lineTo(xOf(-180), padT + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Critical Instability Point (-180 deg, 0 dB)
+      const cx = xOf(-180);
+      const cy = yOf(0);
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fda4af';
+      ctx.fillText('(-180°, 0dB)', cx + 6, cy - 6);
+
+      // Compute G(jw) = K / [ jw * (1 + j*w*tau) * (1 + j*w*0.25*tau) ]
+      const tau2 = 0.25 * tau;
+      let gainMarginDb = null;
+      let phaseMarginDeg = null;
+      let prevPoint = null;
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+
+      const steps = 180;
+      for (let i = 0; i <= steps; i++) {
+        const exp = -1.2 + (i / steps) * 2.8; // w from ~0.06 to ~40 rad/s
+        const omega = Math.pow(10, exp);
+
+        const mag = K / (omega * Math.sqrt(1 + Math.pow(omega * tau, 2)) * Math.sqrt(1 + Math.pow(omega * tau2, 2)));
+        const db = 20 * Math.log10(mag);
+        const phaseRad = -Math.PI / 2 - Math.atan(omega * tau) - Math.atan(omega * tau2);
+        const phaseDeg = (phaseRad * 180) / Math.PI;
+
+        if (prevPoint) {
+          // Detect 0 dB crossing for Phase Margin
+          if ((prevPoint.db >= 0 && db <= 0) || (prevPoint.db <= 0 && db >= 0)) {
+            phaseMarginDeg = 180 + phaseDeg;
+          }
+          // Detect -180 deg crossing for Gain Margin
+          if ((prevPoint.phaseDeg >= -180 && phaseDeg <= -180) || (prevPoint.phaseDeg <= -180 && phaseDeg >= -180)) {
+            gainMarginDb = -db;
+          }
+        }
+        prevPoint = { db, phaseDeg };
+
+        const px = xOf(Math.max(minPhase, Math.min(maxPhase, phaseDeg)));
+        const py = yOf(Math.max(minDb, Math.min(maxDb, db)));
+
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Update GM / PM badges
+      const gmVal = gainMarginDb !== null ? gainMarginDb : 0;
+      const pmVal = phaseMarginDeg !== null ? phaseMarginDeg : 0;
+      const isStable = gmVal > 0 && pmVal > 0;
+
+      const gmBadge = document.getElementById('badge-gm');
+      const pmBadge = document.getElementById('badge-pm');
+      const statusEl = document.getElementById('stability-status');
+
+      gmBadge.textContent = `GM: ${gmVal >= 0 ? '+' : ''}${gmVal.toFixed(1)} dB`;
+      pmBadge.textContent = `PM: ${pmVal.toFixed(1)}°`;
+
+      if (isStable) {
+        statusEl.textContent = 'STABLE CLOSED-LOOP';
+        statusEl.className = 'font-bold text-emerald-600';
+      } else {
+        statusEl.textContent = 'UNSTABLE / MARGINAL';
+        statusEl.className = 'font-bold text-rose-600';
+      }
+    }
+
+    function drawVectorPlot(K, angleDeg) {
+      const canvas = document.getElementById('vector-canvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const ox = 32;
+      const oy = h - 32;
+      const maxLen = Math.min(w - 54, h - 54);
+
+      // Axes
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(ox, 16);
+      ctx.lineTo(ox, oy);
+      ctx.lineTo(w - 16, oy);
+      ctx.stroke();
+
+      // Reference Vector U (Horizontal linear basis)
+      const uLen = maxLen * 0.72;
+      drawArrow(ctx, ox, oy, ox + uLen, oy, '#38bdf8', 2.5);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.fillText('Ref x(t)', ox + uLen - 42, oy + 14);
+
+      // Scaled & Shifted Vector Y = K * x(t) at angleDeg (Collinear when angleDeg === 0)
+      const rad = (angleDeg * Math.PI) / 180;
+      const yLen = Math.min(maxLen * 0.95, uLen * (0.45 + K * 0.12));
+      const yx = ox + yLen * Math.cos(rad);
+      const yy = oy - yLen * Math.sin(rad);
+
+      drawArrow(ctx, ox, oy, yx, yy, angleDeg === 0 ? '#10b981' : '#f59e0b', 2.5);
+      ctx.fillStyle = angleDeg === 0 ? '#34d399' : '#fbbf24';
+      ctx.fillText(angleDeg === 0 ? 'y = K·x (Collinear)' : `y(t) ∠${angleDeg}°`, Math.min(w - 110, yx - 10), Math.max(18, yy - 8));
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+      const headLen = 8;
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION ON WINDOW LOAD
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      updateControlPlots();
+    });
+
+    window.onload = function () {
+      loadPersistedState();
+      populateWeekDropdown();
+      setLanguage(state.lang);
+      renderRoster();
+      selectModuleWeek(state.activeWeek);
+      updatePowerCalculator();
+      updateControlPlots();
+    };
+  </script>
+</body>
+</html>

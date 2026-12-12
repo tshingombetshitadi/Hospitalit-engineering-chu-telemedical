@@ -1,0 +1,124 @@
+{
+  "exportedAt": "2026-12-02 12:42:50",
+  "state": {
+    "ledger": [
+      {
+        "ficheId": "TT-FICHE-464029",
+        "timestamp": "2026-12-02 12:41:50",
+        "module": "ATM / Teller / Med",
+        "subject": "Metrology Bench Kit (SKU-101)",
+        "roleOrType": "ATM eCommerce",
+        "details": "Qty 1 @ $420.00 + 16% VAT via ATM Terminal",
+        "amount": 487.2,
+        "sha256": "SHA256-B193486FE0D008",
+        "verified": true
+      },
+      {
+        "ficheId": "TT-FICHE-579483",
+        "timestamp": "2026-12-02 12:41:43",
+        "module": "ATM / Teller / Med",
+        "subject": "WIN-04 // Kabasele Counter",
+        "roleOrType": "Teller Cash Reception",
+        "details": "Gross Cash $5,400.00 | Net Vault Credit $5,373.00",
+        "amount": 5400,
+        "sha256": "SHA256-71678E8722427",
+        "verified": true
+      },
+      {
+        "ficheId": "TT-FICHE-441930",
+        "timestamp": "2026-12-02 12:41:19",
+        "module": "Fluid & Drawings",
+        "subject": "FLUID-LINE-01",
+        "roleOrType": "Hydraulic Metering",
+        "details": "Flow Q=0.01885 m³/s (67.86 m³/h) | Pressure Drop ΔP=95.04 kPa",
+        "amount": 95.04,
+        "sha256": "SHA256-4592CFA4697AD",
+        "verified": true
+      },
+      {
+        "ficheId": "TT-FICHE-900101",
+        "timestamp": "2026-12-02 08:15:00",
+        "module": "Wizard",
+        "subject": "Jean-Luc Lukusa (SUB-2026-1001)",
+        "roleOrType": "Job Role",
+        "details": "Control Logic (Linear/Collinear) | Gain K=2.5, Collinear verified",
+        "amount": 2450,
+        "sha256": "8F94C21E7B03A5D16E2940B8C71F5A32E90814B6D7C23A91F04E882B65D19C4A",
+        "verified": true
+      },
+      {
+        "ficheId": "TT-FICHE-900102",
+        "timestamp": "2026-12-02 09:40:12",
+        "module": "SRAM & Timber",
+        "subject": "Lot-Kivu-018 (Sapelli)",
+        "roleOrType": "Timber",
+        "details": "85.0 m3 @ $140.00/m3 | Forestry Tax (18.0%) = $2,142.00",
+        "amount": 2142,
+        "sha256": "3C71E90A4B28D65F1092E847A63B51C9D2084F67E193A52B84C076E19D23A41F",
+        "verified": true
+      },
+      {
+        "ficheId": "TT-FICHE-900103",
+        "timestamp": "2026-12-02 11:05:30",
+        "module": "ATM / Teller / Med",
+        "subject": "Mbuyi Mukendi (PAT-CHU-309)",
+        "roleOrType": "Patient",
+        "details": "CHU-KIN-STAMP-9941 | Telemedical & Teller Cash Reception $5,400.00",
+        "amount": 5400,
+        "sha256": "5E12A84C9D70F31B6824E951C307A86D4291F58B7360E21C498A57D30B16F28E",
+        "verified": true
+      }
+    ],
+    "atmTransferAudits": [
+      {
+        "auditId": "ATM-TRF-5501",
+        "route": "ATM-KIN-01 -> ACC-TT-88401",
+        "amount": 3200,
+        "status": "RECONCILED"
+      },
+      {
+        "auditId": "ATM-TRF-5502",
+        "route": "ATM-LUB-03 -> ACC-TT-90215",
+        "amount": 6850,
+        "status": "RECONCILED"
+      }
+    ],
+    "auditFindings": [
+      {
+        "id": "AUD-INT-101",
+        "scope": "INTERNAL",
+        "severity": "OPEN",
+        "finding": "Verify monthly kWh sub-meter calibration log on Microgrid Feeder #2"
+      },
+      {
+        "id": "AUD-EXT-204",
+        "scope": "EXTERNAL",
+        "severity": "RESOLVED",
+        "finding": "Statutory forestry & VAT bill amendment schedule reconciled"
+      }
+    ],
+    "hrRecords": [
+      {
+        "type": "Job",
+        "name": "Patrick Kabeya — Lead Controls Eng.",
+        "salary": 2200,
+        "allowance": 350
+      },
+      {
+        "type": "Agent",
+        "name": "Grace Kalala — Field Salesforce",
+        "salary": 1400,
+        "allowance": 250
+      },
+      {
+        "type": "Patient",
+        "name": "Mbuyi Mukendi — CHU Ward B",
+        "salary": 0,
+        "allowance": 450
+      }
+    ],
+    "cashVaultTotal": 33773,
+    "lastFiscalTaxTotal": 2142,
+    "lastWizardRecord": null
+  }
+}

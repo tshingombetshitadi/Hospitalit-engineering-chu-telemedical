@@ -1,0 +1,2388 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tshingombe Tshitadi Engineering Governance & Control Logic Studio (AIU Master/PhD Suite)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cadbg: '#090d16',
+                        cadpanel: '#111827',
+                        cadborder: '#1f2937',
+                        cadcyan: '#0ea5e9',
+                        cademerald: '#10b981',
+                        cadamber: '#f59e0b',
+                        cadred: '#ef4444',
+                        cadpurple: '#8b5cf6'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090d16;
+            color: #e2e8f0;
+            background-image: 
+                linear-gradient(to right, rgba(14, 165, 233, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(14, 165, 233, 0.04) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+        .cad-blueprint-bg {
+            background-color: #060a12;
+            background-image: 
+                linear-gradient(to right, rgba(14, 165, 233, 0.12) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(14, 165, 233, 0.12) 1px, transparent 1px),
+                linear-gradient(to right, rgba(14, 165, 233, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(14, 165, 233, 0.04) 1px, transparent 1px);
+            background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #090d16; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #0ea5e9; }
+
+        /* Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #0ea5e9;
+            cursor: pointer;
+            margin-top: -5px;
+            border: 2px solid #090d16;
+            box-shadow: 0 0 8px rgba(14, 165, 233, 0.7);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #1f2937;
+            border-radius: 999px;
+        }
+
+        /* Animated SVG current flow */
+        @keyframes dashFlow {
+            to { stroke-dashoffset: -24; }
+        }
+        .energized-wire {
+            stroke-dasharray: 6 6;
+            animation: dashFlow 0.7s linear infinite;
+        }
+
+        /* A4 Landscape Print Styles for Diploma/Certificate */
+        @media print {
+            @page { size: A4 landscape; margin: 8mm; }
+            body * { visibility: hidden !important; }
+            #certificatePrintArea, #certificatePrintArea * { visibility: visible !important; }
+            #certificatePrintArea {
+                position: fixed !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                height: 100% !important;
+                background: #ffffff !important;
+                color: #0f172a !important;
+                z-index: 99999 !important;
+                padding: 16px !important;
+                box-shadow: none !important;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-cadcyan selection:text-white">
+
+    <!-- Top SCADA / Workstation Header -->
+    <header class="bg-cadpanel/95 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40 shadow-xl">
+        <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Identity -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 via-emerald-500 to-purple-600 p-[2px] shadow-lg shadow-sky-500/20">
+                    <div class="w-full h-full bg-cadbg rounded-[10px] flex items-center justify-center font-mono font-extrabold text-sky-400 text-base">
+                        TFT
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">
+                            Tshingombe Tshitadi Engineering Governance & Control Logic Studio
+                        </h1>
+                        <span class="hidden lg:inline-block px-2 py-0.5 text-[10px] font-mono font-bold uppercase rounded bg-purple-500/20 text-purple-300 border border-purple-500/40">
+                            AIU Master/PhD Suite
+                        </span>
+                    </div>
+                    <p class="text-[11px] font-mono text-slate-400" data-i18n="headerSub">
+                        EcoStruxure™ Architecture • Linear/Collinear Control • ISO 128 / IEC 60617 • NTCSA Governance
+                    </p>
+                </div>
+            </div>
+
+            <!-- Live Telemetry Pills & Language Toggle -->
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <div class="hidden xl:flex items-center gap-3 px-3 py-1.5 rounded-lg bg-cadbg border border-slate-800 font-mono text-[11px]">
+                    <span class="flex items-center gap-1.5 text-emerald-400">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        SCADA ONLINE
+                    </span>
+                    <span class="text-slate-600">|</span>
+                    <span class="text-sky-400">AIU MODULES: <strong id="hdrModProgress">14/20</strong></span>
+                    <span class="text-slate-600">|</span>
+                    <span class="text-amber-400">COHORT: <strong id="hdrCohortCount">0</strong></span>
+                </div>
+
+                <!-- Export Quick Action -->
+                <button type="button" onclick="exportAllJSON()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-mono flex items-center gap-1.5 transition" title="Export Full JSON for VBA/SQLite">
+                    <i class="fa-solid fa-file-export text-sky-400"></i>
+                    <span class="hidden sm:inline">JSON/VBA</span>
+                </button>
+
+                <!-- Bilingual EN / FR Switcher -->
+                <div class="inline-flex rounded-lg bg-cadbg p-1 border border-slate-800" role="group">
+                    <button type="button" id="langEnBtn" onclick="setLanguage('en')" class="px-2.5 py-1 text-xs font-mono font-bold rounded bg-sky-500 text-slate-950 transition">
+                        EN
+                    </button>
+                    <button type="button" id="langFrBtn" onclick="setLanguage('fr')" class="px-2.5 py-1 text-xs font-mono font-bold rounded text-slate-400 hover:text-white transition">
+                        FR
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6-Module Primary Workspace Navigation Bar -->
+        <nav class="bg-cadbg/90 border-t border-slate-800/80 overflow-x-auto">
+            <div class="max-w-[1600px] mx-auto px-4 flex items-center gap-1.5 py-2 min-w-max">
+                <button type="button" onclick="switchWorkspaceTab('wizard')" id="nav-wizard" class="ws-tab px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 bg-sky-500/15 text-sky-400 border border-sky-500/40 transition">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span data-i18n="tab1">1. Registration & Governance Wizard</span>
+                </button>
+                <button type="button" onclick="switchWorkspaceTab('control')" id="nav-control" class="ws-tab px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent transition">
+                    <i class="fa-solid fa-diagram-project"></i>
+                    <span data-i18n="tab2">2. Linear & Collinear Control Logic</span>
+                </button>
+                <button type="button" onclick="switchWorkspaceTab('cad')" id="nav-cad" class="ws-tab px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent transition">
+                    <i class="fa-solid fa-compass-drafting"></i>
+                    <span data-i18n="tab3">3. Multi-Domain CAD Studio</span>
+                </button>
+                <button type="button" onclick="switchWorkspaceTab('curriculum')" id="nav-curriculum" class="ws-tab px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent transition">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span data-i18n="tab4">4. AIU Master/PhD Curriculum (M1–M20)</span>
+                </button>
+                <button type="button" onclick="switchWorkspaceTab('commerce')" id="nav-commerce" class="ws-tab px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent transition">
+                    <i class="fa-solid fa-vr-cardboard"></i>
+                    <span data-i18n="tab5">5. Virtual Sim, Publishing & E-Commerce</span>
+                </button>
+                <button type="button" onclick="switchWorkspaceTab('registry')" id="nav-registry" class="ws-tab px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent transition">
+                    <i class="fa-solid fa-award"></i>
+                    <span data-i18n="tab6">6. Live Registry & Diploma Generator</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 border-l-4 border-emerald-500 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 font-mono text-xs">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toastText">System Ready</span>
+    </div>
+
+    <!-- Main Workspace Container -->
+    <main class="flex-grow max-w-[1600px] w-full mx-auto px-4 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1: REGISTRATION & GOVERNANCE WIZARD (4-STEP FLOW)                 -->
+        <!-- ===================================================================== -->
+        <section id="view-wizard" class="ws-view space-y-6">
+            <div class="bg-cadpanel border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+                <!-- 4-Step Progress Bar -->
+                <div class="bg-cadbg/80 border-b border-slate-800 p-4 grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <button type="button" onclick="setWizardStep(1)" id="wStepBtn1" class="w-step-btn flex items-center gap-3 p-3 rounded-xl border border-sky-500 bg-sky-500/10 text-left transition">
+                        <span class="w-8 h-8 rounded-lg bg-sky-500 text-slate-950 font-mono font-extrabold flex items-center justify-center text-sm shrink-0">01</span>
+                        <div>
+                            <div class="text-[10px] font-mono uppercase text-sky-400" data-i18n="wStep1Tag">Step 01</div>
+                            <div class="text-xs font-bold text-white" data-i18n="wStep1Name">Profile & Biometric SHA</div>
+                        </div>
+                    </button>
+                    <button type="button" onclick="setWizardStep(2)" id="wStepBtn2" class="w-step-btn flex items-center gap-3 p-3 rounded-xl border border-slate-800 bg-cadpanel text-left hover:border-slate-700 transition">
+                        <span class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 font-mono font-extrabold flex items-center justify-center text-sm shrink-0">02</span>
+                        <div>
+                            <div class="text-[10px] font-mono uppercase text-slate-500" data-i18n="wStep2Tag">Step 02</div>
+                            <div class="text-xs font-bold text-slate-300" data-i18n="wStep2Name">3-Phase Power & Ik3 Sizing</div>
+                        </div>
+                    </button>
+                    <button type="button" onclick="setWizardStep(3)" id="wStepBtn3" class="w-step-btn flex items-center gap-3 p-3 rounded-xl border border-slate-800 bg-cadpanel text-left hover:border-slate-700 transition">
+                        <span class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 font-mono font-extrabold flex items-center justify-center text-sm shrink-0">03</span>
+                        <div>
+                            <div class="text-[10px] font-mono uppercase text-slate-500" data-i18n="wStep3Tag">Step 03</div>
+                            <div class="text-xs font-bold text-slate-300" data-i18n="wStep3Name">Mentor & Module Pairing</div>
+                        </div>
+                    </button>
+                    <button type="button" onclick="setWizardStep(4)" id="wStepBtn4" class="w-step-btn flex items-center gap-3 p-3 rounded-xl border border-slate-800 bg-cadpanel text-left hover:border-slate-700 transition">
+                        <span class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 font-mono font-extrabold flex items-center justify-center text-sm shrink-0">04</span>
+                        <div>
+                            <div class="text-[10px] font-mono uppercase text-slate-500" data-i18n="wStep4Tag">Step 04</div>
+                            <div class="text-xs font-bold text-slate-300" data-i18n="wStep4Name">H-Score & Commit</div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Step Content Panels -->
+                <div class="p-6">
+                    <!-- WIZARD STEP 1 -->
+                    <div id="wPane1" class="w-pane space-y-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                            <div>
+                                <h2 class="text-lg font-bold text-white" data-i18n="w1Title">Candidate / Engineer Profile & Forensic Biometric Authentication</h2>
+                                <p class="text-xs text-slate-400" data-i18n="w1Desc">Register candidate credentials, AIU student/lead ID, CoC compliance, and cryptographic fingerprint hash.</p>
+                            </div>
+                            <button type="button" onclick="loadPresetCandidate()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 text-xs font-mono font-semibold self-start">
+                                <i class="fa-solid fa-user-check mr-1.5"></i><span data-i18n="btnPreset">Load Lead Preset</span>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                            <div>
+                                <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1.5" data-i18n="lblCandName">Candidate / Lead Full Name *</label>
+                                <input type="text" id="wizName" value="Tshingombe Fiston Tshitadi" class="w-full px-3.5 py-2.5 rounded-xl bg-cadbg border border-slate-700 text-white text-sm focus:border-sky-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1.5" data-i18n="lblAiuId">AIU Student / NTCSA Lead ID *</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="wizId" value="AIU-PHD-2026-001" class="w-full px-3.5 py-2.5 rounded-xl bg-cadbg border border-slate-700 text-sky-400 font-mono text-sm focus:border-sky-500 outline-none">
+                                    <button type="button" onclick="randomizeAiuId()" class="px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs" title="Generate ID">
+                                        <i class="fa-solid fa-dice"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1.5" data-i18n="lblCandDisc">Engineering Discipline</label>
+                                <select id="wizDiscipline" onchange="autoPairMentorAndModules()" class="w-full px-3.5 py-2.5 rounded-xl bg-cadbg border border-slate-700 text-white text-sm focus:border-sky-500 outline-none">
+                                    <option value="Power Systems MV/LV & EcoStruxure">Power Systems MV/LV & EcoStruxure</option>
+                                    <option value="Control Logic & Industrial Automation">Control Logic & Industrial Automation</option>
+                                    <option value="Electromechanical CAD & Mechanical Design">Electromechanical CAD & Mechanical Design</option>
+                                    <option value="Telemedical & Hospital IEC 60364-7-710">Telemedical & Hospital IEC 60364-7-710</option>
+                                    <option value="Forensic Digital ID & VBA Governance">Forensic Digital ID & VBA Governance</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1.5" data-i18n="lblAcademicLevel">Academic / Governance Track</label>
+                                <select id="wizLevel" class="w-full px-3.5 py-2.5 rounded-xl bg-cadbg border border-slate-700 text-white text-sm focus:border-sky-500 outline-none">
+                                    <option value="AIU Doctoral Dissertation (PhD Candidate)">AIU Doctoral Dissertation (PhD Candidate)</option>
+                                    <option value="AIU Master of Science Thesis Track">AIU Master of Science Thesis Track</option>
+                                    <option value="NTCSA Junior Operator (174 Cohort)">NTCSA Junior Operator (174 Cohort)</option>
+                                    <option value="UNIKIN / St Peace Technical Diploma">UNIKIN / St Peace Technical Diploma</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1.5" data-i18n="lblProjectName">Commissioning Project Title</label>
+                                <input type="text" id="wizProject" value="NTCSA National Launch & AIU Governance" class="w-full px-3.5 py-2.5 rounded-xl bg-cadbg border border-slate-700 text-white text-sm focus:border-sky-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1.5" data-i18n="lblCocStatus">CoC Compliance Status</label>
+                                <select id="wizCoc" onchange="computeWizardHScore()" class="w-full px-3.5 py-2.5 rounded-xl bg-cadbg border border-slate-700 text-emerald-400 font-semibold text-sm focus:border-sky-500 outline-none">
+                                    <option value="Validated">CoC Validated & Audited</option>
+                                    <option value="Pending">Pending Contractor CoC</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Forensic Biometric SHA-256 Simulator Box -->
+                        <div class="bg-cadbg border border-purple-500/30 rounded-2xl p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-purple-500/15 border border-purple-500/40 flex items-center justify-center text-purple-400 text-2xl shrink-0">
+                                    <i class="fa-solid fa-fingerprint"></i>
+                                </div>
+                                <div class="space-y-1">
+                                    <h3 class="text-sm font-bold text-purple-300" data-i18n="bioBoxTitle">Special Finger-Printing Forensic Biometric Token (SHA-256)</h3>
+                                    <p class="text-xs text-slate-400" data-i18n="bioBoxDesc">Binds candidate biometric ridge-hash to AIU thesis deliverables and NTCSA commissioning audit trail.</p>
+                                    <div class="pt-1 font-mono text-xs text-emerald-400 break-all" id="wizShaHash">
+                                        SHA256: 8F94C12E-7B3A-49D1-A06E-TFT2026BIO
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="simulateBiometricScan()" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-mono font-bold shadow-lg shadow-purple-600/20 flex items-center gap-2 shrink-0 transition">
+                                <i class="fa-solid fa-wave-square"></i>
+                                <span data-i18n="btnScanBio">Scan & Generate SHA-256</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- WIZARD STEP 2: Live 3-Phase Power & Control Parameter Sizing -->
+                    <div id="wPane2" class="w-pane hidden space-y-6">
+                        <div class="border-b border-slate-800 pb-4">
+                            <h2 class="text-lg font-bold text-white" data-i18n="w2Title">Live 3-Phase Power & Short-Circuit (IEC 60909) Parameter Sizing</h2>
+                            <p class="text-xs text-slate-400" data-i18n="w2Desc">Real-time computation of nominal current Inom, apparent power S, and 3-phase symmetrical short-circuit Ik3 verification.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                            <div class="lg:col-span-5 bg-cadbg p-5 rounded-2xl border border-slate-800 space-y-4">
+                                <div>
+                                    <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Line-to-Line Voltage V_LL (Volts)</label>
+                                    <select id="wizVll" onchange="computeWizardPower()" class="w-full px-3.5 py-2.5 rounded-xl bg-cadpanel border border-slate-700 font-mono text-sm text-white">
+                                        <option value="400" selected>400 V (LV Data Center / Hospital)</option>
+                                        <option value="415">415 V (Industrial Motor Control)</option>
+                                        <option value="690">690 V (Heavy Altivar ATV930 Drive)</option>
+                                        <option value="20000">20,000 V (20 kV MV Primary Feeder)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Active Power Load P (kW)</label>
+                                    <input type="number" id="wizPkw" value="480" min="1" step="5" oninput="computeWizardPower()" class="w-full px-3.5 py-2.5 rounded-xl bg-cadpanel border border-slate-700 font-mono text-sm text-white">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Power Factor (cos φ)</label>
+                                        <input type="number" id="wizCosphi" value="0.97" min="0.5" max="1" step="0.01" oninput="computeWizardPower()" class="w-full px-3.5 py-2.5 rounded-xl bg-cadpanel border border-slate-700 font-mono text-sm text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Transformer Zcc (%)</label>
+                                        <input type="number" id="wizZcc" value="6.0" min="2" max="12" step="0.5" oninput="computeWizardPower()" class="w-full px-3.5 py-2.5 rounded-xl bg-cadpanel border border-slate-700 font-mono text-sm text-white">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="bg-cadbg p-5 rounded-2xl border border-sky-500/30 flex flex-col justify-between">
+                                    <span class="text-[11px] font-mono uppercase text-sky-400">Nominal Current (I_nom)</span>
+                                    <div id="wizOutInom" class="text-3xl font-mono font-extrabold text-white my-2">714.25 A</div>
+                                    <span class="text-[11px] font-mono text-slate-500">Formula: P / (√3 · V_LL · cos φ)</span>
+                                </div>
+
+                                <div class="bg-cadbg p-5 rounded-2xl border border-emerald-500/30 flex flex-col justify-between">
+                                    <span class="text-[11px] font-mono uppercase text-emerald-400">Apparent Power (S)</span>
+                                    <div id="wizOutS" class="text-3xl font-mono font-extrabold text-white my-2">494.85 kVA</div>
+                                    <span class="text-[11px] font-mono text-slate-500">Formula: S = P / cos φ</span>
+                                </div>
+
+                                <div class="bg-cadbg p-5 rounded-2xl border border-amber-500/30 flex flex-col justify-between">
+                                    <span class="text-[11px] font-mono uppercase text-amber-400">Short-Circuit Ik3 (IEC 60909)</span>
+                                    <div id="wizOutIk3" class="text-3xl font-mono font-extrabold text-amber-400 my-2">11.90 kA</div>
+                                    <span id="wizIk3Status" class="text-[11px] font-mono text-emerald-400">PASS — Within MTZ1/NSX Breaking Capacity</span>
+                                </div>
+
+                                <div class="bg-cadbg p-5 rounded-2xl border border-purple-500/30 flex flex-col justify-between">
+                                    <span class="text-[11px] font-mono uppercase text-purple-400">EcoStruxure Equipment Match</span>
+                                    <div id="wizOutEquip" class="text-sm font-mono font-bold text-white my-2">TRIHAL 800kVA + MasterPact MTZ1 + GVX UPS</div>
+                                    <span class="text-[11px] font-mono text-slate-500">IEC 60617 / 60909 Verified</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- WIZARD STEP 3: Automated Senior Mentor & AIU Module Track Pairing -->
+                    <div id="wPane3" class="w-pane hidden space-y-6">
+                        <div class="border-b border-slate-800 pb-4">
+                            <h2 class="text-lg font-bold text-white" data-i18n="w3Title">Automated Senior Mentor & AIU Module Track (M1–M20) Pairing</h2>
+                            <p class="text-xs text-slate-400" data-i18n="w3Desc">Algorithmic assignment of Senior Lead Engineer supervision and specialized AIU thesis module sequences.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-cadbg p-5 rounded-2xl border border-slate-800 space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-mono uppercase text-sky-400 font-bold">Senior Mentor Assignment</span>
+                                    <button type="button" onclick="autoPairMentorAndModules(true)" class="px-3 py-1 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 text-xs font-mono">
+                                        <i class="fa-solid fa-rotate mr-1"></i> Auto-Pair
+                                    </button>
+                                </div>
+                                <select id="wizMentor" class="w-full px-3.5 py-2.5 rounded-xl bg-cadpanel border border-slate-700 text-sm text-white">
+                                    <option value="Ir. Tshingombe Fiston Tshitadi (Senior Lead Engineer)">Ir. Tshingombe Fiston Tshitadi (Senior Lead Engineer)</option>
+                                    <option value="Dr. M. Kalala — AIU Doctoral Supervisory Board">Dr. M. Kalala — AIU Doctoral Supervisory Board</option>
+                                    <option value="Lead System Controller — NTCSA Grid Operations">Lead System Controller — NTCSA Grid Operations</option>
+                                    <option value="Principal Biomedical & IEC 60364-7-710 Specialist">Principal Biomedical & IEC 60364-7-710 Specialist</option>
+                                </select>
+                                <div class="p-3.5 rounded-xl bg-cadpanel border border-slate-800 text-xs text-slate-300 space-y-1">
+                                    <div class="font-bold text-emerald-400"><i class="fa-solid fa-link mr-1.5"></i>VBA Mentor-Student Pairing Matrix Active</div>
+                                    <p class="text-slate-400">Ensures 1:1 technical verification across linear/collinear control logic, CAD drafting, and commissioning sign-off.</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-cadbg p-5 rounded-2xl border border-slate-800 space-y-4">
+                                <span class="text-xs font-mono uppercase text-purple-400 font-bold block">Assigned AIU Master/PhD Module Track</span>
+                                <select id="wizModuleTrack" class="w-full px-3.5 py-2.5 rounded-xl bg-cadpanel border border-slate-700 text-sm text-white">
+                                    <option value="Full Curriculum Track: Modules 1 to 20 (Master/PhD Core)">Full Curriculum Track: Modules 1 to 20 (Master/PhD Core)</option>
+                                    <option value="Track A: Modules 1–6 (Electrical Theory, IEC 60617 & Control Logic)">Track A: Modules 1–6 (Electrical Theory, IEC 60617 & Control Logic)</option>
+                                    <option value="Track B: Modules 7–13 (Power Electronics, CAD ISO 128 & EcoStruxure)">Track B: Modules 7–13 (Power Electronics, CAD ISO 128 & EcoStruxure)</option>
+                                    <option value="Track C: Modules 14–20 (Telemedical, Forensics, VBA & AIU Thesis)">Track C: Modules 14–20 (Telemedical, Forensics, VBA & AIU Thesis)</option>
+                                </select>
+                                <div class="grid grid-cols-4 gap-2 pt-1 font-mono text-[11px] text-center">
+                                    <div class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">M1–M5<br>Core</div>
+                                    <div class="p-2 rounded-lg bg-sky-500/10 border border-sky-500/30 text-sky-300">M6–M10<br>Control</div>
+                                    <div class="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300">M11–M15<br>CAD/Med</div>
+                                    <div class="p-2 rounded-lg bg-purple-500/10 border border-purple-500/30 text-purple-300">M16–M20<br>Thesis</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- WIZARD STEP 4: Mobile H-Score Rubric & Instant Registration Commit -->
+                    <div id="wPane4" class="w-pane hidden space-y-6">
+                        <div class="border-b border-slate-800 pb-4">
+                            <h2 class="text-lg font-bold text-white" data-i18n="w4Title">Mobile H-Score Rubric Assessment & Registry Commit</h2>
+                            <p class="text-xs text-slate-400" data-i18n="w4Desc">Evaluate candidate competency across 4 weighted governance pillars and commit record to the permanent database.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                            <div class="lg:col-span-7 bg-cadbg p-5 rounded-2xl border border-slate-800 space-y-4">
+                                <div>
+                                    <div class="flex justify-between text-xs font-mono mb-1">
+                                        <span>1. Linear & Collinear Control Logic Design</span>
+                                        <span id="wRubVal1" class="text-sky-400 font-bold">94%</span>
+                                    </div>
+                                    <input type="range" id="wRub1" min="0" max="100" value="94" oninput="computeWizardHScore()" class="w-full">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-mono mb-1">
+                                        <span>2. Multi-Domain CAD (IEC 60617 / ISO 128 / 60364-7-710)</span>
+                                        <span id="wRubVal2" class="text-sky-400 font-bold">92%</span>
+                                    </div>
+                                    <input type="range" id="wRub2" min="0" max="100" value="92" oninput="computeWizardHScore()" class="w-full">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-mono mb-1">
+                                        <span>3. Powertrain Sizing, Short-Circuit & Safety LOTO</span>
+                                        <span id="wRubVal3" class="text-sky-400 font-bold">96%</span>
+                                    </div>
+                                    <input type="range" id="wRub3" min="0" max="100" value="96" oninput="computeWizardHScore()" class="w-full">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-mono mb-1">
+                                        <span>4. AIU Thesis Research & Forensic Governance</span>
+                                        <span id="wRubVal4" class="text-sky-400 font-bold">95%</span>
+                                    </div>
+                                    <input type="range" id="wRub4" min="0" max="100" value="95" oninput="computeWizardHScore()" class="w-full">
+                                </div>
+                            </div>
+
+                            <div class="lg:col-span-5 bg-cadbg p-6 rounded-2xl border border-emerald-500/30 flex flex-col items-center justify-center text-center space-y-4">
+                                <span class="text-xs font-mono uppercase tracking-widest text-slate-400">Composite Mobile H-Score</span>
+                                <div id="wizHscoreBig" class="text-5xl font-mono font-extrabold text-emerald-400">94.3%</div>
+                                <div id="wizHscoreBadge" class="px-3.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                                    COMPLIANT — READY FOR GRADUATION
+                                </div>
+                                <button type="button" onclick="commitCandidateToDatabase()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-sky-600 hover:from-emerald-500 hover:to-sky-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
+                                    <i class="fa-solid fa-database"></i>
+                                    <span data-i18n="btnCommitDb">Commit to Live Governance Database</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Wizard Footer Controls -->
+                    <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between">
+                        <button type="button" id="wPrevBtn" onclick="stepWizard(-1)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold disabled:opacity-40">
+                            <i class="fa-solid fa-arrow-left mr-1.5"></i><span data-i18n="prev">Previous</span>
+                        </button>
+                        <span id="wStepLabel" class="font-mono text-xs text-slate-500">STEP 01 / 04</span>
+                        <button type="button" id="wNextBtn" onclick="stepWizard(1)" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold">
+                            <span data-i18n="next">Next Step</span><i class="fa-solid fa-arrow-right ml-1.5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: CONTROL LOGIC SIMULATOR (LINEAR & COLLINEAR ENGINE)            -->
+        <!-- ===================================================================== -->
+        <section id="view-control" class="ws-view hidden space-y-6">
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                
+                <!-- PANE A: LINEAR CONTROL LOGIC (INDUSTRIAL LADDER & STAR-DELTA STATE MACHINE) -->
+                <div class="bg-cadpanel border border-slate-800 rounded-2xl overflow-hidden shadow-xl flex flex-col">
+                    <div class="bg-cadbg px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                            <h2 class="text-sm font-bold text-white" data-i18n="linTitle">Linear Control Logic: Star-Delta Ladder & Interlock Engine</h2>
+                        </div>
+                        <span class="font-mono text-[11px] text-sky-400">IEC 60617 / 61131-3</span>
+                    </div>
+
+                    <div class="p-5 space-y-4 flex-grow flex flex-col justify-between">
+                        <!-- Interactive Pushbuttons & Fault Toggles -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <button type="button" onclick="pressStartPB()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-bold shadow flex items-center justify-center gap-1.5 active:scale-95 transition">
+                                <i class="fa-solid fa-play"></i> START (S1)
+                            </button>
+                            <button type="button" onclick="pressStopPB()" class="py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-mono text-xs font-bold shadow flex items-center justify-center gap-1.5 active:scale-95 transition">
+                                <i class="fa-solid fa-stop"></i> STOP (S0)
+                            </button>
+                            <button type="button" id="btnEStop" onclick="toggleEStop()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-red-900/60 text-red-400 border border-red-500/40 font-mono text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-solid fa-octagon-exclamation"></i> E-STOP: OK
+                            </button>
+                            <button type="button" id="btnThermal" onclick="toggleThermal()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-orange-900/60 text-orange-400 border border-orange-500/40 font-mono text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-solid fa-temperature-high"></i> F1 OL: OK
+                            </button>
+                        </div>
+
+                        <!-- Live Animated SVG Ladder Diagram -->
+                        <div class="cad-blueprint-bg rounded-xl border border-slate-800 p-3 overflow-x-auto">
+                            <svg id="ladderSvg" viewBox="0 0 640 270" class="w-full min-w-[540px] h-auto font-mono text-[11px]">
+                                <!-- L1 (+) and N (-) Power Rails -->
+                                <line x1="30" y1="15" x2="30" y2="255" stroke="#ef4444" stroke-width="3"/>
+                                <text x="20" y="12" fill="#ef4444" font-weight="bold">L1 (+24V)</text>
+                                <line x1="600" y1="15" x2="600" y2="255" stroke="#0ea5e9" stroke-width="3"/>
+                                <text x="588" y="12" fill="#0ea5e9" font-weight="bold">N (0V)</text>
+
+                                <!-- RUNG 1: E-Stop (NC), Thermal F1 (NC), Stop S0 (NC), Start S1 (NO) || KM1 Seal-in -> KM1 Coil -->
+                                <line id="r1_seg1" x1="30" y1="50" x2="80" y2="50" stroke="#10b981" stroke-width="2.5" class="energized-wire"/>
+                                <!-- E-Stop NC -->
+                                <g id="symEstop">
+                                    <line x1="80" y1="40" x2="80" y2="60" stroke="#94a3b8" stroke-width="2"/>
+                                    <line x1="100" y1="40" x2="100" y2="60" stroke="#94a3b8" stroke-width="2"/>
+                                    <line id="estopSlash" x1="78" y1="58" x2="102" y2="42" stroke="#10b981" stroke-width="2"/>
+                                    <text x="72" y="32" fill="#cbd5e1" font-size="10">E-STOP</text>
+                                </g>
+                                <line id="r1_seg2" x1="100" y1="50" x2="145" y2="50" stroke="#10b981" stroke-width="2.5"/>
+
+                                <!-- Thermal Overload F1 NC -->
+                                <g id="symThermal">
+                                    <line x1="145" y1="40" x2="145" y2="60" stroke="#94a3b8" stroke-width="2"/>
+                                    <line x1="165" y1="40" x2="165" y2="60" stroke="#94a3b8" stroke-width="2"/>
+                                    <line id="thermalSlash" x1="143" y1="58" x2="167" y2="42" stroke="#10b981" stroke-width="2"/>
+                                    <text x="142" y="32" fill="#cbd5e1" font-size="10">F1(OL)</text>
+                                </g>
+                                <line id="r1_seg3" x1="165" y1="50" x2="215" y2="50" stroke="#10b981" stroke-width="2.5"/>
+
+                                <!-- Stop S0 NC -->
+                                <line x1="215" y1="40" x2="215" y2="60" stroke="#94a3b8" stroke-width="2"/>
+                                <line x1="235" y1="40" x2="235" y2="60" stroke="#94a3b8" stroke-width="2"/>
+                                <line x1="213" y1="58" x2="237" y2="42" stroke="#10b981" stroke-width="2"/>
+                                <text x="215" y="32" fill="#cbd5e1" font-size="10">S0</text>
+                                <line id="r1_seg4" x1="235" y1="50" x2="290" y2="50" stroke="#10b981" stroke-width="2.5"/>
+
+                                <!-- Start S1 NO -->
+                                <line x1="290" y1="40" x2="290" y2="60" stroke="#94a3b8" stroke-width="2"/>
+                                <line x1="312" y1="40" x2="312" y2="60" stroke="#94a3b8" stroke-width="2"/>
+                                <text x="292" y="32" fill="#cbd5e1" font-size="10">S1</text>
+
+                                <!-- Seal-in Branch KM1 NO -->
+                                <polyline points="265,50 265,92 290,92" fill="none" stroke="#475569" stroke-width="2"/>
+                                <line x1="290" y1="82" x2="290" y2="102" stroke="#94a3b8" stroke-width="2"/>
+                                <line x1="312" y1="82" x2="312" y2="102" stroke="#94a3b8" stroke-width="2"/>
+                                <line id="km1SealBridge" x1="290" y1="92" x2="312" y2="92" stroke="transparent" stroke-width="3"/>
+                                <polyline points="312,92 335,92 335,50" fill="none" stroke="#475569" stroke-width="2"/>
+                                <text x="285" y="114" fill="#94a3b8" font-size="10">KM1(13-14)</text>
+
+                                <!-- Line to KM1 Main Coil -->
+                                <line id="r1_coilWire" x1="312" y1="50" x2="510" y2="50" stroke="#475569" stroke-width="2.5"/>
+                                <circle id="coilKM1" cx="530" cy="50" r="18" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+                                <text x="517" y="54" fill="#ffffff" font-weight="bold">KM1</text>
+                                <line x1="548" y1="50" x2="600" y2="50" stroke="#0ea5e9" stroke-width="2"/>
+
+                                <!-- RUNG 2: KM1(NO) -> KT1 Star-Delta Timer Coil -->
+                                <line id="r2_seg1" x1="30" y1="145" x2="145" y2="145" stroke="#475569" stroke-width="2"/>
+                                <line x1="145" y1="135" x2="145" y2="155" stroke="#94a3b8" stroke-width="2"/>
+                                <line x1="165" y1="135" x2="165" y2="155" stroke="#94a3b8" stroke-width="2"/>
+                                <line id="r2_km1Bridge" x1="145" y1="145" x2="165" y2="145" stroke="transparent" stroke-width="3"/>
+                                <text x="142" y="128" fill="#cbd5e1" font-size="10">KM1</text>
+                                <line id="r2_coilWire" x1="165" y1="145" x2="510" y2="145" stroke="#475569" stroke-width="2.5"/>
+                                <rect id="coilKT1" x="512" y="129" width="36" height="32" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+                                <text x="518" y="149" fill="#ffffff" font-weight="bold">KT1</text>
+                                <line x1="548" y1="145" x2="600" y2="145" stroke="#0ea5e9" stroke-width="2"/>
+
+                                <!-- RUNG 3: KM1(NO) -> KT1(NC) -> KM3 Interlock(NC) -> KM2 (STAR) -->
+                                <line id="r3_seg1" x1="30" y1="205" x2="290" y2="205" stroke="#475569" stroke-width="2"/>
+                                <text x="275" y="190" fill="#cbd5e1" font-size="10">KT1(NC)</text>
+                                <line x1="290" y1="195" x2="290" y2="215" stroke="#94a3b8" stroke-width="2"/>
+                                <line x1="312" y1="195" x2="312" y2="215" stroke="#94a3b8" stroke-width="2"/>
+                                <line id="kt1NcSlash" x1="288" y1="213" x2="314" y2="197" stroke="#10b981" stroke-width="2"/>
+
+                                <line id="r3_coilWire" x1="312" y1="205" x2="510" y2="205" stroke="#475569" stroke-width="2.5"/>
+                                <circle id="coilKM2" cx="530" cy="205" r="16" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+                                <text x="516" y="209" fill="#ffffff" font-weight="bold" font-size="10">KM2(Y)</text>
+                                <line x1="546" y1="205" x2="600" y2="205" stroke="#0ea5e9" stroke-width="2"/>
+
+                                <!-- RUNG 4: KM1(NO) -> KT1(NO) -> KM2 Interlock(NC) -> KM3 (DELTA) -->
+                                <line id="r4_seg1" x1="30" y1="245" x2="290" y2="245" stroke="#475569" stroke-width="2"/>
+                                <text x="275" y="233" fill="#cbd5e1" font-size="10">KT1(NO)</text>
+                                <line x1="290" y1="237" x2="290" y2="253" stroke="#94a3b8" stroke-width="2"/>
+                                <line x1="312" y1="237" x2="312" y2="253" stroke="#94a3b8" stroke-width="2"/>
+                                <line id="kt1NoBridge" x1="290" y1="245" x2="312" y2="245" stroke="transparent" stroke-width="3"/>
+
+                                <line id="r4_coilWire" x1="312" y1="245" x2="510" y2="245" stroke="#475569" stroke-width="2.5"/>
+                                <circle id="coilKM3" cx="530" cy="245" r="16" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+                                <text x="516" y="249" fill="#ffffff" font-weight="bold" font-size="10">KM3(Δ)</text>
+                                <line x1="546" y1="245" x2="600" y2="245" stroke="#0ea5e9" stroke-width="2"/>
+                            </svg>
+                        </div>
+
+                        <!-- Boolean Equation & Live Truth Table Readout -->
+                        <div class="bg-cadbg rounded-xl p-3.5 border border-slate-800 space-y-2 font-mono text-xs">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-slate-400">BOOLEAN: <strong class="text-sky-400">KM1 = (S1 + KM1) · E_STOP' · F1' · S0'</strong></span>
+                                <span id="ladderStateBadge" class="px-2.5 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">STATE: IDLE (OFF)</span>
+                            </div>
+                            <div class="grid grid-cols-4 gap-2 text-center pt-1 text-[11px]">
+                                <div id="ttKM1" class="p-1.5 rounded bg-slate-900 border border-slate-800 text-slate-500">KM1: 0</div>
+                                <div id="ttKT1" class="p-1.5 rounded bg-slate-900 border border-slate-800 text-slate-500">KT1: 0.0s</div>
+                                <div id="ttKM2" class="p-1.5 rounded bg-slate-900 border border-slate-800 text-slate-500">KM2(Y): 0</div>
+                                <div id="ttKM3" class="p-1.5 rounded bg-slate-900 border border-slate-800 text-slate-500">KM3(Δ): 0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANE B: COLLINEAR VECTOR & BUSBAR PHASE SEQUENCE ANALYZER -->
+                <div class="bg-cadpanel border border-slate-800 rounded-2xl overflow-hidden shadow-xl flex flex-col">
+                    <div class="bg-cadbg px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                            <h2 class="text-sm font-bold text-white" data-i18n="colTitle">Collinear Vector Alignment & Busbar Stress Analyzer</h2>
+                        </div>
+                        <span class="font-mono text-[11px] text-emerald-400">F_em = k · I₁ · I₂ / d</span>
+                    </div>
+
+                    <div class="p-5 space-y-4 flex-grow flex flex-col justify-between">
+                        <!-- Sliders for Amplitude & Phase Shift -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-cadbg p-3.5 rounded-xl border border-slate-800">
+                            <div>
+                                <div class="flex justify-between text-[11px] font-mono mb-1">
+                                    <span class="text-slate-400">Phase I_L1 (A)</span>
+                                    <span id="colValI1" class="text-red-400 font-bold">800 A</span>
+                                </div>
+                                <input type="range" id="colI1" min="100" max="2000" step="50" value="800" oninput="updateCollinearVector()" class="w-full">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[11px] font-mono mb-1">
+                                    <span class="text-slate-400">Phase I_L2 (A)</span>
+                                    <span id="colValI2" class="text-amber-400 font-bold">800 A</span>
+                                </div>
+                                <input type="range" id="colI2" min="100" max="2000" step="50" value="800" oninput="updateCollinearVector()" class="w-full">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[11px] font-mono mb-1">
+                                    <span class="text-slate-400">Collinear Shift θ</span>
+                                    <span id="colValAngle" class="text-sky-400 font-bold">0°</span>
+                                </div>
+                                <input type="range" id="colAngle" min="-180" max="180" step="5" value="0" oninput="updateCollinearVector()" class="w-full">
+                            </div>
+                        </div>
+
+                        <!-- Live SVG Collinear Vector & Busbar Force Canvas -->
+                        <div class="cad-blueprint-bg rounded-xl border border-slate-800 p-3 flex items-center justify-center">
+                            <svg id="collinearSvg" viewBox="0 0 600 245" class="w-full h-auto font-mono text-[11px]">
+                                <!-- Collinear Reference Axis X-X' -->
+                                <line x1="30" y1="85" x2="570" y2="85" stroke="#334155" stroke-width="1.5" stroke-dasharray="6 4"/>
+                                <text x="35" y="75" fill="#64748b" font-size="10">COLLINEAR AXIS X–X' (BUSBAR KTA 1250A/2000A)</text>
+                                <circle cx="300" cy="85" r="5" fill="#0ea5e9"/>
+
+                                <!-- Vector 1 (Red - L1) -->
+                                <line id="vecL1Line" x1="300" y1="85" x2="430" y2="85" stroke="#ef4444" stroke-width="4"/>
+                                <polygon id="vecL1Arrow" points="430,85 420,79 420,91" fill="#ef4444"/>
+                                <text id="vecL1Label" x="350" y="68" fill="#ef4444" font-weight="bold">I₁</text>
+
+                                <!-- Vector 2 (Amber - L2 Collinear / Shifted) -->
+                                <line id="vecL2Line" x1="300" y1="115" x2="430" y2="115" stroke="#f59e0b" stroke-width="4"/>
+                                <polygon id="vecL2Arrow" points="430,115 420,109 420,121" fill="#f59e0b"/>
+                                <text id="vecL2Label" x="350" y="132" fill="#f59e0b" font-weight="bold">I₂ (θ)</text>
+
+                                <!-- Resultant Vector R (Emerald) -->
+                                <line id="vecResLine" x1="300" y1="165" x2="520" y2="165" stroke="#10b981" stroke-width="5"/>
+                                <polygon id="vecResArrow" points="520,165 508,158 508,172" fill="#10b981"/>
+                                <text x="35" y="169" fill="#10b981" font-weight="bold">RESULTANT VECTOR R = I₁ + I₂∠θ</text>
+
+                                <!-- Busbar Mechanical Stress Bar -->
+                                <rect x="35" y="198" width="530" height="24" rx="6" fill="#0f172a" stroke="#1e293b"/>
+                                <rect id="stressBarFill" x="37" y="200" width="180" height="20" rx="4" fill="#10b981"/>
+                                <text id="stressBarText" x="48" y="214" fill="#ffffff" font-size="10" font-weight="bold">ELECTRODYNAMIC BUSBAR STRESS: 128 N/m (SAFE)</text>
+                            </svg>
+                        </div>
+
+                        <!-- Numerical Telemetry Footer -->
+                        <div class="grid grid-cols-3 gap-3 bg-cadbg p-3.5 rounded-xl border border-slate-800 font-mono text-xs text-center">
+                            <div>
+                                <span class="text-[10px] text-slate-400 block">RESULTANT MAGNITUDE</span>
+                                <strong id="colResMag" class="text-emerald-400 text-sm">1,600.0 A</strong>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 block">COLLINEAR ALIGNMENT</span>
+                                <strong id="colAlignStatus" class="text-sky-400 text-sm">100% IN-PHASE</strong>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 block">PEAK FORCE (IEC 60865)</span>
+                                <strong id="colForceOut" class="text-amber-400 text-sm">128.0 N/m</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 3: MULTI-DOMAIN CAD & TECHNICAL DRAWING STUDIO                    -->
+        <!-- ===================================================================== -->
+        <section id="view-cad" class="ws-view hidden space-y-5">
+            <div class="bg-cadpanel border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+                <!-- CAD Toolbar -->
+                <div class="bg-cadbg p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                    <!-- Domain Selector Buttons -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="selectCadDomain('electrical')" id="cadBtn-electrical" class="cad-dom-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500 text-slate-950 flex items-center gap-2 transition">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span data-i18n="cadDom1">1. Electrical & Electronics (IEC 60617)</span>
+                        </button>
+                        <button type="button" onclick="selectCadDomain('mechanical')" id="cadBtn-mechanical" class="cad-dom-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white flex items-center gap-2 transition">
+                            <i class="fa-solid fa-gears"></i>
+                            <span data-i18n="cadDom2">2. Power & Mechanical (ISO 128)</span>
+                        </button>
+                        <button type="button" onclick="selectCadDomain('architecture')" id="cadBtn-architecture" class="cad-dom-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white flex items-center gap-2 transition">
+                            <i class="fa-solid fa-building-shield"></i>
+                            <span data-i18n="cadDom3">3. Architecture & Data Center</span>
+                        </button>
+                        <button type="button" onclick="selectCadDomain('telemedical')" id="cadBtn-telemedical" class="cad-dom-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white flex items-center gap-2 transition">
+                            <i class="fa-solid fa-heart-pulse"></i>
+                            <span data-i18n="cadDom4">4. Telemedical System (IEC 60364-7-710)</span>
+                        </button>
+                    </div>
+
+                    <!-- Zoom & Grid Controls -->
+                    <div class="flex items-center gap-2 font-mono text-xs">
+                        <button type="button" onclick="adjustCadZoom(-0.15)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700" title="Zoom Out">
+                            <i class="fa-solid fa-magnifying-glass-minus"></i>
+                        </button>
+                        <span id="cadZoomLabel" class="px-2 text-sky-400 font-bold">100%</span>
+                        <button type="button" onclick="adjustCadZoom(0.15)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700" title="Zoom In">
+                            <i class="fa-solid fa-magnifying-glass-plus"></i>
+                        </button>
+                        <button type="button" onclick="resetCadZoom()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700" title="Reset View">
+                            1:1
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Layer Visibility Toggles -->
+                <div class="bg-slate-900/90 px-4 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+                    <div class="flex flex-wrap items-center gap-4">
+                        <span class="text-slate-400 font-bold">LAYERS:</span>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer text-red-400">
+                            <input type="checkbox" checked onchange="toggleCadLayer('layer-power', this.checked)" class="accent-red-500"> POWER / HV
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer text-sky-400">
+                            <input type="checkbox" checked onchange="toggleCadLayer('layer-control', this.checked)" class="accent-sky-500"> CONTROL / TELEMETRY
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer text-amber-400">
+                            <input type="checkbox" checked onchange="toggleCadLayer('layer-dimensions', this.checked)" class="accent-amber-500"> DIMENSIONS (ISO 128)
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer text-emerald-400">
+                            <input type="checkbox" checked onchange="toggleCadLayer('layer-annotations', this.checked)" class="accent-emerald-500"> ANNOTATIONS
+                        </label>
+                    </div>
+                    <div class="text-slate-400">
+                        DWG NO: <span id="cadDwgNo" class="text-white font-bold">TFT-IEC60617-SUB-01</span>
+                    </div>
+                </div>
+
+                <!-- Main SVG CAD Viewport -->
+                <div class="cad-blueprint-bg relative overflow-auto h-[480px] flex items-center justify-center p-4">
+                    <div id="cadViewportWrapper" class="transition-transform duration-200 origin-center w-full max-w-5xl">
+                        <!-- Dynamic SVG injected via JS -->
+                        <div id="cadSvgContainer"></div>
+                    </div>
+
+                    <!-- ISO Title Block Overlay (Bottom Right) -->
+                    <div class="absolute bottom-3 right-3 bg-cadbg/95 border border-slate-700 rounded-lg p-2.5 font-mono text-[10px] text-slate-300 shadow-lg max-w-xs">
+                        <div class="text-sky-400 font-bold border-b border-slate-800 pb-1 mb-1">TSHINGOMBE FISTON TSHITADI — CAD SUITE</div>
+                        <div class="grid grid-cols-2 gap-x-3 gap-y-0.5">
+                            <span class="text-slate-500">STANDARD:</span><span id="cadMetaStd">IEC 60617 / 60909</span>
+                            <span class="text-slate-500">SCALE:</span><span>1:50 (METRIC mm)</span>
+                            <span class="text-slate-500">APPROVED:</span><span class="text-emerald-400">AIU / NTCSA LEAD</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 4: AIU MASTER & DOCTORAL THESIS CURRICULUM (MODULES 1 TO 20)      -->
+        <!-- ===================================================================== -->
+        <section id="view-curriculum" class="ws-view hidden space-y-6">
+            <!-- Overall Progress Banner -->
+            <div class="bg-cadpanel border border-slate-800 rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xl">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40">ATLANTIC INTERNATIONAL UNIVERSITY (AIU)</span>
+                        <span class="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">MODULES 01 – 20</span>
+                    </div>
+                    <h2 class="text-lg font-bold text-white" data-i18n="currTitle">Master & Doctoral Thesis Curriculum Matrix (Integrated Engineering Governance)</h2>
+                    <p class="text-xs text-slate-400" data-i18n="currSub">Click any module (1 to 20) to inspect syllabus standards, update assessment scores, and track thesis defense readiness.</p>
+                </div>
+
+                <div class="bg-cadbg p-4 rounded-xl border border-slate-800 min-w-[260px]">
+                    <div class="flex justify-between text-xs font-mono mb-1.5">
+                        <span class="text-slate-400">THESIS COMPLETION:</span>
+                        <span id="currPctLabel" class="text-emerald-400 font-extrabold">70% (14/20)</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="currProgressBar" class="h-full bg-gradient-to-r from-sky-500 via-emerald-500 to-purple-500 transition-all duration-300" style="width: 70%"></div>
+                    </div>
+                    <div class="text-[11px] font-mono text-slate-400 mt-1.5 flex justify-between">
+                        <span>AVG GRADE: <strong id="currAvgGrade" class="text-white">92.4%</strong></span>
+                        <span class="text-sky-400">CREDITS: <strong id="currCredits">42/60</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modules 1-20 Grid + Inspector Panel -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 20 Module Cards -->
+                <div id="modulesGrid" class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Selected Module Detail Inspector -->
+                <div class="lg:col-span-4 bg-cadpanel border border-slate-800 rounded-2xl p-5 h-fit sticky top-28 space-y-4 shadow-xl">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <span id="modDetailCode" class="px-3 py-1 rounded-lg bg-sky-500/20 text-sky-400 font-mono text-xs font-extrabold border border-sky-500/40">MODULE 01</span>
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-mono font-bold text-emerald-400">
+                            <input type="checkbox" id="modDetailCompleted" onchange="toggleCurrentModuleCompletion()" class="w-4 h-4 accent-emerald-500 rounded">
+                            <span>COMPLETED</span>
+                        </label>
+                    </div>
+
+                    <div>
+                        <h3 id="modDetailTitle" class="text-base font-bold text-white leading-snug">Electrical Trade Theory & Industrial Fundamentals</h3>
+                        <p id="modDetailStd" class="text-xs font-mono text-amber-400 mt-1">Standards: IEC 60364 / SANS 10142</p>
+                    </div>
+
+                    <div class="bg-cadbg p-3.5 rounded-xl border border-slate-800 space-y-2 text-xs text-slate-300">
+                        <div class="font-mono text-[10px] uppercase text-slate-500">Syllabus & Thesis Research Objectives</div>
+                        <p id="modDetailDesc" class="leading-relaxed">Covers three-phase circuit laws, transformer vector groups (Dyn5/Dyn11), protective earthing topologies (TN-S, TT, IT), and foundational trade safety.</p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs font-mono">
+                            <span class="text-slate-400">Assessment / Defense Score:</span>
+                            <span id="modDetailScoreVal" class="text-emerald-400 font-bold">94%</span>
+                        </div>
+                        <input type="range" id="modDetailScoreSlider" min="50" max="100" value="94" oninput="updateCurrentModuleScore(this.value)" class="w-full">
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                        <span>AIU CREDIT WEIGHT: 3.0 CR</span>
+                        <span class="text-purple-400">SUPERVISOR VERIFIED</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 5: VIRTUAL SIMULATION, PUBLISHING & E-COMMERCE HUB                -->
+        <!-- ===================================================================== -->
+        <section id="view-commerce" class="ws-view hidden space-y-6">
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                
+                <!-- Left 8 Cols: Published Computer Drawings & Virtual Simulations -->
+                <div class="xl:col-span-8 space-y-5">
+                    <div class="bg-cadpanel border border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-bold text-white" data-i18n="pubTitle">Published Advanced Computer Drawings, Virtual Labs & Licensing Store</h2>
+                            <p class="text-xs text-slate-400" data-i18n="pubSub">Authored by Tshingombe Fiston Tshitadi — Launch interactive virtual simulations or license CAD/VBA artifacts.</p>
+                        </div>
+                        <div class="flex items-center gap-2 font-mono text-xs">
+                            <span class="text-slate-400">CURRENCY:</span>
+                            <select id="storeCurrency" onchange="renderCart()" class="px-2.5 py-1.5 rounded-lg bg-cadbg border border-slate-700 text-emerald-400 font-bold">
+                                <option value="USD">USD ($)</option>
+                                <option value="ZAR">ZAR (R)</option>
+                                <option value="CDF">CDF (FC)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="catalogGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Right 4 Cols: Live E-Commerce Quote & Invoice Generator -->
+                <div class="xl:col-span-4 bg-cadpanel border border-slate-800 rounded-2xl p-5 h-fit sticky top-28 space-y-4 shadow-xl">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-cart-shopping text-sky-400"></i>
+                            <span data-i18n="cartTitle">Technical Licensing Cart & Quote</span>
+                        </h3>
+                        <span id="cartCountBadge" class="px-2 py-0.5 rounded-full bg-sky-500 text-slate-950 font-mono text-xs font-extrabold">0</span>
+                    </div>
+
+                    <div id="cartItemsList" class="space-y-2.5 max-h-64 overflow-y-auto pr-1 text-xs">
+                        <!-- Populated via JS -->
+                    </div>
+
+                    <div class="bg-cadbg p-4 rounded-xl border border-slate-800 space-y-2 font-mono text-xs">
+                        <div class="flex justify-between text-slate-400">
+                            <span>SUBTOTAL:</span>
+                            <span id="cartSubtotal">$0.00</span>
+                        </div>
+                        <div class="flex justify-between text-slate-400">
+                            <span>VAT / TAX (16%):</span>
+                            <span id="cartVat">$0.00</span>
+                        </div>
+                        <div class="flex justify-between text-sm font-extrabold text-emerald-400 border-t border-slate-800 pt-2">
+                            <span>TOTAL QUOTE:</span>
+                            <span id="cartTotal">$0.00</span>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="generateProformaInvoice()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs font-mono shadow-lg flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                        <span data-i18n="btnGenInvoice">Generate Official Pro-Forma Invoice</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 6: LIVE REGISTRY & OFFICIAL DIPLOMA / CERTIFICATE GENERATOR       -->
+        <!-- ===================================================================== -->
+        <section id="view-registry" class="ws-view hidden space-y-6">
+            <div class="bg-cadpanel border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+                <div class="p-5 bg-cadbg border-b border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-white" data-i18n="regHeading">Live Governance Registry & AIU / NTCSA Diploma Issuance</h2>
+                        <p class="text-xs text-slate-400" data-i18n="regSub">Audit registered personnel, export CSV/JSON for VBA macros, or print A4 landscape graduation diplomas.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="relative">
+                            <i class="fa-solid fa-search absolute left-3 top-2.5 text-slate-500 text-xs"></i>
+                            <input type="text" id="regSearchInput" oninput="renderRegistry()" placeholder="Search name, AIU ID, discipline..." class="pl-8 pr-3 py-2 rounded-xl bg-cadpanel border border-slate-700 text-xs text-white focus:border-sky-500 outline-none w-56">
+                        </div>
+                        <select id="regStatusFilter" onchange="renderRegistry()" class="px-3 py-2 rounded-xl bg-cadpanel border border-slate-700 text-xs text-slate-200 outline-none">
+                            <option value="ALL">All Statuses</option>
+                            <option value="Compliant">Compliant Only</option>
+                            <option value="Pending">Action / Pending</option>
+                        </select>
+                        <button type="button" onclick="exportRegistryCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-xs font-mono font-bold">
+                            <i class="fa-solid fa-file-csv mr-1"></i> CSV
+                        </button>
+                        <button type="button" onclick="restoreSampleRegistry()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-mono" title="Reset Demo Data">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900/90 text-slate-400 font-mono text-[11px] uppercase border-b border-slate-800">
+                                <th class="py-3.5 px-4">Candidate / AIU ID</th>
+                                <th class="py-3.5 px-4">Discipline & Track</th>
+                                <th class="py-3.5 px-4">Power Sizing (Inom / Ik3)</th>
+                                <th class="py-3.5 px-4">Senior Mentor</th>
+                                <th class="py-3.5 px-4 text-center">H-Score</th>
+                                <th class="py-3.5 px-4">Status</th>
+                                <th class="py-3.5 px-4 text-right">Diploma / Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="regTableBody" class="divide-y divide-slate-800/80 text-xs">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-cadpanel border-t border-slate-800 py-4 px-4 mt-8 text-xs font-mono text-slate-500">
+        <div class="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div>
+                <span class="text-slate-300 font-bold">Tshingombe Fiston Tshitadi</span> • Senior Lead Engineer & PhD Candidate (AIU)
+            </div>
+            <div>
+                Linear/Collinear Control • IEC 60617 • IEC 60364-7-710 • ISO 128 • EcoStruxure™
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL 1: VIRTUAL SIMULATION PREVIEW MODAL                                 -->
+    <!-- ========================================================================= -->
+    <div id="simModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cadpanel border border-slate-700 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl">
+            <div class="bg-cadbg px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+                <span id="simModalTitle" class="text-sm font-bold text-sky-400 font-mono">Virtual Simulation</span>
+                <button type="button" onclick="closeSimModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="cad-blueprint-bg rounded-xl border border-slate-800 p-4 flex flex-col items-center justify-center">
+                    <canvas id="simModalCanvas" width="540" height="200" class="w-full h-auto rounded"></canvas>
+                </div>
+                <p id="simModalAbstract" class="text-xs text-slate-300 leading-relaxed"></p>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeSimModal()" class="px-4 py-2 rounded-xl bg-sky-500 text-slate-950 font-bold text-xs">Close Simulation</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL 2: OFFICIAL A4 LANDSCAPE DIPLOMA / GRADUATION CERTIFICATE           -->
+    <!-- ========================================================================= -->
+    <div id="diplomaModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white text-slate-900 rounded-2xl max-w-5xl w-full shadow-2xl overflow-hidden my-6">
+            <!-- Non-printable Toolbar -->
+            <div class="no-print bg-slate-900 text-white px-6 py-3.5 flex items-center justify-between">
+                <span class="text-xs font-mono font-bold text-emerald-400">
+                    <i class="fa-solid fa-award mr-1.5"></i>OFFICIAL A4 LANDSCAPE DIPLOMA & GOVERNANCE CERTIFICATE
+                </span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="window.print()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-print"></i> Print / Save A4 PDF
+                    </button>
+                    <button type="button" onclick="closeDiplomaModal()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Printable A4 Certificate Area -->
+            <div id="certificatePrintArea" class="p-8 bg-white text-slate-900">
+                <div class="border-[6px] border-double border-slate-900 p-7 rounded-xl relative bg-gradient-to-br from-slate-50 via-white to-sky-50/40">
+                    <!-- Header Seal Row -->
+                    <div class="flex items-center justify-between border-b-2 border-slate-300 pb-4">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-14 h-14 rounded-xl bg-slate-900 text-sky-400 flex items-center justify-center font-mono font-extrabold text-xl border-2 border-amber-500">
+                                TFT
+                            </div>
+                            <div>
+                                <div class="text-[11px] font-mono font-bold uppercase tracking-widest text-sky-700">Atlantic International University (AIU) & NTCSA Governance</div>
+                                <div class="text-lg font-extrabold text-slate-900 tracking-tight">INTEGRATED ENGINEERING GOVERNANCE SUITE</div>
+                                <div class="text-xs text-slate-600">Master & Doctoral Research Framework • Linear/Collinear Control & ISO/IEC CAD</div>
+                            </div>
+                        </div>
+                        <div class="text-right font-mono text-xs">
+                            <div class="text-slate-500 text-[10px]">CREDENTIAL SERIAL</div>
+                            <div id="dipSerial" class="font-extrabold text-slate-900 text-sm">AIU-PHD-2026-001</div>
+                            <div id="dipDate" class="text-emerald-700 font-bold">2026-11-29</div>
+                        </div>
+                    </div>
+
+                    <!-- Main Body -->
+                    <div class="text-center my-6 space-y-2.5">
+                        <div class="inline-block px-4 py-1 rounded-full bg-amber-100 border border-amber-400 text-amber-900 font-mono text-[11px] font-bold uppercase tracking-widest">
+                            Official Diploma & Commissioning Mastery Certificate
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                            CERTIFICATE OF TECHNICAL GOVERNANCE & CURRICULUM COMPLETION
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-600 max-w-3xl mx-auto">
+                            Be it known that the candidate below has fulfilled the theoretical, analytical, CAD drafting, and forensic compliance requirements across the <strong>AIU Master/PhD Modules 1–20</strong> and <strong>NTCSA Commissioning Standards</strong>:
+                        </p>
+                        <div class="py-2">
+                            <div id="dipCandidateName" class="text-2xl sm:text-3xl font-extrabold text-slate-900 border-b-2 border-slate-900 inline-block px-10 pb-1">
+                                Tshingombe Fiston Tshitadi
+                            </div>
+                            <div id="dipDiscipline" class="text-xs font-mono font-bold uppercase tracking-wider text-sky-800 mt-1.5">
+                                Power Systems MV/LV & EcoStruxure — AIU Doctoral Dissertation Track
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Verification Telemetry Strip -->
+                    <div class="grid grid-cols-4 gap-3 bg-slate-100 p-3.5 rounded-xl border border-slate-300 font-mono text-xs mb-6">
+                        <div>
+                            <span class="text-[10px] text-slate-500 block">CURRICULUM BADGE</span>
+                            <strong id="dipModulesBadge" class="text-slate-900">Modules 1–20 Verified</strong>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-500 block">POWERTRAIN AUDIT</span>
+                            <strong id="dipPowerAudit" class="text-slate-900">400V • 480kW • 714.3A</strong>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-500 block">COMPOSITE H-SCORE</span>
+                            <strong id="dipHscore" class="text-emerald-700">94.3% (COMPLIANT)</strong>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-500 block">BIOMETRIC SHA-256</span>
+                            <strong id="dipShaHash" class="text-[10px] text-purple-800 break-all">8F94C12E-TFT2026BIO</strong>
+                        </div>
+                    </div>
+
+                    <!-- Signature Blocks -->
+                    <div class="grid grid-cols-3 gap-6 pt-2 items-end text-center text-xs">
+                        <div>
+                            <div class="font-mono italic font-bold text-slate-800 text-sm mb-1">Ir. Tshingombe F. Tshitadi</div>
+                            <div class="border-t border-slate-500 pt-1 font-bold text-slate-900">Tshingombe Fiston Tshitadi</div>
+                            <div class="text-[10px] text-slate-600">Senior Lead Engineer & Author (AIU)</div>
+                        </div>
+                        <div class="flex flex-col items-center justify-center">
+                            <div class="w-16 h-16 rounded-full border-2 border-dashed border-amber-600 flex items-center justify-center text-center font-mono text-[9px] font-extrabold text-amber-800 p-1">
+                                AIU • NTCSA<br>VERIFIED<br>SEAL
+                            </div>
+                        </div>
+                        <div>
+                            <div id="dipMentorSig" class="font-mono italic font-bold text-slate-800 text-sm mb-1">Dr. M. Kalala</div>
+                            <div id="dipMentorName" class="border-t border-slate-500 pt-1 font-bold text-slate-900">Assigned Senior Mentor</div>
+                            <div class="text-[10px] text-slate-600">Doctoral & Commissioning Supervisory Board</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. BILINGUAL DICTIONARY (EN / FR)
+        // =========================================================================
+        const translations = {
+            en: {
+                headerSub: "EcoStruxure™ Architecture • Linear/Collinear Control • ISO 128 / IEC 60617 • NTCSA Governance",
+                tab1: "1. Registration & Governance Wizard",
+                tab2: "2. Linear & Collinear Control Logic",
+                tab3: "3. Multi-Domain CAD Studio",
+                tab4: "4. AIU Master/PhD Curriculum (M1–M20)",
+                tab5: "5. Virtual Sim, Publishing & E-Commerce",
+                tab6: "6. Live Registry & Diploma Generator",
+                wStep1Tag: "Step 01", wStep1Name: "Profile & Biometric SHA",
+                wStep2Tag: "Step 02", wStep2Name: "3-Phase Power & Ik3 Sizing",
+                wStep3Tag: "Step 03", wStep3Name: "Mentor & Module Pairing",
+                wStep4Tag: "Step 04", wStep4Name: "H-Score & Commit",
+                w1Title: "Candidate / Engineer Profile & Forensic Biometric Authentication",
+                w1Desc: "Register candidate credentials, AIU student/lead ID, CoC compliance, and cryptographic fingerprint hash.",
+                btnPreset: "Load Lead Preset",
+                lblCandName: "Candidate / Lead Full Name *",
+                lblAiuId: "AIU Student / NTCSA Lead ID *",
+                lblCandDisc: "Engineering Discipline",
+                lblAcademicLevel: "Academic / Governance Track",
+                lblProjectName: "Commissioning Project Title",
+                lblCocStatus: "CoC Compliance Status",
+                bioBoxTitle: "Special Finger-Printing Forensic Biometric Token (SHA-256)",
+                bioBoxDesc: "Binds candidate biometric ridge-hash to AIU thesis deliverables and NTCSA commissioning audit trail.",
+                btnScanBio: "Scan & Generate SHA-256",
+                w2Title: "Live 3-Phase Power & Short-Circuit (IEC 60909) Parameter Sizing",
+                w2Desc: "Real-time computation of nominal current Inom, apparent power S, and 3-phase symmetrical short-circuit Ik3 verification.",
+                w3Title: "Automated Senior Mentor & AIU Module Track (M1–M20) Pairing",
+                w3Desc: "Algorithmic assignment of Senior Lead Engineer supervision and specialized AIU thesis module sequences.",
+                w4Title: "Mobile H-Score Rubric Assessment & Registry Commit",
+                w4Desc: "Evaluate candidate competency across 4 weighted governance pillars and commit record to the permanent database.",
+                btnCommitDb: "Commit to Live Governance Database",
+                prev: "Previous", next: "Next Step",
+                linTitle: "Linear Control Logic: Star-Delta Ladder & Interlock Engine",
+                colTitle: "Collinear Vector Alignment & Busbar Stress Analyzer",
+                cadDom1: "1. Electrical & Electronics (IEC 60617)",
+                cadDom2: "2. Power & Mechanical (ISO 128)",
+                cadDom3: "3. Architecture & Data Center",
+                cadDom4: "4. Telemedical System (IEC 60364-7-710)",
+                currTitle: "Master & Doctoral Thesis Curriculum Matrix (Integrated Engineering Governance)",
+                currSub: "Click any module (1 to 20) to inspect syllabus standards, update assessment scores, and track thesis defense readiness.",
+                pubTitle: "Published Advanced Computer Drawings, Virtual Labs & Licensing Store",
+                pubSub: "Authored by Tshingombe Fiston Tshitadi — Launch interactive virtual simulations or license CAD/VBA artifacts.",
+                cartTitle: "Technical Licensing Cart & Quote",
+                btnGenInvoice: "Generate Official Pro-Forma Invoice",
+                regHeading: "Live Governance Registry & AIU / NTCSA Diploma Issuance",
+                regSub: "Audit registered personnel, export CSV/JSON for VBA macros, or print A4 landscape graduation diplomas."
+            },
+            fr: {
+                headerSub: "Architecture EcoStruxure™ • Logique Linéaire/Colinéaire • ISO 128 / IEC 60617 • Gouvernance NTCSA",
+                tab1: "1. Assistant d'Enregistrement & Gouvernance",
+                tab2: "2. Logique de Contrôle Linéaire & Colinéaire",
+                tab3: "3. Studio CAO Multi-Domaines",
+                tab4: "4. Programme Master/Doctorat AIU (M1–M20)",
+                tab5: "5. Simulation Virtuelle, Édition & E-Commerce",
+                tab6: "6. Registre Live & Générateur de Diplômes",
+                wStep1Tag: "Étape 01", wStep1Name: "Profil & SHA Biométrique",
+                wStep2Tag: "Étape 02", wStep2Name: "Puissance Triphasée & Ik3",
+                wStep3Tag: "Étape 03", wStep3Name: "Mentor & Modules AIU",
+                wStep4Tag: "Étape 04", wStep4Name: "Score-H & Validation",
+                w1Title: "Profil Candidat / Ingénieur & Authentification Biométrique Forensique",
+                w1Desc: "Enregistrez les références, l'ID AIU/NTCSA, la conformité CoC et l'empreinte cryptographique SHA-256.",
+                btnPreset: "Charger Profil Principal",
+                lblCandName: "Nom Complet du Candidat / Ingénieur *",
+                lblAiuId: "ID Étudiant AIU / Lead NTCSA *",
+                lblCandDisc: "Discipline d'Ingénierie",
+                lblAcademicLevel: "Parcours Académique / Gouvernance",
+                lblProjectName: "Titre du Projet de Mise en Service",
+                lblCocStatus: "Statut de Conformité CoC",
+                bioBoxTitle: "Jeton Biométrique Forensique d'Empreinte Spéciale (SHA-256)",
+                bioBoxDesc: "Lie l'empreinte biométrique aux livrables de thèse AIU et à la piste d'audit NTCSA.",
+                btnScanBio: "Scanner & Générer SHA-256",
+                w2Title: "Dimensionnement Triphasé & Court-Circuit (IEC 60909) en Direct",
+                w2Desc: "Calcul temps réel du courant nominal Inom, puissance apparente S et vérification court-circuit Ik3.",
+                w3Title: "Jumelage Automatique Mentor Senior & Parcours Modules AIU (M1–M20)",
+                w3Desc: "Attribution algorithmique de la supervision Senior Lead et des séquences de thèse AIU.",
+                w4Title: "Évaluation Grille Mobile Score-H & Enregistrement Base de Données",
+                w4Desc: "Évaluez les compétences sur 4 piliers pondérés et enregistrez dans la base permanente.",
+                btnCommitDb: "Enregistrer dans la Base de Gouvernance",
+                prev: "Précédent", next: "Étape Suivante",
+                linTitle: "Logique de Contrôle Linéaire : Étoile-Triangle & Verrouillage",
+                colTitle: "Alignement Vectoriel Colinéaire & Contrainte Jeux de Barres",
+                cadDom1: "1. Électrique & Électronique (IEC 60617)",
+                cadDom2: "2. Puissance & Mécanique (ISO 128)",
+                cadDom3: "3. Architecture & Data Center",
+                cadDom4: "4. Système Télémédical (IEC 60364-7-710)",
+                currTitle: "Matrice du Programme Master & Thèse Doctorale AIU (Modules 1 à 20)",
+                currSub: "Cliquez sur un module (1 à 20) pour inspecter les normes, modifier les notes et suivre la thèse.",
+                pubTitle: "Dessins Assistés par Ordinateur Publiés, Labos Virtuels & Boutique",
+                pubSub: "Par Tshingombe Fiston Tshitadi — Lancez les simulations virtuelles ou commandez des licences CAO/VBA.",
+                cartTitle: "Panier de Licences & Devis Technique",
+                btnGenInvoice: "Générer Facture Pro-Forma Officielle",
+                regHeading: "Registre de Gouvernance & Émission de Diplômes AIU / NTCSA",
+                regSub: "Auditez le personnel enregistré, exportez CSV/JSON pour VBA ou imprimez les diplômes A4 paysage."
+            }
+        };
+
+        let lang = 'en';
+        let currentWizardStep = 1;
+        const DB_KEY = 'tft_aiu_phd_studio_db_v1';
+        const MOD_KEY = 'tft_aiu_modules_1_20_v1';
+
+        // =========================================================================
+        // 2. AIU MASTER / DOCTORAL CURRICULUM DATA (MODULES 1 TO 20)
+        // =========================================================================
+        const defaultModules = [
+            { id: 1, title: "Electrical Trade Theory & Circuit Laws", std: "IEC 60364 / SANS 10142", done: true, score: 96, desc: "Three-phase AC theory, symmetrical components, transformer vector groups (Dyn5/Dyn11), and earthing topologies (TN-S, TT, IT)." },
+            { id: 2, title: "IEC 60617 Schematics & Technical Drawing Codes", std: "IEC 60617 / ISO 128", done: true, score: 95, desc: "Standardized graphical symbols for electrical diagrams, line weights, orthographic projections, and cross-referencing norms." },
+            { id: 3, title: "Linear Control Logic & Relay Interlocking", std: "IEC 61131-3 / NEMA ICS", done: true, score: 94, desc: "Boolean algebra, ladder logic state machines, DOL & Star-Delta motor starters, fail-safe E-stop circuits, and timer relays." },
+            { id: 4, title: "Collinear Vector Analysis & Busbar Dynamics", std: "IEC 60865 / IEEE 605", done: true, score: 92, desc: "Collinear force vectors, phase sequence alignment, electrodynamic short-circuit mechanical stress on KTA busways." },
+            { id: 5, title: "Short-Circuit & Selectivity Computations", std: "IEC 60909 / IEEE 551", done: true, score: 95, desc: "Calculation of Ik3 rms and ip3 peak currents, discrimination curves for MasterPact MTZ1/MTZ2 and ComPacT NSX breakers." },
+            { id: 6, title: "Power Electronics: Rectifiers, Inverters & Drives", std: "IEC 61800 / Altivar ATV930", done: true, score: 91, desc: "IGBT PWM modulation, 6-pulse/12-pulse rectification, VFD harmonic mitigation, and 690V heavy-duty drive commissioning." },
+            { id: 7, title: "MV/LV Substation & SF6-Free Switchgear", std: "IEC 62271 / TRIHAL", done: true, score: 93, desc: "20kV ring main units, cast-resin dry transformers (500–1000 kVA), Okken LV switchboards, and EcoStruxure Power Design." },
+            { id: 8, title: "Electromechanical CAD & Mechanical Powertrain", std: "ISO 128 / ASME Y14.5", done: true, score: 90, desc: "Shaft coupling tolerances, gearbox reduction ratios, orthographic assembly drawings, and vibration diagnostics." },
+            { id: 9, title: "High-Density Data Center Architecture", std: "TIA-942 / Uptime Tier III-IV", done: true, score: 96, desc: "Distributed vs Block Redundant power trains, Galaxy VX UPS, VRLA battery autonomy, and PUE optimization (1.24–1.35)." },
+            { id: 10, title: "Thermodynamics, Psychrometrics & CFD Cooling", std: "ASHRAE TC 9.9", done: true, score: 89, desc: "Enthalpy cycles (h = cpT + ωhfg), CRAC/InRow chilled water 10°C loops, and CFD whitespace hot-spot mitigation." },
+            { id: 11, title: "Architecture & Critical Facility Infrastructure", std: "ISO 19650 / BIM", done: true, score: 91, desc: "Structural grid layout, raised floor load ratings, cable tray segregation, and fire suppression zoning." },
+            { id: 12, title: "Telemedical Systems & Group 2 Medical Locations", std: "IEC 60364-7-710", done: true, score: 94, desc: "Medical IT isolation transformers, insulation monitoring devices (IMD), 32kW X-ray feeders, and remote telemetry." },
+            { id: 13, title: "Industrial SCADA, PLC M580 & Cybersecurity", std: "IEC 62443 / Modicon M580", done: true, score: 93, desc: "Redundant ePAC architectures, Modbus TCP/IEC 61850 protocols, AVEVA System Platform HMI, and OT network segmentation." },
+            { id: 14, title: "Forensic Biometric & Digital ID Governance", std: "ISO/IEC 19794 / SHA-256", done: true, score: 97, desc: "Special Finger-Printing authentication protocols binding operator identity to CoC certificates and audit logs." },
+            { id: 15, title: "VBA Algorithms & SQLite Database Automation", std: "MS Excel VBA / SQL", done: false, score: 92, desc: "Automated student-mentor pairing algorithms, Mobile H-Score dashboarding, and batch PDF certificate generation." },
+            { id: 16, title: "Technical Curriculum Design & Rubric Pedagogy", std: "AIU Doctoral Framework", done: false, score: 95, desc: "Competency-based assessment rubrics transitioning 174 National Intake learners into certified Junior Operators." },
+            { id: 17, title: "Tender Management, Costing & EPC Risk", std: "FIDIC / SE Trust Charter", done: false, score: 90, desc: "RFQ technical compliance, Bill of Materials (BOM) optimization, and Solution Risk Manager (SRM) governance." },
+            { id: 18, title: "Virtual Simulation & Digital Twin Modeling", std: "EcoStruxure IT / ETAP", done: false, score: 91, desc: "Pre-commissioning digital twin validation, load-shedding transfer time simulation (<10ms), and transient analysis." },
+            { id: 19, title: "Empirical Data Analysis & Forensic Reporting", std: "AIU Research Methodology", done: false, score: 94, desc: "Statistical validation of cohort performance, root-cause fault trees, and bilingual technical documentation." },
+            { id: 20, title: "AIU Master/Doctoral Thesis Defense & Handover", std: "AIU Final Board", done: false, score: 96, desc: "Final doctoral defense of 'Integrated Engineering Governance' and NTCSA Day-1 national commissioning closure." }
+        ];
+
+        let modulesState = [];
+        let selectedModuleId = 1;
+
+        // =========================================================================
+        // 3. VIRTUAL SIMULATION & E-COMMERCE CATALOG DATA
+        // =========================================================================
+        const publishedCatalog = [
+            {
+                id: "PUB-01",
+                badge: "VIRTUAL SIM + CAD",
+                title: "Star-Delta & Collinear Busbar Dynamic Simulator",
+                author: "Tshingombe Fiston Tshitadi",
+                std: "IEC 60617 / IEC 60865",
+                priceUsd: 145,
+                abstract: "Interactive digital twin modeling Star-to-Delta transition currents, interlocking contactors, and collinear electrodynamic busbar stress up to 2000A.",
+                simType: "wave"
+            },
+            {
+                id: "PUB-02",
+                badge: "ECOSTRUXURE CAD PACK",
+                title: "20kV/400V Data Center Powertrain & CFD Blueprints",
+                author: "Tshingombe Fiston Tshitadi",
+                std: "IEC 60909 / TIA-942",
+                priceUsd: 220,
+                abstract: "Complete DWG/SVG schematic bundle for Distributed (500/750kVA) and Block Redundant (1000kVA) architectures including TRIHAL, GVX UPS, and Okken switchboards.",
+                simType: "grid"
+            },
+            {
+                id: "PUB-03",
+                badge: "TELEMEDICAL IEC 60364-7-710",
+                title: "Group 2 Medical Isolation & Telemedicine Telemetry Suite",
+                author: "Tshingombe Fiston Tshitadi",
+                std: "IEC 60364-7-710 / ISO 13485",
+                priceUsd: 185,
+                abstract: "Surgical theater IT isolation transformer schematics, 32kW X-ray suite feeder protection, and remote clinical telemetry dashboard.",
+                simType: "pulse"
+            },
+            {
+                id: "PUB-04",
+                badge: "VBA + AIU THESIS KIT",
+                title: "Integrated Engineering Governance VBA & H-Score Suite",
+                author: "Tshingombe Fiston Tshitadi",
+                std: "AIU Doctoral Suite v2026",
+                priceUsd: 160,
+                abstract: "Automated Excel VBA mentor-pairing engine, SHA-256 forensic ID tracker, and bilingual English/French technical glossary for 174+ trainee cohorts.",
+                simType: "matrix"
+            }
+        ];
+
+        let cart = [
+            { id: "PUB-01", title: "Star-Delta & Collinear Busbar Dynamic Simulator", priceUsd: 145, qty: 1 }
+        ];
+
+        // =========================================================================
+        // 4. INITIALIZATION
+        // =========================================================================
+        window.onload = function () {
+            // Load Modules 1-20
+            const savedMods = localStorage.getItem(MOD_KEY);
+            modulesState = savedMods ? JSON.parse(savedMods) : JSON.parse(JSON.stringify(defaultModules));
+
+            // Load Registry DB
+            if (!localStorage.getItem(DB_KEY)) {
+                const initialRecords = [
+                    {
+                        id: "AIU-PHD-2026-001",
+                        name: "Tshingombe Fiston Tshitadi",
+                        discipline: "Power Systems MV/LV & EcoStruxure",
+                        level: "AIU Doctoral Dissertation (PhD Candidate)",
+                        project: "NTCSA National Launch & AIU Governance",
+                        coc: "Validated",
+                        sha: "8F94C12E-7B3A-49D1-A06E-TFT2026BIO",
+                        vll: 400, pkw: 480, cosphi: 0.97,
+                        inom: "714.25 A", ik3: "11.90 kA",
+                        mentor: "Ir. Tshingombe Fiston Tshitadi (Senior Lead Engineer)",
+                        moduleTrack: "Full Curriculum Track: Modules 1 to 20 (Master/PhD Core)",
+                        hscore: 94.3,
+                        status: "Compliant",
+                        date: "2026-11-29"
+                    },
+                    {
+                        id: "NTCSA-OP-2026-084",
+                        name: "Mukendi Kabongo Patrice",
+                        discipline: "Control Logic & Industrial Automation",
+                        level: "NTCSA Junior Operator (174 Cohort)",
+                        project: "Star-Delta & Modicon M580 Commissioning",
+                        coc: "Validated",
+                        sha: "3C19A40B-9E2D-41F8-B712-MKP2026BIO",
+                        vll: 415, pkw: 110, cosphi: 0.90,
+                        inom: "170.05 A", ik3: "14.20 kA",
+                        mentor: "Lead System Controller — NTCSA Grid Operations",
+                        moduleTrack: "Track A: Modules 1–6 (Electrical Theory, IEC 60617 & Control Logic)",
+                        hscore: 88.5,
+                        status: "Compliant",
+                        date: "2026-11-29"
+                    },
+                    {
+                        id: "AIU-MSC-2026-112",
+                        name: "Ngalula Tshibangu Esther",
+                        discipline: "Telemedical & Hospital IEC 60364-7-710",
+                        level: "AIU Master of Science Thesis Track",
+                        project: "Group 2 Surgical Wing Isolation & Telemetry",
+                        coc: "Pending",
+                        sha: "6D44E81F-2A9C-48E3-9D05-NTE2026BIO",
+                        vll: 400, pkw: 64, cosphi: 0.95,
+                        inom: "97.24 A", ik3: "8.40 kA",
+                        mentor: "Principal Biomedical & IEC 60364-7-710 Specialist",
+                        moduleTrack: "Track C: Modules 14–20 (Telemedical, Forensics, VBA & AIU Thesis)",
+                        hscore: 82.0,
+                        status: "Pending",
+                        date: "2026-11-28"
+                    }
+                ];
+                localStorage.setItem(DB_KEY, JSON.stringify(initialRecords));
+            }
+
+            computeWizardPower();
+            computeWizardHScore();
+            renderLadderSvg();
+            updateCollinearVector();
+            selectCadDomain('electrical');
+            renderModulesGrid();
+            selectModule(1);
+            renderCatalog();
+            renderCart();
+            renderRegistry();
+        };
+
+        function setLanguage(l) {
+            lang = l;
+            document.getElementById('langEnBtn').className = l === 'en'
+                ? 'px-2.5 py-1 text-xs font-mono font-bold rounded bg-sky-500 text-slate-950 transition'
+                : 'px-2.5 py-1 text-xs font-mono font-bold rounded text-slate-400 hover:text-white transition';
+            document.getElementById('langFrBtn').className = l === 'fr'
+                ? 'px-2.5 py-1 text-xs font-mono font-bold rounded bg-sky-500 text-slate-950 transition'
+                : 'px-2.5 py-1 text-xs font-mono font-bold rounded text-slate-400 hover:text-white transition';
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[l][key]) el.textContent = translations[l][key];
+            });
+            showToast(l === 'en' ? "Language switched to English" : "Langue basculée en Français");
+        }
+
+        function switchWorkspaceTab(tabId) {
+            document.querySelectorAll('.ws-view').forEach(v => v.classList.add('hidden'));
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.ws-tab').forEach(btn => {
+                btn.className = 'ws-tab px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent transition';
+            });
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            activeBtn.className = 'ws-tab px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 bg-sky-500/15 text-sky-400 border border-sky-500/40 transition';
+        }
+
+        // =========================================================================
+        // 5. TAB 1: WIZARD LOGIC
+        // =========================================================================
+        function setWizardStep(step) {
+            currentWizardStep = step;
+            for (let i = 1; i <= 4; i++) {
+                const pane = document.getElementById(`wPane${i}`);
+                const btn = document.getElementById(`wStepBtn${i}`);
+                const num = btn.querySelector('span');
+                if (i === step) {
+                    pane.classList.remove('hidden');
+                    btn.className = 'w-step-btn flex items-center gap-3 p-3 rounded-xl border border-sky-500 bg-sky-500/10 text-left transition';
+                    num.className = 'w-8 h-8 rounded-lg bg-sky-500 text-slate-950 font-mono font-extrabold flex items-center justify-center text-sm shrink-0';
+                } else {
+                    pane.classList.add('hidden');
+                    btn.className = 'w-step-btn flex items-center gap-3 p-3 rounded-xl border border-slate-800 bg-cadpanel text-left hover:border-slate-700 transition';
+                    num.className = 'w-8 h-8 rounded-lg bg-slate-800 text-slate-400 font-mono font-extrabold flex items-center justify-center text-sm shrink-0';
+                }
+            }
+            document.getElementById('wPrevBtn').disabled = (step === 1);
+            document.getElementById('wNextBtn').classList.toggle('hidden', step === 4);
+            document.getElementById('wStepLabel').textContent = `STEP 0${step} / 04`;
+        }
+
+        function stepWizard(delta) {
+            const nxt = currentWizardStep + delta;
+            if (nxt >= 1 && nxt <= 4) setWizardStep(nxt);
+        }
+
+        function loadPresetCandidate() {
+            document.getElementById('wizName').value = "Tshingombe Fiston Tshitadi";
+            document.getElementById('wizId').value = "AIU-PHD-2026-001";
+            document.getElementById('wizDiscipline').value = "Power Systems MV/LV & EcoStruxure";
+            document.getElementById('wizLevel').value = "AIU Doctoral Dissertation (PhD Candidate)";
+            document.getElementById('wizProject').value = "NTCSA National Launch & AIU Governance";
+            document.getElementById('wizCoc').value = "Validated";
+            simulateBiometricScan();
+            autoPairMentorAndModules(false);
+        }
+
+        function randomizeAiuId() {
+            const n = Math.floor(175 + Math.random() * 820);
+            document.getElementById('wizId').value = `AIU-2026-${String(n).padStart(3, '0')}`;
+        }
+
+        function simulateBiometricScan() {
+            const name = document.getElementById('wizName').value || "TFT";
+            const id = document.getElementById('wizId').value || "001";
+            const seed = `${name}-${id}-${Date.now()}-${Math.random()}`;
+            let h1 = 0x811c9dc5;
+            for (let i = 0; i < seed.length; i++) {
+                h1 ^= seed.charCodeAt(i);
+                h1 = Math.imul(h1, 0x01000193);
+            }
+            const p1 = (h1 >>> 0).toString(16).toUpperCase().padStart(8, '0');
+            const p2 = Math.floor(Math.random() * 0xFFFFFFFF).toString(16).toUpperCase().padStart(8, '0');
+            const p3 = Math.floor(Math.random() * 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+            document.getElementById('wizShaHash').textContent = `SHA256: ${p1}-${p2}-${p3}-BIO`;
+            showToast("Biometric Finger-Print SHA-256 Token Verified");
+        }
+
+        function computeWizardPower() {
+            const V = parseFloat(document.getElementById('wizVll').value) || 400;
+            const P = parseFloat(document.getElementById('wizPkw').value) || 100;
+            const pf = Math.min(1, Math.max(0.5, parseFloat(document.getElementById('wizCosphi').value) || 0.95));
+            const zcc = parseFloat(document.getElementById('wizZcc').value) || 6.0;
+
+            const Inom = (P * 1000) / (Math.sqrt(3) * V * pf);
+            const S = P / pf;
+            // Approximate transformer secondary Ik3 based on next standard transformer rating
+            const txKva = S <= 500 ? 500 : (S <= 800 ? 800 : 1000);
+            const IrTx = (txKva * 1000) / (Math.sqrt(3) * V);
+            const Ik3 = (IrTx / (zcc / 100)) / 1000;
+
+            document.getElementById('wizOutInom').textContent = `${Inom.toFixed(2)} A`;
+            document.getElementById('wizOutS').textContent = `${S.toFixed(2)} kVA`;
+            document.getElementById('wizOutIk3').textContent = `${Ik3.toFixed(2)} kA`;
+
+            const ik3El = document.getElementById('wizIk3Status');
+            if (Ik3 <= 25.0) {
+                ik3El.textContent = "PASS — Within MTZ1/NSX Breaking Capacity (25–50 kA)";
+                ik3El.className = "text-[11px] font-mono text-emerald-400";
+            } else {
+                ik3El.textContent = "WARN — Upgrade to MasterPact MTZ2 (65 kA)";
+                ik3El.className = "text-[11px] font-mono text-amber-400";
+            }
+
+            document.getElementById('wizOutEquip').textContent = V >= 20000
+                ? "SM6 MV Cubicle + SF6-Free RMU + Sepam Relay"
+                : `TRIHAL ${txKva}kVA + MasterPact MTZ1 + GVX UPS`;
+        }
+
+        function autoPairMentorAndModules(notify = false) {
+            const disc = document.getElementById('wizDiscipline').value;
+            const mSel = document.getElementById('wizMentor');
+            const tSel = document.getElementById('wizModuleTrack');
+
+            if (disc.includes("Power Systems")) {
+                mSel.value = "Ir. Tshingombe Fiston Tshitadi (Senior Lead Engineer)";
+                tSel.value = "Full Curriculum Track: Modules 1 to 20 (Master/PhD Core)";
+            } else if (disc.includes("Control Logic")) {
+                mSel.value = "Lead System Controller — NTCSA Grid Operations";
+                tSel.value = "Track A: Modules 1–6 (Electrical Theory, IEC 60617 & Control Logic)";
+            } else if (disc.includes("Telemedical")) {
+                mSel.value = "Principal Biomedical & IEC 60364-7-710 Specialist";
+                tSel.value = "Track C: Modules 14–20 (Telemedical, Forensics, VBA & AIU Thesis)";
+            } else {
+                mSel.value = "Dr. M. Kalala — AIU Doctoral Supervisory Board";
+                tSel.value = "Track B: Modules 7–13 (Power Electronics, CAD ISO 128 & EcoStruxure)";
+            }
+            if (notify) showToast("Mentor & AIU Module Track Paired");
+        }
+
+        function computeWizardHScore() {
+            const r1 = parseFloat(document.getElementById('wRub1').value);
+            const r2 = parseFloat(document.getElementById('wRub2').value);
+            const r3 = parseFloat(document.getElementById('wRub3').value);
+            const r4 = parseFloat(document.getElementById('wRub4').value);
+            document.getElementById('wRubVal1').textContent = `${r1}%`;
+            document.getElementById('wRubVal2').textContent = `${r2}%`;
+            document.getElementById('wRubVal3').textContent = `${r3}%`;
+            document.getElementById('wRubVal4').textContent = `${r4}%`;
+
+            const avg = (r1 + r2 + r3 + r4) / 4;
+            const cocOk = document.getElementById('wizCoc').value === "Validated";
+            const compliant = (avg >= 80 && cocOk);
+
+            document.getElementById('wizHscoreBig').textContent = `${avg.toFixed(1)}%`;
+            const badge = document.getElementById('wizHscoreBadge');
+            if (compliant) {
+                badge.textContent = "COMPLIANT — READY FOR GRADUATION";
+                badge.className = "px-3.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+            } else {
+                badge.textContent = "PENDING — VERIFY COC OR SCORE >= 80%";
+                badge.className = "px-3.5 py-1 rounded-full text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40";
+            }
+            return { avg: parseFloat(avg.toFixed(1)), compliant };
+        }
+
+        function commitCandidateToDatabase() {
+            const h = computeWizardHScore();
+            const record = {
+                id: document.getElementById('wizId').value.trim() || "AIU-2026-999",
+                name: document.getElementById('wizName').value.trim() || "Tshingombe Fiston Tshitadi",
+                discipline: document.getElementById('wizDiscipline').value,
+                level: document.getElementById('wizLevel').value,
+                project: document.getElementById('wizProject').value.trim(),
+                coc: document.getElementById('wizCoc').value,
+                sha: document.getElementById('wizShaHash').textContent.replace("SHA256: ", "").trim(),
+                vll: parseFloat(document.getElementById('wizVll').value),
+                pkw: parseFloat(document.getElementById('wizPkw').value),
+                cosphi: parseFloat(document.getElementById('wizCosphi').value),
+                inom: document.getElementById('wizOutInom').textContent,
+                ik3: document.getElementById('wizOutIk3').textContent,
+                mentor: document.getElementById('wizMentor').value,
+                moduleTrack: document.getElementById('wizModuleTrack').value,
+                hscore: h.avg,
+                status: h.compliant ? "Compliant" : "Pending",
+                date: new Date().toISOString().split('T')[0]
+            };
+
+            const db = JSON.parse(localStorage.getItem(DB_KEY)) || [];
+            const idx = db.findIndex(x => x.id === record.id);
+            if (idx > -1) db[idx] = record;
+            else db.unshift(record);
+
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            renderRegistry();
+            showToast(`Candidate ${record.id} Committed to Live Governance Registry`);
+            switchWorkspaceTab('registry');
+        }
+
+        // =========================================================================
+        // 6. TAB 2: LINEAR & COLLINEAR CONTROL LOGIC SIMULATORS
+        // =========================================================================
+        let ladderState = {
+            estopTripped: false,
+            thermalTripped: false,
+            km1: false,
+            km2Star: false,
+            km3Delta: false,
+            timerSec: 0,
+            timerHandle: null
+        };
+
+        function pressStartPB() {
+            if (ladderState.estopTripped || ladderState.thermalTripped) {
+                showToast("FAULT ACTIVE: Reset E-Stop / Thermal F1 before starting!");
+                return;
+            }
+            if (ladderState.km1) return;
+
+            ladderState.km1 = true;
+            ladderState.km2Star = true;
+            ladderState.km3Delta = false;
+            ladderState.timerSec = 0;
+            renderLadderSvg();
+
+            clearInterval(ladderState.timerHandle);
+            ladderState.timerHandle = setInterval(() => {
+                if (!ladderState.km1) {
+                    clearInterval(ladderState.timerHandle);
+                    return;
+                }
+                ladderState.timerSec += 0.5;
+                if (ladderState.timerSec >= 3.0 && ladderState.km2Star) {
+                    // Star-to-Delta transition at 3.0s
+                    ladderState.km2Star = false;
+                    ladderState.km3Delta = true;
+                    clearInterval(ladderState.timerHandle);
+                }
+                renderLadderSvg();
+            }, 500);
+        }
+
+        function pressStopPB() {
+            ladderState.km1 = false;
+            ladderState.km2Star = false;
+            ladderState.km3Delta = false;
+            ladderState.timerSec = 0;
+            clearInterval(ladderState.timerHandle);
+            renderLadderSvg();
+        }
+
+        function toggleEStop() {
+            ladderState.estopTripped = !ladderState.estopTripped;
+            const btn = document.getElementById('btnEStop');
+            if (ladderState.estopTripped) {
+                btn.innerHTML = `<i class="fa-solid fa-octagon-exclamation"></i> E-STOP: TRIPPED`;
+                btn.className = "py-2.5 px-3 rounded-xl bg-red-600 text-white font-mono text-xs font-bold shadow flex items-center justify-center gap-1.5 transition";
+                pressStopPB();
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-octagon-exclamation"></i> E-STOP: OK`;
+                btn.className = "py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-red-900/60 text-red-400 border border-red-500/40 font-mono text-xs font-bold flex items-center justify-center gap-1.5 transition";
+            }
+            renderLadderSvg();
+        }
+
+        function toggleThermal() {
+            ladderState.thermalTripped = !ladderState.thermalTripped;
+            const btn = document.getElementById('btnThermal');
+            if (ladderState.thermalTripped) {
+                btn.innerHTML = `<i class="fa-solid fa-temperature-high"></i> F1 OL: TRIPPED`;
+                btn.className = "py-2.5 px-3 rounded-xl bg-orange-600 text-white font-mono text-xs font-bold shadow flex items-center justify-center gap-1.5 transition";
+                pressStopPB();
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-temperature-high"></i> F1 OL: OK`;
+                btn.className = "py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-orange-900/60 text-orange-400 border border-orange-500/40 font-mono text-xs font-bold flex items-center justify-center gap-1.5 transition";
+            }
+            renderLadderSvg();
+        }
+
+        function renderLadderSvg() {
+            const okEstop = !ladderState.estopTripped;
+            const okTherm = !ladderState.thermalTripped;
+            const powerUpToStart = okEstop && okTherm;
+
+            // E-Stop & Thermal slashes
+            document.getElementById('estopSlash').setAttribute('stroke', okEstop ? '#10b981' : 'transparent');
+            document.getElementById('thermalSlash').setAttribute('stroke', okTherm ? '#10b981' : 'transparent');
+
+            document.getElementById('r1_seg2').setAttribute('stroke', okEstop ? '#10b981' : '#334155');
+            document.getElementById('r1_seg3').setAttribute('stroke', powerUpToStart ? '#10b981' : '#334155');
+            document.getElementById('r1_seg4').setAttribute('stroke', powerUpToStart ? '#10b981' : '#334155');
+
+            // KM1 Coil & Seal-in
+            const km1On = ladderState.km1;
+            document.getElementById('km1SealBridge').setAttribute('stroke', km1On ? '#10b981' : 'transparent');
+            document.getElementById('r1_coilWire').setAttribute('stroke', km1On ? '#10b981' : '#475569');
+            document.getElementById('r1_coilWire').classList.toggle('energized-wire', km1On);
+            document.getElementById('coilKM1').setAttribute('fill', km1On ? '#059669' : '#1e293b');
+            document.getElementById('coilKM1').setAttribute('stroke', km1On ? '#34d399' : '#64748b');
+
+            // Rung 2: KT1 Timer
+            document.getElementById('r2_seg1').setAttribute('stroke', km1On ? '#10b981' : '#475569');
+            document.getElementById('r2_km1Bridge').setAttribute('stroke', km1On ? '#10b981' : 'transparent');
+            document.getElementById('r2_coilWire').setAttribute('stroke', km1On ? '#10b981' : '#475569');
+            document.getElementById('coilKT1').setAttribute('fill', km1On ? '#0284c7' : '#1e293b');
+
+            // Rung 3: KM2 Star
+            const starOn = ladderState.km2Star;
+            document.getElementById('r3_seg1').setAttribute('stroke', km1On ? '#10b981' : '#475569');
+            document.getElementById('kt1NcSlash').setAttribute('stroke', !ladderState.km3Delta ? '#10b981' : 'transparent');
+            document.getElementById('r3_coilWire').setAttribute('stroke', starOn ? '#10b981' : '#475569');
+            document.getElementById('coilKM2').setAttribute('fill', starOn ? '#d97706' : '#1e293b');
+
+            // Rung 4: KM3 Delta
+            const deltaOn = ladderState.km3Delta;
+            document.getElementById('r4_seg1').setAttribute('stroke', km1On ? '#10b981' : '#475569');
+            document.getElementById('kt1NoBridge').setAttribute('stroke', deltaOn ? '#10b981' : 'transparent');
+            document.getElementById('r4_coilWire').setAttribute('stroke', deltaOn ? '#10b981' : '#475569');
+            document.getElementById('coilKM3').setAttribute('fill', deltaOn ? '#059669' : '#1e293b');
+
+            // Truth Table & State Badge
+            const badge = document.getElementById('ladderStateBadge');
+            if (!okEstop || !okTherm) {
+                badge.textContent = "STATE: TRIPPED / LOCKOUT";
+                badge.className = "px-2.5 py-0.5 rounded bg-red-500/20 text-red-400 font-bold border border-red-500/40";
+            } else if (starOn) {
+                badge.textContent = "STATE: STAR STARTING (Y)";
+                badge.className = "px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/40";
+            } else if (deltaOn) {
+                badge.textContent = "STATE: DELTA RUNNING (Δ)";
+                badge.className = "px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/40";
+            } else {
+                badge.textContent = "STATE: IDLE (READY)";
+                badge.className = "px-2.5 py-0.5 rounded bg-slate-800 text-slate-300 font-bold";
+            }
+
+            document.getElementById('ttKM1').textContent = `KM1: ${km1On ? 1 : 0}`;
+            document.getElementById('ttKM1').className = km1On ? "p-1.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold" : "p-1.5 rounded bg-slate-900 border border-slate-800 text-slate-500";
+            document.getElementById('ttKT1').textContent = `KT1: ${ladderState.timerSec.toFixed(1)}s`;
+            document.getElementById('ttKM2').textContent = `KM2(Y): ${starOn ? 1 : 0}`;
+            document.getElementById('ttKM2').className = starOn ? "p-1.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold" : "p-1.5 rounded bg-slate-900 border border-slate-800 text-slate-500";
+            document.getElementById('ttKM3').textContent = `KM3(Δ): ${deltaOn ? 1 : 0}`;
+            document.getElementById('ttKM3').className = deltaOn ? "p-1.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold" : "p-1.5 rounded bg-slate-900 border border-slate-800 text-slate-500";
+        }
+
+        // Collinear Vector & Busbar Stress Analyzer
+        function updateCollinearVector() {
+            const I1 = parseFloat(document.getElementById('colI1').value);
+            const I2 = parseFloat(document.getElementById('colI2').value);
+            const deg = parseFloat(document.getElementById('colAngle').value);
+            const rad = (deg * Math.PI) / 180;
+
+            document.getElementById('colValI1').textContent = `${I1} A`;
+            document.getElementById('colValI2').textContent = `${I2} A`;
+            document.getElementById('colValAngle').textContent = `${deg}°`;
+
+            // Vector scale: 2000A -> 240px
+            const len1 = (I1 / 2000) * 240;
+            const len2Proj = ((I2 * Math.cos(rad)) / 2000) * 240;
+            const resMag = Math.sqrt(I1 * I1 + I2 * I2 + 2 * I1 * I2 * Math.cos(rad));
+            const resLen = (resMag / 4000) * 250;
+
+            // Update Vector 1
+            const x1End = 300 + len1;
+            document.getElementById('vecL1Line').setAttribute('x2', x1End);
+            document.getElementById('vecL1Arrow').setAttribute('points', `${x1End},85 ${x1End - 10},79 ${x1End - 10},91`);
+
+            // Update Vector 2 (Collinear projection along axis)
+            const x2End = 300 + len2Proj;
+            document.getElementById('vecL2Line').setAttribute('x2', x2End);
+            if (len2Proj >= 0) {
+                document.getElementById('vecL2Arrow').setAttribute('points', `${x2End},115 ${x2End - 10},109 ${x2End - 10},121`);
+            } else {
+                document.getElementById('vecL2Arrow').setAttribute('points', `${x2End},115 ${x2End + 10},109 ${x2End + 10},121`);
+            }
+
+            // Resultant Vector
+            const xResEnd = 300 + resLen;
+            document.getElementById('vecResLine').setAttribute('x2', xResEnd);
+            document.getElementById('vecResArrow').setAttribute('points', `${xResEnd},165 ${xResEnd - 12},158 ${xResEnd - 12},172`);
+
+            // Electrodynamic Busbar Stress (F = 0.2 * I1 * I2 / d, normalized)
+            const forceNm = (0.2 * I1 * I2) / 1000;
+            const barWidth = Math.min(526, (forceNm / 800) * 526);
+            const stressBar = document.getElementById('stressBarFill');
+            stressBar.setAttribute('width', Math.max(20, barWidth));
+            stressBar.setAttribute('fill', forceNm > 500 ? '#ef4444' : (forceNm > 300 ? '#f59e0b' : '#10b981'));
+
+            document.getElementById('stressBarText').textContent = `ELECTRODYNAMIC BUSBAR STRESS: ${forceNm.toFixed(1)} N/m (${forceNm > 500 ? 'REINFORCE SUPPORTS' : 'WITHIN IEC 60865 LIMIT'})`;
+            document.getElementById('colResMag').textContent = `${resMag.toFixed(1)} A`;
+            document.getElementById('colForceOut').textContent = `${forceNm.toFixed(1)} N/m`;
+
+            const alignEl = document.getElementById('colAlignStatus');
+            if (deg === 0) {
+                alignEl.textContent = "100% COLLINEAR (+)";
+                alignEl.className = "text-emerald-400 text-sm";
+            } else if (Math.abs(deg) === 180) {
+                alignEl.textContent = "ANTI-COLLINEAR (-)";
+                alignEl.className = "text-red-400 text-sm";
+            } else {
+                alignEl.textContent = `PHASE SHIFT ${deg}°`;
+                alignEl.className = "text-sky-400 text-sm";
+            }
+        }
+
+        // =========================================================================
+        // 7. TAB 3: MULTI-DOMAIN CAD STUDIO (4 ENGINEERING DOMAINS)
+        // =========================================================================
+        let cadZoom = 1.0;
+
+        const cadDiagrams = {
+            electrical: {
+                dwg: "TFT-IEC60617-SUB-01",
+                std: "IEC 60617 / IEC 60909",
+                svg: `
+                <svg viewBox="0 0 900 420" class="w-full h-auto font-mono text-[11px]">
+                    <g class="layer-power">
+                        <!-- 20kV MV Grid Incomer -->
+                        <line x1="120" y1="30" x2="120" y2="95" stroke="#ef4444" stroke-width="3.5"/>
+                        <rect x="108" y="55" width="24" height="24" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+                        <line x1="108" y1="55" x2="132" y2="79" stroke="#ef4444" stroke-width="2"/>
+                        <!-- TRIHAL 800kVA Transformer -->
+                        <circle cx="120" cy="120" r="24" fill="none" stroke="#ef4444" stroke-width="3"/>
+                        <circle cx="120" cy="152" r="24" fill="none" stroke="#0ea5e9" stroke-width="3"/>
+                        <!-- LV Busbar 400V -->
+                        <line x1="120" y1="176" x2="120" y2="230" stroke="#0ea5e9" stroke-width="3.5"/>
+                        <line x1="60" y1="230" x2="840" y2="230" stroke="#0ea5e9" stroke-width="5"/>
+                        <!-- Feeder 1: Masterpact MTZ1 + GVX UPS 750kVA -->
+                        <line x1="260" y1="230" x2="260" y2="290" stroke="#0ea5e9" stroke-width="2.5"/>
+                        <rect x="210" y="290" width="100" height="55" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="2.5"/>
+                        <line x1="210" y1="345" x2="310" y2="290" stroke="#10b981" stroke-width="1.5"/>
+                        <!-- Feeder 2: Altivar ATV930 Rectifier/Inverter Drive -->
+                        <line x1="520" y1="230" x2="520" y2="290" stroke="#0ea5e9" stroke-width="2.5"/>
+                        <rect x="470" y="290" width="100" height="55" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5"/>
+                        <circle cx="520" cy="385" r="20" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5"/>
+                        <line x1="520" y1="345" x2="520" y2="365" stroke="#f59e0b" stroke-width="2.5"/>
+                    </g>
+                    <g class="layer-control">
+                        <!-- PLC M580 SCADA Telemetry Bus -->
+                        <rect x="660" y="60" width="180" height="75" rx="8" fill="#0f172a" stroke="#8b5cf6" stroke-width="2"/>
+                        <polyline points="660,98 310,98 310,290" fill="none" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="5 4"/>
+                        <polyline points="750,135 750,230" fill="none" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="5 4"/>
+                    </g>
+                    <g class="layer-dimensions">
+                        <line x1="60" y1="215" x2="840" y2="215" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 3"/>
+                        <text x="410" y="210" fill="#f59e0b" font-size="10">OKKEN LV MAIN BUSBAR 400V / Ik3 = 18.3 kA</text>
+                    </g>
+                    <g class="layer-annotations">
+                        <text x="145" y="45" fill="#ef4444" font-weight="bold">20.0 kV MV INCOMER (SM6)</text>
+                        <text x="155" y="138" fill="#ffffff" font-weight="bold">TRIHAL 800 kVA (Dyn5, Zcc=6%)</text>
+                        <text x="222" y="315" fill="#10b981" font-weight="bold">GVX 750kVA</text>
+                        <text x="225" y="332" fill="#94a3b8" font-size="10">AC/DC/AC UPS</text>
+                        <text x="480" y="315" fill="#f59e0b" font-weight="bold">ATV930 VFD</text>
+                        <text x="480" y="332" fill="#94a3b8" font-size="10">690V / 90kW</text>
+                        <text x="513" y="389" fill="#ffffff" font-weight="bold">M3~</text>
+                        <text x="675" y="88" fill="#c4b5fd" font-weight="bold">MODICON M580 ePAC</text>
+                        <text x="675" y="108" fill="#94a3b8" font-size="10">IEC 61850 / Modbus TCP</text>
+                    </g>
+                </svg>`
+            },
+            mechanical: {
+                dwg: "TFT-ISO128-MECH-02",
+                std: "ISO 128 / ASME Y14.5",
+                svg: `
+                <svg viewBox="0 0 900 420" class="w-full h-auto font-mono text-[11px]">
+                    <g class="layer-power">
+                        <!-- Baseplate -->
+                        <rect x="110" y="290" width="680" height="26" fill="#1e293b" stroke="#0ea5e9" stroke-width="2.5"/>
+                        <!-- 3-Phase Induction Motor Housing -->
+                        <rect x="150" y="140" width="220" height="150" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="3"/>
+                        <!-- Cooling Fins -->
+                        <line x1="170" y1="160" x2="350" y2="160" stroke="#10b981" stroke-width="1.5"/>
+                        <line x1="170" y1="185" x2="350" y2="185" stroke="#10b981" stroke-width="1.5"/>
+                        <line x1="170" y1="210" x2="350" y2="210" stroke="#10b981" stroke-width="1.5"/>
+                        <line x1="170" y1="235" x2="350" y2="235" stroke="#10b981" stroke-width="1.5"/>
+                        <!-- Drive Shaft & Flexible Coupling -->
+                        <rect x="370" y="200" width="65" height="30" fill="#334155" stroke="#f59e0b" stroke-width="2"/>
+                        <rect x="435" y="190" width="40" height="50" rx="4" fill="#1e293b" stroke="#ef4444" stroke-width="2.5"/>
+                        <rect x="475" y="200" width="55" height="30" fill="#334155" stroke="#f59e0b" stroke-width="2"/>
+                        <!-- Helical Reduction Gearbox -->
+                        <rect x="530" y="120" width="210" height="170" rx="12" fill="#0f172a" stroke="#0ea5e9" stroke-width="3"/>
+                        <circle cx="635" cy="205" r="52" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-dasharray="6 4"/>
+                        <circle cx="635" cy="205" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                    </g>
+                    <g class="layer-control">
+                        <!-- Centerline ISO 128 -->
+                        <line x1="120" y1="215" x2="770" y2="215" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="14 4 2 4"/>
+                    </g>
+                    <g class="layer-dimensions">
+                        <!-- ISO 128 Dimension Lines -->
+                        <line x1="150" y1="345" x2="370" y2="345" stroke="#f59e0b" stroke-width="1.5"/>
+                        <text x="225" y="362" fill="#f59e0b">L1 = 840 mm</text>
+                        <line x1="435" y1="345" x2="475" y2="345" stroke="#f59e0b" stroke-width="1.5"/>
+                        <text x="420" y="362" fill="#f59e0b">Ø110 H7/k6</text>
+                        <line x1="530" y1="345" x2="740" y2="345" stroke="#f59e0b" stroke-width="1.5"/>
+                        <text x="605" y="362" fill="#f59e0b">L2 = 790 mm</text>
+                    </g>
+                    <g class="layer-annotations">
+                        <text x="175" y="125" fill="#10b981" font-weight="bold">90 kW IE4 MOTOR (1485 RPM)</text>
+                        <text x="405" y="175" fill="#ef4444" font-weight="bold">ELASTOMER COUPLING</text>
+                        <text x="555" y="105" fill="#38bdf8" font-weight="bold">HELICAL GEARBOX (i = 12.5:1)</text>
+                    </g>
+                </svg>`
+            },
+            architecture: {
+                dwg: "TFT-BIM-DC-ARCH-03",
+                std: "TIA-942 / ISO 19650",
+                svg: `
+                <svg viewBox="0 0 900 420" class="w-full h-auto font-mono text-[11px]">
+                    <g class="layer-power">
+                        <!-- Outer Structural Building Envelope -->
+                        <rect x="60" y="45" width="780" height="330" fill="#090d16" stroke="#0ea5e9" stroke-width="4"/>
+                        <!-- Electrical Switchboard Room (Left) -->
+                        <rect x="60" y="45" width="210" height="330" fill="#111827" stroke="#ef4444" stroke-width="2.5"/>
+                        <rect x="90" y="80" width="150" height="55" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
+                        <rect x="90" y="160" width="150" height="55" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+                        <rect x="90" y="240" width="150" height="80" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+                        <!-- High-Density IT Whitespace (Right) -->
+                        <rect x="310" y="85" width="380" height="48" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                        <rect x="310" y="185" width="380" height="48" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                        <rect x="310" y="285" width="380" height="48" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                        <!-- Perimeter CRAC Cooling Units -->
+                        <rect x="735" y="85" width="75" height="95" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+                        <rect x="735" y="235" width="75" height="95" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+                    </g>
+                    <g class="layer-control">
+                        <!-- Cold Aisle Airflow Arrows -->
+                        <line x1="735" y1="158" x2="320" y2="158" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4"/>
+                        <line x1="735" y1="258" x2="320" y2="258" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4"/>
+                    </g>
+                    <g class="layer-dimensions">
+                        <text x="390" y="35" fill="#f59e0b">STRUCTURAL SPAN: 36,000 mm (GRID A1–F6)</text>
+                    </g>
+                    <g class="layer-annotations">
+                        <text x="102" y="112" fill="#ef4444" font-weight="bold">OKKEN LV ROOM</text>
+                        <text x="102" y="192" fill="#f59e0b" font-weight="bold">GVX UPS BANK</text>
+                        <text x="102" y="284" fill="#10b981" font-weight="bold">VRLA BATTERIES</text>
+                        <text x="395" y="114" fill="#ffffff" font-weight="bold">IT RACK ROW 01 (18 RACKS @ 8kW)</text>
+                        <text x="395" y="214" fill="#ffffff" font-weight="bold">IT RACK ROW 02 (18 RACKS @ 8kW)</text>
+                        <text x="395" y="314" fill="#ffffff" font-weight="bold">IT RACK ROW 03 (18 RACKS @ 8kW)</text>
+                        <text x="745" y="136" fill="#34d399" font-weight="bold">CRAC-01</text>
+                        <text x="745" y="286" fill="#34d399" font-weight="bold">CRAC-02</text>
+                    </g>
+                </svg>`
+            },
+            telemedical: {
+                dwg: "TFT-IEC60364-7-710-MED-04",
+                std: "IEC 60364-7-710 (Group 2 Medical)",
+                svg: `
+                <svg viewBox="0 0 900 420" class="w-full h-auto font-mono text-[11px]">
+                    <g class="layer-power">
+                        <!-- Hospital Main Distribution & UPS -->
+                        <rect x="60" y="65" width="160" height="75" rx="8" fill="#111827" stroke="#ef4444" stroke-width="2.5"/>
+                        <line x1="220" y1="102" x2="310" y2="102" stroke="#ef4444" stroke-width="3"/>
+                        <!-- Medical IT Isolation Transformer (10 kVA) -->
+                        <rect x="310" y="55" width="170" height="95" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="3"/>
+                        <circle cx="375" cy="102" r="20" fill="none" stroke="#10b981" stroke-width="2.5"/>
+                        <circle cx="415" cy="102" r="20" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+                        <!-- Group 2 Surgical Theater Bus -->
+                        <line x1="480" y1="102" x2="620" y2="102" stroke="#10b981" stroke-width="3"/>
+                        <rect x="620" y="55" width="220" height="110" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+                        <!-- 32 kW X-Ray Suite Dedicated Feeder -->
+                        <line x1="140" y1="140" x2="140" y2="275" stroke="#f59e0b" stroke-width="3"/>
+                        <line x1="140" y1="275" x2="310" y2="275" stroke="#f59e0b" stroke-width="3"/>
+                        <rect x="310" y="230" width="210" height="85" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5"/>
+                    </g>
+                    <g class="layer-control">
+                        <!-- Telemedical Satellite / Fiber Link -->
+                        <rect x="620" y="230" width="220" height="85" rx="8" fill="#0f172a" stroke="#8b5cf6" stroke-width="2.5"/>
+                        <polyline points="730,165 730,230" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="5 4"/>
+                        <polyline points="520,275 620,275" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="5 4"/>
+                    </g>
+                    <g class="layer-dimensions">
+                        <text x="315" y="42" fill="#10b981">IEC 60364-7-710 IT ISOLATION + IMD (< 50kΩ ALARM)</text>
+                    </g>
+                    <g class="layer-annotations">
+                        <text x="78" y="98" fill="#ef4444" font-weight="bold">HOSPITAL UPS</text>
+                        <text x="78" y="116" fill="#94a3b8" font-size="10">0.5s Changeover</text>
+                        <text x="330" y="140" fill="#10b981" font-weight="bold">MEDICAL IT TX 10kVA</text>
+                        <text x="640" y="92" fill="#38bdf8" font-weight="bold">GROUP 2 SURGICAL SUITE</text>
+                        <text x="640" y="112" fill="#cbd5e1" font-size="10">Equipotential Bonding Bus</text>
+                        <text x="640" y="130" fill="#cbd5e1" font-size="10">Life-Support Socket Outlets</text>
+                        <text x="330" y="268" fill="#f59e0b" font-weight="bold">32 kW X-RAY & CT FEEDER</text>
+                        <text x="330" y="288" fill="#94a3b8" font-size="10">Low-Impedance Dedicated Line</text>
+                        <text x="638" y="268" fill="#c4b5fd" font-weight="bold">TELEMEDICAL TELEMETRY</text>
+                        <text x="638" y="288" fill="#94a3b8" font-size="10">HL7 / DICOM Cloud Uplink</text>
+                    </g>
+                </svg>`
+            }
+        };
+
+        function selectCadDomain(domain) {
+            const item = cadDiagrams[domain];
+            document.getElementById('cadSvgContainer').innerHTML = item.svg;
+            document.getElementById('cadDwgNo').textContent = item.dwg;
+            document.getElementById('cadMetaStd').textContent = item.std;
+
+            document.querySelectorAll('.cad-dom-btn').forEach(b => {
+                b.className = 'cad-dom-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white flex items-center gap-2 transition';
+            });
+            document.getElementById(`cadBtn-${domain}`).className = 'cad-dom-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500 text-slate-950 flex items-center gap-2 transition';
+        }
+
+        function adjustCadZoom(delta) {
+            cadZoom = Math.min(1.6, Math.max(0.6, cadZoom + delta));
+            document.getElementById('cadViewportWrapper').style.transform = `scale(${cadZoom})`;
+            document.getElementById('cadZoomLabel').textContent = `${Math.round(cadZoom * 100)}%`;
+        }
+
+        function resetCadZoom() {
+            cadZoom = 1.0;
+            document.getElementById('cadViewportWrapper').style.transform = `scale(1)`;
+            document.getElementById('cadZoomLabel').textContent = `100%`;
+        }
+
+        function toggleCadLayer(className, visible) {
+            document.querySelectorAll(`#cadSvgContainer .${className}`).forEach(el => {
+                el.style.display = visible ? 'inline' : 'none';
+            });
+        }
+
+        // =========================================================================
+        // 8. TAB 4: AIU MASTER & DOCTORAL CURRICULUM (MODULES 1 TO 20)
+        // =========================================================================
+        function renderModulesGrid() {
+            const grid = document.getElementById('modulesGrid');
+            grid.innerHTML = "";
+            let completedCount = 0;
+            let totalScore = 0;
+
+            modulesState.forEach(m => {
+                if (m.done) completedCount++;
+                totalScore += m.score;
+
+                const isSelected = (m.id === selectedModuleId);
+                const card = document.createElement('div');
+                card.onclick = () => selectModule(m.id);
+                card.className = `p-3.5 rounded-xl border cursor-pointer transition flex flex-col justify-between ${
+                    isSelected
+                        ? 'bg-sky-500/15 border-sky-400 shadow-lg shadow-sky-500/10'
+                        : 'bg-cadpanel border-slate-800 hover:border-slate-700'
+                }`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-mono text-[11px] font-extrabold ${isSelected ? 'text-sky-400' : 'text-slate-400'}">
+                            M${String(m.id).padStart(2, '0')}
+                        </span>
+                        ${m.done
+                            ? '<i class="fa-solid fa-circle-check text-emerald-400 text-xs"></i>'
+                            : '<i class="fa-regular fa-circle text-slate-600 text-xs"></i>'}
+                    </div>
+                    <div class="text-xs font-bold text-white line-clamp-2 mb-2">${m.title}</div>
+                    <div class="flex items-center justify-between font-mono text-[10px] pt-1 border-t border-slate-800/80">
+                        <span class="text-slate-500">SCORE</span>
+                        <span class="text-emerald-400 font-bold">${m.score}%</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            const pct = Math.round((completedCount / 20) * 100);
+            const avg = (totalScore / 20).toFixed(1);
+            document.getElementById('currPctLabel').textContent = `${pct}% (${completedCount}/20)`;
+            document.getElementById('currProgressBar').style.width = `${pct}%`;
+            document.getElementById('currAvgGrade').textContent = `${avg}%`;
+            document.getElementById('currCredits').textContent = `${completedCount * 3}/60`;
+            document.getElementById('hdrModProgress').textContent = `${completedCount}/20`;
+        }
+
+        function selectModule(id) {
+            selectedModuleId = id;
+            const mod = modulesState.find(m => m.id === id);
+            if (!mod) return;
+
+            document.getElementById('modDetailCode').textContent = `MODULE ${String(mod.id).padStart(2, '0')}`;
+            document.getElementById('modDetailCompleted').checked = mod.done;
+            document.getElementById('modDetailTitle').textContent = mod.title;
+            document.getElementById('modDetailStd').textContent = `Standards: ${mod.std}`;
+            document.getElementById('modDetailDesc').textContent = mod.desc;
+            document.getElementById('modDetailScoreVal').textContent = `${mod.score}%`;
+            document.getElementById('modDetailScoreSlider').value = mod.score;
+
+            renderModulesGrid();
+        }
+
+        function toggleCurrentModuleCompletion() {
+            const mod = modulesState.find(m => m.id === selectedModuleId);
+            if (mod) {
+                mod.done = document.getElementById('modDetailCompleted').checked;
+                localStorage.setItem(MOD_KEY, JSON.stringify(modulesState));
+                renderModulesGrid();
+            }
+        }
+
+        function updateCurrentModuleScore(val) {
+            const mod = modulesState.find(m => m.id === selectedModuleId);
+            if (mod) {
+                mod.score = parseInt(val, 10);
+                document.getElementById('modDetailScoreVal').textContent = `${mod.score}%`;
+                localStorage.setItem(MOD_KEY, JSON.stringify(modulesState));
+                renderModulesGrid();
+            }
+        }
+
+        // =========================================================================
+        // 9. TAB 5: VIRTUAL SIMULATION & E-COMMERCE HUB
+        // =========================================================================
+        const currencyRates = {
+            USD: { symbol: "$", rate: 1 },
+            ZAR: { symbol: "R ", rate: 18.2 },
+            CDF: { symbol: "FC ", rate: 2850 }
+        };
+
+        function formatMoney(usdAmount) {
+            const curr = document.getElementById('storeCurrency').value;
+            const info = currencyRates[curr];
+            const val = usdAmount * info.rate;
+            return `${info.symbol}${val.toLocaleString('en-US', { minimumFractionDigits: curr === 'CDF' ? 0 : 2, maximumFractionDigits: curr === 'CDF' ? 0 : 2 })}`;
+        }
+
+        function renderCatalog() {
+            const grid = document.getElementById('catalogGrid');
+            grid.innerHTML = "";
+
+            publishedCatalog.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-cadpanel border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:border-sky-500/40 transition shadow-lg";
+                card.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-0.5 rounded font-mono text-[10px] font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30">${item.badge}</span>
+                            <span class="font-mono text-[11px] text-slate-400">${item.std}</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white">${item.title}</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">${item.abstract}</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+                        <button type="button" onclick="launchVirtualSim('${item.id}')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 text-xs font-mono font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-play"></i> Launch Sim
+                        </button>
+                        <button type="button" onclick="addToCart('${item.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-cart-plus"></i> License ($${item.priceUsd})
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function launchVirtualSim(pubId) {
+            const item = publishedCatalog.find(x => x.id === pubId);
+            if (!item) return;
+            document.getElementById('simModalTitle').textContent = `VIRTUAL LAB: ${item.title}`;
+            document.getElementById('simModalAbstract').textContent = item.abstract;
+            document.getElementById('simModal').classList.remove('hidden');
+
+            // Draw dynamic engineering waveform/diagram on Canvas
+            const canvas = document.getElementById('simModalCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw 3-phase sine waves
+            const colors = ['#ef4444', '#f59e0b', '#0ea5e9'];
+            const phases = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
+            phases.forEach((ph, idx) => {
+                ctx.beginPath();
+                ctx.strokeStyle = colors[idx];
+                ctx.lineWidth = 2.5;
+                for (let x = 0; x < canvas.width; x++) {
+                    const y = 100 + Math.sin((x / 45) + ph) * 65;
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            });
+
+            ctx.fillStyle = "#10b981";
+            ctx.font = "bold 12px JetBrains Mono";
+            ctx.fillText(`SIMULATION ACTIVE — ${item.std} — HARMONIC THD < 2.8%`, 16, 22);
+        }
+
+        function closeSimModal() {
+            document.getElementById('simModal').classList.add('hidden');
+        }
+
+        function addToCart(pubId) {
+            const item = publishedCatalog.find(x => x.id === pubId);
+            if (!item) return;
+            const existing = cart.find(c => c.id === pubId);
+            if (existing) existing.qty++;
+            else cart.push({ id: item.id, title: item.title, priceUsd: item.priceUsd, qty: 1 });
+            renderCart();
+            showToast(`Added "${item.title}" to Quote Cart`);
+        }
+
+        function removeFromCart(pubId) {
+            cart = cart.filter(c => c.id !== pubId);
+            renderCart();
+        }
+
+        function renderCart() {
+            const list = document.getElementById('cartItemsList');
+            list.innerHTML = "";
+            let subtotalUsd = 0;
+            let count = 0;
+
+            if (cart.length === 0) {
+                list.innerHTML = `<div class="text-slate-500 text-center py-6 font-mono">Cart is empty. Select a CAD or VBA package.</div>`;
+            } else {
+                cart.forEach(c => {
+                    subtotalUsd += c.priceUsd * c.qty;
+                    count += c.qty;
+                    const row = document.createElement('div');
+                    row.className = "bg-cadbg p-3 rounded-xl border border-slate-800 flex items-center justify-between gap-2";
+                    row.innerHTML = `
+                        <div>
+                            <div class="font-bold text-white line-clamp-1">${c.title}</div>
+                            <div class="font-mono text-[11px] text-emerald-400">Qty: ${c.qty} × ${formatMoney(c.priceUsd)}</div>
+                        </div>
+                        <button type="button" onclick="removeFromCart('${c.id}')" class="text-slate-500 hover:text-red-400 px-2">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    `;
+                    list.appendChild(row);
+                });
+            }
+
+            const vatUsd = subtotalUsd * 0.16;
+            const totalUsd = subtotalUsd + vatUsd;
+
+            document.getElementById('cartCountBadge').textContent = count;
+            document.getElementById('cartSubtotal').textContent = formatMoney(subtotalUsd);
+            document.getElementById('cartVat').textContent = formatMoney(vatUsd);
+            document.getElementById('cartTotal').textContent = formatMoney(totalUsd);
+        }
+
+        function generateProformaInvoice() {
+            if (cart.length === 0) {
+                showToast("Add at least one technical package to generate a quote");
+                return;
+            }
+            const totalText = document.getElementById('cartTotal').textContent;
+            showToast(`Official Pro-Forma Quote Generated (${totalText}) — Ready for VBA/PDF`);
+        }
+
+        // =========================================================================
+        // 10. TAB 6: LIVE REGISTRY & OFFICIAL DIPLOMA GENERATOR
+        // =========================================================================
+        function renderRegistry() {
+            const db = JSON.parse(localStorage.getItem(DB_KEY)) || [];
+            document.getElementById('hdrCohortCount').textContent = db.length;
+
+            const q = document.getElementById('regSearchInput').value.toLowerCase();
+            const statusF = document.getElementById('regStatusFilter').value;
+
+            const filtered = db.filter(r => {
+                const matchText = r.name.toLowerCase().includes(q) || r.id.toLowerCase().includes(q) || r.discipline.toLowerCase().includes(q);
+                const matchStat = statusF === "ALL" || r.status === statusF;
+                return matchText && matchStat;
+            });
+
+            const tbody = document.getElementById('regTableBody');
+            tbody.innerHTML = "";
+
+            filtered.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-800/40 transition";
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4">
+                        <div class="font-bold text-white">${r.name}</div>
+                        <div class="font-mono text-[11px] text-sky-400">${r.id}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="text-slate-200 font-medium">${r.discipline}</div>
+                        <div class="text-[11px] text-slate-400">${r.level}</div>
+                    </td>
+                    <td class="py-3.5 px-4 font-mono text-[11px]">
+                        <div class="text-emerald-400 font-bold">${r.vll}V • ${r.pkw}kW • ${r.inom}</div>
+                        <div class="text-slate-400">Ik3: ${r.ik3}</div>
+                    </td>
+                    <td class="py-3.5 px-4 text-slate-300">${r.mentor}</td>
+                    <td class="py-3.5 px-4 text-center font-mono font-extrabold text-white">${Number(r.hscore).toFixed(1)}%</td>
+                    <td class="py-3.5 px-4">
+                        ${r.status === 'Compliant'
+                            ? '<span class="px-2.5 py-1 rounded-full font-mono text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">COMPLIANT</span>'
+                            : '<span class="px-2.5 py-1 rounded-full font-mono text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">PENDING COC</span>'}
+                    </td>
+                    <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
+                        <button type="button" onclick="openDiplomaModal('${r.id}')" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-mono text-[11px] font-bold">
+                            <i class="fa-solid fa-award mr-1"></i>Diploma
+                        </button>
+                        <button type="button" onclick="deleteRegistryRow('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 text-[11px]">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function deleteRegistryRow(id) {
+            const db = (JSON.parse(localStorage.getItem(DB_KEY)) || []).filter(x => x.id !== id);
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            renderRegistry();
+            showToast(`Record ${id} removed`);
+        }
+
+        function restoreSampleRegistry() {
+            localStorage.removeItem(DB_KEY);
+            window.onload();
+            showToast("Default Governance Registry Restored");
+        }
+
+        function openDiplomaModal(id) {
+            const db = JSON.parse(localStorage.getItem(DB_KEY)) || [];
+            const rec = db.find(x => x.id === id) || db[0];
+            if (!rec) return;
+
+            document.getElementById('dipSerial').textContent = rec.id;
+            document.getElementById('dipDate').textContent = rec.date;
+            document.getElementById('dipCandidateName').textContent = rec.name;
+            document.getElementById('dipDiscipline').textContent = `${rec.discipline} — ${rec.level}`;
+            document.getElementById('dipModulesBadge').textContent = rec.moduleTrack.split(':')[0];
+            document.getElementById('dipPowerAudit').textContent = `${rec.vll}V • ${rec.pkw}kW • ${rec.inom}`;
+            document.getElementById('dipHscore').textContent = `${Number(rec.hscore).toFixed(1)}% (${rec.status.toUpperCase()})`;
+            document.getElementById('dipShaHash').textContent = rec.sha;
+            document.getElementById('dipMentorName').textContent = rec.mentor;
+            document.getElementById('dipMentorSig').textContent = rec.mentor.split('(')[0].trim();
+
+            document.getElementById('diplomaModal').classList.remove('hidden');
+        }
+
+        function closeDiplomaModal() {
+            document.getElementById('diplomaModal').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 11. CSV / JSON EXPORTS & TOAST
+        // =========================================================================
+        function exportRegistryCSV() {
+            const db = JSON.parse(localStorage.getItem(DB_KEY)) || [];
+            const headers = ["ID", "Name", "Discipline", "AcademicLevel", "Project", "CoC", "SHA256", "Voltage_V", "Power_kW", "Inom", "Ik3", "Mentor", "HScore", "Status", "Date"];
+            const rows = db.map(r => [
+                r.id, `"${r.name}"`, `"${r.discipline}"`, `"${r.level}"`, `"${r.project}"`,
+                r.coc, r.sha, r.vll, r.pkw, `"${r.inom}"`, `"${r.ik3}"`,
+                `"${r.mentor}"`, r.hscore, r.status, r.date
+            ].join(","));
+            const csv = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows].join("\n");
+            const a = document.createElement("a");
+            a.href = encodeURI(csv);
+            a.download = "Tshingombe_AIU_NTCSA_Registry_2026.csv";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast("Registry Exported to CSV for Excel VBA");
+        }
+
+        function exportAllJSON() {
+            const payload = {
+                author: "Tshingombe Fiston Tshitadi",
+                exportedAt: new Date().toISOString(),
+                registry: JSON.parse(localStorage.getItem(DB_KEY)) || [],
+                aiuModules1to20: modulesState
+            };
+            const uri = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload, null, 2));
+            const a = document.createElement("a");
+            a.href = uri;
+            a.download = "Tshingombe_Governance_Studio_Full.json";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast("Full Governance & AIU Curriculum JSON Exported");
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window._toastT);
+            window._toastT = setTimeout(() => el.classList.add('hidden'), 3200);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>St. Peace College — Tshingombe Tshitadi Project | Web Registration & SAQA Portal</title>
+  <style>
+    :root {
+      --navy: #1e3a5f;
+      --slate: #2c5282;
+      --bg: #f4f7fa;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #1a202c;
+      --muted: #64748b;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--slate));
+      color: #fff;
+      padding: 1.5rem 2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    header h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: 0.3px; }
+    header p { font-size: 0.9rem; opacity: 0.9; margin-top: 0.25rem; }
+    .container { max-width: 1120px; margin: 1.5rem auto; padding: 0 1rem; }
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 0.7rem 1.25rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--navy);
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h2 { font-size: 1.15rem; color: var(--navy); margin-bottom: 1rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--navy); margin-bottom: 0.35rem; }
+    input, select {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--slate); box-shadow: 0 0 0 2px rgba(44,82,130,0.15); }
+    .btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .btn {
+      padding: 0.6rem 1.1rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: var(--navy); }
+    .btn-success { background: var(--green); color: #fff; }
+    .gate-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 0.75rem;
+    }
+    .badge {
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+    }
+    .stat-box .val { font-size: 1.5rem; font-weight: 700; color: var(--navy); }
+    .stat-box .lbl { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>St. Peace College — Tshingombe Tshitadi Project</h1>
+    <p>Web Registration, NATED Internal/External Assessment, UCPD (40-Module), NRF Grant &amp; SAQA Verification Portal</p>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('tab-input', this)">1. Registration &amp; Assessment Input</button>
+      <button class="tab-btn" onclick="switchTab('tab-logigram', this)">2. Logigram &amp; QA Gates</button>
+      <button class="tab-btn" onclick="switchTab('tab-dashboard', this)">3. SAQA &amp; NRF Compliance Dashboard</button>
+    </div>
+
+    <!-- TAB 1: INPUT -->
+    <div id="tab-input" class="tab-panel active">
+      <div class="card">
+        <h2>Quick Presets &amp; Applicant Details</h2>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="loadPreset('complete')">Load Sample: Complete NATED + UCPD + NRF</button>
+          <button class="btn btn-secondary" onclick="loadPreset('incomplete')">Load Sample: Incomplete / Backlog Case</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Full Name</label>
+            <input type="text" id="fullName" value="Tshingombe Tshitadi Fiston" oninput="evaluateAll()" />
+          </div>
+          <div>
+            <label>Student / Researcher ID</label>
+            <input type="text" id="studentId" value="SPC-2026-8841" oninput="evaluateAll()" />
+          </div>
+          <div>
+            <label>Institution / Campus</label>
+            <input type="text" id="institution" value="St. Peace College (Gauteng / Rural Bridge)" oninput="evaluateAll()" />
+          </div>
+          <div>
+            <label>Qualification Stream</label>
+            <select id="stream" onchange="evaluateAll()">
+              <option value="NATED N4-N6 Electrical + National Diploma">NATED N4–N6 Electrical + National Diploma (NQF 6)</option>
+              <option value="NATED N1-N3 + NCV Level 4">NATED N1–N3 + NCV Level 4 (NQF 1–4)</option>
+              <option value="UCPD 40-Module + B.Eng Tech">UCPD 40-Module + B.Eng Tech (NQF 7)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>NATED Internal (ICASS) &amp; External Assessment</h2>
+        <div class="grid-3">
+          <div>
+            <label>Internal Assessment — ICASS (40% weight)</label>
+            <input type="number" id="icassMark" min="0" max="100" value="74" oninput="evaluateAll()" />
+          </div>
+          <div>
+            <label>External Assessment — Exam / EISA (60% weight)</label>
+            <input type="number" id="examMark" min="0" max="100" value="68" oninput="evaluateAll()" />
+          </div>
+          <div>
+            <label>Quality Council Oversight</label>
+            <select id="qcBody" onchange="evaluateAll()">
+              <option value="QCTO / SAQA">QCTO / SAQA (NATED &amp; Occupational)</option>
+              <option value="Umalusi / SAQA">Umalusi / SAQA (NCV &amp; N1–N3)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>UCPD Modules, SAQA Credits &amp; NRF Grant</h2>
+        <div class="grid-3">
+          <div>
+            <label>SAQA Credits Earned (Min 180 for N4–N6)</label>
+            <input type="number" id="creditsEarned" min="0" max="600" value="240" oninput="evaluateAll()" />
+          </div>
+          <div>
+            <label>UCPD Modules Completed (out of 40)</label>
+            <input type="number" id="ucpdModules" min="0" max="40" value="32" oninput="evaluateAll()" />
+          </div>
+          <div>
+            <label>NRF Grant / Funding Status</label>
+            <select id="nrfStatus" onchange="evaluateAll()">
+              <option value="Approved">Approved (NRF / SETA Bursary)</option>
+              <option value="Pending">Pending Review</option>
+              <option value="Not Applied">Not Applied</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: LOGIGRAM -->
+    <div id="tab-logigram" class="tab-panel">
+      <div class="card">
+        <h2>Logigram Verification Gates (VBA v2.0.26 Engine)</h2>
+        <div id="gatesContainer"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: DASHBOARD -->
+    <div id="tab-dashboard" class="tab-panel">
+      <div class="card">
+        <h2>Compliance Summary &amp; Export</h2>
+        <div class="grid-3" style="margin-bottom: 1.25rem;">
+          <div class="stat-box">
+            <div class="val" id="dashFinalMark">0%</div>
+            <div class="lbl">Weighted Final Mark (40/60)</div>
+          </div>
+          <div class="stat-box">
+            <div class="val" id="dashCredits">0</div>
+            <div class="lbl">SAQA Credits &amp; UCPD</div>
+          </div>
+          <div class="stat-box">
+            <div class="val" id="dashOverall">PENDING</div>
+            <div class="lbl">SAQA / NRF Readiness</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-success" onclick="exportJSON()">Export Verified App Pack (JSON)</button>
+          <button class="btn btn-primary" onclick="exportCSV()">Export Academic Record (CSV)</button>
+        </div>
+        <pre id="auditPreview"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+      evaluateAll();
+    }
+
+    function loadPreset(type) {
+      if (type === 'complete') {
+        document.getElementById('fullName').value = 'Tshingombe Tshitadi Fiston';
+        document.getElementById('studentId').value = 'SPC-2026-8841';
+        document.getElementById('icassMark').value = 74;
+        document.getElementById('examMark').value = 68;
+        document.getElementById('creditsEarned').value = 240;
+        document.getElementById('ucpdModules').value = 32;
+        document.getElementById('nrfStatus').value = 'Approved';
+      } else {
+        document.getElementById('fullName').value = 'Candidate Pending Verification';
+        document.getElementById('studentId').value = '';
+        document.getElementById('icassMark').value = 35;
+        document.getElementById('examMark').value = 38;
+        document.getElementById('creditsEarned').value = 120;
+        document.getElementById('ucpdModules').value = 10;
+        document.getElementById('nrfStatus').value = 'Pending';
+      }
+      evaluateAll();
+    }
+
+    function evaluateAll() {
+      const name = document.getElementById('fullName').value.trim();
+      const id = document.getElementById('studentId').value.trim();
+      const inst = document.getElementById('institution').value.trim();
+      const stream = document.getElementById('stream').value;
+      const icass = parseFloat(document.getElementById('icassMark').value) || 0;
+      const exam = parseFloat(document.getElementById('examMark').value) || 0;
+      const credits = parseInt(document.getElementById('creditsEarned').value) || 0;
+      const ucpd = parseInt(document.getElementById('ucpdModules').value) || 0;
+      const nrf = document.getElementById('nrfStatus').value;
+      const qc = document.getElementById('qcBody').value;
+
+      const finalMark = +(icass * 0.4 + exam * 0.6).toFixed(1);
+
+      const gate1 = name.length > 2 && id.length > 2;
+      const gate2 = icass >= 40 && exam >= 40 && finalMark >= 40;
+      const gate3 = credits >= 180 && ucpd >= 16;
+      const gate4 = nrf === 'Approved';
+
+      const allPass = gate1 && gate2 && gate3;
+
+      const gatesHTML = [
+        { title: 'Gate 1: St. Peace College Identity & Registration', pass: gate1, detail: gate1 ? `Verified: ${name} (${id})` : 'Missing Student Name or ID' },
+        { title: 'Gate 2: NATED Internal (ICASS 40%) & External (Exam 60%)', pass: gate2, detail: `ICASS: ${icass}% | Exam: ${exam}% | Final: ${finalMark}% (Min 40%)` },
+        { title: 'Gate 3: SAQA Credit & UCPD 40-Module Threshold', pass: gate3, detail: `Credits: ${credits}/180+ | UCPD Modules: ${ucpd}/40` },
+        { title: 'Gate 4: NRF Grant & Quality Council Clearance', pass: gate4, detail: `NRF Status: ${nrf} | Oversight: ${qc}` }
+      ].map(g => `
+        <div class="gate-item">
+          <div>
+            <strong>${g.title}</strong>
+            <div style="font-size:0.85rem;color:#64748b;">${g.detail}</div>
+          </div>
+          <span class="badge ${g.pass ? 'badge-green' : 'badge-red'}">${g.pass ? 'GREEN — PASS' : 'RED — ACTION'}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('gatesContainer').innerHTML = gatesHTML;
+      document.getElementById('dashFinalMark').textContent = `${finalMark}%`;
+      document.getElementById('dashCredits').textContent = `${credits} Cr / ${ucpd} Mod`;
+      document.getElementById('dashOverall').textContent = allPass ? 'READY_FOR_SAQA' : 'ACTION_REQUIRED';
+      document.getElementById('dashOverall').style.color = allPass ? 'var(--green)' : 'var(--red)';
+
+      const payload = {
+        timestamp: new Date().toISOString(),
+        engine: 'VBA_v2.0.26_Web_Simulator',
+        institution: inst,
+        applicant: { name, studentId: id, stream },
+        assessments: { icass, exam, finalMark, qualityCouncil: qc },
+        creditsAndFunding: { saqaCredits: credits, ucpdModules: ucpd, nrfGrant: nrf },
+        saqaStatus: allPass ? 'READY_FOR_SAQA' : 'INCOMPLETE_BACKLOG'
+      };
+      document.getElementById('auditPreview').textContent = JSON.stringify(payload, null, 2);
+      window._latestPayload = payload;
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(window._latestPayload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'StPeace_Tshingombe_AppPack.json';
+      a.click();
+    }
+
+    function exportCSV() {
+      const p = window._latestPayload;
+      const rows = [
+        ['Field', 'Value'],
+        ['Timestamp', p.timestamp],
+        ['Institution', p.institution],
+        ['Applicant Name', p.applicant.name],
+        ['Student ID', p.applicant.studentId],
+        ['Stream', p.applicant.stream],
+        ['ICASS (40%)', p.assessments.icass],
+        ['External Exam (60%)', p.assessments.exam],
+        ['Final Mark (%)', p.assessments.finalMark],
+        ['SAQA Credits', p.creditsAndFunding.saqaCredits],
+        ['UCPD Modules', p.creditsAndFunding.ucpdModules],
+        ['NRF Grant', p.creditsAndFunding.nrfGrant],
+        ['SAQA Status', p.saqaStatus]
+      ];
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'StPeace_Tshingombe_Academic_Record.csv';
+      a.click();
+    }
+
+    evaluateAll();
+  </script>
+</body>
+</html>

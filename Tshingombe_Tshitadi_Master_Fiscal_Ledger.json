@@ -1,0 +1,116 @@
+{
+  "exportedAt": "2026-12-02 12:29:15",
+  "accounts": [
+    {
+      "id": "ACC-TT-88401",
+      "name": "Commercial Checking",
+      "subtitle": "Operating Clearing & Supplier Settlements",
+      "balance": 46617,
+      "currency": "USD"
+    },
+    {
+      "id": "ACC-TT-90215",
+      "name": "Microgrid & Industrial Reserve",
+      "subtitle": "Metrology Benches, Solar & Heavy Equipment",
+      "balance": 112600,
+      "currency": "USD"
+    },
+    {
+      "id": "ACC-TT-77310",
+      "name": "Training & Brevet Escrow",
+      "subtitle": "Vocational Tuition, MOS Exams & Fiscal Reserve",
+      "balance": 34900,
+      "currency": "USD"
+    }
+  ],
+  "ledger": [
+    {
+      "ficheId": "LEDGER-FISCAL-788070",
+      "timestamp": "2026-12-02 12:28:37",
+      "module": "ATM",
+      "accountId": "ACC-TT-88401",
+      "opType": "ATM_WITHDRAWAL",
+      "description": "ATM #TT-ATM-09 cash dispense ($96.00)",
+      "amount": 96,
+      "postBalance": 46617,
+      "verifiedGate": true
+    },
+    {
+      "ficheId": "LEDGER-FISCAL-659227",
+      "timestamp": "2026-12-02 12:28:33",
+      "module": "ATM",
+      "accountId": "ACC-TT-88401",
+      "opType": "ATM_WITHDRAWAL",
+      "description": "ATM #TT-ATM-09 cash dispense ($80.00)",
+      "amount": 80,
+      "postBalance": 46713,
+      "verifiedGate": true
+    },
+    {
+      "ficheId": "LEDGER-FISCAL-473938",
+      "timestamp": "2026-12-02 12:28:23",
+      "module": "ATM",
+      "accountId": "ACC-TT-88401",
+      "opType": "ATM_WITHDRAWAL",
+      "description": "ATM #TT-ATM-09 cash dispense ($96.00)",
+      "amount": 96,
+      "postBalance": 46793,
+      "verifiedGate": true
+    },
+    {
+      "ficheId": "LEDGER-FISCAL-271987",
+      "timestamp": "2026-12-02 12:28:19",
+      "module": "ATM",
+      "accountId": "ACC-TT-88401",
+      "opType": "ATM_WITHDRAWAL",
+      "description": "ATM #TT-ATM-09 cash dispense ($125.00)",
+      "amount": 125,
+      "postBalance": 46889,
+      "verifiedGate": true
+    },
+    {
+      "ficheId": "LEDGER-FISCAL-880496",
+      "timestamp": "2026-11-26 23:10:21",
+      "module": "ATM",
+      "accountId": "ACC-TT-88401",
+      "opType": "ATM_WITHDRAWAL",
+      "description": "ATM #TT-ATM-09 cash dispense ($1,236.00)",
+      "amount": 1236,
+      "postBalance": 47014,
+      "verifiedGate": true
+    },
+    {
+      "ficheId": "LEDGER-FISCAL-801102",
+      "timestamp": "2026-11-26 08:45:10",
+      "module": "eBank",
+      "accountId": "ACC-TT-88401",
+      "opType": "DEPOSIT",
+      "description": "Initial commercial clearing liquidity allocation",
+      "amount": 48250,
+      "postBalance": 48250,
+      "verifiedGate": true
+    },
+    {
+      "ficheId": "LEDGER-FISCAL-801148",
+      "timestamp": "2026-11-26 10:12:34",
+      "module": "ATM",
+      "accountId": "ACC-TT-88401",
+      "opType": "ATM_WITHDRAWAL",
+      "description": "ATM #TT-ATM-09 cash dispense ($100.00)",
+      "amount": 100,
+      "postBalance": 48250,
+      "verifiedGate": true
+    },
+    {
+      "ficheId": "LEDGER-FISCAL-801219",
+      "timestamp": "2026-11-26 13:28:05",
+      "module": "Tax Module",
+      "accountId": "ACC-TT-77310",
+      "opType": "FISCAL_COMMIT",
+      "description": "Base $2,000.00 | VAT 16% + Muni 2% + Excise 5% + WHT 1.5% = Tax $490.00 (Grand Total $2,490.00)",
+      "amount": 490,
+      "postBalance": null,
+      "verifiedGate": true
+    }
+  ]
+}

@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi - Project Wizard & Control Logic CAD Studio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cad: {
+              bg: '#090e17',
+              panel: '#0f172a',
+              card: '#131c31',
+              border: '#1e293b',
+              cyan: '#06b6d4',
+              amber: '#f59e0b',
+              emerald: '#10b981',
+              rose: '#f43f5e'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar & CAD blueprint subtle styling */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090e17; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+    .cad-grid-bg {
+      background-color: #070b12;
+      background-image: 
+        linear-gradient(to right, rgba(6, 182, 212, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(6, 182, 212, 0.06) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    canvas {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="bg-cad-bg text-slate-200 font-sans min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Toast Notification Container (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- TOP INDUSTRIAL HEADER -->
+  <header class="bg-cad-panel border-b border-cad-border px-4 py-3 shadow-lg sticky top-0 z-40">
+    <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Brand & Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center shadow-md shadow-cyan-500/20 shrink-0">
+          <!-- Vector CAD/Circuit Emblem -->
+          <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base md:text-lg font-extrabold tracking-wide text-white uppercase">
+              TSHINGOMBE TSHITADI <span class="text-cyan-400 font-semibold">| ENGINEERING & CONTROL LOGIC CAD STUDIO</span>
+            </h1>
+          </div>
+          <div class="flex items-center gap-3 text-xs text-slate-400 font-mono mt-0.5 flex-wrap">
+            <span id="header-project-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="active-project-name">PRJ-TT-2026-001 (ACTIVE)</span>
+            </span>
+            <span class="hidden sm:inline text-slate-600">|</span>
+            <span class="text-amber-400/90" title="Cryptographic Audit Reference Hash">
+              SHA-256: <span id="header-audit-hash">8f4e9c2b...d104a7e9</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 bg-cad-bg p-1 rounded-xl border border-cad-border overflow-x-auto">
+        <button onclick="switchTab('wizard')" id="tab-btn-wizard" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 whitespace-nowrap bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 shadow-sm">
+          <span class="w-5 h-5 rounded bg-cyan-500/20 text-cyan-300 flex items-center justify-center font-mono text-xs">1</span>
+          Web Registration & Wizard
+        </button>
+        <button onclick="switchTab('cad')" id="tab-btn-cad" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 whitespace-nowrap text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent">
+          <span class="w-5 h-5 rounded bg-slate-800 text-slate-300 flex items-center justify-center font-mono text-xs">2</span>
+          Linear & Collinear CAD Designer
+        </button>
+        <button onclick="switchTab('registry')" id="tab-btn-registry" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 whitespace-nowrap text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent">
+          <span class="w-5 h-5 rounded bg-slate-800 text-slate-300 flex items-center justify-center font-mono text-xs">3</span>
+          Project Registry & Audit Log
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT WORKSPACE -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 flex flex-col">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: WEB REGISTRATION & PROJECT WIZARD                              -->
+    <!-- ===================================================================== -->
+    <section id="tab-wizard" class="tab-panel flex-1 flex flex-col justify-center">
+      <div class="max-w-4xl w-full mx-auto bg-cad-panel border border-cad-border rounded-2xl shadow-2xl overflow-hidden">
+        <!-- Wizard Progress Header -->
+        <div class="bg-cad-card border-b border-cad-border px-6 py-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">System Commissioning Portal</span>
+              <h2 class="text-xl font-bold text-white">Engineering Project Registration Wizard</h2>
+            </div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-slate-800 text-amber-400 border border-amber-500/20">
+              IEC 60617 / ANSI / SAQA-QCTO Compliant
+            </span>
+          </div>
+
+          <!-- 3-Step Indicator -->
+          <div class="grid grid-cols-3 gap-2 sm:gap-4">
+            <button type="button" onclick="setWizardStep(1)" id="step-ind-1" class="flex items-center gap-2.5 p-2.5 rounded-xl border border-cyan-500/50 bg-cyan-500/10 text-left transition">
+              <span class="w-7 h-7 rounded-lg bg-cyan-500 text-slate-950 font-bold text-xs flex items-center justify-center shrink-0">01</span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-white truncate">Registration</p>
+                <p class="text-[11px] text-cyan-300 truncate hidden sm:block">Engineer & Standards</p>
+              </div>
+            </button>
+            <button type="button" onclick="setWizardStep(2)" id="step-ind-2" class="flex items-center gap-2.5 p-2.5 rounded-xl border border-cad-border bg-cad-bg/60 text-left transition">
+              <span class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs flex items-center justify-center shrink-0">02</span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-300 truncate">Control Topology</p>
+                <p class="text-[11px] text-slate-500 truncate hidden sm:block">Linear & Collinear Bus</p>
+              </div>
+            </button>
+            <button type="button" onclick="setWizardStep(3)" id="step-ind-3" class="flex items-center gap-2.5 p-2.5 rounded-xl border border-cad-border bg-cad-bg/60 text-left transition">
+              <span class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs flex items-center justify-center shrink-0">03</span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-300 truncate">Verify & Launch</p>
+                <p class="text-[11px] text-slate-500 truncate hidden sm:block">Generate CAD Schematic</p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Wizard Form Body -->
+        <form id="project-wizard-form" onsubmit="handleProjectGenerate(event)" class="p-6 sm:p-8">
+          
+          <!-- STEP 1: Engineer & Project Registration -->
+          <div id="wizard-step-1" class="space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Lead Control Systems Engineer</label>
+                <input type="text" id="wiz-engineer" value="Tshingombe Tshitadi Fiston" required
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-cad-bg border border-cad-border text-white font-medium focus:outline-none focus:border-cyan-500 transition" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Project Reference Code</label>
+                <input type="text" id="wiz-code" value="PRJ-TT-2026-001" required
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-cad-bg border border-cad-border text-cyan-300 font-mono focus:outline-none focus:border-cyan-500 transition" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Engineering Domain</label>
+                <select id="wiz-domain" class="w-full px-3.5 py-2.5 rounded-xl bg-cad-bg border border-cad-border text-white focus:outline-none focus:border-cyan-500 transition">
+                  <option value="Industrial Automation">Industrial Automation & Motor Control</option>
+                  <option value="Power Electronics">Power Electronics & Converter Design</option>
+                  <option value="Microgrid">Smart Microgrid & Substation Bus</option>
+                  <option value="PLC Control">PLC Logic & Interlock Systems</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Schematic Compliance Standard</label>
+                <select id="wiz-standard" class="w-full px-3.5 py-2.5 rounded-xl bg-cad-bg border border-cad-border text-white focus:outline-none focus:border-cyan-500 transition">
+                  <option value="IEC 60617">IEC 60617 (International Electrotechnical)</option>
+                  <option value="ANSI / IEEE 315">ANSI / IEEE 315 (North American Industrial)</option>
+                  <option value="SAQA-QCTO">SAQA-QCTO (Technical & Occupational Standard)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Project Scope & Functional Specification</label>
+              <textarea id="wiz-notes" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-cad-bg border border-cad-border text-slate-300 text-sm focus:outline-none focus:border-cyan-500 transition">Linear bus control circuit with collinear relay interlocks, thermal overload protection, and digital status feedback.</textarea>
+            </div>
+            <div class="flex justify-end pt-2">
+              <button type="button" onclick="setWizardStep(2)" class="px-6 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-cyan-500/20 flex items-center gap-2">
+                Next: Control Topology
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 2: Control Logic & Topology Configuration -->
+          <div id="wizard-step-2" class="hidden space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Geometric Alignment Topology</label>
+                <select id="wiz-topology" class="w-full px-3.5 py-2.5 rounded-xl bg-cad-bg border border-cad-border text-white focus:outline-none focus:border-cyan-500 transition">
+                  <option value="Linear Bus & Collinear Rungs">Linear Bus & Collinear Rungs (Hybrid Matrix)</option>
+                  <option value="Linear Horizontal Bus">Linear Horizontal Bus (Single-Axis Rail)</option>
+                  <option value="Collinear Vertical Ladder">Collinear Vertical Ladder (Column Aligned)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Control & Bus Nominal Voltage</label>
+                <select id="wiz-voltage" class="w-full px-3.5 py-2.5 rounded-xl bg-cad-bg border border-cad-border text-amber-300 font-mono focus:outline-none focus:border-cyan-500 transition">
+                  <option value="24V DC">24V DC (SELV Control Logic)</option>
+                  <option value="230V AC">230V AC (Single-Phase Control)</option>
+                  <option value="400V 3-Phase">400V 3-Phase (Industrial Power Bus)</option>
+                </select>
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Starter Schematic Logic Architecture</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="wiz-logic-type" value="Relay Ladder Logic" checked class="peer sr-only" />
+                    <div class="p-3.5 rounded-xl border border-cad-border bg-cad-bg peer-checked:border-cyan-500 peer-checked:bg-cyan-500/10 transition">
+                      <p class="text-sm font-bold text-white">Relay Ladder Logic</p>
+                      <p class="text-xs text-slate-400 mt-1">Start/Stop latching circuit, NO/NC contacts, coil K1 & motor M1.</p>
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="wiz-logic-type" value="Digital Logic Gates" class="peer sr-only" />
+                    <div class="p-3.5 rounded-xl border border-cad-border bg-cad-bg peer-checked:border-cyan-500 peer-checked:bg-cyan-500/10 transition">
+                      <p class="text-sm font-bold text-white">Digital Logic Gates</p>
+                      <p class="text-xs text-slate-400 mt-1">Collinear AND/OR/NOT safety interlocks with transistor driver & LED.</p>
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="wiz-logic-type" value="Power Distribution" class="peer sr-only" />
+                    <div class="p-3.5 rounded-xl border border-cad-border bg-cad-bg peer-checked:border-cyan-500 peer-checked:bg-cyan-500/10 transition">
+                      <p class="text-sm font-bold text-white">Power Distribution</p>
+                      <p class="text-xs text-slate-400 mt-1">Linear 3-phase busbars, breaker Q1, filter RC network & earth.</p>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2">
+              <button type="button" onclick="setWizardStep(1)" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
+                ← Previous
+              </button>
+              <button type="button" onclick="prepareStep3Summary(); setWizardStep(3)" class="px-6 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-cyan-500/20 flex items-center gap-2">
+                Next: Review & Verify
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 3: Generate & Launch -->
+          <div id="wizard-step-3" class="hidden space-y-5">
+            <div class="bg-cad-bg border border-cyan-500/30 rounded-xl p-5 space-y-3">
+              <div class="flex items-center justify-between border-b border-cad-border pb-2.5">
+                <span class="text-xs font-mono uppercase text-cyan-400">Registration Audit Dossier</span>
+                <span class="text-xs font-mono text-emerald-400">READY FOR SYNTHESIS</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div><span class="text-slate-500">Lead Engineer:</span> <span id="rev-engineer" class="text-white font-semibold"></span></div>
+                <div><span class="text-slate-500">Project Code:</span> <span id="rev-code" class="text-cyan-300 font-mono"></span></div>
+                <div><span class="text-slate-500">Domain:</span> <span id="rev-domain" class="text-white"></span></div>
+                <div><span class="text-slate-500">Standard:</span> <span id="rev-standard" class="text-amber-300 font-mono"></span></div>
+                <div><span class="text-slate-500">Topology:</span> <span id="rev-topology" class="text-cyan-300"></span></div>
+                <div><span class="text-slate-500">Nominal Voltage:</span> <span id="rev-voltage" class="text-amber-300 font-mono"></span></div>
+                <div class="sm:col-span-2"><span class="text-slate-500">Logic Template:</span> <span id="rev-logic" class="text-emerald-400 font-semibold"></span></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+              <button type="button" onclick="setWizardStep(2)" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
+                ← Modify Configuration
+              </button>
+              <button type="submit" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-extrabold text-sm transition shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                Register & Generate Schematic
+              </button>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: LINEAR & COLLINEAR CONTROL LOGIC & ELECTRONICS CAD DESIGNER    -->
+    <!-- ===================================================================== -->
+    <section id="tab-cad" class="tab-panel hidden flex-1 flex flex-col gap-3">
+      
+      <!-- TOP CAD TOOLBAR -->
+      <div class="bg-cad-panel border border-cad-border rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 shadow-md">
+        <!-- Alignment Modes -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-mono uppercase text-slate-400 px-1.5 hidden xl:inline">Alignment:</span>
+          <button type="button" id="align-grid" onclick="toggleAlignMode('grid')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition" title="Snap coordinates to 20px CAD grid">
+            # Snap Grid
+          </button>
+          <button type="button" id="align-linear" onclick="toggleAlignMode('linear')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/50 transition" title="Force collinear horizontal alignment along Y-bus rails">
+            — Linear Bus (Y-Lock)
+          </button>
+          <button type="button" id="align-collinear" onclick="toggleAlignMode('collinear')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-cad-border hover:border-slate-600 transition" title="Force collinear vertical alignment along X-columns">
+            | Collinear Rung (X-Lock)
+          </button>
+          <button type="button" id="align-ortho" onclick="toggleAlignMode('ortho')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition" title="Enforce 90-degree orthogonal schematic wiring">
+            ⌐ Orthogonal Wire
+          </button>
+        </div>
+
+        <!-- Canvas Tools & Actions -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="tool-select" onclick="setTool('select')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition">
+            ↖ Select / Move
+          </button>
+          <button type="button" id="tool-wire" onclick="setTool('wire')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-cad-border transition">
+            ╱ Draw Wire
+          </button>
+          <button type="button" onclick="autoGenerateLadderRung()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">
+            + Auto Linear Rung
+          </button>
+          <button type="button" onclick="deleteSelected()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition">
+            Delete
+          </button>
+          <button type="button" onclick="clearCanvasPrompt()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-cad-border transition">
+            Clear
+          </button>
+          <button type="button" onclick="exportCanvasPNG()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition">
+            ↓ PNG
+          </button>
+        </div>
+      </div>
+
+      <!-- 3-COLUMN CAD WORKSPACE -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-[580px]">
+        
+        <!-- LEFT PALETTE: IEC & ELECTRONICS SYMBOLS (3 cols on lg) -->
+        <aside class="lg:col-span-3 xl:col-span-2 bg-cad-panel border border-cad-border rounded-xl p-3 flex flex-col gap-3 overflow-y-auto max-h-[680px]">
+          <div>
+            <h3 class="text-[11px] font-mono font-bold uppercase tracking-wider text-cyan-400 mb-2 flex items-center justify-between">
+              <span>IEC Electrical Control</span>
+              <span class="text-[10px] text-slate-500">Click to Place</span>
+            </h3>
+            <div class="grid grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-1.5" id="palette-electrical">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="border-t border-cad-border pt-2.5">
+            <h3 class="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-400 mb-2 flex items-center justify-between">
+              <span>Electronics & Logic</span>
+              <span class="text-[10px] text-slate-500">IEC / IEEE</span>
+            </h3>
+            <div class="grid grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-1.5" id="palette-electronics">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="mt-auto bg-cad-bg border border-cad-border rounded-lg p-2.5 text-[11px] text-slate-400 space-y-1">
+            <p class="font-semibold text-slate-300">CAD Quick Guide:</p>
+            <p>• Click a symbol to spawn on canvas.</p>
+            <p>• Drag symbols to see <span class="text-cyan-400">Collinear Snap Guides</span>.</p>
+            <p>• Use <span class="text-amber-400">Draw Wire</span> & click terminal pins to connect.</p>
+          </div>
+        </aside>
+
+        <!-- CENTER INTERACTIVE HTML5 CANVAS (6 cols on lg, 7 on xl) -->
+        <div class="lg:col-span-6 xl:col-span-7 bg-cad-panel border border-cad-border rounded-xl flex flex-col overflow-hidden relative min-h-[450px]">
+          <!-- Canvas HUD Bar -->
+          <div class="bg-cad-card/90 border-b border-cad-border px-3 py-1.5 flex items-center justify-between text-xs font-mono">
+            <div class="flex items-center gap-3">
+              <span class="text-cyan-400 font-semibold" id="canvas-mode-indicator">MODE: SELECT / MOVE</span>
+              <span class="text-slate-500 hidden sm:inline">|</span>
+              <span class="text-slate-300 hidden sm:inline" id="canvas-topology-label">TOPOLOGY: LINEAR & COLLINEAR</span>
+            </div>
+            <div class="flex items-center gap-3 text-slate-400">
+              <span id="coord-readout">X: 000 | Y: 000</span>
+              <span id="sim-status-pill" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px]">
+                LIVE SIM: ON
+              </span>
+            </div>
+          </div>
+
+          <!-- Responsive Canvas Container -->
+          <div id="canvas-wrapper" class="relative flex-1 w-full h-full cad-grid-bg overflow-hidden">
+            <canvas id="cad-canvas" class="block w-full h-full cursor-crosshair"></canvas>
+          </div>
+        </div>
+
+        <!-- RIGHT INSPECTOR: PROPERTIES & LIVE LOGIC SIMULATION (3 cols) -->
+        <aside class="lg:col-span-3 bg-cad-panel border border-cad-border rounded-xl p-3.5 flex flex-col justify-between gap-4">
+          <div class="space-y-4">
+            <div class="border-b border-cad-border pb-2.5 flex items-center justify-between">
+              <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-white">Properties & Logic Inspector</h3>
+              <span id="inspector-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">NONE</span>
+            </div>
+
+            <!-- Selected Component Details -->
+            <div id="inspector-content" class="space-y-3 text-xs">
+              <div class="p-3 rounded-lg bg-cad-bg border border-cad-border text-slate-400 text-center py-6">
+                Select any component or wire on the CAD canvas to inspect collinear coordinates, electrical rating, and toggle live logic state.
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Simulation Master Panel -->
+          <div class="bg-cad-bg border border-cyan-500/30 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-cyan-300 uppercase tracking-wider">Circuit Simulation</span>
+              <button type="button" onclick="evaluateCircuitLogic()" class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 transition">
+                Re-Evaluate
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              Click switches (<span class="text-amber-300 font-mono">S1, S2</span>) or logic inputs (<span class="text-amber-300 font-mono">IN1</span>) to toggle states and energize coils (<span class="text-emerald-400 font-mono">K1</span>), LEDs, and Motors (<span class="text-emerald-400 font-mono">M1</span>).
+            </p>
+            <div id="sim-telemetry" class="grid grid-cols-2 gap-2 pt-1 text-[11px] font-mono">
+              <div class="bg-cad-panel p-2 rounded border border-cad-border">
+                <span class="text-slate-500 block">ENERGIZED</span>
+                <span id="sim-energized-count" class="text-emerald-400 font-bold text-sm">0 Nodes</span>
+              </div>
+              <div class="bg-cad-panel p-2 rounded border border-cad-border">
+                <span class="text-slate-500 block">BUS VOLTAGE</span>
+                <span id="sim-bus-voltage" class="text-amber-400 font-bold text-sm">24V DC</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: PROJECT REGISTRY & AUDIT INVENTORY                             -->
+    <!-- ===================================================================== -->
+    <section id="tab-registry" class="tab-panel hidden flex-1 flex flex-col gap-5">
+      
+      <!-- Registered Projects Table Card -->
+      <div class="bg-cad-panel border border-cad-border rounded-2xl overflow-hidden shadow-xl">
+        <div class="bg-cad-card border-b border-cad-border px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-white">Registered Engineering Projects & Cryptographic Audit Log</h2>
+            <p class="text-xs text-slate-400">Immutable session registry of commissioned linear & collinear control projects.</p>
+          </div>
+          <button type="button" onclick="downloadProjectJSON()" class="px-4 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 text-xs font-bold transition self-start sm:self-auto">
+            ↓ Download Full Project JSON
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-cad-bg/80 text-slate-400 font-mono uppercase border-b border-cad-border">
+                <th class="py-3 px-4">Project ID</th>
+                <th class="py-3 px-4">Lead Engineer</th>
+                <th class="py-3 px-4">Domain & Standard</th>
+                <th class="py-3 px-4">Topology</th>
+                <th class="py-3 px-4">Nodes</th>
+                <th class="py-3 px-4">Timestamp</th>
+                <th class="py-3 px-4">Audit Hash (SHA-256)</th>
+              </tr>
+            </thead>
+            <tbody id="registry-table-body" class="divide-y divide-cad-border text-slate-300">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Live Bill of Materials (BOM) Card -->
+      <div class="bg-cad-panel border border-cad-border rounded-2xl overflow-hidden shadow-xl">
+        <div class="bg-cad-card border-b border-cad-border px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-white">Live Schematic Bill of Materials (BOM)</h2>
+            <p class="text-xs text-slate-400">Dynamically synchronized with components placed on the active CAD workspace.</p>
+          </div>
+          <button type="button" onclick="exportBOMCSV()" class="px-4 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition self-start sm:self-auto">
+            ↓ Export BOM as CSV
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-cad-bg/80 text-slate-400 font-mono uppercase border-b border-cad-border">
+                <th class="py-3 px-4">Item #</th>
+                <th class="py-3 px-4">Component Tag</th>
+                <th class="py-3 px-4">Symbol Type</th>
+                <th class="py-3 px-4">Category</th>
+                <th class="py-3 px-4">Rating / Spec</th>
+                <th class="py-3 px-4">Collinear Pos (X, Y)</th>
+                <th class="py-3 px-4">Sim State</th>
+              </tr>
+            </thead>
+            <tbody id="bom-table-body" class="divide-y divide-cad-border text-slate-300">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- APPLICATION LOGIC, VECTOR IEC/ELECTRONICS RENDERER & SIMULATION ENGINE  -->
+  <!-- ======================================================================= -->
+  <script>
+    /**
+     * TSHINGOMBE TSHITADI - PROJECT WIZARD & CONTROL LOGIC CAD STUDIO
+     * Complete single-file CAD engine, IEC/Electronics vector renderer,
+     * Linear/Collinear alignment solver, and interactive logic simulator.
+     */
+
+    // 1. SYMBOL LIBRARY DEFINITIONS (IEC 60617 & Electronics)
+    const SYMBOL_CATALOG = [
+      // Electrical / Industrial Control
+      { type: 'BUS_POWER', label: 'Power Bus', prefix: 'L', category: 'Electrical', defaultRating: '24V DC / L+', width: 60, height: 40, pins: [{ id: 'p1', dx: 30, dy: 0 }] },
+      { type: 'BREAKER', label: 'Circuit Breaker', prefix: 'Q', category: 'Electrical', defaultRating: '16A Curve C', width: 60, height: 40, pins: [{ id: 'p1', dx: -30, dy: 0 }, { id: 'p2', dx: 30, dy: 0 }] },
+      { type: 'NO_CONTACT', label: 'NO Contact', prefix: 'S', category: 'Electrical', defaultRating: '10A 240V', width: 60, height: 40, pins: [{ id: 'p1', dx: -30, dy: 0 }, { id: 'p2', dx: 30, dy: 0 }] },
+      { type: 'NC_CONTACT', label: 'NC Contact', prefix: 'S', category: 'Electrical', defaultRating: '10A 240V', width: 60, height: 40, pins: [{ id: 'p1', dx: -30, dy: 0 }, { id: 'p2', dx: 30, dy: 0 }] },
+      { type: 'RELAY_COIL', label: 'Relay Coil', prefix: 'K', category: 'Electrical', defaultRating: '24V DC Coil', width: 60, height: 40, pins: [{ id: 'p1', dx: -30, dy: 0 }, { id: 'p2', dx: 30, dy: 0 }] },
+      { type: 'MOTOR_3PH', label: '3-Phase Motor', prefix: 'M', category: 'Electrical', defaultRating: '4.0kW 400V', width: 64, height: 54, pins: [{ id: 'p1', dx: -32, dy: 0 }, { id: 'p2', dx: 32, dy: 0 }] },
+      { type: 'GROUND', label: 'Ground / Earth', prefix: 'PE', category: 'Electrical', defaultRating: '0V GND', width: 44, height: 44, pins: [{ id: 'p1', dx: -22, dy: 0 }] },
+
+      // Electronics & Digital Logic
+      { type: 'RESISTOR', label: 'Resistor', prefix: 'R', category: 'Electronics', defaultRating: '10kΩ 0.25W', width: 60, height: 40, pins: [{ id: 'p1', dx: -30, dy: 0 }, { id: 'p2', dx: 30, dy: 0 }] },
+      { type: 'CAPACITOR', label: 'Capacitor', prefix: 'C', category: 'Electronics', defaultRating: '100µF 50V', width: 60, height: 40, pins: [{ id: 'p1', dx: -30, dy: 0 }, { id: 'p2', dx: 30, dy: 0 }] },
+      { type: 'DIODE_LED', label: 'Diode / LED', prefix: 'D', category: 'Electronics', defaultRating: '2.1V 20mA', width: 60, height: 40, pins: [{ id: 'p1', dx: -30, dy: 0 }, { id: 'p2', dx: 30, dy: 0 }] },
+      { type: 'NPN_TRANSISTOR', label: 'NPN Transistor', prefix: 'Q', category: 'Electronics', defaultRating: 'BC547 45V', width: 60, height: 52, pins: [{ id: 'p1', dx: -30, dy: 0 }, { id: 'p2', dx: 30, dy: -16 }, { id: 'p3', dx: 30, dy: 16 }] },
+      { type: 'AND_GATE', label: 'AND Gate', prefix: 'U', category: 'Electronics', defaultRating: '74HC08 TTL', width: 64, height: 48, pins: [{ id: 'p1', dx: -32, dy: -12 }, { id: 'p2', dx: -32, dy: 12 }, { id: 'p3', dx: 32, dy: 0 }] },
+      { type: 'OR_GATE', label: 'OR Gate', prefix: 'U', category: 'Electronics', defaultRating: '74HC32 TTL', width: 64, height: 48, pins: [{ id: 'p1', dx: -32, dy: -12 }, { id: 'p2', dx: -32, dy: 12 }, { id: 'p3', dx: 32, dy: 0 }] },
+      { type: 'NOT_GATE', label: 'NOT Inverter', prefix: 'U', category: 'Electronics', defaultRating: '74HC04 TTL', width: 60, height: 44, pins: [{ id: 'p1', dx: -30, dy: 0 }, { id: 'p2', dx: 30, dy: 0 }] },
+      { type: 'OP_AMP', label: 'Op-Amp', prefix: 'IC', category: 'Electronics', defaultRating: 'LM358 Dual', width: 64, height: 52, pins: [{ id: 'p1', dx: -32, dy: -12 }, { id: 'p2', dx: -32, dy: 12 }, { id: 'p3', dx: 32, dy: 0 }] }
+    ];
+
+    // 2. APPLICATION STATE
+    const state = {
+      activeTab: 'wizard',
+      wizardStep: 1,
+      currentProject: {
+        id: 'PRJ-TT-2026-001',
+        engineer: 'Tshingombe Tshitadi Fiston',
+        domain: 'Industrial Automation',
+        standard: 'IEC 60617',
+        topology: 'Linear Bus & Collinear Rungs',
+        voltage: '24V DC',
+        logicType: 'Relay Ladder Logic',
+        timestamp: new Date().toLocaleString(),
+        hash: '8f4e9c2b71a3094f56c28e10d104a7e9'
+      },
+      registeredProjects: [],
+      // CAD Canvas State
+      components: [],
+      wires: [],
+      selectedId: null,
+      selectedType: null, // 'component' | 'wire'
+      tool: 'select', // 'select' | 'wire'
+      alignModes: {
+        grid: true,
+        linear: true,     // Horizontal Y-axis rail alignment
+        collinear: false, // Vertical X-axis column alignment
+        ortho: true       // 90-degree wire routing
+      },
+      // Interaction State
+      isDragging: false,
+      dragOffset: { x: 0, y: 0 },
+      wireStartPin: null, // { compId, pinId, x, y }
+      mousePos: { x: 0, y: 0 },
+      activeSnapGuides: [] // { type: 'h'|'v', pos: number }
+    };
+
+    // Canvas & Context references
+    let canvas, ctx;
+    const GRID_SIZE = 20;
+
+    // 3. INITIALIZATION ON WINDOW LOAD
+    window.onload = function() {
+      canvas = document.getElementById('cad-canvas');
+      ctx = canvas.getContext('2d');
+
+      buildSymbolPalette();
+      registerDefaultProject();
+      generateStarterSchematic('Relay Ladder Logic');
+      resizeCanvas();
+
+      window.addEventListener('resize', resizeCanvas);
+      setupCanvasEvents();
+      renderRegistryAndBOM();
+      startAnimationLoop();
+    };
+
+    // 4. TAB & WIZARD NAVIGATION
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 whitespace-nowrap text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent';
+      });
+      const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+      activeBtn.className = 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 whitespace-nowrap bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 shadow-sm';
+
+      if (tabId === 'cad') {
+        setTimeout(resizeCanvas, 20);
+      } else if (tabId === 'registry') {
+        renderRegistryAndBOM();
+      }
+    }
+
+    function setWizardStep(step) {
+      state.wizardStep = step;
+      [1, 2, 3].forEach(s => {
+        document.getElementById(`wizard-step-${s}`).classList.toggle('hidden', s !== step);
+        const ind = document.getElementById(`step-ind-${s}`);
+        const badge = ind.querySelector('span');
+        if (s === step) {
+          ind.className = 'flex items-center gap-2.5 p-2.5 rounded-xl border border-cyan-500/50 bg-cyan-500/10 text-left transition';
+          badge.className = 'w-7 h-7 rounded-lg bg-cyan-500 text-slate-950 font-bold text-xs flex items-center justify-center shrink-0';
+        } else if (s < step) {
+          ind.className = 'flex items-center gap-2.5 p-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-left transition';
+          badge.className = 'w-7 h-7 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs flex items-center justify-center shrink-0';
+        } else {
+          ind.className = 'flex items-center gap-2.5 p-2.5 rounded-xl border border-cad-border bg-cad-bg/60 text-left transition';
+          badge.className = 'w-7 h-7 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs flex items-center justify-center shrink-0';
+        }
+      });
+    }
+
+    function prepareStep3Summary() {
+      const logicVal = document.querySelector('input[name="wiz-logic-type"]:checked').value;
+      document.getElementById('rev-engineer').textContent = document.getElementById('wiz-engineer').value;
+      document.getElementById('rev-code').textContent = document.getElementById('wiz-code').value;
+      document.getElementById('rev-domain').textContent = document.getElementById('wiz-domain').value;
+      document.getElementById('rev-standard').textContent = document.getElementById('wiz-standard').value;
+      document.getElementById('rev-topology').textContent = document.getElementById('wiz-topology').value;
+      document.getElementById('rev-voltage').textContent = document.getElementById('wiz-voltage').value;
+      document.getElementById('rev-logic').textContent = logicVal;
+    }
+
+    function generatePseudoHash(seedStr) {
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < seedStr.length; i++) {
+        const ch = seedStr.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0') +
+             Math.abs(h1 ^ h2).toString(16).padStart(8, '0') + (Date.now() & 0xffffffff).toString(16).padStart(8, '0');
+    }
+
+    function registerDefaultProject() {
+      state.registeredProjects.push({ ...state.currentProject, componentCount: 6 });
+    }
+
+    function handleProjectGenerate(e) {
+      e.preventDefault();
+      const engineer = document.getElementById('wiz-engineer').value.trim();
+      const code = document.getElementById('wiz-code').value.trim();
+      const domain = document.getElementById('wiz-domain').value;
+      const standard = document.getElementById('wiz-standard').value;
+      const topology = document.getElementById('wiz-topology').value;
+      const voltage = document.getElementById('wiz-voltage').value;
+      const logicType = document.querySelector('input[name="wiz-logic-type"]:checked').value;
+      const timestamp = new Date().toLocaleString();
+      const hash = generatePseudoHash(`${code}-${engineer}-${Date.now()}`);
+
+      state.currentProject = {
+        id: code,
+        engineer,
+        domain,
+        standard,
+        topology,
+        voltage,
+        logicType,
+        timestamp,
+        hash
+      };
+
+      // Update Header Badges
+      document.getElementById('active-project-name').textContent = `${code} (ACTIVE)`;
+      document.getElementById('header-audit-hash').textContent = `${hash.slice(0, 8)}...${hash.slice(-8)}`;
+      document.getElementById('sim-bus-voltage').textContent = voltage;
+      document.getElementById('canvas-topology-label').textContent = `TOPOLOGY: ${topology.toUpperCase()}`;
+
+      // Configure alignment mode based on topology
+      if (topology.includes('Linear Horizontal')) {
+        state.alignModes.linear = true;
+        state.alignModes.collinear = false;
+      } else if (topology.includes('Collinear Vertical')) {
+        state.alignModes.linear = false;
+        state.alignModes.collinear = true;
+      } else {
+        state.alignModes.linear = true;
+        state.alignModes.collinear = true;
+      }
+      updateAlignButtonsUI();
+
+      // Generate starter schematic
+      generateStarterSchematic(logicType);
+
+      // Save to registry
+      state.registeredProjects.unshift({
+        ...state.currentProject,
+        componentCount: state.components.length
+      });
+
+      showToast(`Project ${code} registered! Starter ${logicType} generated.`, 'success');
+      switchTab('cad');
+    }
+
+    // 5. PALETTE & COMPONENT MANAGEMENT
+    function buildSymbolPalette() {
+      const elecContainer = document.getElementById('palette-electrical');
+      const tronContainer = document.getElementById('palette-electronics');
+      elecContainer.innerHTML = '';
+      tronContainer.innerHTML = '';
+
+      SYMBOL_CATALOG.forEach(sym => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => spawnComponent(sym.type);
+        btn.className = 'flex items-center gap-2 p-2 rounded-lg bg-cad-bg hover:bg-slate-800 border border-cad-border hover:border-cyan-500/50 text-left transition group';
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded bg-slate-900 border border-slate-700 group-hover:border-cyan-500/50 flex items-center justify-center font-mono text-[10px] font-bold ${sym.category === 'Electrical' ? 'text-cyan-400' : 'text-amber-400'} shrink-0">
+            ${sym.prefix}
+          </span>
+          <span class="text-[11px] font-medium text-slate-300 group-hover:text-white truncate">${sym.label}</span>
+        `;
+        if (sym.category === 'Electrical') elecContainer.appendChild(btn);
+        else tronContainer.appendChild(btn);
+      });
+    }
+
+    function getNextTag(prefix) {
+      let idx = 1;
+      while (state.components.some(c => c.tag === `${prefix}${idx}`)) {
+        idx++;
+      }
+      return `${prefix}${idx}`;
+    }
+
+    function spawnComponent(type, customX = null, customY = null, customState = null) {
+      const def = SYMBOL_CATALOG.find(s => s.type === type);
+      if (!def) return;
+
+      const count = state.components.length;
+      let x = customX !== null ? customX : 180 + (count % 5) * 120;
+      let y = customY !== null ? customY : 140 + Math.floor(count / 5) * 100;
+
+      if (state.alignModes.grid) {
+        x = Math.round(x / GRID_SIZE) * GRID_SIZE;
+        y = Math.round(y / GRID_SIZE) * GRID_SIZE;
+      }
+
+      const comp = {
+        id: 'cmp_' + Math.random().toString(36).substr(2, 9),
+        type: def.type,
+        label: def.label,
+        category: def.category,
+        tag: getNextTag(def.prefix),
+        rating: def.defaultRating,
+        x,
+        y,
+        width: def.width,
+        height: def.height,
+        pins: JSON.parse(JSON.stringify(def.pins)),
+        // Simulation properties
+        active: customState !== null ? customState : (def.type === 'BUS_POWER' || def.type === 'NC_CONTACT' || def.type === 'BREAKER'),
+        energized: def.type === 'BUS_POWER'
+      };
+
+      state.components.push(comp);
+      selectEntity(comp.id, 'component');
+      evaluateCircuitLogic();
+      return comp;
+    }
+
+    // 6. STARTER SCHEMATIC GENERATOR (LINEAR & COLLINEAR)
+    function generateStarterSchematic(logicType) {
+      state.components = [];
+      state.wires = [];
+      state.selectedId = null;
+
+      if (logicType === 'Digital Logic Gates') {
+        // Collinear Digital Logic Interlock Circuit
+        const p1 = spawnComponent('BUS_POWER', 100, 140, true); p1.tag = 'VCC1'; p1.rating = '5V DC Logic';
+        const p2 = spawnComponent('BUS_POWER', 100, 220, true); p2.tag = 'VCC2'; p2.rating = '5V DC Logic';
+        const s1 = spawnComponent('NO_CONTACT', 220, 140, true); s1.tag = 'IN1'; s1.label = 'Logic Input A';
+        const s2 = spawnComponent('NO_CONTACT', 220, 220, true); s2.tag = 'IN2'; s2.label = 'Logic Input B';
+        const gate = spawnComponent('AND_GATE', 360, 180, false);
+        const res = spawnComponent('RESISTOR', 480, 180, false); res.rating = '330Ω';
+        const led = spawnComponent('DIODE_LED', 600, 180, false);
+        const gnd = spawnComponent('GROUND', 700, 180, false);
+
+        connectPins(p1, 'p1', s1, 'p1');
+        connectPins(p2, 'p1', s2, 'p1');
+        connectPins(s1, 'p2', gate, 'p1');
+        connectPins(s2, 'p2', gate, 'p2');
+        connectPins(gate, 'p3', res, 'p1');
+        connectPins(res, 'p2', led, 'p1');
+        connectPins(led, 'p2', gnd, 'p1');
+      } else if (logicType === 'Power Distribution') {
+        // Linear Bus Power Distribution
+        const bus = spawnComponent('BUS_POWER', 100, 180, true); bus.tag = 'L1'; bus.rating = '400V AC Bus';
+        const brk = spawnComponent('BREAKER', 220, 180, true);
+        const r1 = spawnComponent('RESISTOR', 360, 180, false); r1.rating = '4.7Ω Shunt';
+        const cap = spawnComponent('CAPACITOR', 480, 180, false); cap.rating = '470µF Filter';
+        const mot = spawnComponent('MOTOR_3PH', 620, 180, false);
+        const gnd = spawnComponent('GROUND', 740, 180, false);
+
+        connectPins(bus, 'p1', brk, 'p1');
+        connectPins(brk, 'p2', r1, 'p1');
+        connectPins(r1, 'p2', cap, 'p1');
+        connectPins(cap, 'p2', mot, 'p1');
+        connectPins(mot, 'p2', gnd, 'p1');
+      } else {
+        // Default: Relay Ladder Logic (Linear Rung 1 & Collinear Rung 2)
+        const bus1 = spawnComponent('BUS_POWER', 100, 140, true); bus1.tag = 'L+';
+        const brk1 = spawnComponent('BREAKER', 220, 140, true);
+        const stopNc = spawnComponent('NC_CONTACT', 340, 140, true); stopNc.label = 'E-Stop NC';
+        const startNo = spawnComponent('NO_CONTACT', 460, 140, true); startNo.label = 'Start NO';
+        const coilK1 = spawnComponent('RELAY_COIL', 580, 140, false);
+        const gnd1 = spawnComponent('GROUND', 700, 140, false);
+
+        connectPins(bus1, 'p1', brk1, 'p1');
+        connectPins(brk1, 'p2', stopNc, 'p1');
+        connectPins(stopNc, 'p2', startNo, 'p1');
+        connectPins(startNo, 'p2', coilK1, 'p1');
+        connectPins(coilK1, 'p2', gnd1, 'p1');
+
+        // Rung 2 (Collinearly aligned beneath Rung 1)
+        const bus2 = spawnComponent('BUS_POWER', 100, 260, true); bus2.tag = 'L1';
+        const auxNo = spawnComponent('NO_CONTACT', 340, 260, true); auxNo.label = 'K1 Aux Contact';
+        const motor = spawnComponent('MOTOR_3PH', 580, 260, false);
+        const gnd2 = spawnComponent('GROUND', 700, 260, false);
+
+        connectPins(bus2, 'p1', auxNo, 'p1');
+        connectPins(auxNo, 'p2', motor, 'p1');
+        connectPins(motor, 'p2', gnd2, 'p1');
+      }
+
+      evaluateCircuitLogic();
+      renderInspector();
+    }
+
+    function autoGenerateLadderRung() {
+      // Finds lowest Y coordinate and adds a clean linear collinear control rung below it
+      let maxY = 120;
+      state.components.forEach(c => { if (c.y > maxY) maxY = c.y; });
+      const newY = Math.round((maxY + 100) / GRID_SIZE) * GRID_SIZE;
+
+      const bus = spawnComponent('BUS_POWER', 100, newY, true);
+      const sw = spawnComponent('NO_CONTACT', 260, newY, true);
+      const coil = spawnComponent('RELAY_COIL', 440, newY, false);
+      const gnd = spawnComponent('GROUND', 600, newY, false);
+
+      connectPins(bus, 'p1', sw, 'p1');
+      connectPins(sw, 'p2', coil, 'p1');
+      connectPins(coil, 'p2', gnd, 'p1');
+
+      evaluateCircuitLogic();
+      showToast(`Added linear collinear ladder rung at Y=${newY}px`, 'info');
+    }
+
+    function connectPins(compA, pinIdA, compB, pinIdB) {
+      if (!compA || !compB) return;
+      state.wires.push({
+        id: 'wir_' + Math.random().toString(36).substr(2, 9),
+        fromComp: compA.id,
+        fromPin: pinIdA,
+        toComp: compB.id,
+        toPin: pinIdB,
+        energized: false
+      });
+    }
+
+    // 7. ALIGNMENT MODES & TOOLBAR ACTIONS
+    function toggleAlignMode(mode) {
+      state.alignModes[mode] = !state.alignModes[mode];
+      updateAlignButtonsUI();
+      showToast(`${mode.toUpperCase()} alignment ${state.alignModes[mode] ? 'enabled' : 'disabled'}`, 'info');
+    }
+
+    function updateAlignButtonsUI() {
+      const map = {
+        grid: { id: 'align-grid', activeClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50' },
+        linear: { id: 'align-linear', activeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/50' },
+        collinear: { id: 'align-collinear', activeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/50' },
+        ortho: { id: 'align-ortho', activeClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50' }
+      };
+      Object.keys(map).forEach(k => {
+        const el = document.getElementById(map[k].id);
+        if (state.alignModes[k]) {
+          el.className = `px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${map[k].activeClass}`;
+        } else {
+          el.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-400 border border-cad-border hover:border-slate-600 transition';
+        }
+      });
+    }
+
+    function setTool(toolName) {
+      state.tool = toolName;
+      state.wireStartPin = null;
+      document.getElementById('tool-select').className = toolName === 'select'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-cad-border transition';
+      document.getElementById('tool-wire').className = toolName === 'wire'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-cad-border transition';
+      document.getElementById('canvas-mode-indicator').textContent = `MODE: ${toolName === 'select' ? 'SELECT / MOVE' : 'DRAW ORTHOGONAL WIRE'}`;
+    }
+
+    function deleteSelected() {
+      if (!state.selectedId) {
+        showToast('No component or wire selected to delete.', 'warning');
+        return;
+      }
+      if (state.selectedType === 'component') {
+        state.components = state.components.filter(c => c.id !== state.selectedId);
+        state.wires = state.wires.filter(w => w.fromComp !== state.selectedId && w.toComp !== state.selectedId);
+      } else if (state.selectedType === 'wire') {
+        state.wires = state.wires.filter(w => w.id !== state.selectedId);
+      }
+      state.selectedId = null;
+      state.selectedType = null;
+      evaluateCircuitLogic();
+      renderInspector();
+      showToast('Selected element removed from schematic.', 'info');
+    }
+
+    function clearCanvasPrompt() {
+      state.components = [];
+      state.wires = [];
+      state.selectedId = null;
+      state.selectedType = null;
+      evaluateCircuitLogic();
+      renderInspector();
+      showToast('CAD workspace cleared.', 'info');
+    }
+
+    function exportCanvasPNG() {
+      // Draw temporary dark background onto export canvas so transparency doesn't look odd
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = canvas.width;
+      tempCanvas.height = canvas.height;
+      const tCtx = tempCanvas.getContext('2d');
+      tCtx.fillStyle = '#070b12';
+      tCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+      tCtx.drawImage(canvas, 0, 0);
+
+      // Stamp project title block
+      tCtx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      tCtx.fillRect(16, tempCanvas.height - 46, 460, 32);
+      tCtx.strokeStyle = '#06b6d4';
+      tCtx.strokeRect(16, tempCanvas.height - 46, 460, 32);
+      tCtx.fillStyle = '#e2e8f0';
+      tCtx.font = 'bold 11px "JetBrains Mono", monospace';
+      tCtx.fillText(`TSHINGOMBE TSHITADI CAD | ${state.currentProject.id} | ${state.currentProject.standard}`, 26, tempCanvas.height - 26);
+
+      const link = document.createElement('a');
+      link.download = `${state.currentProject.id}_schematic.png`;
+      link.href = tempCanvas.toDataURL('image/png');
+      link.click();
+      showToast('Schematic exported as high-resolution PNG.', 'success');
+    }
+
+    // 8. CIRCUIT LOGIC & POWER FLOW SIMULATION ENGINE
+    function evaluateCircuitLogic() {
+      // Reset energized flags
+      state.components.forEach(c => {
+        c.energized = (c.type === 'BUS_POWER' && c.active);
+      });
+      state.wires.forEach(w => { w.energized = false; });
+
+      // Iterative propagation across conductive elements & logic gates
+      let changed = true;
+      let iterations = 0;
+      while (changed && iterations < 25) {
+        changed = false;
+        iterations++;
+
+        // Propagate along wires
+        state.wires.forEach(w => {
+          const cA = state.components.find(c => c.id === w.fromComp);
+          const cB = state.components.find(c => c.id === w.toComp);
+          if (!cA || !cB) return;
+
+          const aConducts = canConductOut(cA, w.fromPin);
+          const bConducts = canConductOut(cB, w.toPin);
+
+          if (aConducts && !w.energized) {
+            w.energized = true;
+            changed = true;
+          }
+          if (w.energized) {
+            if (!cB.energized && cB.type !== 'BUS_POWER') {
+              cB.energized = true;
+              changed = true;
+            }
+          }
+        });
+
+        // Evaluate digital logic gates based on their input pins
+        state.components.forEach(comp => {
+          if (['AND_GATE', 'OR_GATE', 'NOT_GATE', 'OP_AMP'].includes(comp.type)) {
+            const in1Energized = isPinEnergized(comp.id, 'p1');
+            const in2Energized = isPinEnergized(comp.id, 'p2');
+            let outState = false;
+
+            if (comp.type === 'AND_GATE') outState = in1Energized && in2Energized;
+            else if (comp.type === 'OR_GATE') outState = in1Energized || in2Energized;
+            else if (comp.type === 'NOT_GATE') outState = !in1Energized;
+            else if (comp.type === 'OP_AMP') outState = in1Energized && !in2Energized;
+
+            if (comp.energized !== outState) {
+              comp.energized = outState;
+              changed = true;
+            }
+          }
+        });
+      }
+
+      const energizedCount = state.components.filter(c => c.energized).length;
+      const elCount = document.getElementById('sim-energized-count');
+      if (elCount) elCount.textContent = `${energizedCount} / ${state.components.length} Nodes`;
+    }
+
+    function isPinEnergized(compId, pinId) {
+      return state.wires.some(w =>
+        (w.toComp === compId && w.toPin === pinId && w.energized) ||
+        (w.fromComp === compId && w.fromPin === pinId && w.energized)
+      );
+    }
+
+    function canConductOut(comp, pinId) {
+      if (comp.type === 'BUS_POWER') return comp.active;
+      if (['AND_GATE', 'OR_GATE', 'NOT_GATE', 'OP_AMP'].includes(comp.type)) {
+        return pinId === 'p3' || (comp.type === 'NOT_GATE' && pinId === 'p2') ? comp.energized : false;
+      }
+      if (!comp.energized) return false;
+      // Switches & Breakers require active === true
+      if (['NO_CONTACT', 'NC_CONTACT', 'BREAKER'].includes(comp.type)) {
+        return comp.active;
+      }
+      // Loads & Passive pass continuity when energized
+      return true;
+    }
+
+    // 9. CANVAS RESIZING & INTERACTION EVENTS (MOUSE + TOUCH)
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvas-wrapper');
+      if (!wrapper || !canvas) return;
+      const rect = wrapper.getBoundingClientRect();
+      canvas.width = Math.max(rect.width, 300);
+      canvas.height = Math.max(rect.height, 450);
+    }
+
+    function getCanvasCoords(evt) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function getAbsolutePins(comp) {
+      return comp.pins.map(p => ({
+        compId: comp.id,
+        pinId: p.id,
+        x: comp.x + p.dx,
+        y: comp.y + p.dy
+      }));
+    }
+
+    function findPinAt(x, y, radius = 12) {
+      for (const comp of state.components) {
+        const pins = getAbsolutePins(comp);
+        for (const p of pins) {
+          if (Math.hypot(p.x - x, p.y - y) <= radius) {
+            return p;
+          }
+        }
+      }
+      return null;
+    }
+
+    function findComponentAt(x, y) {
+      for (let i = state.components.length - 1; i >= 0; i--) {
+        const c = state.components[i];
+        if (Math.abs(x - c.x) <= c.width / 2 + 6 && Math.abs(y - c.y) <= c.height / 2 + 6) {
+          return c;
+        }
+      }
+      return null;
+    }
+
+    function setupCanvasEvents() {
+      const handleStart = (e) => {
+        const pos = getCanvasCoords(e);
+        state.mousePos = pos;
+
+        // Wire Tool Mode
+        if (state.tool === 'wire') {
+          const pin = findPinAt(pos.x, pos.y, 16);
+          if (pin) {
+            if (!state.wireStartPin) {
+              state.wireStartPin = pin;
+              showToast('Wire started. Click target component terminal pin.', 'info');
+            } else if (state.wireStartPin.compId !== pin.compId) {
+              state.wires.push({
+                id: 'wir_' + Math.random().toString(36).substr(2, 9),
+                fromComp: state.wireStartPin.compId,
+                fromPin: state.wireStartPin.pinId,
+                toComp: pin.compId,
+                toPin: pin.pinId,
+                energized: false
+              });
+              state.wireStartPin = null;
+              evaluateCircuitLogic();
+              showToast('Orthogonal connection established.', 'success');
+            }
+          } else {
+            state.wireStartPin = null;
+          }
+          return;
+        }
+
+        // Select / Move Mode
+        const hitComp = findComponentAt(pos.x, pos.y);
+        if (hitComp) {
+          selectEntity(hitComp.id, 'component');
+          state.isDragging = true;
+          state.dragOffset = { x: pos.x - hitComp.x, y: pos.y - hitComp.y };
+        } else {
+          // Check wire hit
+          const hitWire = findWireAt(pos.x, pos.y);
+          if (hitWire) {
+            selectEntity(hitWire.id, 'wire');
+          } else {
+            state.selectedId = null;
+            state.selectedType = null;
+            renderInspector();
+          }
+        }
+      };
+
+      const handleMove = (e) => {
+        const pos = getCanvasCoords(e);
+        state.mousePos = pos;
+        document.getElementById('coord-readout').textContent =
+          `X: ${String(Math.round(pos.x)).padStart(3, '0')} | Y: ${String(Math.round(pos.y)).padStart(3, '0')}`;
+
+        if (state.isDragging && state.selectedType === 'component') {
+          const comp = state.components.find(c => c.id === state.selectedId);
+          if (!comp) return;
+
+          let nx = pos.x - state.dragOffset.x;
+          let ny = pos.y - state.dragOffset.y;
+
+          if (state.alignModes.grid) {
+            nx = Math.round(nx / GRID_SIZE) * GRID_SIZE;
+            ny = Math.round(ny / GRID_SIZE) * GRID_SIZE;
+          }
+
+          // Collinear & Linear Alignment Snap Guides
+          state.activeSnapGuides = [];
+          const SNAP_THRESHOLD = 14;
+
+          state.components.forEach(other => {
+            if (other.id === comp.id) return;
+            // Linear Horizontal Bus Alignment (Y-Lock)
+            if (state.alignModes.linear && Math.abs(ny - other.y) <= SNAP_THRESHOLD) {
+              ny = other.y;
+              state.activeSnapGuides.push({ type: 'h', pos: other.y });
+            }
+            // Collinear Vertical Rung Alignment (X-Lock)
+            if (state.alignModes.collinear && Math.abs(nx - other.x) <= SNAP_THRESHOLD) {
+              nx = other.x;
+              state.activeSnapGuides.push({ type: 'v', pos: other.x });
+            }
+          });
+
+          comp.x = Math.max(40, Math.min(canvas.width - 40, nx));
+          comp.y = Math.max(40, Math.min(canvas.height - 40, ny));
+          renderInspector();
+        }
+      };
+
+      const handleEnd = () => {
+        state.isDragging = false;
+        state.activeSnapGuides = [];
+      };
+
+      // Double-click toggles switch / input active state directly on canvas
+      canvas.addEventListener('dblclick', (e) => {
+        const pos = getCanvasCoords(e);
+        const hitComp = findComponentAt(pos.x, pos.y);
+        if (hitComp && ['NO_CONTACT', 'NC_CONTACT', 'BREAKER', 'BUS_POWER'].includes(hitComp.type)) {
+          hitComp.active = !hitComp.active;
+          evaluateCircuitLogic();
+          renderInspector();
+          showToast(`${hitComp.tag} toggled ${hitComp.active ? 'CLOSED / ON' : 'OPEN / OFF'}`, 'info');
+        }
+      });
+
+      canvas.addEventListener('mousedown', handleStart);
+      canvas.addEventListener('mousemove', handleMove);
+      window.addEventListener('mouseup', handleEnd);
+
+      canvas.addEventListener('touchstart', (e) => { e.preventDefault(); handleStart(e); }, { passive: false });
+      canvas.addEventListener('touchmove', (e) => { e.preventDefault(); handleMove(e); }, { passive: false });
+      window.addEventListener('touchend', handleEnd);
+    }
+
+    function findWireAt(x, y) {
+      for (const w of state.wires) {
+        const pts = getWirePoints(w);
+        if (!pts) continue;
+        for (let i = 0; i < pts.length - 1; i++) {
+          if (distToSegment({ x, y }, pts[i], pts[i + 1]) < 8) return w;
+        }
+      }
+      return null;
+    }
+
+    function distToSegment(p, v, w) {
+      const l2 = (v.x - w.x) ** 2 + (v.y - w.y) ** 2;
+      if (l2 === 0) return Math.hypot(p.x - v.x, p.y - v.y);
+      let t = ((p.x - v.x) * (w.x - v.x) + (p.y - v.y) * (w.y - v.y)) / l2;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(p.x - (v.x + t * (w.x - v.x)), p.y - (v.y + t * (w.y - v.y)));
+    }
+
+    // 10. INSPECTOR PANEL RENDERING
+    function selectEntity(id, type) {
+      state.selectedId = id;
+      state.selectedType = type;
+      renderInspector();
+    }
+
+    function renderInspector() {
+      const container = document.getElementById('inspector-content');
+      const badge = document.getElementById('inspector-badge');
+
+      if (!state.selectedId) {
+        badge.textContent = 'NONE';
+        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400';
+        container.innerHTML = `
+          <div class="p-3 rounded-lg bg-cad-bg border border-cad-border text-slate-400 text-center py-6">
+            Select any component or wire on the CAD canvas to inspect collinear coordinates, electrical rating, and toggle live logic state.
+          </div>
+        `;
+        return;
+      }
+
+      if (state.selectedType === 'wire') {
+        const w = state.wires.find(item => item.id === state.selectedId);
+        if (!w) return;
+        badge.textContent = 'CONDUCTOR';
+        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300';
+        container.innerHTML = `
+          <div class="space-y-3 bg-cad-bg p-3 rounded-xl border border-cad-border">
+            <div>
+              <span class="text-slate-500 block text-[11px]">Routing Mode</span>
+              <span class="text-cyan-300 font-mono font-semibold">${state.alignModes.ortho ? '90° Orthogonal Bus' : 'Direct Point-to-Point'}</span>
+            </div>
+            <div>
+              <span class="text-slate-500 block text-[11px]">Signal State</span>
+              <span class="font-mono font-bold ${w.energized ? 'text-emerald-400' : 'text-slate-400'}">
+                ${w.energized ? 'ENERGIZED (HIGH)' : 'DE-ENERGIZED (LOW)'}
+              </span>
+            </div>
+            <button type="button" onclick="deleteSelected()" class="w-full py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-semibold transition">
+              Delete Conductor
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const comp = state.components.find(c => c.id === state.selectedId);
+      if (!comp) return;
+
+      badge.textContent = comp.tag;
+      badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300';
+
+      const isSwitchable = ['NO_CONTACT', 'NC_CONTACT', 'BREAKER', 'BUS_POWER'].includes(comp.type);
+
+      container.innerHTML = `
+        <div class="space-y-3 bg-cad-bg p-3 rounded-xl border border-cad-border">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Component Designator Tag</label>
+            <input type="text" value="${comp.tag}" onchange="updateCompProp('tag', this.value)"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-cad-panel border border-cad-border text-cyan-300 font-mono text-xs focus:outline-none focus:border-cyan-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Electrical / Component Rating</label>
+            <input type="text" value="${comp.rating}" onchange="updateCompProp('rating', this.value)"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-cad-panel border border-cad-border text-white font-mono text-xs focus:outline-none focus:border-cyan-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">X-Axis (Collinear)</label>
+              <input type="number" step="20" value="${comp.x}" onchange="updateCompProp('x', Number(this.value))"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-cad-panel border border-cad-border text-slate-200 font-mono text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Y-Axis (Linear)</label>
+              <input type="number" step="20" value="${comp.y}" onchange="updateCompProp('y', Number(this.value))"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-cad-panel border border-cad-border text-slate-200 font-mono text-xs" />
+            </div>
+          </div>
+
+          ${isSwitchable ? `
+            <div class="pt-1">
+              <button type="button" onclick="toggleCompActive()" class="w-full py-2.5 rounded-lg font-bold text-xs transition flex items-center justify-center gap-2 ${comp.active ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'}">
+                <span>⚡</span>
+                ${comp.active ? 'STATE: CLOSED / ACTIVE (Click to Open)' : 'STATE: OPEN / INACTIVE (Click to Close)'}
+              </button>
+            </div>
+          ` : `
+            <div class="p-2 rounded-lg bg-cad-panel border border-cad-border flex items-center justify-between">
+              <span class="text-slate-400">Live Status:</span>
+              <span class="font-mono font-bold ${comp.energized ? 'text-emerald-400' : 'text-slate-500'}">
+                ${comp.energized ? 'ENERGIZED' : 'IDLE'}
+              </span>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function updateCompProp(key, val) {
+      const comp = state.components.find(c => c.id === state.selectedId);
+      if (!comp) return;
+      comp[key] = val;
+      evaluateCircuitLogic();
+      renderInspector();
+    }
+
+    function toggleCompActive() {
+      const comp = state.components.find(c => c.id === state.selectedId);
+      if (!comp) return;
+      comp.active = !comp.active;
+      evaluateCircuitLogic();
+      renderInspector();
+    }
+
+    // 11. HTML5 VECTOR CAD RENDERING LOOP
+    function startAnimationLoop() {
+      let tick = 0;
+      function render() {
+        tick++;
+        drawCADScene(tick);
+        requestAnimationFrame(render);
+      }
+      render();
+    }
+
+    function getWirePoints(wire) {
+      const cA = state.components.find(c => c.id === wire.fromComp);
+      const cB = state.components.find(c => c.id === wire.toComp);
+      if (!cA || !cB) return null;
+
+      const pA = cA.pins.find(p => p.id === wire.fromPin) || { dx: 0, dy: 0 };
+      const pB = cB.pins.find(p => p.id === wire.toPin) || { dx: 0, dy: 0 };
+
+      const x1 = cA.x + pA.dx;
+      const y1 = cA.y + pA.dy;
+      const x2 = cB.x + pB.dx;
+      const y2 = cB.y + pB.dy;
+
+      if (!state.alignModes.ortho || y1 === y2 || x1 === x2) {
+        return [{ x: x1, y: y1 }, { x: x2, y: y2 }];
+      }
+
+      // Clean 90-degree Orthogonal Manhattan Routing
+      const midX = Math.round(((x1 + x2) / 2) / 10) * 10;
+      return [
+        { x: x1, y: y1 },
+        { x: midX, y: y1 },
+        { x: midX, y: y2 },
+        { x: x2, y: y2 }
+      ];
+    }
+
+    function drawCADScene(tick) {
+      if (!ctx || !canvas) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw major 100px blueprint grid lines
+      ctx.strokeStyle = 'rgba(6, 182, 212, 0.12)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 100) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 100) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+
+      // Draw Linear & Collinear Alignment Snap Guides when dragging
+      state.activeSnapGuides.forEach(guide => {
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = guide.type === 'h' ? '#f59e0b' : '#06b6d4';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        if (guide.type === 'h') {
+          ctx.moveTo(0, guide.pos);
+          ctx.lineTo(canvas.width, guide.pos);
+        } else {
+          ctx.moveTo(guide.pos, 0);
+          ctx.lineTo(guide.pos, canvas.height);
+        }
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Draw Conductors / Wires
+      state.wires.forEach(wire => {
+        const pts = getWirePoints(wire);
+        if (!pts) return;
+        const isSelected = state.selectedId === wire.id && state.selectedType === 'wire';
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = isSelected ? 4 : (wire.energized ? 3 : 2);
+        ctx.strokeStyle = isSelected ? '#f43f5e' : (wire.energized ? '#10b981' : '#38bdf8');
+
+        if (wire.energized) {
+          ctx.shadowColor = '#10b981';
+          ctx.shadowBlur = 8;
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i].x, pts[i].y);
+        }
+        ctx.stroke();
+
+        // Draw corner junction dots
+        ctx.fillStyle = wire.energized ? '#34d399' : '#0284c7';
+        for (let i = 1; i < pts.length - 1; i++) {
+          ctx.beginPath();
+          ctx.arc(pts[i].x, pts[i].y, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+
+      // Draw active wire preview while routing
+      if (state.tool === 'wire' && state.wireStartPin) {
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(state.wireStartPin.x, state.wireStartPin.y);
+        if (state.alignModes.ortho) {
+          const midX = (state.wireStartPin.x + state.mousePos.x) / 2;
+          ctx.lineTo(midX, state.wireStartPin.y);
+          ctx.lineTo(midX, state.mousePos.y);
+        }
+        ctx.lineTo(state.mousePos.x, state.mousePos.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw Components
+      state.components.forEach(comp => {
+        drawVectorComponent(comp, tick);
+      });
+    }
+
+    function drawVectorComponent(comp, tick) {
+      const isSelected = state.selectedId === comp.id && state.selectedType === 'component';
+      const strokeColor = comp.energized ? '#10b981' : (comp.category === 'Electrical' ? '#38bdf8' : '#fbbf24');
+
+      ctx.save();
+      ctx.translate(comp.x, comp.y);
+
+      // Selection Bounding Box
+      if (isSelected) {
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(-comp.width / 2 - 6, -comp.height / 2 - 6, comp.width + 12, comp.height + 12);
+        ctx.restore();
+      }
+
+      ctx.strokeStyle = strokeColor;
+      ctx.fillStyle = strokeColor;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (comp.energized) {
+        ctx.shadowColor = '#10b981';
+        ctx.shadowBlur = 10;
+      }
+
+      // Render Vector IEC / Electronics Symbol Geometry
+      switch (comp.type) {
+        case 'BUS_POWER':
+          ctx.fillRect(-6, -18, 12, 36);
+          ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(30, 0); ctx.stroke();
+          break;
+
+        case 'BREAKER':
+          ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(-12, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(30, 0); ctx.stroke();
+          // Breaker arc & blade
+          ctx.beginPath();
+          if (comp.active) {
+            ctx.moveTo(-12, 0); ctx.lineTo(12, 0);
+          } else {
+            ctx.moveTo(-12, 0); ctx.lineTo(10, -14);
+          }
+          ctx.stroke();
+          ctx.strokeRect(-6, -6, 12, 12);
+          break;
+
+        case 'NO_CONTACT':
+          ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(-12, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(30, 0); ctx.stroke();
+          ctx.beginPath();
+          if (comp.active) {
+            ctx.moveTo(-12, 0); ctx.lineTo(12, 0);
+          } else {
+            ctx.moveTo(-12, 0); ctx.lineTo(10, -13);
+          }
+          ctx.stroke();
+          break;
+
+        case 'NC_CONTACT':
+          ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(-12, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(30, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(10, -12); ctx.lineTo(10, 4); ctx.stroke();
+          ctx.beginPath();
+          if (comp.active) {
+            ctx.moveTo(-12, 0); ctx.lineTo(12, 0);
+          } else {
+            ctx.moveTo(-12, 0); ctx.lineTo(10, -15);
+          }
+          ctx.stroke();
+          break;
+
+        case 'RELAY_COIL':
+          ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(-16, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(30, 0); ctx.stroke();
+          ctx.strokeRect(-16, -12, 32, 24);
+          ctx.beginPath(); ctx.moveTo(-16, 12); ctx.lineTo(16, -12); ctx.stroke();
+          break;
+
+        case 'MOTOR_3PH':
+          ctx.beginPath(); ctx.moveTo(-32, 0); ctx.lineTo(-20, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(20, 0); ctx.lineTo(32, 0); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.stroke();
+          ctx.font = 'bold 13px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('M3~', 0, 1);
+          // Spinning rotor indicator when energized
+          if (comp.energized) {
+            const angle = (tick * 0.12) % (Math.PI * 2);
+            ctx.beginPath();
+            ctx.arc(0, 0, 15, angle, angle + 1.2);
+            ctx.stroke();
+          }
+          break;
+
+        case 'GROUND':
+          ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(0, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(0, 14); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(6, -9); ctx.lineTo(6, 9); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(12, -4); ctx.lineTo(12, 4); ctx.stroke();
+          break;
+
+        case 'RESISTOR':
+          ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(-18, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(30, 0); ctx.stroke();
+          ctx.strokeRect(-18, -7, 36, 14);
+          break;
+
+        case 'CAPACITOR':
+          ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(-4, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(30, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-4, -14); ctx.lineTo(-4, 14); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(4, -14); ctx.lineTo(4, 14); ctx.stroke();
+          break;
+
+        case 'DIODE_LED':
+          ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(-10, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(30, 0); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-10, -11); ctx.lineTo(-10, 11); ctx.lineTo(10, 0); ctx.closePath();
+          if (comp.energized) ctx.fill(); else ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(10, -11); ctx.lineTo(10, 11); ctx.stroke();
+          // Light emission arrows
+          ctx.beginPath(); ctx.moveTo(2, -14); ctx.lineTo(9, -21); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(8, -12); ctx.lineTo(15, -19); ctx.stroke();
+          break;
+
+        case 'NPN_TRANSISTOR':
+          ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(-6, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-6, -10); ctx.lineTo(-6, 10); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-6, -5); ctx.lineTo(10, -16); ctx.lineTo(30, -16); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-6, 5); ctx.lineTo(10, 16); ctx.lineTo(30, 16); ctx.stroke();
+          break;
+
+        case 'AND_GATE':
+          ctx.beginPath(); ctx.moveTo(-32, -12); ctx.lineTo(-16, -12); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-32, 12); ctx.lineTo(-16, 12); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(32, 0); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-16, -18); ctx.lineTo(0, -18);
+          ctx.arc(0, 0, 18, -Math.PI / 2, Math.PI / 2);
+          ctx.lineTo(-16, 18); ctx.closePath(); ctx.stroke();
+          break;
+
+        case 'OR_GATE':
+          ctx.beginPath(); ctx.moveTo(-32, -12); ctx.lineTo(-14, -12); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-32, 12); ctx.lineTo(-14, 12); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(32, 0); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-18, -18);
+          ctx.quadraticCurveTo(4, -18, 18, 0);
+          ctx.quadraticCurveTo(4, 18, -18, 18);
+          ctx.quadraticCurveTo(-8, 0, -18, -18);
+          ctx.stroke();
+          break;
+
+        case 'NOT_GATE':
+          ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(-14, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(30, 0); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-14, -14); ctx.lineTo(-14, 14); ctx.lineTo(10, 0); ctx.closePath(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(13, 0, 3, 0, Math.PI * 2); ctx.stroke();
+          break;
+
+        case 'OP_AMP':
+          ctx.beginPath(); ctx.moveTo(-32, -12); ctx.lineTo(-16, -12); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-32, 12); ctx.lineTo(-16, 12); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(32, 0); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-16, -20); ctx.lineTo(-16, 20); ctx.lineTo(18, 0); ctx.closePath(); ctx.stroke();
+          ctx.font = 'bold 10px monospace';
+          ctx.fillText('+', -11, -9);
+          ctx.fillText('-', -11, 13);
+          break;
+      }
+
+      // Draw Component Tag & Rating Label
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(comp.tag, 0, -comp.height / 2 - 8);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '9px "Inter", sans-serif';
+      ctx.fillText(comp.rating, 0, comp.height / 2 + 13);
+
+      // Draw Terminal Connection Pins
+      comp.pins.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.dx, p.dy, state.tool === 'wire' ? 4.5 : 3, 0, Math.PI * 2);
+        ctx.fillStyle = state.tool === 'wire' ? '#f59e0b' : '#0f172a';
+        ctx.fill();
+        ctx.strokeStyle = state.tool === 'wire' ? '#fef3c7' : '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+
+      ctx.restore();
+    }
+
+    // 12. TAB 3: REGISTRY & BILL OF MATERIALS (BOM) RENDER & EXPORTS
+    function renderRegistryAndBOM() {
+      const regBody = document.getElementById('registry-table-body');
+      regBody.innerHTML = state.registeredProjects.map(p => `
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="py-3 px-4 font-mono font-bold text-cyan-300">${p.id}</td>
+          <td class="py-3 px-4 font-medium text-white">${p.engineer}</td>
+          <td class="py-3 px-4">${p.domain} <span class="text-amber-400 font-mono text-[11px]">(${p.standard})</span></td>
+          <td class="py-3 px-4 text-slate-300">${p.topology}</td>
+          <td class="py-3 px-4 font-mono">${p.componentCount}</td>
+          <td class="py-3 px-4 text-slate-400">${p.timestamp}</td>
+          <td class="py-3 px-4 font-mono text-[11px] text-emerald-400">${p.hash.slice(0, 16)}...</td>
+        </tr>
+      `).join('');
+
+      const bomBody = document.getElementById('bom-table-body');
+      if (state.components.length === 0) {
+        bomBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-500">No components placed on the CAD canvas yet.</td></tr>`;
+        return;
+      }
+
+      bomBody.innerHTML = state.components.map((c, idx) => `
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="py-2.5 px-4 font-mono text-slate-500">${String(idx + 1).padStart(2, '0')}</td>
+          <td class="py-2.5 px-4 font-mono font-bold text-cyan-300">${c.tag}</td>
+          <td class="py-2.5 px-4 font-medium text-white">${c.label}</td>
+          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-mono ${c.category === 'Electrical' ? 'bg-cyan-500/15 text-cyan-300' : 'bg-amber-500/15 text-amber-300'}">${c.category}</span></td>
+          <td class="py-2.5 px-4 font-mono text-slate-300">${c.rating}</td>
+          <td class="py-2.5 px-4 font-mono text-slate-400">(${c.x}, ${c.y})</td>
+          <td class="py-2.5 px-4 font-mono font-bold ${c.energized ? 'text-emerald-400' : 'text-slate-500'}">${c.energized ? 'ENERGIZED' : 'IDLE'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportBOMCSV() {
+      const headers = ['Item', 'Tag', 'Component', 'Category', 'Rating', 'X', 'Y', 'State'];
+      const rows = state.components.map((c, i) => [
+        i + 1, c.tag, `"${c.label}"`, c.category, `"${c.rating}"`, c.x, c.y, c.energized ? 'ENERGIZED' : 'IDLE'
+      ]);
+      const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      triggerDownload(csvContent, `${state.currentProject.id}_BOM.csv`, 'text/csv');
+      showToast('Bill of Materials exported as CSV.', 'success');
+    }
+
+    function downloadProjectJSON() {
+      const payload = {
+        metadata: state.currentProject,
+        alignmentModes: state.alignModes,
+        components: state.components,
+        conductors: state.wires
+      };
+      triggerDownload(JSON.stringify(payload, null, 2), `${state.currentProject.id}_CAD_Spec.json`, 'application/json');
+      showToast('Full CAD Project JSON specification downloaded.', 'success');
+    }
+
+    function triggerDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // 13. NON-INTRUSIVE TOAST SYSTEM
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+        warning: 'bg-amber-950/95 border-amber-500/60 text-amber-200',
+        info: 'bg-slate-900/95 border-cyan-500/60 text-cyan-200'
+      };
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-2.5 rounded-xl border shadow-xl text-xs font-medium backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>

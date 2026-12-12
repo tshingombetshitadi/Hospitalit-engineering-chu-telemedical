@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Engineering — PCB &amp; Lighting System Registration Portal</title>
+  <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-navy: #0f172a;
+      --bg-slate: #1e293b;
+      --teal-600: #0d9488;
+      --teal-700: #0f766e;
+      --teal-50: #f0fdfa;
+      --teal-200: #99f6e4;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --danger-solid: #dc2626;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--bg-navy) 0%, var(--bg-slate) 100%);
+      color: #ffffff;
+      padding: 20px 24px;
+      border-bottom: 4px solid var(--teal-600);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-subtitle {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .pill.teal {
+      background: rgba(13, 148, 136, 0.25);
+      border-color: var(--teal-600);
+      color: #5eead4;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1280px;
+      margin: 24px auto 0;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 1024px) {
+      .top-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 20px;
+        align-items: start;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--bg-navy);
+    }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .form-group input,
+    .form-group select {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      background: #ffffff;
+      transition: border-color 0.15s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--teal-600);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+    }
+
+    .gates-box {
+      margin-top: 16px;
+      padding: 14px;
+      background: var(--teal-50);
+      border: 1px solid var(--teal-200);
+      border-radius: 8px;
+    }
+
+    .gates-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--teal-700);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .gates-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .gates-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .gate-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .gate-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--teal-600);
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--teal-600);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--teal-700);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+    }
+
+    .btn-danger {
+      background: var(--danger-solid);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+
+    .form-actions {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .feedback-banner {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback-banner.error {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid #fecaca;
+    }
+
+    .feedback-banner.success {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #bbf7d0;
+    }
+
+    /* Simulator */
+    .estop-banner {
+      background: var(--danger-solid);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 7px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .estop-banner.active {
+      display: flex;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      padding: 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .mode-btn.active {
+      background: var(--bg-navy);
+      color: #ffffff;
+      border-color: var(--bg-navy);
+    }
+
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .contactor-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .contactor-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 10px;
+      text-align: center;
+      background: #f8fafc;
+      transition: all 0.2s;
+    }
+
+    .contactor-box.energized {
+      background: var(--success-bg);
+      border-color: #22c55e;
+    }
+
+    .contactor-box.tripped {
+      background: var(--danger-bg);
+      border-color: var(--danger-solid);
+    }
+
+    .contactor-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--bg-navy);
+    }
+
+    .contactor-desc {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin: 2px 0 6px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .contactor-box.energized .status-dot {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .contactor-box.tripped .status-dot {
+      background: var(--danger-solid);
+      color: #ffffff;
+    }
+
+    .sim-log {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      background: var(--bg-navy);
+      color: #cbd5e1;
+      padding: 10px 12px;
+      border-radius: 7px;
+      min-height: 54px;
+    }
+
+    /* Table */
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filters select {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.84rem;
+      background: #ffffff;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-weight: 700;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge.active {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .badge.isolated {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .badge.pending {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .lux-ok {
+      color: var(--success-text);
+      font-weight: 700;
+    }
+
+    .lux-warn {
+      color: var(--danger-text);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div>
+        <div class="brand-title">Tshingombe Engineering — PCB &amp; Lighting System Registration Portal</div>
+        <div class="brand-subtitle">CHU – Boulevard du 24 Novembre – Bandalungwa Corridor</div>
+      </div>
+      <div class="meta-pills">
+        <span class="pill teal">Panel: PCP-CHU-01</span>
+        <span class="pill">4000K LED Corridor</span>
+        <span class="pill">Target: 10–20 lux</span>
+        <span class="pill">300mA RCD &amp; Curve C MCB</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="top-grid">
+      <!-- Registration & Compliance Gate Form -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Asset Registration &amp; Compliance Gate (Logigram)</h2>
+          <span class="pill" style="color: var(--teal-700); background: var(--teal-50); border-color: var(--teal-200);">4 Mandatory Gates</span>
+        </div>
+
+        <form id="registrationForm" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="regId">Registration ID</label>
+              <input type="text" id="regId" required placeholder="e.g. TSH-PCB-005" />
+            </div>
+            <div class="form-group">
+              <label for="techName">Technician / Engineer Name</label>
+              <input type="text" id="techName" required placeholder="e.g. Ing. Tshingombe" />
+            </div>
+            <div class="form-group">
+              <label for="zoneLine">Zone / Line</label>
+              <select id="zoneLine" required>
+                <option value="Main Line 1">Main Line 1 (20 Poles)</option>
+                <option value="Main Line 2">Main Line 2 (20 Poles)</option>
+                <option value="Main Line 3">Main Line 3 (20 Poles)</option>
+                <option value="Main Line 4">Main Line 4 (20 Poles)</option>
+                <option value="Parking Line 1">Parking Line 1 (10 Poles)</option>
+                <option value="Parking Line 2">Parking Line 2 (10 Poles)</option>
+                <option value="Parking Line 3">Parking Line 3 (10 Poles)</option>
+                <option value="1m Garden Bollards">1m Garden Bollards</option>
+                <option value="Parking Ombrières">Parking Ombrières</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="assetType">Asset Type</label>
+              <select id="assetType" required>
+                <option value="6–8m LED Pole">6–8m LED Pole (4000K)</option>
+                <option value="1m Bollard">1m Bollard</option>
+                <option value="Canopy / Ombrière">Canopy / Ombrière</option>
+                <option value="PCB Control Interface">PCB Control Interface</option>
+                <option value="PCP-CHU-01 Panel">PCP-CHU-01 Panel</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="channel">Contactor / Relay Channel</label>
+              <select id="channel" required>
+                <option value="K1 / R1–R6">K1 / R1–R6 (Main Lines 1–2)</option>
+                <option value="K2 / R7–R12">K2 / R7–R12 (Main Lines 3–4)</option>
+                <option value="K3 / R13–R20">K3 / R13–R20 (Parking &amp; Bollards)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="luxValue">Measured Illuminance (lux)</label>
+              <input type="number" id="luxValue" min="0" max="200" step="0.5" required placeholder="Target: 10–20 lux" />
+            </div>
+          </div>
+
+          <div class="gates-box">
+            <div class="gates-title">Mandatory Safety &amp; Technical Compliance Gates</div>
+            <div class="gates-grid">
+              <label class="gate-item">
+                <input type="checkbox" id="gateLoto" />
+                <span>LOTO / VAT 0V Verified</span>
+              </label>
+              <label class="gate-item">
+                <input type="checkbox" id="gatePpe" />
+                <span>PPE / EPI Equipped</span>
+              </label>
+              <label class="gate-item">
+                <input type="checkbox" id="gateIp" />
+                <span>IP65/IK08 &amp; Drip Loop</span>
+              </label>
+              <label class="gate-item">
+                <input type="checkbox" id="gateRcd" />
+                <span>300mA RCD &amp; Curve C MCB (6–16A)</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="formFeedback" class="feedback-banner"></div>
+
+          <div class="form-actions">
+            <span style="font-size: 0.78rem; color: var(--text-muted);">All 4 gates must be checked before registration.</span>
+            <button type="submit" class="btn btn-primary">Register Asset to Portal</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Interactive PCB & PCP-CHU-01 Control Logic Simulator -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">PCP-CHU-01 &amp; PCB Control Logic Simulator</h2>
+          <span id="luxComplianceBadge" class="badge active">10–20 lux Target</span>
+        </div>
+
+        <div id="estopBanner" class="estop-banner">
+          <span>EMERGENCY STOP (E-STOP) ACTIVE — ALL CONTACTORS DROPPED</span>
+          <button type="button" class="btn btn-sm btn-outline" id="resetEstopBtn">Reset E-Stop</button>
+        </div>
+
+        <div class="mode-switch">
+          <button type="button" class="mode-btn active" id="modeAutoBtn">AUTO Mode (2–5s Staggered)</button>
+          <button type="button" class="mode-btn" id="modeHospBtn">Hospital Override (1–3s)</button>
+        </div>
+
+        <div class="sim-controls">
+          <button type="button" class="btn btn-primary" id="startSeqBtn">Start Staging Sequence</button>
+          <button type="button" class="btn btn-outline" id="stopSeqBtn">De-energize All</button>
+          <button type="button" class="btn btn-danger" id="estopBtn">E-STOP</button>
+        </div>
+
+        <div class="contactor-grid">
+          <div class="contactor-box" id="boxK1">
+            <div class="contactor-name">K1</div>
+            <div class="contactor-desc">Main Lines 1–2</div>
+            <span class="status-dot" id="statusK1">OPEN</span>
+          </div>
+          <div class="contactor-box" id="boxK2">
+            <div class="contactor-name">K2</div>
+            <div class="contactor-desc">Main Lines 3–4</div>
+            <span class="status-dot" id="statusK2">OPEN</span>
+          </div>
+          <div class="contactor-box" id="boxK3">
+            <div class="contactor-name">K3</div>
+            <div class="contactor-desc">Parking &amp; Bollards</div>
+            <span class="status-dot" id="statusK3">OPEN</span>
+          </div>
+        </div>
+
+        <div class="sim-log" id="simLog">
+          [PCP-CHU-01] System ready. Mode: AUTO (2–5s staggered staging).
+        </div>
+      </section>
+    </div>
+
+    <!-- Live Registered Assets & Audit Table -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Live Registered Assets &amp; Audit Registry</h2>
+        <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn">Export CSV</button>
+      </div>
+
+      <div class="table-toolbar">
+        <div class="filters">
+          <select id="filterZone" aria-label="Filter by Zone">
+            <option value="ALL">All Zones</option>
+            <option value="Main Line 1">Main Line 1</option>
+            <option value="Main Line 2">Main Line 2</option>
+            <option value="Main Line 3">Main Line 3</option>
+            <option value="Main Line 4">Main Line 4</option>
+            <option value="Parking Line 1">Parking Line 1</option>
+            <option value="Parking Line 2">Parking Line 2</option>
+            <option value="Parking Line 3">Parking Line 3</option>
+            <option value="1m Garden Bollards">1m Garden Bollards</option>
+            <option value="Parking Ombrières">Parking Ombrières</option>
+          </select>
+
+          <select id="filterStatus" aria-label="Filter by Status">
+            <option value="ALL">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="Isolated">Isolated</option>
+            <option value="Pending">Pending</option>
+          </select>
+        </div>
+        <span id="recordCount" style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Reg ID</th>
+              <th>Technician</th>
+              <th>Zone / Line</th>
+              <th>Asset Type</th>
+              <th>Channel</th>
+              <th>Lux</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="registryBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // Initial realistic sample records
+      const registry = [
+        {
+          id: "TSH-PCB-001",
+          tech: "Ing. Tshingombe",
+          zone: "Main Line 1",
+          asset: "6–8m LED Pole",
+          channel: "K1 / R1–R6",
+          lux: 16.5,
+          status: "Active"
+        },
+        {
+          id: "TSH-PCB-002",
+          tech: "M. Kabasele",
+          zone: "1m Garden Bollards",
+          asset: "1m Bollard",
+          channel: "K3 / R13–R20",
+          lux: 12.0,
+          status: "Active"
+        },
+        {
+          id: "TSH-PCB-003",
+          tech: "C. Ilunga",
+          zone: "Main Line 3",
+          asset: "PCB Control Interface",
+          channel: "K2 / R7–R12",
+          lux: 14.5,
+          status: "Isolated"
+        },
+        {
+          id: "TSH-PCB-004",
+          tech: "Ing. Tshingombe",
+          zone: "Parking Ombrières",
+          asset: "Canopy / Ombrière",
+          channel: "K3 / R13–R20",
+          lux: 18.0,
+          status: "Pending"
+        }
+      ];
+
+      let nextIdNum = 5;
+      let simMode = "AUTO";
+      let eStopActive = false;
+      let simTimers = [];
+
+      const regIdInput = document.getElementById("regId");
+      const form = document.getElementById("registrationForm");
+      const feedback = document.getElementById("formFeedback");
+      const registryBody = document.getElementById("registryBody");
+      const filterZone = document.getElementById("filterZone");
+      const filterStatus = document.getElementById("filterStatus");
+      const recordCount = document.getElementById("recordCount");
+
+      function updateNextId() {
+        regIdInput.value = "TSH-PCB-" + String(nextIdNum).padStart(3, "0");
+      }
+
+      function showFeedback(msg, type) {
+        feedback.textContent = msg;
+        feedback.className = "feedback-banner " + type;
+      }
+
+      function renderTable() {
+        const zFilter = filterZone.value;
+        const sFilter = filterStatus.value;
+        const filtered = registry.filter(item => {
+          const matchZone = zFilter === "ALL" || item.zone === zFilter;
+          const matchStatus = sFilter === "ALL" || item.status === sFilter;
+          return matchZone && matchStatus;
+        });
+
+        registryBody.innerHTML = "";
+        filtered.forEach(item => {
+          const tr = document.createElement("tr");
+          const luxInRange = item.lux >= 10 && item.lux <= 20;
+          const statusClass = item.status.toLowerCase();
+
+          tr.innerHTML = `
+            <td><strong>${item.id}</strong></td>
+            <td>${item.tech}</td>
+            <td>${item.zone}</td>
+            <td>${item.asset}</td>
+            <td>${item.channel}</td>
+            <td class="${luxInRange ? "lux-ok" : "lux-warn"}">${item.lux} lux</td>
+            <td><span class="badge ${statusClass}">${item.status}</span></td>
+            <td>
+              <button type="button" class="btn btn-outline btn-sm" data-toggle-id="${item.id}">
+                ${item.status === "Isolated" ? "Activate" : "Isolate"}
+              </button>
+            </td>
+          `;
+          registryBody.appendChild(tr);
+        });
+
+        recordCount.textContent = `Showing ${filtered.length} of ${registry.length} registered assets`;
+      }
+
+      // Toggle isolation status
+      registryBody.addEventListener("click", function (e) {
+        const btn = e.target.closest("button[data-toggle-id]");
+        if (!btn) return;
+        const id = btn.getAttribute("data-toggle-id");
+        const entry = registry.find(r => r.id === id);
+        if (entry) {
+          entry.status = entry.status === "Isolated" ? "Active" : "Isolated";
+          renderTable();
+        }
+      });
+
+      // Form submission & Logigram Gate validation
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const id = regIdInput.value.trim();
+        const tech = document.getElementById("techName").value.trim();
+        const zone = document.getElementById("zoneLine").value;
+        const asset = document.getElementById("assetType").value;
+        const channel = document.getElementById("channel").value;
+        const lux = parseFloat(document.getElementById("luxValue").value);
+
+        const gLoto = document.getElementById("gateLoto").checked;
+        const gPpe = document.getElementById("gatePpe").checked;
+        const gIp = document.getElementById("gateIp").checked;
+        const gRcd = document.getElementById("gateRcd").checked;
+
+        if (!id || !tech || isNaN(lux)) {
+          showFeedback("Please complete all required asset fields and measured lux.", "error");
+          return;
+        }
+
+        if (!gLoto || !gPpe || !gIp || !gRcd) {
+          showFeedback("Compliance Gate Blocked: All 4 mandatory safety/technical gates must be verified.", "error");
+          return;
+        }
+
+        registry.unshift({
+          id,
+          tech,
+          zone,
+          asset,
+          channel,
+          lux,
+          status: "Active"
+        });
+
+        nextIdNum++;
+        form.reset();
+        updateNextId();
+        renderTable();
+        showFeedback(`Asset ${id} registered successfully (${lux} lux).`, "success");
+      });
+
+      filterZone.addEventListener("change", renderTable);
+      filterStatus.addEventListener("change", renderTable);
+
+      // Export CSV
+      document.getElementById("exportCsvBtn").addEventListener("click", function () {
+        const headers = ["Registration ID", "Technician", "Zone/Line", "Asset Type", "Channel", "Lux", "Status"];
+        const rows = registry.map(r => [r.id, r.tech, r.zone, r.asset, r.channel, r.lux, r.status]);
+        const csvContent = [headers, ...rows]
+          .map(row => row.map(val => `"${String(val).replace(/"/g, '""')}"`).join(","))
+          .join("\n");
+
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "tshingombe_chu_lighting_registry.csv";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      });
+
+      // Simulator Logic
+      const modeAutoBtn = document.getElementById("modeAutoBtn");
+      const modeHospBtn = document.getElementById("modeHospBtn");
+      const simLog = document.getElementById("simLog");
+      const estopBanner = document.getElementById("estopBanner");
+
+      function clearSimTimers() {
+        simTimers.forEach(t => clearTimeout(t));
+        simTimers = [];
+      }
+
+      function setContactor(num, state) {
+        const box = document.getElementById("boxK" + num);
+        const dot = document.getElementById("statusK" + num);
+        box.classList.remove("energized", "tripped");
+        if (state === "ENERGIZED") {
+          box.classList.add("energized");
+          dot.textContent = "CLOSED";
+        } else if (state === "TRIPPED") {
+          box.classList.add("tripped");
+          dot.textContent = "E-STOP";
+        } else {
+          dot.textContent = "OPEN";
+        }
+      }
+
+      modeAutoBtn.addEventListener("click", function () {
+        simMode = "AUTO";
+        modeAutoBtn.classList.add("active");
+        modeHospBtn.classList.remove("active");
+        simLog.textContent = "[PCP-CHU-01] Mode switched to AUTO (2–5s staggered staging).";
+      });
+
+      modeHospBtn.addEventListener("click", function () {
+        simMode = "HOSPITAL";
+        modeHospBtn.classList.add("active");
+        modeAutoBtn.classList.remove("active");
+        simLog.textContent = "[PCP-CHU-01] Mode switched to Hospital Override (1–3s staggered staging).";
+      });
+
+      document.getElementById("startSeqBtn").addEventListener("click", function () {
+        if (eStopActive) {
+          simLog.textContent = "[ALARM] Cannot start sequence while E-STOP is active. Reset E-Stop first.";
+          return;
+        }
+        clearSimTimers();
+        [1, 2, 3].forEach(n => setContactor(n, "OPEN"));
+        const stepMs = simMode === "AUTO" ? 2000 : 1000;
+        simLog.textContent = `[PCP-CHU-01] Starting ${simMode} staging sequence (${stepMs / 1000}s interval)...`;
+
+        [1, 2, 3].forEach((n, idx) => {
+          const t = setTimeout(() => {
+            if (eStopActive) return;
+            setContactor(n, "ENERGIZED");
+            simLog.textContent = `[PCP-CHU-01] Contactor K${n} energized (${simMode} mode).`;
+          }, (idx + 1) * stepMs);
+          simTimers.push(t);
+        });
+      });
+
+      document.getElementById("stopSeqBtn").addEventListener("click", function () {
+        clearSimTimers();
+        if (!eStopActive) {
+          [1, 2, 3].forEach(n => setContactor(n, "OPEN"));
+          simLog.textContent = "[PCP-CHU-01] All contactors K1–K3 de-energized.";
+        }
+      });
+
+      document.getElementById("estopBtn").addEventListener("click", function () {
+        eStopActive = true;
+        clearSimTimers();
+        [1, 2, 3].forEach(n => setContactor(n, "TRIPPED"));
+        estopBanner.classList.add("active");
+        simLog.textContent = "[E-STOP] Emergency Stop triggered! All contactors K1–K3 dropped immediately.";
+      });
+
+      document.getElementById("resetEstopBtn").addEventListener("click", function () {
+        eStopActive = false;
+        estopBanner.classList.remove("active");
+        [1, 2, 3].forEach(n => setContactor(n, "OPEN"));
+        simLog.textContent = "[PCP-CHU-01] E-Stop cleared. Ready for staging sequence.";
+      });
+
+      updateNextId();
+      renderTable();
+    })();
+  </script>
+</body>
+</html>

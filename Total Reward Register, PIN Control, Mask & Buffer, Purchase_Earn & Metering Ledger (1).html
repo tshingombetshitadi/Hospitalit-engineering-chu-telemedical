@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Total Reward Register, PIN Control, Mask &amp; Buffer, Purchase/Earn &amp; Metering Ledger</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#071320',
+              900: '#0e2236',
+              800: '#163452',
+              700: '#1f4970',
+            },
+            steel: {
+              100: '#eef3f8',
+              200: '#dae4ef',
+              300: '#bccce0',
+              400: '#92a8c2',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @media print {
+      body * { visibility: hidden; }
+      #reportModal, #reportModal * { visibility: visible; }
+      #reportModal {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      #reportModal .no-print { display: none !important; }
+    }
+    .bevel-card {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 1px 3px rgba(14, 34, 54, 0.12);
+    }
+    .status-pulse {
+      animation: pulseDot 2s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-200 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Message Box Container (No native alert/confirm) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main Application Window -->
+  <div class="max-w-[1440px] w-full mx-auto my-2 sm:my-4 bg-steel-100 border-2 border-navy-800 rounded-lg shadow-2xl overflow-hidden flex flex-col flex-1">
+
+    <!-- Top Utility Bar -->
+    <div class="bg-navy-950 text-slate-300 px-3 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2 border-b border-navy-700 font-mono">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-sm bg-emerald-400 inline-block"></span>
+        <span>frmRewardMeteringRegister — [Reward_Metering_Ledger.xlsm]</span>
+      </div>
+      <div class="flex items-center gap-3 text-[11px] text-slate-400">
+        <span>CURRENCY: <strong class="text-amber-300">CDF</strong></span>
+        <span id="liveClock" class="text-sky-300">02/12/2026 11:56:00</span>
+      </div>
+    </div>
+
+    <!-- Header with System Status, Operator, PIN Limit & Live KPIs -->
+    <header class="bg-gradient-to-r from-navy-900 via-navy-800 to-navy-900 text-white px-4 sm:px-6 py-4 border-b-2 border-steel-400 space-y-4">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-lg bg-navy-950 border border-sky-400/40 flex items-center justify-center shrink-0">
+            <svg class="w-7 h-7 text-amber-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+              Total Reward Register, PIN Control, Mask &amp; Buffer, Purchase/Earn &amp; Metering Ledger
+            </h1>
+            <p class="text-xs text-sky-200/80">
+              Buffer Staging • PIN Authorization • Reference Masking • Reward Marks &amp; Metering Valuation (CDF) • Audit Trail
+            </p>
+          </div>
+        </div>
+
+        <!-- System Status, Active Operator & Max PIN Attempt Limit -->
+        <div class="flex flex-wrap items-center gap-2.5 text-xs">
+          <div class="bg-navy-950 border border-slate-700 rounded-md px-3 py-1.5 flex items-center gap-2">
+            <span class="text-slate-400">System Status:</span>
+            <span class="font-bold text-emerald-400">Reward &amp; Metering Active</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 status-pulse inline-block"></span>
+          </div>
+          <div class="bg-navy-950 border border-slate-700 rounded-md px-3 py-1.5 flex items-center gap-1.5">
+            <span class="text-slate-400">Operator:</span>
+            <span id="headerOperator" class="font-mono font-bold text-sky-300">KIN-OP-7508</span>
+          </div>
+          <div class="bg-navy-950 border border-slate-700 rounded-md px-3 py-1.5 flex items-center gap-1.5">
+            <span class="text-slate-400">Max PIN Limit:</span>
+            <span class="font-mono font-bold text-amber-300">3 Attempts</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live KPIs Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        <div class="bg-navy-950/90 border border-sky-500/30 rounded-lg px-3.5 py-2.5">
+          <div class="text-[11px] uppercase tracking-wider text-sky-300/80 font-semibold">Total Reward Marks</div>
+          <div id="kpiTotalMarks" class="text-xl font-extrabold font-mono text-white mt-0.5">0.00 RM</div>
+          <div class="text-[11px] text-slate-400">Committed earned marks</div>
+        </div>
+
+        <div class="bg-navy-950/90 border border-amber-500/30 rounded-lg px-3.5 py-2.5">
+          <div class="text-[11px] uppercase tracking-wider text-amber-300/80 font-semibold">Total Financial Value (CDF)</div>
+          <div id="kpiTotalFinancialCdf" class="text-xl font-extrabold font-mono text-amber-300 mt-0.5">0 CDF</div>
+          <div class="text-[11px] text-slate-400">Reward Marks × Mark Value</div>
+        </div>
+
+        <div class="bg-navy-950/90 border border-rose-500/30 rounded-lg px-3.5 py-2.5">
+          <div class="text-[11px] uppercase tracking-wider text-rose-300/80 font-semibold">Buffered / Blocked Items</div>
+          <div id="kpiBufferedBlockedCount" class="text-xl font-extrabold font-mono text-rose-300 mt-0.5">0</div>
+          <div class="text-[11px] text-slate-400">In buffer or PIN locked</div>
+        </div>
+
+        <div class="bg-navy-950/90 border border-emerald-500/30 rounded-lg px-3.5 py-2.5">
+          <div class="text-[11px] uppercase tracking-wider text-emerald-300/80 font-semibold">Committed Register Items</div>
+          <div id="kpiCommittedCount" class="text-xl font-extrabold font-mono text-emerald-400 mt-0.5">0</div>
+          <div class="text-[11px] text-slate-400">Verified in Total_Reward_Register</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content: Input & Control Panel + Ledger Tabbed View -->
+    <main class="p-3 sm:p-5 space-y-5 flex-1">
+
+      <!-- INPUT & CONTROL PANEL -->
+      <section class="bg-white border border-steel-300 rounded-lg p-4 sm:p-5 bevel-card space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-steel-200 pb-2.5 gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-navy-900 uppercase tracking-wide">
+              Transaction Input, Mask/Buffer &amp; PIN Control Panel
+            </h2>
+            <p class="text-xs text-slate-600">
+              Formula: <span class="font-mono font-semibold text-navy-800">Reward Marks = (Purchase CDF + Metering Units) × Rate Factor</span> •
+              <span class="font-mono font-semibold text-navy-800">Financial Value = Reward Marks × Mark Value (CDF)</span> •
+              Test PIN: <span class="font-mono font-bold text-navy-900 bg-steel-100 px-1.5 py-0.5 rounded border border-steel-300">1234</span>
+            </p>
+          </div>
+          <button type="button" onclick="generateNextTransactionId()" class="px-3 py-1.5 bg-steel-200 hover:bg-steel-300 text-navy-900 font-mono font-bold text-xs rounded border border-steel-400 transition self-start">
+            New Txn ID
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+
+          <!-- Column 1: Identity, Masking & Channel -->
+          <div class="lg:col-span-4 bg-steel-100/70 border border-steel-300 rounded-lg p-3.5 space-y-3">
+            <div class="font-bold text-navy-900 uppercase tracking-wider text-[11px] border-b border-steel-300 pb-1">
+              1. Identity, Reference Mask &amp; Channel
+            </div>
+
+            <div>
+              <label for="txId" class="block font-bold text-slate-700 mb-1">Transaction ID</label>
+              <input type="text" id="txId" value="RWD-CD-2026-1005" class="w-full font-mono font-bold text-navy-900 bg-white border border-steel-300 rounded px-2.5 py-1.5 focus:outline-none focus:border-navy-700" />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="rawAccountRef" class="font-bold text-slate-700">Raw Account / Card Reference</label>
+                <button type="button" onclick="toggleRevealRawRef()" id="btnRevealRef" class="text-[11px] font-semibold text-sky-700 hover:underline">
+                  Show Raw
+                </button>
+              </div>
+              <input type="password" id="rawAccountRef" value="4532-8900-1144-7829" oninput="updateMaskPreview()" class="w-full font-mono bg-white border border-steel-300 rounded px-2.5 py-1.5 focus:outline-none focus:border-navy-700" />
+              <div class="mt-1.5 flex items-center justify-between bg-white border border-steel-300 rounded px-2.5 py-1">
+                <span class="text-[11px] text-slate-500 font-semibold">Live Masked Preview:</span>
+                <span id="maskedRefPreview" class="font-mono font-bold text-navy-900">****************7829</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="txChannel" class="block font-bold text-slate-700 mb-1">Channel Source</label>
+                <select id="txChannel" onchange="updateCalculatedPreview()" class="w-full font-semibold bg-white border border-steel-300 rounded px-2 py-1.5 text-navy-900">
+                  <option value="Purchase">Purchase</option>
+                  <option value="Metering">Metering</option>
+                  <option value="Manual_Adjustment">Manual_Adjustment</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="txVerificationStatus" class="block font-bold text-slate-700 mb-1">Verification Status</label>
+                <select id="txVerificationStatus" class="w-full font-semibold bg-white border border-steel-300 rounded px-2 py-1.5 text-navy-900">
+                  <option value="Pending">Pending</option>
+                  <option value="Verified" selected>Verified</option>
+                  <option value="Reconciled">Reconciled</option>
+                  <option value="Rejected">Rejected</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 2: Purchase / Earn & Metering Inputs + Live Valuation -->
+          <div class="lg:col-span-4 bg-steel-100/70 border border-steel-300 rounded-lg p-3.5 space-y-3">
+            <div class="font-bold text-navy-900 uppercase tracking-wider text-[11px] border-b border-steel-300 pb-1">
+              2. Purchase / Earn &amp; Metering Valuation (CDF)
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="purchaseAmountCdf" class="block font-bold text-slate-700 mb-1">Purchase Amount (CDF)</label>
+                <input type="number" id="purchaseAmountCdf" value="250000" min="0" step="1000" oninput="updateCalculatedPreview()" class="w-full font-mono font-semibold text-right bg-white border border-steel-300 rounded px-2.5 py-1.5" />
+              </div>
+
+              <div>
+                <label for="meteringUnits" class="block font-bold text-slate-700 mb-1">Metering Units (kWh/VWh)</label>
+                <input type="number" id="meteringUnits" value="1500" min="0" step="10" oninput="updateCalculatedPreview()" class="w-full font-mono font-semibold text-right bg-white border border-steel-300 rounded px-2.5 py-1.5" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="rateFactor" class="block font-bold text-slate-700 mb-1">Conversion Rate Factor</label>
+                <input type="number" id="rateFactor" value="0.01" min="0" step="0.001" oninput="updateCalculatedPreview()" class="w-full font-mono font-semibold text-right bg-white border border-steel-300 rounded px-2.5 py-1.5" />
+              </div>
+
+              <div>
+                <label for="markValueCdf" class="block font-bold text-slate-700 mb-1">Reward Mark Value (CDF)</label>
+                <input type="number" id="markValueCdf" value="50" min="0" step="1" oninput="updateCalculatedPreview()" class="w-full font-mono font-semibold text-right bg-white border border-steel-300 rounded px-2.5 py-1.5" />
+              </div>
+            </div>
+
+            <!-- Live Computed Readout -->
+            <div class="bg-white border border-steel-300 rounded-md p-2.5 space-y-1.5">
+              <div class="flex justify-between items-center">
+                <span class="text-slate-600 font-semibold">Computed Reward Marks:</span>
+                <span id="previewRewardMarks" class="font-mono font-extrabold text-navy-900 text-sm">2,515.00 RM</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-600 font-semibold">Financial Value (CDF):</span>
+                <span id="previewFinancialCdf" class="font-mono font-extrabold text-emerald-700 text-sm">125,750 CDF</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 3: PIN Control & Buffer / Commit Actions -->
+          <div class="lg:col-span-4 bg-steel-100/70 border border-steel-300 rounded-lg p-3.5 flex flex-col justify-between space-y-3">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between border-b border-steel-300 pb-1">
+                <span class="font-bold text-navy-900 uppercase tracking-wider text-[11px]">
+                  3. PIN Control &amp; Buffer Gate
+                </span>
+                <span id="pinLockBadge" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                  UNLOCKED (0/3)
+                </span>
+              </div>
+
+              <div>
+                <label for="pinInput" class="block font-bold text-slate-700 mb-1">
+                  Authorization PIN <span class="text-[11px] font-normal text-slate-500">(Never stored in records or logs)</span>
+                </label>
+                <div class="flex gap-2">
+                  <input type="password" id="pinInput" maxlength="8" placeholder="Enter PIN (1234)" class="w-full font-mono font-bold tracking-widest bg-white border-2 border-navy-800 rounded px-2.5 py-1.5 focus:outline-none" />
+                  <button type="button" onclick="resetPinLock()" class="px-2.5 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold rounded border border-amber-400 shrink-0 transition" title="Reset PIN attempt counter and unlock">
+                    Unlock / Reset
+                  </button>
+                </div>
+                <div id="pinStatusMessage" class="mt-1 text-[11px] font-medium text-slate-600">
+                  Attempts used: <strong id="pinAttemptsText" class="font-mono">0</strong> of <strong class="font-mono">3</strong>.
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="space-y-2 pt-1">
+              <button type="button" onclick="stageToBuffer()" class="w-full py-2 px-3 bg-gradient-to-b from-white to-steel-200 hover:from-steel-100 hover:to-steel-300 text-navy-900 font-bold rounded border border-steel-400 shadow-sm active:translate-y-0.5 transition">
+                [ Stage to Buffer (Reward_Buffer &amp; Audit_Trail) ]
+              </button>
+
+              <button type="button" id="btnVerifyCommit" onclick="verifyPinAndCommit()" class="w-full py-2.5 px-3 bg-gradient-to-b from-navy-700 to-navy-900 hover:from-navy-800 hover:to-navy-950 text-white font-bold rounded border border-navy-950 shadow-md active:translate-y-0.5 transition">
+                [ Verify PIN &amp; Commit to Total Reward Register ]
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- TABBED LEDGER VIEW (Total Reward Register, Reward Buffer, Audit Trail) -->
+      <section class="bg-white border border-steel-300 rounded-lg bevel-card overflow-hidden">
+        <!-- Ledger Tabs & Export Controls -->
+        <div class="bg-steel-200 px-3 pt-2.5 pb-2 border-b border-steel-300 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div class="flex flex-wrap gap-1" role="tablist">
+            <button type="button" onclick="switchLedgerTab('register')" id="tab-register" class="ledger-tab px-3.5 py-2 text-xs font-bold rounded-md bg-navy-900 text-white shadow-sm transition">
+              Total Reward Register (<span id="countRegister">0</span>)
+            </button>
+            <button type="button" onclick="switchLedgerTab('buffer')" id="tab-buffer" class="ledger-tab px-3.5 py-2 text-xs font-semibold rounded-md bg-white/80 hover:bg-white text-slate-700 border border-steel-300 transition">
+              Reward Buffer (<span id="countBuffer">0</span>)
+            </button>
+            <button type="button" onclick="switchLedgerTab('audit')" id="tab-audit" class="ledger-tab px-3.5 py-2 text-xs font-semibold rounded-md bg-white/80 hover:bg-white text-slate-700 border border-steel-300 transition">
+              Audit Trail (<span id="countAudit">0</span>)
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="exportActiveTabCsv()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded shadow transition">
+              Export CSV
+            </button>
+            <button type="button" onclick="openSummaryReportModal()" class="px-3 py-1.5 bg-navy-800 hover:bg-navy-900 text-white font-bold text-xs rounded shadow transition">
+              Print / Report Summary
+            </button>
+            <button type="button" onclick="resetAllDemoData()" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs rounded border border-steel-400 transition">
+              Reset Sample Data
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Status Filter Bar -->
+        <div class="p-3 bg-steel-100/70 border-b border-steel-200 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="sm:col-span-2">
+            <label for="ledgerSearch" class="block font-bold text-slate-700 mb-1">Search by Transaction ID, Masked Ref, or Channel</label>
+            <input type="text" id="ledgerSearch" oninput="renderActiveLedgerTable()" placeholder="Search RWD-CD, ****7829, Purchase, Metering..." class="w-full bg-white border border-steel-300 rounded px-3 py-1.5 focus:outline-none focus:border-navy-700" />
+          </div>
+          <div>
+            <label for="ledgerStatusFilter" class="block font-bold text-slate-700 mb-1">Filter by Status</label>
+            <select id="ledgerStatusFilter" onchange="renderActiveLedgerTable()" class="w-full bg-white border border-steel-300 rounded px-3 py-1.5 font-semibold text-navy-900">
+              <option value="ALL">All Statuses</option>
+              <option value="Buffered">Buffered</option>
+              <option value="Pending">Pending</option>
+              <option value="Verified">Verified</option>
+              <option value="Reconciled">Reconciled</option>
+              <option value="Rejected">Rejected</option>
+              <option value="PIN_Locked">PIN_Locked</option>
+              <option value="PIN_Failed">PIN_Failed</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead id="ledgerTableHead" class="bg-navy-900 text-white font-mono text-[11px]">
+              <!-- Populated dynamically -->
+            </thead>
+            <tbody id="ledgerTableBody" class="divide-y divide-steel-200 font-mono text-[11px]">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-navy-900 text-slate-300 px-4 py-2 text-[11px] font-mono flex flex-col sm:flex-row justify-between items-center gap-1 border-t border-navy-700">
+      <span>TOTAL REWARD REGISTER &amp; METERING LEDGER • ZERO RAW-PIN STORAGE POLICY</span>
+      <span>PERSISTENCE: LOCALSTORAGE • INTEGRITY: SHA-256</span>
+    </footer>
+  </div>
+
+  <!-- Printable / Report Summary Modal -->
+  <div id="reportModal" class="fixed inset-0 bg-slate-950/75 z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white max-w-4xl w-full rounded-lg shadow-2xl border-2 border-navy-900 overflow-hidden my-8">
+      <div class="bg-navy-900 text-white px-5 py-3 flex items-center justify-between no-print">
+        <span class="font-bold text-sm">Reward Register, Buffer &amp; Audit Trail Summary Report</span>
+        <button type="button" onclick="closeSummaryReportModal()" class="text-slate-300 hover:text-white font-mono text-xs px-2.5 py-1 rounded bg-navy-800">
+          ✕ Close
+        </button>
+      </div>
+      <div id="reportModalContent" class="p-6 space-y-4 text-xs text-slate-800">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="bg-steel-100 px-5 py-3 border-t border-steel-300 flex flex-wrap justify-end gap-2 no-print">
+        <button type="button" onclick="exportActiveTabCsv()" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded">
+          Export Active CSV
+        </button>
+        <button type="button" onclick="window.print()" class="px-3.5 py-2 bg-navy-800 hover:bg-navy-900 text-white font-bold text-xs rounded">
+          Print / Save PDF
+        </button>
+        <button type="button" onclick="closeSummaryReportModal()" class="px-3.5 py-2 bg-white border border-steel-400 text-slate-800 font-bold text-xs rounded">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIGURED_TEST_PIN = '1234';
+    const MAX_PIN_ATTEMPTS = 3;
+    const ACTIVE_OPERATOR = 'KIN-OP-7508';
+    const STORAGE_KEY = 'total_reward_metering_ledger_v1';
+
+    const INITIAL_STATE = {
+      pinAttempts: 0,
+      pinLocked: false,
+      register: [
+        {
+          timestamp: '02/12/2026 08:40:12',
+          txId: 'RWD-CD-2026-1001',
+          maskedRef: '************4910',
+          channel: 'Purchase',
+          purchaseCdf: 500000,
+          meteringUnits: 0,
+          rateFactor: 0.01,
+          markValueCdf: 50,
+          rewardMarks: 5000,
+          financialCdf: 250000,
+          status: 'Reconciled',
+          operator: ACTIVE_OPERATOR,
+          action: 'COMMIT_REGISTER',
+          hash: '9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d',
+        },
+        {
+          timestamp: '02/12/2026 09:55:30',
+          txId: 'RWD-CD-2026-1002',
+          maskedRef: '************8821',
+          channel: 'Metering',
+          purchaseCdf: 0,
+          meteringUnits: 4200,
+          rateFactor: 0.5,
+          markValueCdf: 40,
+          rewardMarks: 2100,
+          financialCdf: 84000,
+          status: 'Verified',
+          operator: ACTIVE_OPERATOR,
+          action: 'COMMIT_REGISTER',
+          hash: '1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809',
+        },
+      ],
+      buffer: [
+        {
+          timestamp: '02/12/2026 11:12:05',
+          txId: 'RWD-CD-2026-1003',
+          maskedRef: '************3319',
+          channel: 'Metering',
+          purchaseCdf: 120000,
+          meteringUnits: 800,
+          rateFactor: 0.02,
+          markValueCdf: 50,
+          rewardMarks: 2416,
+          financialCdf: 120800,
+          status: 'Buffered',
+          operator: ACTIVE_OPERATOR,
+          action: 'STAGE_BUFFER',
+          hash: '4f5e6d7c8b9a0f1e2d3c4b5a6f7e8d9c0b1a2f3e4d5c6b7a8f9e0d1c2b3a4f5e',
+        },
+      ],
+      auditTrail: [
+        {
+          timestamp: '02/12/2026 08:40:12',
+          txId: 'RWD-CD-2026-1001',
+          maskedRef: '************4910',
+          channel: 'Purchase',
+          rewardMarks: 5000,
+          financialCdf: 250000,
+          status: 'Reconciled',
+          operator: ACTIVE_OPERATOR,
+          action: 'COMMIT_REGISTER',
+          hash: '9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d',
+        },
+        {
+          timestamp: '02/12/2026 09:55:30',
+          txId: 'RWD-CD-2026-1002',
+          maskedRef: '************8821',
+          channel: 'Metering',
+          rewardMarks: 2100,
+          financialCdf: 84000,
+          status: 'Verified',
+          operator: ACTIVE_OPERATOR,
+          action: 'COMMIT_REGISTER',
+          hash: '1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809',
+        },
+        {
+          timestamp: '02/12/2026 11:12:05',
+          txId: 'RWD-CD-2026-1003',
+          maskedRef: '************3319',
+          channel: 'Metering',
+          rewardMarks: 2416,
+          financialCdf: 120800,
+          status: 'Buffered',
+          operator: ACTIVE_OPERATOR,
+          action: 'STAGE_BUFFER',
+          hash: '4f5e6d7c8b9a0f1e2d3c4b5a6f7e8d9c0b1a2f3e4d5c6b7a8f9e0d1c2b3a4f5e',
+        },
+      ],
+    };
+
+    let state = null;
+    let activeLedgerTab = 'register';
+    let isRawRefVisible = false;
+
+    function formatCdf(amount) {
+      return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(amount || 0)) + ' CDF';
+    }
+
+    function formatMarks(marks) {
+      return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(marks || 0)) + ' RM';
+    }
+
+    function getFormattedTimestamp() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    }
+
+    function maskReference(rawVal) {
+      const clean = String(rawVal || '').trim();
+      if (!clean) return '****';
+      if (clean.length <= 4) return '*'.repeat(clean.length);
+      return '*'.repeat(clean.length - 4) + clean.slice(-4);
+    }
+
+    async function sha256Hex(text) {
+      try {
+        const buf = new TextEncoder().encode(text);
+        const digest = await crypto.subtle.digest('SHA-256', buf);
+        return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      } catch (_) {
+        let h = 0x811c9dc5;
+        for (let i = 0; i < text.length; i++) {
+          h ^= text.charCodeAt(i);
+          h = Math.imul(h, 0x01000193);
+        }
+        return (h >>> 0).toString(16).padStart(16, '0').repeat(4);
+      }
+    }
+
+    function showToast(title, detail, kind = 'info') {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const styles =
+        kind === 'error'
+          ? 'bg-rose-950 border-rose-500 text-rose-100'
+          : kind === 'warn'
+          ? 'bg-amber-950 border-amber-400 text-amber-100'
+          : 'bg-navy-950 border-emerald-400 text-white';
+      el.className = `pointer-events-auto border-l-4 ${styles} px-4 py-3 rounded shadow-xl max-w-sm text-xs transition-opacity duration-300`;
+      el.innerHTML = `<div class="font-bold">${title}</div><div class="text-slate-300 mt-0.5">${detail}</div>`;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.register) && Array.isArray(parsed.buffer) && Array.isArray(parsed.auditTrail)) {
+            state = {
+              pinAttempts: Number(parsed.pinAttempts) || 0,
+              pinLocked: Boolean(parsed.pinLocked),
+              register: parsed.register,
+              buffer: parsed.buffer,
+              auditTrail: parsed.auditTrail,
+            };
+            return;
+          }
+        }
+      } catch (err) {
+        console.error('Error reading localStorage:', err);
+      }
+      state = JSON.parse(JSON.stringify(INITIAL_STATE));
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Error saving localStorage:', err);
+      }
+    }
+
+    function toggleRevealRawRef() {
+      isRawRefVisible = !isRawRefVisible;
+      const input = document.getElementById('rawAccountRef');
+      const btn = document.getElementById('btnRevealRef');
+      input.type = isRawRefVisible ? 'text' : 'password';
+      btn.textContent = isRawRefVisible ? 'Mask Raw' : 'Show Raw';
+    }
+
+    function updateMaskPreview() {
+      const rawVal = document.getElementById('rawAccountRef').value;
+      document.getElementById('maskedRefPreview').textContent = maskReference(rawVal);
+    }
+
+    function computeValuationFromInputs() {
+      const purchaseCdf = Math.max(0, parseFloat(document.getElementById('purchaseAmountCdf').value) || 0);
+      const meteringUnits = Math.max(0, parseFloat(document.getElementById('meteringUnits').value) || 0);
+      const rateFactor = Math.max(0, parseFloat(document.getElementById('rateFactor').value) || 0);
+      const markValueCdf = Math.max(0, parseFloat(document.getElementById('markValueCdf').value) || 0);
+
+      const rewardMarks = Number(((purchaseCdf + meteringUnits) * rateFactor).toFixed(2));
+      const financialCdf = Math.round(rewardMarks * markValueCdf);
+
+      return { purchaseCdf, meteringUnits, rateFactor, markValueCdf, rewardMarks, financialCdf };
+    }
+
+    function updateCalculatedPreview() {
+      const { rewardMarks, financialCdf } = computeValuationFromInputs();
+      document.getElementById('previewRewardMarks').textContent = formatMarks(rewardMarks);
+      document.getElementById('previewFinancialCdf').textContent = formatCdf(financialCdf);
+    }
+
+    function updatePinUi() {
+      const badge = document.getElementById('pinLockBadge');
+      const attemptsText = document.getElementById('pinAttemptsText');
+      const msg = document.getElementById('pinStatusMessage');
+      const pinInput = document.getElementById('pinInput');
+      const commitBtn = document.getElementById('btnVerifyCommit');
+
+      attemptsText.textContent = String(state.pinAttempts);
+
+      if (state.pinLocked) {
+        badge.className = 'px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-rose-100 text-rose-800';
+        badge.textContent = `LOCKED (${state.pinAttempts}/${MAX_PIN_ATTEMPTS})`;
+        msg.className = 'mt-1 text-[11px] font-bold text-rose-700';
+        msg.textContent = 'PIN locked after 3 failed attempts. Click Unlock / Reset to authorize.';
+        pinInput.disabled = true;
+        commitBtn.disabled = true;
+        commitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        badge.className = 'px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald-100 text-emerald-800';
+        badge.textContent = `UNLOCKED (${state.pinAttempts}/${MAX_PIN_ATTEMPTS})`;
+        msg.className = 'mt-1 text-[11px] font-medium text-slate-600';
+        msg.innerHTML = `Attempts used: <strong class="font-mono">${state.pinAttempts}</strong> of <strong class="font-mono">${MAX_PIN_ATTEMPTS}</strong>.`;
+        pinInput.disabled = false;
+        commitBtn.disabled = false;
+        commitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    async function resetPinLock() {
+      const prevAttempts = state.pinAttempts;
+      state.pinAttempts = 0;
+      state.pinLocked = false;
+      document.getElementById('pinInput').value = '';
+      updatePinUi();
+
+      const ts = getFormattedTimestamp();
+      const txId = document.getElementById('txId').value.trim() || 'PIN-CTRL';
+      const maskedRef = maskReference(document.getElementById('rawAccountRef').value);
+      const hash = await sha256Hex(`${ts}|${txId}|PIN_RESET|${prevAttempts}`);
+
+      state.auditTrail.unshift({
+        timestamp: ts,
+        txId,
+        maskedRef,
+        channel: 'PIN_Control',
+        rewardMarks: 0,
+        financialCdf: 0,
+        status: 'Verified',
+        operator: ACTIVE_OPERATOR,
+        action: 'PIN_UNLOCK_RESET',
+        hash,
+      });
+
+      saveState();
+      renderAll();
+      showToast('PIN Control Reset', 'Attempt counter reset to 0/3 and PIN input unlocked.');
+    }
+
+    function generateNextTransactionId() {
+      let maxSeq = 1004;
+      const allLists = [...state.register, ...state.buffer, ...state.auditTrail];
+      allLists.forEach((item) => {
+        const m = String(item.txId || '').match(/(\d+)$/);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (n > maxSeq) maxSeq = n;
+        }
+      });
+      document.getElementById('txId').value = `RWD-CD-2026-${maxSeq + 1}`;
+    }
+
+    function collectFormBaseRecord(timestamp, statusOverride, actionLabel, hash) {
+      const txId = document.getElementById('txId').value.trim();
+      const rawRef = document.getElementById('rawAccountRef').value.trim();
+      const maskedRef = maskReference(rawRef);
+      const channel = document.getElementById('txChannel').value;
+      const selectedStatus = document.getElementById('txVerificationStatus').value;
+      const { purchaseCdf, meteringUnits, rateFactor, markValueCdf, rewardMarks, financialCdf } = computeValuationFromInputs();
+
+      return {
+        timestamp,
+        txId,
+        maskedRef,
+        channel,
+        purchaseCdf,
+        meteringUnits,
+        rateFactor,
+        markValueCdf,
+        rewardMarks,
+        financialCdf,
+        status: statusOverride || selectedStatus,
+        operator: ACTIVE_OPERATOR,
+        action: actionLabel,
+        hash,
+      };
+    }
+
+    async function stageToBuffer() {
+      const txId = document.getElementById('txId').value.trim();
+      const rawRef = document.getElementById('rawAccountRef').value.trim();
+      if (!txId || !rawRef) {
+        showToast('Missing Fields', 'Please enter both Transaction ID and Account/Card Reference.', 'error');
+        return;
+      }
+
+      const ts = getFormattedTimestamp();
+      const val = computeValuationFromInputs();
+      const maskedRef = maskReference(rawRef);
+      const channel = document.getElementById('txChannel').value;
+      const hash = await sha256Hex(`${ts}|${txId}|${maskedRef}|${channel}|${val.rewardMarks}|${val.financialCdf}|Buffered`);
+
+      const record = collectFormBaseRecord(ts, 'Buffered', 'STAGE_BUFFER', hash);
+      state.buffer.unshift(record);
+      state.auditTrail.unshift({
+        timestamp: ts,
+        txId,
+        maskedRef,
+        channel,
+        rewardMarks: val.rewardMarks,
+        financialCdf: val.financialCdf,
+        status: 'Buffered',
+        operator: ACTIVE_OPERATOR,
+        action: 'STAGE_BUFFER',
+        hash,
+      });
+
+      saveState();
+      renderAll();
+      showToast('Staged to Reward Buffer', `${txId} (${maskedRef}) written to Reward_Buffer and Audit_Trail.`);
+    }
+
+    async function verifyPinAndCommit() {
+      if (state.pinLocked) {
+        showToast('PIN Locked', 'Maximum 3 failed PIN attempts reached. Reset PIN lock first.', 'error');
+        return;
+      }
+
+      const txId = document.getElementById('txId').value.trim();
+      const rawRef = document.getElementById('rawAccountRef').value.trim();
+      const enteredPin = document.getElementById('pinInput').value.trim();
+
+      if (!txId || !rawRef) {
+        showToast('Missing Fields', 'Please enter both Transaction ID and Account/Card Reference.', 'error');
+        return;
+      }
+
+      const ts = getFormattedTimestamp();
+      const val = computeValuationFromInputs();
+      const maskedRef = maskReference(rawRef);
+      const channel = document.getElementById('txChannel').value;
+
+      if (enteredPin === CONFIGURED_TEST_PIN) {
+        state.pinAttempts = 0;
+        state.pinLocked = false;
+        document.getElementById('pinInput').value = '';
+        updatePinUi();
+
+        const chosenStatus = document.getElementById('txVerificationStatus').value;
+        const commitStatus = chosenStatus === 'Rejected' ? 'Rejected' : chosenStatus === 'Pending' ? 'Verified' : chosenStatus;
+        const hash = await sha256Hex(`${ts}|${txId}|${maskedRef}|${channel}|${val.rewardMarks}|${val.financialCdf}|${commitStatus}`);
+
+        const committedRec = collectFormBaseRecord(ts, commitStatus, 'COMMIT_REGISTER', hash);
+        state.register.unshift(committedRec);
+        state.auditTrail.unshift({
+          timestamp: ts,
+          txId,
+          maskedRef,
+          channel,
+          rewardMarks: val.rewardMarks,
+          financialCdf: val.financialCdf,
+          status: commitStatus,
+          operator: ACTIVE_OPERATOR,
+          action: 'COMMIT_REGISTER',
+          hash,
+        });
+
+        saveState();
+        renderAll();
+        showToast(
+          'PIN Verified & Committed',
+          `${txId}: ${formatMarks(val.rewardMarks)} (${formatCdf(val.financialCdf)}) added to Total_Reward_Register.`
+        );
+      } else {
+        state.pinAttempts += 1;
+        if (state.pinAttempts >= MAX_PIN_ATTEMPTS) {
+          state.pinLocked = true;
+        }
+        document.getElementById('pinInput').value = '';
+        updatePinUi();
+
+        const failStatus = state.pinLocked ? 'PIN_Locked' : 'PIN_Failed';
+        const failAction = state.pinLocked ? 'PIN_LOCKED_3_STRIKES' : `PIN_FAILED_ATTEMPT_${state.pinAttempts}`;
+        const hash = await sha256Hex(`${ts}|${txId}|${maskedRef}|${channel}|${failStatus}|${state.pinAttempts}`);
+
+        const failedItem = collectFormBaseRecord(ts, failStatus, failAction, hash);
+        state.buffer.unshift(failedItem);
+        state.auditTrail.unshift({
+          timestamp: ts,
+          txId,
+          maskedRef,
+          channel,
+          rewardMarks: val.rewardMarks,
+          financialCdf: val.financialCdf,
+          status: failStatus,
+          operator: ACTIVE_OPERATOR,
+          action: failAction,
+          hash,
+        });
+
+        saveState();
+        renderAll();
+        showToast(
+          state.pinLocked ? 'PIN Locked (3/3 Failed)' : `Invalid PIN (${state.pinAttempts}/${MAX_PIN_ATTEMPTS})`,
+          state.pinLocked
+            ? 'Account/session PIN control locked and logged to Audit_Trail.'
+            : 'Unauthorized PIN attempt recorded in buffer and Audit_Trail (raw PIN never stored).',
+          state.pinLocked ? 'error' : 'warn'
+        );
+      }
+    }
+
+    function updateKpis() {
+      const totalMarks = state.register.reduce((sum, r) => sum + (Number(r.rewardMarks) || 0), 0);
+      const totalCdf = state.register.reduce((sum, r) => sum + (Number(r.financialCdf) || 0), 0);
+      const bufferedBlockedCount = state.buffer.length + (state.pinLocked ? 1 : 0);
+      const committedCount = state.register.length;
+
+      document.getElementById('kpiTotalMarks').textContent = formatMarks(totalMarks);
+      document.getElementById('kpiTotalFinancialCdf').textContent = formatCdf(totalCdf);
+      document.getElementById('kpiBufferedBlockedCount').textContent = String(bufferedBlockedCount);
+      document.getElementById('kpiCommittedCount').textContent = String(committedCount);
+
+      document.getElementById('countRegister').textContent = String(state.register.length);
+      document.getElementById('countBuffer').textContent = String(state.buffer.length);
+      document.getElementById('countAudit').textContent = String(state.auditTrail.length);
+    }
+
+    function switchLedgerTab(tabName) {
+      activeLedgerTab = tabName;
+      document.querySelectorAll('.ledger-tab').forEach((btn) => {
+        btn.className = 'ledger-tab px-3.5 py-2 text-xs font-semibold rounded-md bg-white/80 hover:bg-white text-slate-700 border border-steel-300 transition';
+      });
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      activeBtn.className = 'ledger-tab px-3.5 py-2 text-xs font-bold rounded-md bg-navy-900 text-white shadow-sm transition';
+      renderActiveLedgerTable();
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'Reconciled' || status === 'Verified') {
+        return `<span class="px-2 py-0.5 rounded font-sans font-bold text-[10px] bg-emerald-100 text-emerald-800">${status}</span>`;
+      }
+      if (status === 'Buffered' || status === 'Pending') {
+        return `<span class="px-2 py-0.5 rounded font-sans font-bold text-[10px] bg-sky-100 text-sky-800">${status}</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded font-sans font-bold text-[10px] bg-rose-100 text-rose-800">${status}</span>`;
+    }
+
+    function getFilteredRows(list) {
+      const q = document.getElementById('ledgerSearch').value.trim().toLowerCase();
+      const st = document.getElementById('ledgerStatusFilter').value;
+      return list.filter((row) => {
+        const matchStatus = st === 'ALL' || row.status === st;
+        const matchQuery =
+          !q ||
+          String(row.txId || '').toLowerCase().includes(q) ||
+          String(row.maskedRef || '').toLowerCase().includes(q) ||
+          String(row.channel || '').toLowerCase().includes(q) ||
+          String(row.action || '').toLowerCase().includes(q);
+        return matchStatus && matchQuery;
+      });
+    }
+
+    function renderActiveLedgerTable() {
+      const thead = document.getElementById('ledgerTableHead');
+      const tbody = document.getElementById('ledgerTableBody');
+
+      if (activeLedgerTab === 'register') {
+        thead.innerHTML = `
+          <tr>
+            <th class="py-2.5 px-2.5">Timestamp</th>
+            <th class="py-2.5 px-2.5">Txn ID</th>
+            <th class="py-2.5 px-2.5">Masked Ref</th>
+            <th class="py-2.5 px-2.5">Channel</th>
+            <th class="py-2.5 px-2.5 text-right">Purchase CDF</th>
+            <th class="py-2.5 px-2.5 text-right">Metering</th>
+            <th class="py-2.5 px-2.5 text-right">Reward Marks</th>
+            <th class="py-2.5 px-2.5 text-right">Financial (CDF)</th>
+            <th class="py-2.5 px-2.5">Status</th>
+            <th class="py-2.5 px-2.5">SHA-256</th>
+          </tr>
+        `;
+        const rows = getFilteredRows(state.register);
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-slate-500 font-sans">No committed records in Total Reward Register match your filter.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = rows
+          .map(
+            (r) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-2.5 text-slate-600 whitespace-nowrap">${r.timestamp}</td>
+            <td class="py-2 px-2.5 font-bold text-navy-900">${r.txId}</td>
+            <td class="py-2 px-2.5">${r.maskedRef}</td>
+            <td class="py-2 px-2.5 font-sans font-semibold text-slate-700">${r.channel}</td>
+            <td class="py-2 px-2.5 text-right">${formatCdf(r.purchaseCdf)}</td>
+            <td class="py-2 px-2.5 text-right">${r.meteringUnits}</td>
+            <td class="py-2 px-2.5 text-right font-bold text-navy-900">${formatMarks(r.rewardMarks)}</td>
+            <td class="py-2 px-2.5 text-right font-bold text-emerald-700">${formatCdf(r.financialCdf)}</td>
+            <td class="py-2 px-2.5">${getStatusBadge(r.status)}</td>
+            <td class="py-2 px-2.5 text-slate-400" title="${r.hash}">${String(r.hash || '').slice(0, 10)}...</td>
+          </tr>
+        `
+          )
+          .join('');
+      } else if (activeLedgerTab === 'buffer') {
+        thead.innerHTML = `
+          <tr>
+            <th class="py-2.5 px-2.5">Timestamp</th>
+            <th class="py-2.5 px-2.5">Txn ID</th>
+            <th class="py-2.5 px-2.5">Masked Ref</th>
+            <th class="py-2.5 px-2.5">Channel</th>
+            <th class="py-2.5 px-2.5 text-right">Reward Marks</th>
+            <th class="py-2.5 px-2.5 text-right">Financial (CDF)</th>
+            <th class="py-2.5 px-2.5">Status</th>
+            <th class="py-2.5 px-2.5">Action</th>
+            <th class="py-2.5 px-2.5">SHA-256</th>
+          </tr>
+        `;
+        const rows = getFilteredRows(state.buffer);
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-500 font-sans">No staged or blocked items in Reward Buffer match your filter.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = rows
+          .map(
+            (r) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-2.5 text-slate-600 whitespace-nowrap">${r.timestamp}</td>
+            <td class="py-2 px-2.5 font-bold text-navy-900">${r.txId}</td>
+            <td class="py-2 px-2.5">${r.maskedRef}</td>
+            <td class="py-2 px-2.5 font-sans font-semibold text-slate-700">${r.channel}</td>
+            <td class="py-2 px-2.5 text-right font-bold text-navy-900">${formatMarks(r.rewardMarks)}</td>
+            <td class="py-2 px-2.5 text-right font-bold text-amber-800">${formatCdf(r.financialCdf)}</td>
+            <td class="py-2 px-2.5">${getStatusBadge(r.status)}</td>
+            <td class="py-2 px-2.5 text-slate-700">${r.action}</td>
+            <td class="py-2 px-2.5 text-slate-400" title="${r.hash}">${String(r.hash || '').slice(0, 10)}...</td>
+          </tr>
+        `
+          )
+          .join('');
+      } else {
+        thead.innerHTML = `
+          <tr>
+            <th class="py-2.5 px-2.5">Timestamp</th>
+            <th class="py-2.5 px-2.5">Txn ID</th>
+            <th class="py-2.5 px-2.5">Masked Ref</th>
+            <th class="py-2.5 px-2.5">Channel</th>
+            <th class="py-2.5 px-2.5 text-right">Reward Marks</th>
+            <th class="py-2.5 px-2.5 text-right">Financial (CDF)</th>
+            <th class="py-2.5 px-2.5">Status</th>
+            <th class="py-2.5 px-2.5">Operator</th>
+            <th class="py-2.5 px-2.5">Action</th>
+            <th class="py-2.5 px-2.5">SHA-256</th>
+          </tr>
+        `;
+        const rows = getFilteredRows(state.auditTrail);
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-slate-500 font-sans">No Audit Trail entries match your filter.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = rows
+          .map(
+            (r) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-2.5 text-slate-600 whitespace-nowrap">${r.timestamp}</td>
+            <td class="py-2 px-2.5 font-bold text-navy-900">${r.txId}</td>
+            <td class="py-2 px-2.5">${r.maskedRef}</td>
+            <td class="py-2 px-2.5 font-sans font-semibold text-slate-700">${r.channel}</td>
+            <td class="py-2 px-2.5 text-right">${formatMarks(r.rewardMarks)}</td>
+            <td class="py-2 px-2.5 text-right">${formatCdf(r.financialCdf)}</td>
+            <td class="py-2 px-2.5">${getStatusBadge(r.status)}</td>
+            <td class="py-2 px-2.5 text-slate-700">${r.operator}</td>
+            <td class="py-2 px-2.5 text-navy-800 font-semibold">${r.action}</td>
+            <td class="py-2 px-2.5 text-slate-400" title="${r.hash}">${String(r.hash || '').slice(0, 10)}...</td>
+          </tr>
+        `
+          )
+          .join('');
+      }
+    }
+
+    function exportActiveTabCsv() {
+      const sourceList =
+        activeLedgerTab === 'register'
+          ? state.register
+          : activeLedgerTab === 'buffer'
+          ? state.buffer
+          : state.auditTrail;
+
+      const rows = getFilteredRows(sourceList);
+      const headers = [
+        'Timestamp',
+        'Transaction_ID',
+        'Masked_Reference',
+        'Channel',
+        'Reward_Marks',
+        'Financial_Value_CDF',
+        'Status',
+        'Operator',
+        'Action',
+        'SHA256_Hash',
+      ];
+
+      const csvLines = [
+        headers.join(','),
+        ...rows.map((r) =>
+          [
+            `"${r.timestamp || ''}"`,
+            `"${r.txId || ''}"`,
+            `"${r.maskedRef || ''}"`,
+            `"${r.channel || ''}"`,
+            Number(r.rewardMarks || 0),
+            Math.round(Number(r.financialCdf || 0)),
+            `"${r.status || ''}"`,
+            `"${r.operator || ACTIVE_OPERATOR}"`,
+            `"${r.action || ''}"`,
+            `"${r.hash || ''}"`,
+          ].join(',')
+        ),
+      ];
+
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Reward_${activeLedgerTab.toUpperCase()}_CDF_${Date.now()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV Exported', `Exported ${rows.length} rows from ${activeLedgerTab}.`);
+    }
+
+    function openSummaryReportModal() {
+      const totalMarks = state.register.reduce((s, r) => s + (Number(r.rewardMarks) || 0), 0);
+      const totalCdf = state.register.reduce((s, r) => s + (Number(r.financialCdf) || 0), 0);
+      const rows = getFilteredRows(
+        activeLedgerTab === 'register' ? state.register : activeLedgerTab === 'buffer' ? state.buffer : state.auditTrail
+      );
+
+      const tableRowsHtml = rows
+        .map(
+          (r) => `
+        <tr class="border-b border-slate-300 font-mono text-[11px]">
+          <td class="py-1.5 px-2">${r.timestamp}</td>
+          <td class="py-1.5 px-2 font-bold">${r.txId}</td>
+          <td class="py-1.5 px-2">${r.maskedRef}</td>
+          <td class="py-1.5 px-2 font-sans">${r.channel}</td>
+          <td class="py-1.5 px-2 text-right">${formatMarks(r.rewardMarks)}</td>
+          <td class="py-1.5 px-2 text-right font-bold">${formatCdf(r.financialCdf)}</td>
+          <td class="py-1.5 px-2 font-sans font-bold">${r.status}</td>
+        </tr>
+      `
+        )
+        .join('');
+
+      document.getElementById('reportModalContent').innerHTML = `
+        <div class="border-b-2 border-navy-900 pb-3 flex justify-between items-start">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-widest text-sky-800">Consolidated Operational &amp; Fiscal Statement</div>
+            <h3 class="text-lg font-extrabold text-navy-900">Total Reward Register, Buffer &amp; Audit Summary (${activeLedgerTab.toUpperCase()})</h3>
+          </div>
+          <div class="text-right font-mono text-[11px] text-slate-600">
+            <div>Generated: ${getFormattedTimestamp()}</div>
+            <div>Operator: ${ACTIVE_OPERATOR}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-100 p-3 rounded border border-slate-300 font-mono">
+          <div>
+            <span class="text-[10px] text-slate-500 block font-sans">Total Reward Marks</span>
+            <strong class="text-navy-900">${formatMarks(totalMarks)}</strong>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-500 block font-sans">Committed Financial Value</span>
+            <strong class="text-emerald-800">${formatCdf(totalCdf)}</strong>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-500 block font-sans">Buffer / Blocked Count</span>
+            <strong class="text-rose-800">${state.buffer.length + (state.pinLocked ? 1 : 0)}</strong>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-500 block font-sans">Rows in View</span>
+            <strong class="text-navy-900">${rows.length}</strong>
+          </div>
+        </div>
+
+        <table class="w-full text-left border-collapse text-[11px]">
+          <thead>
+            <tr class="bg-navy-900 text-white font-mono">
+              <th class="py-1.5 px-2">Timestamp</th>
+              <th class="py-1.5 px-2">Txn ID</th>
+              <th class="py-1.5 px-2">Masked Ref</th>
+              <th class="py-1.5 px-2">Channel</th>
+              <th class="py-1.5 px-2 text-right">Reward Marks</th>
+              <th class="py-1.5 px-2 text-right">Financial (CDF)</th>
+              <th class="py-1.5 px-2">Status</th>
+            </tr>
+          </thead>
+          <tbody>${tableRowsHtml || `<tr><td colspan="7" class="py-4 text-center text-slate-500">No records to display.</td></tr>`}</tbody>
+        </table>
+
+        <div class="pt-3 border-t border-slate-300 flex justify-between text-[11px] text-slate-500">
+          <span>Zero Raw-PIN Policy Enforced • SHA-256 Audit Trail Sealed</span>
+          <span>Sign-Off: ____________________________</span>
+        </div>
+      `;
+
+      const modal = document.getElementById('reportModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSummaryReportModal() {
+      const modal = document.getElementById('reportModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function resetAllDemoData() {
+      state = JSON.parse(JSON.stringify(INITIAL_STATE));
+      document.getElementById('pinInput').value = '';
+      saveState();
+      updatePinUi();
+      renderAll();
+      showToast('Sample Data Restored', 'Ledger, buffer, audit trail, and PIN state reset to initial baseline.');
+    }
+
+    function renderAll() {
+      updateKpis();
+      renderActiveLedgerTable();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const tickClock = () => {
+        document.getElementById('liveClock').textContent = getFormattedTimestamp();
+      };
+      tickClock();
+      setInterval(tickClock, 1000);
+
+      loadState();
+      updateMaskPreview();
+      updateCalculatedPreview();
+      updatePinUi();
+      renderAll();
+    });
+  </script>
+</body>
+</html>

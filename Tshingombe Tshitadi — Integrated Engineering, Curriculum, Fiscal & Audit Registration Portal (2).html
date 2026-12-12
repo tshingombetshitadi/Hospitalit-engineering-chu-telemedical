@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi — Integrated Engineering, Curriculum, Fiscal &amp; Audit Registration Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            blueprint: {
+              bg: '#0b1120',
+              card: '#131c31',
+              surface: '#0f172a',
+              border: '#24324d',
+              cyan: '#38bdf8',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+              rose: '#f43f5e'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b1120;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    @keyframes pulseEmerald {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); }
+      50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    }
+    .pulse-dot {
+      animation: pulseEmerald 2s infinite;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printAreaModal, #printAreaModal * { visibility: visible; }
+      #printAreaModal {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+      }
+      #printAreaModal .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="text-slate-100 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Non-blocking Toast Message Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main Shell Container -->
+  <div class="max-w-[1480px] w-full mx-auto my-2 sm:my-4 px-2 sm:px-4 flex-1 flex flex-col gap-4">
+
+    <!-- =================================================================== -->
+    <!-- TOP HEADER BAR                                                      -->
+    <!-- =================================================================== -->
+    <header class="bg-[#131c31] border border-[#24324d] rounded-xl shadow-2xl overflow-hidden">
+      <div class="bg-[#080d19] border-b border-[#24324d] px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+        <div class="flex items-center gap-2 text-slate-300">
+          <span class="w-2 h-2 rounded-sm bg-[#38bdf8]"></span>
+          <span>TSHINGOMBE TSHITADI ENGINEERING &amp; FISCAL SUITE</span>
+          <span class="text-slate-600 hidden sm:inline">|</span>
+          <span class="text-[#38bdf8] hidden sm:inline">KINSHASA / DRC • CDF LEDGER &amp; SHA-256 SEAL</span>
+        </div>
+        <div class="flex items-center gap-3 text-[11px]">
+          <span class="text-slate-400">SYSTEM TIME:</span>
+          <span id="liveClock" class="text-[#38bdf8] font-bold">02/12/2026 12:17:00</span>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <!-- Circuit / Shield SVG System Badge -->
+          <div class="w-12 h-12 rounded-xl bg-[#0b1120] border border-[#38bdf8]/50 flex items-center justify-center shrink-0 shadow-inner">
+            <svg class="w-7 h-7 text-[#38bdf8]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              <circle cx="12" cy="12" r="2" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#38bdf8]/15 border border-[#38bdf8]/40 text-[#38bdf8] font-mono text-[11px] font-bold">
+                Lead Engineer: Tshingombe Tshitadi Fiston
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-[#24324d] text-slate-300 font-mono text-[11px]">
+                v4.2 Blueprint Release
+              </span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white mt-1.5">
+              Tshingombe Tshitadi Project — Integrated Registration &amp; Audit Portal
+            </h1>
+          </div>
+        </div>
+
+        <!-- Live System Status Indicator -->
+        <div class="flex flex-wrap items-center gap-3 self-start xl:self-center">
+          <div class="bg-[#0b1120] border border-[#10b981]/40 rounded-lg px-3.5 py-2 flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#10b981] pulse-dot"></span>
+            <span class="text-xs font-mono font-bold text-[#10b981] tracking-wide">
+              System Status: Active
+            </span>
+          </div>
+          <div class="bg-[#0b1120] border border-[#24324d] rounded-lg px-3 py-2 font-mono text-xs text-slate-300">
+            PIN Policy: <strong class="text-[#f59e0b]">3-Strike Gate</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI SUMMARY STRIP (4 CARDS) -->
+      <div class="px-4 sm:px-5 pb-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        <div class="bg-[#0b1120]/90 border border-[#24324d] rounded-lg p-3.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Registered Records</div>
+          <div id="kpiTotalRecords" class="text-2xl font-extrabold font-mono text-white mt-1">0</div>
+          <div class="text-[11px] text-[#38bdf8] mt-0.5">Persisted in Master Registry</div>
+        </div>
+
+        <div class="bg-[#0b1120]/90 border border-[#24324d] rounded-lg p-3.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Verified &amp; Sealed Records</div>
+          <div id="kpiVerifiedSealed" class="text-2xl font-extrabold font-mono text-[#10b981] mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">SHA-256 &amp; PIN authorized</div>
+        </div>
+
+        <div class="bg-[#0b1120]/90 border border-[#24324d] rounded-lg p-3.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Financial / Fiscal Valuation (CDF)</div>
+          <div id="kpiTotalCdf" class="text-xl sm:text-2xl font-extrabold font-mono text-[#f59e0b] mt-1">0 CDF</div>
+          <div id="kpiTaxSubline" class="text-[11px] font-mono text-slate-400 mt-0.5">Fiscal Tax Included: 0 CDF</div>
+        </div>
+
+        <div class="bg-[#0b1120]/90 border border-[#24324d] rounded-lg p-3.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Active Curriculum &amp; Technical Modules</div>
+          <div class="text-xl sm:text-2xl font-extrabold font-mono text-[#38bdf8] mt-1">Courses 1–40</div>
+          <div class="text-[11px] font-mono text-slate-400 mt-0.5">Modules 1–100 • 9 Integrated Domains</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- NAVIGATION TABS (4 CLEAN VIEWS)                                     -->
+    <!-- =================================================================== -->
+    <nav class="bg-[#131c31] border border-[#24324d] rounded-xl p-1.5 flex flex-wrap gap-1.5" role="tablist">
+      <button type="button" onclick="switchView('viewForm')" id="tabBtn-viewForm" class="nav-view-btn px-4 py-2.5 rounded-lg text-xs font-bold bg-[#38bdf8] text-[#0b1120] shadow transition">
+        1. Registration &amp; Verification Form
+      </button>
+      <button type="button" onclick="switchView('viewRegistry')" id="tabBtn-viewRegistry" class="nav-view-btn px-4 py-2.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-[#0b1120] transition">
+        2. Master Registry &amp; Audit Trail (<span id="badgeRegistryCount">0</span>)
+      </button>
+      <button type="button" onclick="switchView('viewCurriculum')" id="tabBtn-viewCurriculum" class="nav-view-btn px-4 py-2.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-[#0b1120] transition">
+        3. Curriculum &amp; Module Matrix (01–40)
+      </button>
+      <button type="button" onclick="switchView('viewReports')" id="tabBtn-viewReports" class="nav-view-btn px-4 py-2.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-[#0b1120] transition">
+        4. Reports &amp; Sign-Off Export
+      </button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: REGISTRATION & VERIFICATION FORM (PRIMARY WORKSPACE)        -->
+    <!-- =================================================================== -->
+    <section id="viewForm" class="view-panel grid grid-cols-1 xl:grid-cols-12 gap-4">
+
+      <!-- LEFT COLUMN — REGISTRANT & TECHNICAL DATA -->
+      <div class="xl:col-span-7 bg-[#131c31] border border-[#24324d] rounded-xl p-4 sm:p-5 space-y-4 text-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-[#24324d] pb-3 gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-white uppercase tracking-wide">
+              Left Panel — Registrant &amp; Technical Data
+            </h2>
+            <p class="text-slate-400">Multi-disciplinary engineering, fiscal metering, ATM/network &amp; curriculum registration.</p>
+          </div>
+          <button type="button" onclick="quickFillSampleRegistrant()" class="px-3 py-1.5 bg-[#0b1120] hover:bg-slate-800 text-[#38bdf8] border border-[#38bdf8]/40 font-mono font-bold rounded-lg transition self-start">
+            Quick-Fill Demo Data
+          </button>
+        </div>
+
+        <!-- Row 1: Registration ID & Fiche / Ledger Reference -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="regId" class="block font-semibold text-slate-300 mb-1">Registration ID</label>
+            <div class="flex gap-2">
+              <input type="text" id="regId" value="TT-REG-2026-1005" class="w-full font-mono font-bold text-[#38bdf8] bg-[#0b1120] border border-[#24324d] rounded-lg px-3 py-2 focus:outline-none focus:border-[#38bdf8]" />
+              <button type="button" onclick="regenerateRegistrationId()" class="px-3 py-2 bg-[#0b1120] hover:bg-slate-800 text-slate-200 border border-[#24324d] font-mono font-bold rounded-lg shrink-0 transition" title="Regenerate sequential ID">
+                Regen
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="ficheRef" class="block font-semibold text-slate-300 mb-1">Fiche / Ledger Reference</label>
+            <input type="text" id="ficheRef" value="[ LEDGER-TT:750891 ]" class="w-full font-mono font-bold text-white bg-[#0b1120] border border-[#24324d] rounded-lg px-3 py-2 focus:outline-none focus:border-[#38bdf8]" />
+          </div>
+        </div>
+
+        <!-- Row 2: Registrant Full Name & Role / Profile Type -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="registrantName" class="block font-semibold text-slate-300 mb-1">Registrant Full Name</label>
+            <input type="text" id="registrantName" placeholder="e.g., Tshingombe Tshitadi Fiston" value="Tshingombe Tshitadi Fiston" class="w-full bg-[#0b1120] border border-[#24324d] rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#38bdf8]" />
+          </div>
+
+          <div>
+            <label for="roleProfile" class="block font-semibold text-slate-300 mb-1">Role / Profile Type</label>
+            <select id="roleProfile" class="w-full bg-[#0b1120] border border-[#24324d] rounded-lg px-3 py-2 text-white font-semibold focus:outline-none focus:border-[#38bdf8]">
+              <option value="Electrical Engineer">Electrical Engineer</option>
+              <option value="Technical Facilitator">Technical Facilitator</option>
+              <option value="Student / LMD Candidate">Student / LMD Candidate</option>
+              <option value="ATM / Cash Transit Operator">ATM / Cash Transit Operator</option>
+              <option value="Telecom / ICT Technician">Telecom / ICT Technician</option>
+              <option value="Medical / Tele-Nursing Specialist">Medical / Tele-Nursing Specialist</option>
+              <option value="E-Commerce / Bookstore Vendor">E-Commerce / Bookstore Vendor</option>
+              <option value="Auditor / Sign-Off Officer">Auditor / Sign-Off Officer</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 3: Domain Module & Module / Course Number (1–100) -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-8">
+            <label for="domainModule" class="block font-semibold text-slate-300 mb-1">Domain Module</label>
+            <select id="domainModule" class="w-full bg-[#0b1120] border border-[#24324d] rounded-lg px-3 py-2 text-white font-semibold focus:outline-none focus:border-[#38bdf8]">
+              <option value="1. Network, Telecom & PABX">1. Network, Telecom &amp; PABX</option>
+              <option value="2. ATM, Banknote & Cash Transit">2. ATM, Banknote &amp; Cash Transit</option>
+              <option value="3. Energy Metering & Fiscal Register" selected>3. Energy Metering &amp; Fiscal Register</option>
+              <option value="4. E-Commerce, Bookstore & Supply Chain">4. E-Commerce, Bookstore &amp; Supply Chain</option>
+              <option value="5. Exchange Office & Mining/Lingot">5. Exchange Office &amp; Mining/Lingot</option>
+              <option value="6. Reward Marks, Mask & Buffer">6. Reward Marks, Mask &amp; Buffer</option>
+              <option value="7. Health, Telemedicine & Security Store">7. Health, Telemedicine &amp; Security Store</option>
+              <option value="8. School, University & Technical Training Courses 01–40">8. School, University &amp; Technical Training Courses 01–40</option>
+              <option value="9. Library, Bank Book & Archive Sign-Off">9. Library, Bank Book &amp; Archive Sign-Off</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-4">
+            <label for="moduleCourseNum" class="block font-semibold text-slate-300 mb-1">Module / Course # (1–100)</label>
+            <input type="number" id="moduleCourseNum" value="27" min="1" max="100" class="w-full font-mono font-bold text-[#38bdf8] bg-[#0b1120] border border-[#24324d] rounded-lg px-3 py-2 focus:outline-none focus:border-[#38bdf8]" />
+          </div>
+        </div>
+
+        <!-- Row 4: Sensitive Technical Reference / Node / Meter / Matricule ID -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="techRefRaw" class="font-semibold text-slate-300">
+              Technical Reference / Node / Meter / Matricule ID <span class="text-slate-400 font-normal">(Auto-masked in logs)</span>
+            </label>
+            <button type="button" onclick="toggleTechRefVisibility()" id="btnToggleTechRef" class="text-[#38bdf8] hover:underline font-mono font-bold text-[11px]">
+              Show Raw
+            </button>
+          </div>
+          <input type="password" id="techRefRaw" value="MTR-KIN-GRID-750891" oninput="updateMaskedRefPreview()" class="w-full font-mono bg-[#0b1120] border border-[#24324d] rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#38bdf8]" />
+          <div class="mt-1 flex items-center justify-between bg-[#0b1120]/70 border border-[#24324d] rounded px-3 py-1 font-mono text-[11px]">
+            <span class="text-slate-400">Masked Audit Output:</span>
+            <span id="maskedRefPreview" class="text-[#10b981] font-bold">***************0891</span>
+          </div>
+        </div>
+
+        <!-- Row 5: Quantity / Units, Unit Tariff (CDF), Tax / Fiscal Rate (%) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="qtyUnits" class="block font-semibold text-slate-300 mb-1">Quantity / Units</label>
+            <input type="number" id="qtyUnits" value="1500" min="0" step="1" oninput="recalculateCdfSummary()" class="w-full font-mono font-bold text-right bg-[#0b1120] border border-[#24324d] rounded-lg px-3 py-2 text-white" />
+          </div>
+
+          <div>
+            <label for="unitTariffCdf" class="block font-semibold text-slate-300 mb-1">Unit Tariff / Valuation (CDF)</label>
+            <input type="number" id="unitTariffCdf" value="10000" min="0" step="100" oninput="recalculateCdfSummary()" class="w-full font-mono font-bold text-right bg-[#0b1120] border border-[#24324d] rounded-lg px-3 py-2 text-white" />
+          </div>
+
+          <div>
+            <label for="taxRatePct" class="block font-semibold text-slate-300 mb-1">Tax / Fiscal Rate (%)</label>
+            <input type="number" id="taxRatePct" value="16" min="0" max="100" step="0.5" oninput="recalculateCdfSummary()" class="w-full font-mono font-bold text-right bg-[#0b1120] border border-[#24324d] rounded-lg px-3 py-2 text-white" />
+          </div>
+        </div>
+
+        <!-- Live Automatic CDF Calculation Banner -->
+        <div class="bg-[#0b1120] border border-[#24324d] rounded-lg p-3 grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono">
+          <div>
+            <span class="text-[10px] font-sans uppercase text-slate-400 block">Subtotal (CDF)</span>
+            <strong id="liveSubtotalCdf" class="text-sm text-white">15,000,000 CDF</strong>
+          </div>
+          <div>
+            <span class="text-[10px] font-sans uppercase text-slate-400 block">Tax Amount (CDF)</span>
+            <strong id="liveTaxCdf" class="text-sm text-[#f59e0b]">2,400,000 CDF</strong>
+          </div>
+          <div>
+            <span class="text-[10px] font-sans uppercase text-slate-400 block">Grand Total (CDF)</span>
+            <strong id="liveGrandTotalCdf" class="text-sm text-[#10b981] font-extrabold">17,400,000 CDF</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN — VERIFICATION, PIN CONTROL & COMPLIANCE GATE -->
+      <div class="xl:col-span-5 bg-[#131c31] border border-[#24324d] rounded-xl p-4 sm:p-5 flex flex-col justify-between space-y-4 text-xs">
+        <div class="space-y-4">
+          <div class="border-b border-[#24324d] pb-3">
+            <h2 class="text-sm sm:text-base font-extrabold text-white uppercase tracking-wide">
+              Right Panel — Verification, PIN Control &amp; Compliance Gate
+            </h2>
+            <p class="text-slate-400">Mandatory UserForm control checks, 3-attempt PIN lock &amp; SHA-256 sealing.</p>
+          </div>
+
+          <!-- 4 Verification Checkboxes -->
+          <div class="bg-[#0b1120] border border-[#24324d] rounded-lg p-3 space-y-2">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-[#38bdf8] font-bold mb-1">
+              Compliance &amp; Audit Gate Checklists
+            </div>
+            <label class="flex items-center gap-2.5 cursor-pointer select-none">
+              <input type="checkbox" id="chk1TechIdentity" checked class="w-4 h-4 accent-[#10b981] rounded" />
+              <span class="text-slate-200 font-medium">1. Technical / Identity Data Verified</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer select-none">
+              <input type="checkbox" id="chk2FiscalMetering" checked class="w-4 h-4 accent-[#10b981] rounded" />
+              <span class="text-slate-200 font-medium">2. Fiscal / Metering / Tariff Cleared</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer select-none">
+              <input type="checkbox" id="chk3ComplianceLab" checked class="w-4 h-4 accent-[#10b981] rounded" />
+              <span class="text-slate-200 font-medium">3. Compliance / Security / Practical Lab Approved</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer select-none">
+              <input type="checkbox" id="chk4ArchiveBook" class="w-4 h-4 accent-[#10b981] rounded" />
+              <span class="text-slate-200 font-medium">4. Archive / Bank Book Indexed</span>
+            </label>
+          </div>
+
+          <!-- Verification Status Dropdown -->
+          <div>
+            <label for="verificationStatus" class="block font-semibold text-slate-300 mb-1">Verification Status</label>
+            <select id="verificationStatus" class="w-full bg-[#0b1120] border border-[#24324d] rounded-lg px-3 py-2 text-white font-bold focus:outline-none focus:border-[#38bdf8]">
+              <option value="Pending">Pending</option>
+              <option value="Technical Review">Technical Review</option>
+              <option value="Fiscal Cleared">Fiscal Cleared</option>
+              <option value="Verified & Sealed" selected>Verified &amp; Sealed</option>
+              <option value="Fully Reconciled">Fully Reconciled</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+
+          <!-- Security PIN Control Box -->
+          <div class="bg-[#0b1120] border border-[#24324d] rounded-lg p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white">Security PIN Control</span>
+              <span id="pinStatusBadge" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-[#10b981]/20 text-[#10b981]">
+                PIN READY (0/3)
+              </span>
+            </div>
+            <div class="text-[11px] text-slate-400">
+              Demo testing PIN: <span class="font-mono font-bold text-[#f59e0b] bg-slate-900 px-1.5 py-0.5 rounded border border-[#24324d]">1234</span> • Lockout triggers after 3 failed attempts.
+            </div>
+            <div class="flex gap-2">
+              <input type="password" id="securityPinInput" maxlength="4" placeholder="Enter 4-digit PIN (1234)" class="w-full font-mono font-bold tracking-widest bg-[#131c31] border border-[#38bdf8]/50 rounded-lg px-3 py-2 text-white focus:outline-none" />
+              <button type="button" onclick="resetPinLockout()" class="px-3 py-2 bg-[#f59e0b]/20 hover:bg-[#f59e0b]/30 text-[#f59e0b] border border-[#f59e0b]/40 font-bold rounded-lg shrink-0 transition">
+                Reset PIN Lock
+              </button>
+            </div>
+            <div id="pinAttemptFeedback" class="text-[11px] font-mono text-slate-400">
+              Attempts used: <strong id="pinAttemptCount" class="text-white">0</strong> / 3 (Raw PIN is never stored).
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="space-y-2">
+            <button type="button" id="btnConfirmSeal" onclick="confirmSealAndRegister()" class="w-full py-2.5 px-4 bg-[#10b981] hover:bg-emerald-500 text-[#0b1120] font-extrabold rounded-lg shadow-lg transition">
+              Confirm, Seal (SHA-256) &amp; Register
+            </button>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="stageToBufferPending()" class="py-2 px-3 bg-[#f59e0b]/20 hover:bg-[#f59e0b]/30 text-[#f59e0b] border border-[#f59e0b]/40 font-bold rounded-lg transition">
+                Stage to Buffer (Pending)
+              </button>
+              <button type="button" onclick="clearNewEntryForm()" class="py-2 px-3 bg-[#0b1120] hover:bg-slate-800 text-slate-200 border border-[#24324d] font-bold rounded-lg transition">
+                Clear / New Entry
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Mini Audit Console (VBA UserForm Bottom Log Box Style) -->
+        <div class="bg-[#080d19] border border-[#24324d] rounded-lg p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 border-b border-[#24324d] pb-1">
+            <span class="text-[#38bdf8] font-bold">LIVE MINI AUDIT CONSOLE</span>
+            <span>AUTO-SYNCED</span>
+          </div>
+          <div id="miniAuditConsole" class="h-28 overflow-y-auto space-y-1 font-mono text-[10px] text-slate-300 pr-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: MASTER REGISTRY & AUDIT TRAIL                               -->
+    <!-- =================================================================== -->
+    <section id="viewRegistry" class="view-panel hidden bg-[#131c31] border border-[#24324d] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-[#24324d] pb-3">
+        <div>
+          <h2 class="text-base font-extrabold text-white">Master Registry &amp; SHA-256 Audit Trail</h2>
+          <p class="text-xs text-slate-400">Click any SHA-256 hash to copy the full digest, inspect a printable receipt/certificate, or promote verification status.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button type="button" onclick="exportMasterCsv()" class="px-3.5 py-2 bg-[#10b981] hover:bg-emerald-500 text-[#0b1120] font-bold rounded-lg transition">
+            Export CSV
+          </button>
+          <button type="button" onclick="switchView('viewForm')" class="px-3.5 py-2 bg-[#38bdf8] hover:bg-sky-400 text-[#0b1120] font-bold rounded-lg transition">
+            + New Registration
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Bar & Status Filter Dropdown -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 text-xs">
+        <div class="md:col-span-8">
+          <label for="registrySearch" class="block font-semibold text-slate-300 mb-1">Search by ID, Name, Domain, Masked Ref, or SHA-256 Hash</label>
+          <input type="text" id="registrySearch" oninput="renderMasterRegistryTable()" placeholder="Search TT-REG, Tshingombe, Energy, ATM, ****0891, SHA-256..." class="w-full bg-[#0b1120] border border-[#24324d] rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#38bdf8]" />
+        </div>
+        <div class="md:col-span-4">
+          <label for="registryStatusFilter" class="block font-semibold text-slate-300 mb-1">Filter by Verification Status</label>
+          <select id="registryStatusFilter" onchange="renderMasterRegistryTable()" class="w-full bg-[#0b1120] border border-[#24324d] rounded-lg px-3 py-2 text-white font-bold focus:outline-none focus:border-[#38bdf8]">
+            <option value="All">All</option>
+            <option value="Verified & Sealed">Verified &amp; Sealed</option>
+            <option value="Pending">Pending</option>
+            <option value="Technical Review">Technical Review</option>
+            <option value="Fiscal Cleared">Fiscal Cleared</option>
+            <option value="Fully Reconciled">Fully Reconciled</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Interactive Data Table -->
+      <div class="overflow-x-auto border border-[#24324d] rounded-lg">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-[#0b1120] text-slate-300 font-mono text-[11px] border-b border-[#24324d]">
+              <th class="py-2.5 px-2.5">Timestamp</th>
+              <th class="py-2.5 px-2.5">Reg ID</th>
+              <th class="py-2.5 px-2.5">Name &amp; Role</th>
+              <th class="py-2.5 px-2.5">Domain &amp; Mod #</th>
+              <th class="py-2.5 px-2.5">Masked Ref</th>
+              <th class="py-2.5 px-2.5 text-right">Grand Total (CDF)</th>
+              <th class="py-2.5 px-2.5">PIN / Checks</th>
+              <th class="py-2.5 px-2.5">Status</th>
+              <th class="py-2.5 px-2.5">SHA-256 Hash</th>
+              <th class="py-2.5 px-2.5 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="masterRegistryTableBody" class="divide-y divide-[#24324d] font-mono text-[11px]">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: CURRICULUM & MODULE MATRIX (01–40)                          -->
+    <!-- =================================================================== -->
+    <section id="viewCurriculum" class="view-panel hidden bg-[#131c31] border border-[#24324d] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-[#24324d] pb-3">
+        <div>
+          <h2 class="text-base font-extrabold text-white">Curriculum &amp; Technical Module Matrix (Courses 01–40)</h2>
+          <p class="text-xs text-slate-400">Select any integrated engineering, financial, or clinical module below to pre-fill the Registration Form in one click.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <button type="button" onclick="filterCurriculumBlock('ALL')" id="blkBtn-ALL" class="curr-blk-btn px-3 py-1.5 rounded-lg bg-[#38bdf8] text-[#0b1120] font-bold">All (01–40)</button>
+          <button type="button" onclick="filterCurriculumBlock('B1')" id="blkBtn-B1" class="curr-blk-btn px-3 py-1.5 rounded-lg bg-[#0b1120] text-slate-300 border border-[#24324d]">01–08 Telecom</button>
+          <button type="button" onclick="filterCurriculumBlock('B2')" id="blkBtn-B2" class="curr-blk-btn px-3 py-1.5 rounded-lg bg-[#0b1120] text-slate-300 border border-[#24324d]">09–16 ATM/Cash</button>
+          <button type="button" onclick="filterCurriculumBlock('B3')" id="blkBtn-B3" class="curr-blk-btn px-3 py-1.5 rounded-lg bg-[#0b1120] text-slate-300 border border-[#24324d]">17–24 E-Com</button>
+          <button type="button" onclick="filterCurriculumBlock('B4')" id="blkBtn-B4" class="curr-blk-btn px-3 py-1.5 rounded-lg bg-[#0b1120] text-slate-300 border border-[#24324d]">25–32 Energy/Fiscal</button>
+          <button type="button" onclick="filterCurriculumBlock('B5')" id="blkBtn-B5" class="curr-blk-btn px-3 py-1.5 rounded-lg bg-[#0b1120] text-slate-300 border border-[#24324d]">33–40 Health/Audit</button>
+        </div>
+      </div>
+
+      <div id="curriculumCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <!-- Populated dynamically with all 40 courses -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: REPORTS & SIGN-OFF EXPORT                                   -->
+    <!-- =================================================================== -->
+    <section id="viewReports" class="view-panel hidden bg-[#131c31] border border-[#24324d] rounded-xl p-4 sm:p-5 space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-[#24324d] pb-3">
+        <div>
+          <h2 class="text-base font-extrabold text-white">Executive Summary Breakdown &amp; Sign-Off Export</h2>
+          <p class="text-xs text-slate-400">Domain-level valuation rollup in CDF, CSV dataset download, and printable sign-off report.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button type="button" onclick="exportMasterCsv()" class="px-4 py-2 bg-[#10b981] hover:bg-emerald-500 text-[#0b1120] font-extrabold rounded-lg transition">
+            Export Master Registry (CSV)
+          </button>
+          <button type="button" onclick="openPrintableAuditModal()" class="px-4 py-2 bg-[#38bdf8] hover:bg-sky-400 text-[#0b1120] font-extrabold rounded-lg transition">
+            Generate Printable Audit &amp; Sign-Off Report
+          </button>
+          <button type="button" onclick="resetAllDemoData()" class="px-3.5 py-2 bg-[#f43f5e]/20 hover:bg-[#f43f5e]/30 text-[#f43f5e] border border-[#f43f5e]/40 font-bold rounded-lg transition">
+            Reset Demo Data
+          </button>
+        </div>
+      </div>
+
+      <!-- Domain Summary Table -->
+      <div class="overflow-x-auto border border-[#24324d] rounded-lg">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-[#0b1120] text-slate-300 font-mono text-[11px] border-b border-[#24324d]">
+              <th class="py-2.5 px-3">Domain Module</th>
+              <th class="py-2.5 px-3 text-center">Record Count</th>
+              <th class="py-2.5 px-3 text-right">Subtotal (CDF)</th>
+              <th class="py-2.5 px-3 text-right">Fiscal Tax (CDF)</th>
+              <th class="py-2.5 px-3 text-right">Total Valuation (CDF)</th>
+            </tr>
+          </thead>
+          <tbody id="domainBreakdownTableBody" class="divide-y divide-[#24324d] font-mono text-[11px]">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-[#131c31] border border-[#24324d] rounded-xl px-4 py-2.5 text-[11px] font-mono text-slate-400 flex flex-col sm:flex-row justify-between items-center gap-1">
+      <span>TSHINGOMBE TSHITADI FISTON • INTEGRATED ENGINEERING, CURRICULUM &amp; FISCAL AUDIT PORTAL</span>
+      <span>LOCALSTORAGE PERSISTENCE • WEB CRYPTO SHA-256 INTEGRITY</span>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- INSPECT RECEIPT / CERTIFICATE & PRINTABLE REPORT MODAL                -->
+  <!-- ===================================================================== -->
+  <div id="printAreaModal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white text-slate-900 max-w-4xl w-full rounded-xl shadow-2xl border-2 border-slate-900 overflow-hidden my-8">
+      <div class="bg-[#0b1120] text-white px-5 py-3 flex items-center justify-between no-print">
+        <span id="modalTopTitle" class="font-bold text-sm">Official Registration Certificate &amp; Audit Sign-Off</span>
+        <button type="button" onclick="closePrintModal()" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded font-mono text-xs">
+          ✕ Close
+        </button>
+      </div>
+      <div id="printModalContent" class="p-6 space-y-4 text-xs">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="bg-slate-100 px-5 py-3 border-t border-slate-300 flex justify-end gap-2 no-print">
+        <button type="button" onclick="window.print()" class="px-4 py-2 bg-[#0b1120] hover:bg-slate-800 text-white font-bold text-xs rounded-lg">
+          Print / Save PDF
+        </button>
+        <button type="button" onclick="closePrintModal()" class="px-4 py-2 bg-white border border-slate-300 text-slate-800 font-bold text-xs rounded-lg">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'tshingombe_tshitadi_portal_v4_2';
+    const DEMO_PIN = '1234';
+    const MAX_PIN_ATTEMPTS = 3;
+
+    const ALL_DOMAINS = [
+      '1. Network, Telecom & PABX',
+      '2. ATM, Banknote & Cash Transit',
+      '3. Energy Metering & Fiscal Register',
+      '4. E-Commerce, Bookstore & Supply Chain',
+      '5. Exchange Office & Mining/Lingot',
+      '6. Reward Marks, Mask & Buffer',
+      '7. Health, Telemedicine & Security Store',
+      '8. School, University & Technical Training Courses 01–40',
+      '9. Library, Bank Book & Archive Sign-Off'
+    ];
+
+    const INITIAL_RECORDS = [
+      {
+        timestamp: '02/12/2026 08:15:10',
+        regId: 'TT-REG-2026-1001',
+        ficheRef: '[ LEDGER-TT:750887 ]',
+        name: 'Tshingombe Tshitadi Fiston',
+        role: 'Electrical Engineer',
+        domain: '8. School, University & Technical Training Courses 01–40',
+        moduleNum: 32,
+        maskedRef: '***************0887',
+        qty: 40,
+        tariffCdf: 250000,
+        taxPct: 16,
+        subtotalCdf: 10000000,
+        taxCdf: 1600000,
+        grandTotalCdf: 11600000,
+        checks: { c1: true, c2: true, c3: true, c4: true },
+        pinVerified: true,
+        status: 'Verified & Sealed',
+        hash: '8f4e2c1a9d7b6053e1f4a2c8b0d9e7f6a5b4c3d2e1f0987654321fedcba98765'
+      },
+      {
+        timestamp: '02/12/2026 09:22:45',
+        regId: 'TT-REG-2026-1002',
+        ficheRef: '[ LEDGER-TT:750888 ]',
+        name: 'Kabongo Mbuyi Patrick',
+        role: 'Technical Facilitator',
+        domain: '3. Energy Metering & Fiscal Register',
+        moduleNum: 27,
+        maskedRef: '***************4412',
+        qty: 2400,
+        tariffCdf: 8500,
+        taxPct: 16,
+        subtotalCdf: 20400000,
+        taxCdf: 3264000,
+        grandTotalCdf: 23664000,
+        checks: { c1: true, c2: true, c3: true, c4: true },
+        pinVerified: true,
+        status: 'Fully Reconciled',
+        hash: '3c7a9e1b5d2f8046c8e0a2f4b6d8e0c2a4f6b8d0e2c4a6f8b0d2e4c6a8f0b2d4'
+      },
+      {
+        timestamp: '02/12/2026 10:40:18',
+        regId: 'TT-REG-2026-1003',
+        ficheRef: '[ LEDGER-TT:750889 ]',
+        name: 'Ilunga Mutombo Clarisse',
+        role: 'ATM / Cash Transit Operator',
+        domain: '2. ATM, Banknote & Cash Transit',
+        moduleNum: 12,
+        maskedRef: '***************9930',
+        qty: 65,
+        tariffCdf: 1000000,
+        taxPct: 10,
+        subtotalCdf: 65000000,
+        taxCdf: 6500000,
+        grandTotalCdf: 71500000,
+        checks: { c1: true, c2: true, c3: true, c4: false },
+        pinVerified: true,
+        status: 'Fiscal Cleared',
+        hash: '5e1d9b7a3c0f2468ace02468ace02468ace02468ace02468ace02468ace02468'
+      },
+      {
+        timestamp: '02/12/2026 11:34:52',
+        regId: 'TT-REG-2026-1004',
+        ficheRef: '[ LEDGER-TT:750890 ]',
+        name: 'Ngalula Kapinga Mireille',
+        role: 'Student / LMD Candidate',
+        domain: '1. Network, Telecom & PABX',
+        moduleNum: 6,
+        maskedRef: '***************1104',
+        qty: 12,
+        tariffCdf: 450000,
+        taxPct: 16,
+        subtotalCdf: 5400000,
+        taxCdf: 864000,
+        grandTotalCdf: 6264000,
+        checks: { c1: true, c2: false, c3: true, c4: false },
+        pinVerified: false,
+        status: 'Pending',
+        hash: '1b2c3d4e5f60718293a4b5c6d7e8f9011b2c3d4e5f60718293a4b5c6d7e8f901'
+      }
+    ];
+
+    const CURRICULUM_COURSES = [
+      // Block 1: 01-08 Telecom & Network
+      { num: 1, block: 'B1', title: 'OSI & TCP/IP Industrial Network Architecture', domain: '1. Network, Telecom & PABX', tariff: 350000 },
+      { num: 2, block: 'B1', title: 'Fiber Optic Splicing, OTDR & Backbone Telemetry', domain: '1. Network, Telecom & PABX', tariff: 400000 },
+      { num: 3, block: 'B1', title: 'Enterprise VLAN Routing & MPLS Switching', domain: '1. Network, Telecom & PABX', tariff: 380000 },
+      { num: 4, block: 'B1', title: 'IP-PABX Telephony & Dispatch Switchboards', domain: '1. Network, Telecom & PABX', tariff: 420000 },
+      { num: 5, block: 'B1', title: '4G/5G Cellular Base Station & RF Link Budget', domain: '1. Network, Telecom & PABX', tariff: 450000 },
+      { num: 6, block: 'B1', title: 'VSAT Satellite Links & Remote Site Failover', domain: '1. Network, Telecom & PABX', tariff: 450000 },
+      { num: 7, block: 'B1', title: 'Network Firewalling, VPN Tunnels & Zero-Trust', domain: '1. Network, Telecom & PABX', tariff: 410000 },
+      { num: 8, block: 'B1', title: 'SNMP Monitoring & Telecom SLA Audit', domain: '1. Network, Telecom & PABX', tariff: 390000 },
+      // Block 2: 09-16 ATM & Cash Transit
+      { num: 9, block: 'B2', title: 'ATM Electromechanical Dispenser & Cassette Logic', domain: '2. ATM, Banknote & Cash Transit', tariff: 500000 },
+      { num: 10, block: 'B2', title: 'ISO-8583 Financial Messaging & Switch Authorization', domain: '2. ATM, Banknote & Cash Transit', tariff: 520000 },
+      { num: 11, block: 'B2', title: 'High-Speed Banknote Sorter (UV/IR/MG Sensors)', domain: '2. ATM, Banknote & Cash Transit', tariff: 480000 },
+      { num: 12, block: 'B2', title: 'Cash-In-Transit (CIT) Vault Logistics & Seals', domain: '2. ATM, Banknote & Cash Transit', tariff: 550000 },
+      { num: 13, block: 'B2', title: 'Coin Counter-Comparator & Hopper Calibration', domain: '2. ATM, Banknote & Cash Transit', tariff: 430000 },
+      { num: 14, block: 'B2', title: 'Dual-Custody PIN & Cryptographic HSM Key Management', domain: '2. ATM, Banknote & Cash Transit', tariff: 560000 },
+      { num: 15, block: 'B2', title: 'ATM Journal Reconciliation & Delta Variance Audit', domain: '2. ATM, Banknote & Cash Transit', tariff: 490000 },
+      { num: 16, block: 'B2', title: 'Multi-Currency Exchange Office & Bullion Assay', domain: '5. Exchange Office & Mining/Lingot', tariff: 600000 },
+      // Block 3: 17-24 E-Commerce & Supply Chain
+      { num: 17, block: 'B3', title: 'Multi-Vendor E-Commerce & Marketplace Architecture', domain: '4. E-Commerce, Bookstore & Supply Chain', tariff: 360000 },
+      { num: 18, block: 'B3', title: 'Warehouse Inventory Control & Barcode/RFID Stock', domain: '4. E-Commerce, Bookstore & Supply Chain', tariff: 370000 },
+      { num: 19, block: 'B3', title: 'Supply Chain Dispatch, Fleet Routing & Waybills', domain: '4. E-Commerce, Bookstore & Supply Chain', tariff: 390000 },
+      { num: 20, block: 'B3', title: 'Digital Bookstore, ISBN Licensing & Technical Archives', domain: '4. E-Commerce, Bookstore & Supply Chain', tariff: 340000 },
+      { num: 21, block: 'B3', title: 'Airtime Top-Up Aggregators & Telecom Billing APIs', domain: '1. Network, Telecom & PABX', tariff: 410000 },
+      { num: 22, block: 'B3', title: 'Reward Marks Valuation, Buffer Staging & Masking', domain: '6. Reward Marks, Mask & Buffer', tariff: 420000 },
+      { num: 23, block: 'B3', title: 'Security & Safety Store Controlled Procurement', domain: '7. Health, Telemedicine & Security Store', tariff: 440000 },
+      { num: 24, block: 'B3', title: 'Commercial Invoicing & CDF/USD Settlement', domain: '5. Exchange Office & Mining/Lingot', tariff: 460000 },
+      // Block 4: 25-32 Energy & Fiscal Metering
+      { num: 25, block: 'B4', title: 'Three-Phase Smart Power Metering (kWh / VWh)', domain: '3. Energy Metering & Fiscal Register', tariff: 520000 },
+      { num: 26, block: 'B4', title: 'STS 20-Digit Prepaid Energy Token Generation', domain: '3. Energy Metering & Fiscal Register', tariff: 540000 },
+      { num: 27, block: 'B4', title: 'Energy Fiscal Register & Automated VAT Computation', domain: '3. Energy Metering & Fiscal Register', tariff: 550000 },
+      { num: 28, block: 'B4', title: 'Solar Microgrid Inverters, MPPT & Battery Telemetry', domain: '3. Energy Metering & Fiscal Register', tariff: 580000 },
+      { num: 29, block: 'B4', title: 'Industrial Relay Interlocks & Key-Switch Schematics', domain: '3. Energy Metering & Fiscal Register', tariff: 490000 },
+      { num: 30, block: 'B4', title: 'PCB CAD Routing & Optocoupler Trigger Circuits', domain: '3. Energy Metering & Fiscal Register', tariff: 510000 },
+      { num: 31, block: 'B4', title: 'Mechanical Gear Ratios & Technical Elevation CAD', domain: '3. Energy Metering & Fiscal Register', tariff: 470000 },
+      { num: 32, block: 'B4', title: 'Electrical & Microgrid Curriculum Synthesis', domain: '8. School, University & Technical Training Courses 01–40', tariff: 600000 },
+      // Block 5: 33-40 Telemedicine & Audit Synthesis
+      { num: 33, block: 'B5', title: 'Telemedicine Consultation Platforms & Vital Telemetry', domain: '7. Health, Telemedicine & Security Store', tariff: 480000 },
+      { num: 34, block: 'B5', title: 'Remote Nursing Protocols & Medical Supply Traceability', domain: '7. Health, Telemedicine & Security Store', tariff: 470000 },
+      { num: 35, block: 'B5', title: 'University LMD Grading & Technical Lab Assessment', domain: '8. School, University & Technical Training Courses 01–40', tariff: 450000 },
+      { num: 36, block: 'B5', title: 'Linear, Non-Linear & Inflation Financial Modeling', domain: '5. Exchange Office & Mining/Lingot', tariff: 530000 },
+      { num: 37, block: 'B5', title: 'Bank Book Indexing & Institutional Archive Governance', domain: '9. Library, Bank Book & Archive Sign-Off', tariff: 460000 },
+      { num: 38, block: 'B5', title: 'Cryptographic SHA-256 Digest & Tamper-Evident Logs', domain: '9. Library, Bank Book & Archive Sign-Off', tariff: 550000 },
+      { num: 39, block: 'B5', title: 'Cross-Domain ERP & VBA UserForm Automation', domain: '8. School, University & Technical Training Courses 01–40', tariff: 520000 },
+      { num: 40, block: 'B5', title: 'Capstone Engineering & Fiscal Audit Sign-Off Defense', domain: '9. Library, Bank Book & Archive Sign-Off', tariff: 650000 }
+    ];
+
+    let appState = {
+      pinAttempts: 0,
+      pinLocked: false,
+      records: []
+    };
+
+    let isTechRefVisible = false;
+    let activeCurriculumBlock = 'ALL';
+
+    function formatCdf(amount) {
+      return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(Number(amount) || 0)) + ' CDF';
+    }
+
+    function getTimestampNow() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, '0');
+      return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    }
+
+    function getShortDateNow() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, '0');
+      return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
+    }
+
+    function maskSensitiveRef(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '****';
+      if (s.length <= 4) return '*'.repeat(s.length);
+      return '*'.repeat(s.length - 4) + s.slice(-4);
+    }
+
+    async function computeSha256Hex(payload) {
+      try {
+        const bytes = new TextEncoder().encode(payload);
+        const digest = await crypto.subtle.digest('SHA-256', bytes);
+        return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      } catch (_) {
+        let h = 0x811c9dc5;
+        for (let i = 0; i < payload.length; i++) {
+          h ^= payload.charCodeAt(i);
+          h = Math.imul(h, 0x01000193);
+        }
+        return (h >>> 0).toString(16).padStart(16, '0').repeat(4);
+      }
+    }
+
+    function showToast(title, detail, tone = 'success') {
+      const container = document.getElementById('toastContainer');
+      const card = document.createElement('div');
+      const borderClass =
+        tone === 'error'
+          ? 'bg-[#1a0d14] border-[#f43f5e] text-rose-100'
+          : tone === 'warn'
+          ? 'bg-[#1c1608] border-[#f59e0b] text-amber-100'
+          : 'bg-[#0b1816] border-[#10b981] text-emerald-50';
+      card.className = `pointer-events-auto border-l-4 ${borderClass} px-4 py-3 rounded-lg shadow-2xl max-w-sm text-xs transition-opacity duration-300`;
+      card.innerHTML = `<div class="font-bold">${title}</div><div class="text-slate-300 mt-0.5">${detail}</div>`;
+      container.appendChild(card);
+      setTimeout(() => {
+        card.style.opacity = '0';
+        setTimeout(() => card.remove(), 300);
+      }, 3600);
+    }
+
+    function copyTextToClipboard(text, label = 'SHA-256 Hash') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} Copied`, `${text.slice(0, 24)}... copied to clipboard.`);
+      } catch (_) {
+        showToast('Copy Notice', text);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.records)) {
+            appState = {
+              pinAttempts: Number(parsed.pinAttempts) || 0,
+              pinLocked: Boolean(parsed.pinLocked),
+              records: parsed.records
+            };
+            return;
+          }
+        }
+      } catch (err) {
+        console.error('Error loading state:', err);
+      }
+      appState = {
+        pinAttempts: 0,
+        pinLocked: false,
+        records: JSON.parse(JSON.stringify(INITIAL_RECORDS))
+      };
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Error saving state:', err);
+      }
+    }
+
+    // Navigation View Switcher
+    function switchView(viewId) {
+      document.querySelectorAll('.view-panel').forEach((panel) => panel.classList.add('hidden'));
+      document.querySelectorAll('.nav-view-btn').forEach((btn) => {
+        btn.className = 'nav-view-btn px-4 py-2.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-[#0b1120] transition';
+      });
+      document.getElementById(viewId).classList.remove('hidden');
+      const activeBtn = document.getElementById('tabBtn-' + viewId);
+      activeBtn.className = 'nav-view-btn px-4 py-2.5 rounded-lg text-xs font-bold bg-[#38bdf8] text-[#0b1120] shadow transition';
+    }
+
+    // Form Helpers
+    function regenerateRegistrationId() {
+      let maxSeq = 1004;
+      appState.records.forEach((r) => {
+        const m = String(r.regId || '').match(/(\d+)$/);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (n > maxSeq) maxSeq = n;
+        }
+      });
+      const next = maxSeq + 1;
+      document.getElementById('regId').value = `TT-REG-2026-${next}`;
+      document.getElementById('ficheRef').value = `[ LEDGER-TT:75${next} ]`;
+    }
+
+    function quickFillSampleRegistrant() {
+      regenerateRegistrationId();
+      document.getElementById('registrantName').value = 'Tshingombe Tshitadi Fiston';
+      document.getElementById('roleProfile').value = 'Electrical Engineer';
+      document.getElementById('domainModule').value = '3. Energy Metering & Fiscal Register';
+      document.getElementById('moduleCourseNum').value = '28';
+      document.getElementById('techRefRaw').value = 'MTR-SOLAR-KIN-750920';
+      document.getElementById('qtyUnits').value = '1800';
+      document.getElementById('unitTariffCdf').value = '9500';
+      document.getElementById('taxRatePct').value = '16';
+      document.getElementById('chk1TechIdentity').checked = true;
+      document.getElementById('chk2FiscalMetering').checked = true;
+      document.getElementById('chk3ComplianceLab').checked = true;
+      document.getElementById('chk4ArchiveBook').checked = true;
+      document.getElementById('verificationStatus').value = 'Verified & Sealed';
+      updateMaskedRefPreview();
+      recalculateCdfSummary();
+      showToast('Demo Data Loaded', 'Form pre-filled with engineering & metering sample.');
+    }
+
+    function clearNewEntryForm() {
+      regenerateRegistrationId();
+      document.getElementById('registrantName').value = '';
+      document.getElementById('techRefRaw').value = '';
+      document.getElementById('qtyUnits').value = '0';
+      document.getElementById('unitTariffCdf').value = '0';
+      document.getElementById('taxRatePct').value = '16';
+      document.getElementById('securityPinInput').value = '';
+      document.getElementById('chk1TechIdentity').checked = false;
+      document.getElementById('chk2FiscalMetering').checked = false;
+      document.getElementById('chk3ComplianceLab').checked = false;
+      document.getElementById('chk4ArchiveBook').checked = false;
+      document.getElementById('verificationStatus').value = 'Pending';
+      updateMaskedRefPreview();
+      recalculateCdfSummary();
+    }
+
+    function toggleTechRefVisibility() {
+      isTechRefVisible = !isTechRefVisible;
+      const input = document.getElementById('techRefRaw');
+      const btn = document.getElementById('btnToggleTechRef');
+      input.type = isTechRefVisible ? 'text' : 'password';
+      btn.textContent = isTechRefVisible ? 'Hide Raw' : 'Show Raw';
+    }
+
+    function updateMaskedRefPreview() {
+      const val = document.getElementById('techRefRaw').value;
+      document.getElementById('maskedRefPreview').textContent = maskSensitiveRef(val);
+    }
+
+    function computeFinancialBreakdown() {
+      const qty = Math.max(0, parseFloat(document.getElementById('qtyUnits').value) || 0);
+      const tariffCdf = Math.max(0, parseFloat(document.getElementById('unitTariffCdf').value) || 0);
+      const taxPct = Math.max(0, parseFloat(document.getElementById('taxRatePct').value) || 0);
+      const subtotalCdf = Math.round(qty * tariffCdf);
+      const taxCdf = Math.round(subtotalCdf * (taxPct / 100));
+      const grandTotalCdf = subtotalCdf + taxCdf;
+      return { qty, tariffCdf, taxPct, subtotalCdf, taxCdf, grandTotalCdf };
+    }
+
+    function recalculateCdfSummary() {
+      const { subtotalCdf, taxCdf, grandTotalCdf } = computeFinancialBreakdown();
+      document.getElementById('liveSubtotalCdf').textContent = formatCdf(subtotalCdf);
+      document.getElementById('liveTaxCdf').textContent = formatCdf(taxCdf);
+      document.getElementById('liveGrandTotalCdf').textContent = formatCdf(grandTotalCdf);
+    }
+
+    function updatePinStatusUi() {
+      const badge = document.getElementById('pinStatusBadge');
+      const countEl = document.getElementById('pinAttemptCount');
+      const pinInput = document.getElementById('securityPinInput');
+      const btnSeal = document.getElementById('btnConfirmSeal');
+
+      countEl.textContent = String(appState.pinAttempts);
+
+      if (appState.pinLocked) {
+        badge.className = 'px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-[#f43f5e]/20 text-[#f43f5e]';
+        badge.textContent = `LOCKED (${appState.pinAttempts}/${MAX_PIN_ATTEMPTS})`;
+        pinInput.disabled = true;
+        btnSeal.disabled = true;
+        btnSeal.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        badge.className = 'px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-[#10b981]/20 text-[#10b981]';
+        badge.textContent = `PIN READY (${appState.pinAttempts}/${MAX_PIN_ATTEMPTS})`;
+        pinInput.disabled = false;
+        btnSeal.disabled = false;
+        btnSeal.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    function resetPinLockout() {
+      appState.pinAttempts = 0;
+      appState.pinLocked = false;
+      document.getElementById('securityPinInput').value = '';
+      saveState();
+      updatePinStatusUi();
+      showToast('PIN Lock Reset', 'Security PIN gate unlocked (0/3 attempts).');
+    }
+
+    function buildRecordFromForm(statusOverride = null, pinVerifiedFlag = false) {
+      const regId = document.getElementById('regId').value.trim();
+      const ficheRef = document.getElementById('ficheRef').value.trim();
+      const name = document.getElementById('registrantName').value.trim();
+      const role = document.getElementById('roleProfile').value;
+      const domain = document.getElementById('domainModule').value;
+      const moduleNum = Math.min(100, Math.max(1, parseInt(document.getElementById('moduleCourseNum').value, 10) || 1));
+      const maskedRef = maskSensitiveRef(document.getElementById('techRefRaw').value);
+      const { qty, tariffCdf, taxPct, subtotalCdf, taxCdf, grandTotalCdf } = computeFinancialBreakdown();
+      const checks = {
+        c1: document.getElementById('chk1TechIdentity').checked,
+        c2: document.getElementById('chk2FiscalMetering').checked,
+        c3: document.getElementById('chk3ComplianceLab').checked,
+        c4: document.getElementById('chk4ArchiveBook').checked
+      };
+      const status = statusOverride || document.getElementById('verificationStatus').value;
+
+      return {
+        timestamp: getTimestampNow(),
+        regId,
+        ficheRef,
+        name,
+        role,
+        domain,
+        moduleNum,
+        maskedRef,
+        qty,
+        tariffCdf,
+        taxPct,
+        subtotalCdf,
+        taxCdf,
+        grandTotalCdf,
+        checks,
+        pinVerified: pinVerifiedFlag,
+        status
+      };
+    }
+
+    async function confirmSealAndRegister() {
+      if (appState.pinLocked) {
+        showToast('PIN Locked', 'Maximum 3 failed PIN attempts reached. Click Reset PIN Lock first.', 'error');
+        return;
+      }
+
+      const name = document.getElementById('registrantName').value.trim();
+      const regId = document.getElementById('regId').value.trim();
+      const enteredPin = document.getElementById('securityPinInput').value.trim();
+
+      if (!regId || !name) {
+        showToast('Missing Required Fields', 'Please provide both Registration ID and Registrant Full Name.', 'error');
+        return;
+      }
+
+      if (enteredPin !== DEMO_PIN) {
+        appState.pinAttempts += 1;
+        if (appState.pinAttempts >= MAX_PIN_ATTEMPTS) {
+          appState.pinLocked = true;
+        }
+        document.getElementById('securityPinInput').value = '';
+        saveState();
+        updatePinStatusUi();
+        showToast(
+          appState.pinLocked ? 'PIN Locked (3/3 Failed)' : `Invalid PIN (${appState.pinAttempts}/${MAX_PIN_ATTEMPTS})`,
+          'Enter demo PIN 1234 to authorize SHA-256 sealing.',
+          appState.pinLocked ? 'error' : 'warn'
+        );
+        return;
+      }
+
+      // Valid PIN
+      appState.pinAttempts = 0;
+      appState.pinLocked = false;
+      document.getElementById('securityPinInput').value = '';
+      updatePinStatusUi();
+
+      const chosenStatus = document.getElementById('verificationStatus').value;
+      const finalStatus = chosenStatus === 'Pending' ? 'Verified & Sealed' : chosenStatus;
+      const rec = buildRecordFromForm(finalStatus, true);
+      const payload = `${rec.timestamp}|${rec.regId}|${rec.ficheRef}|${rec.name}|${rec.role}|${rec.domain}|${rec.moduleNum}|${rec.maskedRef}|${rec.grandTotalCdf}|${rec.status}`;
+      rec.hash = await computeSha256Hex(payload);
+
+      const existingIdx = appState.records.findIndex((r) => r.regId.toLowerCase() === rec.regId.toLowerCase());
+      if (existingIdx >= 0) {
+        appState.records[existingIdx] = rec;
+      } else {
+        appState.records.unshift(rec);
+      }
+
+      saveState();
+      refreshAllUi();
+      showToast('Record Sealed & Registered', `${rec.regId} (${formatCdf(rec.grandTotalCdf)}) committed with SHA-256 hash.`);
+    }
+
+    async function stageToBufferPending() {
+      const name = document.getElementById('registrantName').value.trim();
+      const regId = document.getElementById('regId').value.trim();
+      if (!regId || !name) {
+        showToast('Missing Required Fields', 'Please enter Registration ID and Registrant Full Name.', 'error');
+        return;
+      }
+
+      const rec = buildRecordFromForm('Pending', false);
+      const payload = `${rec.timestamp}|${rec.regId}|${rec.name}|${rec.domain}|${rec.grandTotalCdf}|Pending`;
+      rec.hash = await computeSha256Hex(payload);
+
+      appState.records.unshift(rec);
+      saveState();
+      refreshAllUi();
+      showToast('Staged to Buffer', `${rec.regId} saved with Pending status in Master Registry.`, 'warn');
+    }
+
+    function renderStatusBadge(status) {
+      if (status === 'Verified & Sealed' || status === 'Fully Reconciled') {
+        return `<span class="px-2 py-0.5 rounded font-sans font-bold text-[10px] bg-[#10b981]/20 text-[#10b981]">${status}</span>`;
+      }
+      if (status === 'Fiscal Cleared' || status === 'Technical Review') {
+        return `<span class="px-2 py-0.5 rounded font-sans font-bold text-[10px] bg-[#38bdf8]/20 text-[#38bdf8]">${status}</span>`;
+      }
+      if (status === 'Rejected') {
+        return `<span class="px-2 py-0.5 rounded font-sans font-bold text-[10px] bg-[#f43f5e]/20 text-[#f43f5e]">${status}</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded font-sans font-bold text-[10px] bg-[#f59e0b]/20 text-[#f59e0b]">${status}</span>`;
+    }
+
+    function renderMiniAuditConsole() {
+      const consoleEl = document.getElementById('miniAuditConsole');
+      const shortDate = getShortDateNow();
+      consoleEl.innerHTML = appState.records
+        .slice(0, 8)
+        .map((r) => {
+          const dStr = (r.timestamp || shortDate).split(' ')[0];
+          const modShort = r.domain.replace(/^\d+\.\s*/, '');
+          return `<div class="border-b border-slate-800/70 pb-1">[${dStr}] ID: <span class="text-[#38bdf8]">${r.regId}</span> | Module: <span class="text-slate-200">${modShort} (#${r.moduleNum})</span> | Status: <span class="text-[#10b981]">${r.status}</span> | SHA-256: <span class="text-slate-400">${String(r.hash || '').slice(0, 12)}...</span></div>`;
+        })
+        .join('');
+    }
+
+    function updateKpis() {
+      const totalRecords = appState.records.length;
+      const verifiedCount = appState.records.filter((r) =>
+        ['Verified & Sealed', 'Fully Reconciled', 'Fiscal Cleared'].includes(r.status)
+      ).length;
+      const totalCdf = appState.records.reduce((s, r) => s + (Number(r.grandTotalCdf) || 0), 0);
+      const totalTax = appState.records.reduce((s, r) => s + (Number(r.taxCdf) || 0), 0);
+
+      document.getElementById('kpiTotalRecords').textContent = String(totalRecords);
+      document.getElementById('kpiVerifiedSealed').textContent = String(verifiedCount);
+      document.getElementById('kpiTotalCdf').textContent = formatCdf(totalCdf);
+      document.getElementById('kpiTaxSubline').textContent = `Fiscal Tax Included: ${formatCdf(totalTax)}`;
+      document.getElementById('badgeRegistryCount').textContent = String(totalRecords);
+    }
+
+    function getFilteredRecords() {
+      const q = document.getElementById('registrySearch').value.trim().toLowerCase();
+      const status = document.getElementById('registryStatusFilter').value;
+
+      return appState.records.filter((r) => {
+        const matchStatus = status === 'All' || r.status === status;
+        const matchQuery =
+          !q ||
+          String(r.regId || '').toLowerCase().includes(q) ||
+          String(r.name || '').toLowerCase().includes(q) ||
+          String(r.role || '').toLowerCase().includes(q) ||
+          String(r.domain || '').toLowerCase().includes(q) ||
+          String(r.maskedRef || '').toLowerCase().includes(q) ||
+          String(r.hash || '').toLowerCase().includes(q);
+        return matchStatus && matchQuery;
+      });
+    }
+
+    function renderMasterRegistryTable() {
+      const tbody = document.getElementById('masterRegistryTableBody');
+      const rows = getFilteredRecords();
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-slate-400 font-sans">No records match the active search or status filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map((r) => {
+          const chkCount = r.checks ? [r.checks.c1, r.checks.c2, r.checks.c3, r.checks.c4].filter(Boolean).length : 0;
+          const pinBadge = r.pinVerified
+            ? `<span class="text-[#10b981] font-bold">PIN OK</span>`
+            : `<span class="text-[#f59e0b]">NO PIN</span>`;
+
+          return `
+            <tr class="hover:bg-[#0b1120]/70">
+              <td class="py-2.5 px-2.5 text-slate-400 whitespace-nowrap">${r.timestamp}</td>
+              <td class="py-2.5 px-2.5 font-bold text-[#38bdf8] whitespace-nowrap">${r.regId}</td>
+              <td class="py-2.5 px-2.5 font-sans">
+                <div class="font-bold text-white">${r.name}</div>
+                <div class="text-[10px] text-slate-400">${r.role}</div>
+              </td>
+              <td class="py-2.5 px-2.5 font-sans">
+                <div class="text-slate-200 font-semibold">${r.domain}</div>
+                <div class="text-[10px] font-mono text-[#38bdf8]">Module / Course #${String(r.moduleNum).padStart(2, '0')}</div>
+              </td>
+              <td class="py-2.5 px-2.5 text-slate-300">${r.maskedRef}</td>
+              <td class="py-2.5 px-2.5 text-right font-bold text-[#f59e0b] whitespace-nowrap">${formatCdf(r.grandTotalCdf)}</td>
+              <td class="py-2.5 px-2.5 whitespace-nowrap">
+                <div>${pinBadge}</div>
+                <div class="text-[10px] text-slate-400">${chkCount}/4 Checks</div>
+              </td>
+              <td class="py-2.5 px-2.5 whitespace-nowrap">${renderStatusBadge(r.status)}</td>
+              <td class="py-2.5 px-2.5">
+                <button type="button" onclick="copyTextToClipboard('${r.hash}', 'Full SHA-256 Digest')" class="px-2 py-0.5 rounded bg-[#0b1120] hover:bg-slate-800 border border-[#24324d] text-slate-300 hover:text-white" title="Click to copy full SHA-256 hash">
+                  ${String(r.hash || '').slice(0, 12)}...
+                </button>
+              </td>
+              <td class="py-2.5 px-2.5 text-center whitespace-nowrap font-sans">
+                <button type="button" onclick="openReceiptCertificateModal('${r.regId}')" class="px-2 py-1 bg-[#38bdf8]/20 hover:bg-[#38bdf8] text-[#38bdf8] hover:text-[#0b1120] font-bold rounded text-[11px] mr-1 transition">
+                  Inspect
+                </button>
+                <button type="button" onclick="promoteRecordStatus('${r.regId}')" class="px-2 py-1 bg-[#10b981]/20 hover:bg-[#10b981] text-[#10b981] hover:text-[#0b1120] font-bold rounded text-[11px] mr-1 transition">
+                  Verify
+                </button>
+                <button type="button" onclick="deleteRecordRow('${r.regId}')" class="px-2 py-1 bg-[#f43f5e]/20 hover:bg-[#f43f5e] text-[#f43f5e] hover:text-white font-bold rounded text-[11px] transition">
+                  Del
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    async function promoteRecordStatus(regId) {
+      const idx = appState.records.findIndex((r) => r.regId === regId);
+      if (idx < 0) return;
+      const rec = appState.records[idx];
+      rec.status = rec.status === 'Verified & Sealed' ? 'Fully Reconciled' : 'Verified & Sealed';
+      rec.pinVerified = true;
+      rec.timestamp = getTimestampNow();
+      rec.hash = await computeSha256Hex(`${rec.timestamp}|${rec.regId}|${rec.name}|${rec.grandTotalCdf}|${rec.status}`);
+      saveState();
+      refreshAllUi();
+      showToast('Status Promoted & Re-Sealed', `${rec.regId} updated to ${rec.status}.`);
+    }
+
+    function deleteRecordRow(regId) {
+      appState.records = appState.records.filter((r) => r.regId !== regId);
+      saveState();
+      refreshAllUi();
+      showToast('Record Deleted', `${regId} removed from Master Registry.`, 'warn');
+    }
+
+    // Curriculum & Module Matrix (01-40)
+    function filterCurriculumBlock(blockCode) {
+      activeCurriculumBlock = blockCode;
+      document.querySelectorAll('.curr-blk-btn').forEach((b) => {
+        b.className = 'curr-blk-btn px-3 py-1.5 rounded-lg bg-[#0b1120] text-slate-300 border border-[#24324d]';
+      });
+      document.getElementById('blkBtn-' + blockCode).className = 'curr-blk-btn px-3 py-1.5 rounded-lg bg-[#38bdf8] text-[#0b1120] font-bold';
+      renderCurriculumGrid();
+    }
+
+    function renderCurriculumGrid() {
+      const grid = document.getElementById('curriculumCardsGrid');
+      const items = CURRICULUM_COURSES.filter((c) => activeCurriculumBlock === 'ALL' || c.block === activeCurriculumBlock);
+
+      grid.innerHTML = items
+        .map((c) => {
+          const badgeColors = {
+            B1: 'text-[#38bdf8] bg-[#38bdf8]/15 border-[#38bdf8]/30',
+            B2: 'text-[#10b981] bg-[#10b981]/15 border-[#10b981]/30',
+            B3: 'text-[#f59e0b] bg-[#f59e0b]/15 border-[#f59e0b]/30',
+            B4: 'text-purple-300 bg-purple-500/15 border-purple-500/30',
+            B5: 'text-rose-300 bg-rose-500/15 border-rose-500/30'
+          };
+          return `
+            <div class="bg-[#0b1120] border border-[#24324d] hover:border-[#38bdf8]/60 rounded-lg p-3.5 flex flex-col justify-between gap-3 transition">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="px-2 py-0.5 rounded border font-mono text-[10px] font-bold ${badgeColors[c.block]}">
+                    COURSE ${String(c.num).padStart(2, '0')}
+                  </span>
+                  <span class="font-mono text-[11px] text-[#f59e0b] font-bold">${formatCdf(c.tariff)}</span>
+                </div>
+                <h3 class="font-bold text-white text-xs leading-snug">${c.title}</h3>
+                <div class="text-[11px] text-slate-400">${c.domain}</div>
+              </div>
+              <button type="button" onclick="selectCourseForRegistration(${c.num})" class="w-full py-1.5 px-3 bg-[#131c31] hover:bg-[#38bdf8] text-[#38bdf8] hover:text-[#0b1120] border border-[#38bdf8]/40 font-bold rounded transition">
+                Select for Registration
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function selectCourseForRegistration(courseNum) {
+      const course = CURRICULUM_COURSES.find((c) => c.num === courseNum);
+      if (!course) return;
+
+      regenerateRegistrationId();
+      document.getElementById('domainModule').value = course.domain;
+      document.getElementById('moduleCourseNum').value = course.num;
+      document.getElementById('techRefRaw').value = `CUR-${String(course.num).padStart(2, '0')}-LMD-7508`;
+      document.getElementById('qtyUnits').value = '1';
+      document.getElementById('unitTariffCdf').value = String(course.tariff);
+      document.getElementById('taxRatePct').value = '16';
+      updateMaskedRefPreview();
+      recalculateCdfSummary();
+      switchView('viewForm');
+      showToast(`Course ${String(course.num).padStart(2, '0')} Selected`, `${course.title} loaded into Registration Form.`);
+    }
+
+    // Domain Breakdown Table in Reports View
+    function renderDomainBreakdown() {
+      const tbody = document.getElementById('domainBreakdownTableBody');
+      let grandCount = 0;
+      let grandSub = 0;
+      let grandTax = 0;
+      let grandTot = 0;
+
+      const rowsHtml = ALL_DOMAINS.map((dom) => {
+        const matching = appState.records.filter((r) => r.domain === dom);
+        const count = matching.length;
+        const sub = matching.reduce((s, r) => s + (Number(r.subtotalCdf) || 0), 0);
+        const tax = matching.reduce((s, r) => s + (Number(r.taxCdf) || 0), 0);
+        const tot = matching.reduce((s, r) => s + (Number(r.grandTotalCdf) || 0), 0);
+
+        grandCount += count;
+        grandSub += sub;
+        grandTax += tax;
+        grandTot += tot;
+
+        return `
+          <tr class="hover:bg-[#0b1120]/60">
+            <td class="py-2.5 px-3 font-sans font-semibold text-white">${dom}</td>
+            <td class="py-2.5 px-3 text-center text-[#38bdf8] font-bold">${count}</td>
+            <td class="py-2.5 px-3 text-right text-slate-300">${formatCdf(sub)}</td>
+            <td class="py-2.5 px-3 text-right text-[#f59e0b]">${formatCdf(tax)}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-[#10b981]">${formatCdf(tot)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.innerHTML =
+        rowsHtml +
+        `
+        <tr class="bg-[#0b1120] font-bold border-t-2 border-[#38bdf8]">
+          <td class="py-2.5 px-3 font-sans text-[#38bdf8] uppercase">Consolidated Portal Total</td>
+          <td class="py-2.5 px-3 text-center text-white">${grandCount}</td>
+          <td class="py-2.5 px-3 text-right text-white">${formatCdf(grandSub)}</td>
+          <td class="py-2.5 px-3 text-right text-[#f59e0b]">${formatCdf(grandTax)}</td>
+          <td class="py-2.5 px-3 text-right text-[#10b981]">${formatCdf(grandTot)}</td>
+        </tr>
+      `;
+    }
+
+    function exportMasterCsv() {
+      const headers = [
+        'Timestamp',
+        'Registration_ID',
+        'Fiche_Reference',
+        'Registrant_Name',
+        'Role_Profile',
+        'Domain_Module',
+        'Module_Course_Num',
+        'Masked_Reference',
+        'Quantity_Units',
+        'Unit_Tariff_CDF',
+        'Tax_Rate_Pct',
+        'Subtotal_CDF',
+        'Tax_Amount_CDF',
+        'Grand_Total_CDF',
+        'Verification_Status',
+        'SHA256_Digest'
+      ];
+
+      const lines = [
+        headers.join(','),
+        ...appState.records.map((r) =>
+          [
+            `"${r.timestamp}"`,
+            `"${r.regId}"`,
+            `"${r.ficheRef}"`,
+            `"${String(r.name || '').replace(/"/g, '""')}"`,
+            `"${r.role}"`,
+            `"${r.domain}"`,
+            r.moduleNum,
+            `"${r.maskedRef}"`,
+            Number(r.qty || 0),
+            Number(r.tariffCdf || 0),
+            Number(r.taxPct || 0),
+            Math.round(Number(r.subtotalCdf) || 0),
+            Math.round(Number(r.taxCdf) || 0),
+            Math.round(Number(r.grandTotalCdf) || 0),
+            `"${r.status}"`,
+            `"${r.hash}"`
+          ].join(',')
+        )
+      ];
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Tshingombe_Tshitadi_Master_Registry_${Date.now()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV Exported', `Downloaded ${appState.records.length} master registry records.`);
+    }
+
+    function openReceiptCertificateModal(regId) {
+      const rec = appState.records.find((r) => r.regId === regId);
+      if (!rec) return;
+
+      document.getElementById('modalTopTitle').textContent = `Registration Receipt & SHA-256 Certificate — ${rec.regId}`;
+      document.getElementById('printModalContent').innerHTML = `
+        <div class="border-b-2 border-slate-900 pb-3 flex justify-between items-start">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-widest text-sky-800">
+              Tshingombe Tshitadi Project • Lead Engineer: Tshingombe Tshitadi Fiston
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">Official Technical, Fiscal &amp; Curriculum Certificate</h3>
+          </div>
+          <div class="text-right font-mono text-[11px] text-slate-600">
+            <div>Timestamp: ${rec.timestamp}</div>
+            <div>${rec.ficheRef}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 bg-slate-100 p-3 rounded border border-slate-300">
+          <div><span class="text-slate-500 block">Registration ID</span><strong class="font-mono">${rec.regId}</strong></div>
+          <div><span class="text-slate-500 block">Verification Status</span><strong>${rec.status}</strong></div>
+          <div><span class="text-slate-500 block">Registrant Full Name</span><strong>${rec.name}</strong></div>
+          <div><span class="text-slate-500 block">Role / Profile Type</span><strong>${rec.role}</strong></div>
+          <div><span class="text-slate-500 block">Domain Module</span><strong>${rec.domain}</strong></div>
+          <div><span class="text-slate-500 block">Module / Course # &amp; Masked Ref</span><strong class="font-mono">#${rec.moduleNum} • ${rec.maskedRef}</strong></div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 bg-slate-50 p-3 rounded border border-slate-300 font-mono">
+          <div><span class="font-sans text-slate-500 block">Subtotal (CDF)</span><strong>${formatCdf(rec.subtotalCdf)}</strong></div>
+          <div><span class="font-sans text-slate-500 block">Fiscal Tax (${rec.taxPct}%)</span><strong>${formatCdf(rec.taxCdf)}</strong></div>
+          <div><span class="font-sans text-slate-500 block">Grand Total (CDF)</span><strong class="text-emerald-800">${formatCdf(rec.grandTotalCdf)}</strong></div>
+        </div>
+
+        <div class="bg-slate-900 text-slate-100 p-3 rounded font-mono text-[10px] break-all">
+          <span class="text-emerald-400 font-bold">SHA-256 CRYPTOGRAPHIC SEAL:</span> ${rec.hash}
+        </div>
+
+        <div class="pt-3 border-t border-slate-300 flex justify-between text-[11px] text-slate-600">
+          <span>Lead Engineer: Tshingombe Tshitadi Fiston</span>
+          <span>Authorized Sign-Off: ____________________________</span>
+        </div>
+      `;
+
+      const modal = document.getElementById('printAreaModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    async function openPrintableAuditModal() {
+      const totalCdf = appState.records.reduce((s, r) => s + (Number(r.grandTotalCdf) || 0), 0);
+      const batchSeal = await computeSha256Hex(appState.records.map((r) => r.hash).join('|') || 'EMPTY');
+
+      document.getElementById('modalTopTitle').textContent = 'Consolidated Audit & Sign-Off Report';
+      document.getElementById('printModalContent').innerHTML = `
+        <div class="border-b-2 border-slate-900 pb-3 flex justify-between items-start">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-widest text-sky-800">
+              Lead Engineer: Tshingombe Tshitadi Fiston • Kinshasa / DRC
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">
+              Tshingombe Tshitadi Project — Consolidated Audit &amp; Sign-Off Report
+            </h3>
+          </div>
+          <div class="text-right font-mono text-[11px] text-slate-600">
+            <div>Generated: ${getTimestampNow()}</div>
+            <div>Records: ${appState.records.length}</div>
+          </div>
+        </div>
+
+        <table class="w-full text-left border-collapse text-[11px]">
+          <thead>
+            <tr class="bg-slate-900 text-white font-mono">
+              <th class="py-1.5 px-2">Reg ID</th>
+              <th class="py-1.5 px-2">Registrant</th>
+              <th class="py-1.5 px-2">Domain (#)</th>
+              <th class="py-1.5 px-2 text-right">Grand Total (CDF)</th>
+              <th class="py-1.5 px-2">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${appState.records
+              .map(
+                (r) => `
+              <tr class="border-b border-slate-300">
+                <td class="py-1.5 px-2 font-mono font-bold">${r.regId}</td>
+                <td class="py-1.5 px-2">${r.name}</td>
+                <td class="py-1.5 px-2">${r.domain} (#${r.moduleNum})</td>
+                <td class="py-1.5 px-2 font-mono text-right font-bold">${formatCdf(r.grandTotalCdf)}</td>
+                <td class="py-1.5 px-2 font-bold">${r.status}</td>
+              </tr>
+            `
+              )
+              .join('')}
+          </tbody>
+        </table>
+
+        <div class="bg-slate-100 p-3 rounded border border-slate-300 font-mono flex justify-between items-center">
+          <span class="font-sans font-bold text-slate-700">Consolidated Financial / Fiscal Valuation:</span>
+          <strong class="text-sm text-emerald-800">${formatCdf(totalCdf)}</strong>
+        </div>
+
+        <div class="bg-slate-900 text-slate-100 p-3 rounded font-mono text-[10px] break-all">
+          <span class="text-emerald-400 font-bold">CONSOLIDATED BATCH SHA-256 SEAL:</span> ${batchSeal}
+        </div>
+
+        <div class="pt-3 border-t border-slate-300 flex justify-between text-[11px] text-slate-600">
+          <span>System Status: Active • Tshingombe Tshitadi Fiston</span>
+          <span>Auditor / Lead Engineer Sign-Off: ________________________</span>
+        </div>
+      `;
+
+      const modal = document.getElementById('printAreaModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePrintModal() {
+      const modal = document.getElementById('printAreaModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function resetAllDemoData() {
+      appState = {
+        pinAttempts: 0,
+        pinLocked: false,
+        records: JSON.parse(JSON.stringify(INITIAL_RECORDS))
+      };
+      document.getElementById('securityPinInput').value = '';
+      saveState();
+      updatePinStatusUi();
+      refreshAllUi();
+      showToast('Demo Data Restored', 'Master registry, KPIs, and PIN lock reset to initial demo state.');
+    }
+
+    function refreshAllUi() {
+      updateKpis();
+      renderMiniAuditConsole();
+      renderMasterRegistryTable();
+      renderDomainBreakdown();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const updateClock = () => {
+        document.getElementById('liveClock').textContent = getTimestampNow();
+      };
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      loadState();
+      updateMaskedRefPreview();
+      recalculateCdfSummary();
+      updatePinStatusUi();
+      renderCurriculumGrid();
+      refreshAllUi();
+    });
+  </script>
+</body>
+</html>

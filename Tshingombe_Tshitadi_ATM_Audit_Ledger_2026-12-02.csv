@@ -1,0 +1,2 @@
+Fiche_ID,Timestamp,Terminal_ID,Account_ID,Operation,Details,Amount_USD,Remaining_Balance_USD,bolAtmAuditVerified
+ATM-TXN-409112,"2026-12-02 11:40:18",ATM-KIN-001,ACC-TT-88401,BALANCE_INQUIRY,"Terminal ATM-KIN-001 initialization health check",0.00,48250.00,TRUE

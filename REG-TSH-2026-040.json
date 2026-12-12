@@ -1,0 +1,53 @@
+{
+  "system": "Tshingombe Tshitadi — Engineering & Cybernetic Control Studio",
+  "registration": {
+    "registration_id": "REG-TSH-2026-040",
+    "engineer": "Ing. Tshingombe Tshitadi",
+    "post_code": "POST-TSHINGOMBE-01",
+    "module": {
+      "number": 1,
+      "code": "MOD-01",
+      "title": "Three-Phase HV/LV Power Distribution",
+      "domain": "1-10",
+      "standard": "IEC 60364 / IEC 60617",
+      "equation": "S = √3 · U · I"
+    }
+  },
+  "pcb_interface": {
+    "board_id": "PCB-TSH-IF-V1 (U1: TSH_IF_CTRL_V1)",
+    "erc_drc_status": "PASS_0_ERRORS",
+    "loop_current_ma": 17.9,
+    "loop_status": "NOMINAL_4_20MA",
+    "relay_k1_state": "ENERGIZED",
+    "contacts": {
+      "NO_closed": true,
+      "NC_closed": false
+    },
+    "fault_code": "NONE"
+  },
+  "cybernetic_control": {
+    "mode": "LINEAR",
+    "x1": 80,
+    "x2": 80,
+    "setpoint": 50,
+    "kp": 2,
+    "y_linear_pct": 60,
+    "collinear_slope_m": 1,
+    "collinear_offset_c": 0,
+    "collinear_tolerance_eps": 5,
+    "collinear_delta": 0,
+    "collinear_aligned": true
+  },
+  "telecom_1m_and_telemedicine": {
+    "subscriber_number": 950104,
+    "binary_20bit": "11100111111101011000",
+    "zone": "Z95",
+    "vlan_id": 30,
+    "subnet_cidr": "10.40.30.0/24",
+    "modality": "CT",
+    "study_instance_uid": "1.2.826.0.1.3680043.8.498.20261202.40",
+    "pacs_server": "10.40.40.10",
+    "gprs_gateway": "10.40.50.10",
+    "gprs_queue_state": "ONLINE_STREAMING"
+  }
+}

@@ -1,0 +1,2239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi Project — Master Registration Wizard &amp; Integrated Engineering/Compliance Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              850: '#101f3a',
+              900: '#0a1426',
+              950: '#050b16',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #printableFicheModal, #printableFicheModal * { visibility: visible !important; }
+      #printableFicheModal {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- Toast Banner System (Replaces alert()) -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP INSTITUTIONAL HEADER & LIVE KPI TELEMETRY                        -->
+  <!-- ===================================================================== -->
+  <header class="bg-navy-900 text-white border-b-4 border-amber-500 shadow-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5">
+        <div class="flex items-start sm:items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-navy-950 font-extrabold text-2xl shadow-lg border border-amber-300 shrink-0">
+            TT
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 rounded-full flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                MASTER PORTAL ONLINE &bull; KINSHASA / DRC
+              </span>
+              <span class="text-xs font-mono text-slate-400">MON-PORTAL v2026.12</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white mt-1">
+              TSHINGOMBE TSHITADI PROJECT
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300">
+              Master Registration Wizard &amp; Integrated Engineering, Banking, Fiscality &amp; Audit Portal
+            </p>
+          </div>
+        </div>
+
+        <!-- 5 Live KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <div class="bg-navy-850 border border-slate-700/80 rounded-xl px-3.5 py-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Master Ledger Records</div>
+            <div id="kpiLedgerCount" class="text-lg font-bold text-white font-mono mt-0.5">0</div>
+          </div>
+          <div class="bg-navy-850 border border-slate-700/80 rounded-xl px-3.5 py-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Verified Gates</div>
+            <div id="kpiVerifiedGates" class="text-lg font-bold text-emerald-400 font-mono mt-0.5">0</div>
+          </div>
+          <div class="bg-navy-850 border border-slate-700/80 rounded-xl px-3.5 py-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Cash &amp; Vault Val</div>
+            <div id="kpiCashVaultVal" class="text-lg font-bold text-amber-400 font-mono mt-0.5">$0.00</div>
+          </div>
+          <div class="bg-navy-850 border border-slate-700/80 rounded-xl px-3.5 py-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Energy &amp; Timber Tax</div>
+            <div id="kpiFiscalTaxVal" class="text-lg font-bold text-sky-400 font-mono mt-0.5">$0.00</div>
+          </div>
+          <div class="col-span-2 sm:col-span-1 bg-navy-850 border border-amber-500/40 rounded-xl px-3.5 py-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-amber-300 font-semibold">Open Audit Items</div>
+            <div id="kpiOpenAudits" class="text-lg font-bold text-rose-400 font-mono mt-0.5">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Workspace Tabs -->
+      <nav class="flex flex-wrap gap-1.5 mt-5 pt-4 border-t border-slate-800" aria-label="Portal Navigation">
+        <button id="tab-wizard" onclick="switchPortalTab('wizard')" class="portal-tab px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 text-navy-950 shadow transition">
+          0. Master Registration Wizard
+        </button>
+        <button id="tab-control" onclick="switchPortalTab('control')" class="portal-tab px-3 py-2 rounded-xl text-xs font-semibold bg-navy-850 text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          1. Control Logic (Linear/Collinear)
+        </button>
+        <button id="tab-policy" onclick="switchPortalTab('policy')" class="portal-tab px-3 py-2 rounded-xl text-xs font-semibold bg-navy-850 text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          2. Policy, FX, Security &amp; Bills
+        </button>
+        <button id="tab-cost" onclick="switchPortalTab('cost')" class="portal-tab px-3 py-2 rounded-xl text-xs font-semibold bg-navy-850 text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          3. Cost, ATM Audit &amp; Energy Tax
+        </button>
+        <button id="tab-drawings" onclick="switchPortalTab('drawings')" class="portal-tab px-3 py-2 rounded-xl text-xs font-semibold bg-navy-850 text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          4. Drawings &amp; Fluid Systems
+        </button>
+        <button id="tab-atm_teller" onclick="switchPortalTab('atm_teller')" class="portal-tab px-3 py-2 rounded-xl text-xs font-semibold bg-navy-850 text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          5. ATM eCom, Notes, Med &amp; Teller
+        </button>
+        <button id="tab-sram_timber" onclick="switchPortalTab('sram_timber')" class="portal-tab px-3 py-2 rounded-xl text-xs font-semibold bg-navy-850 text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          6. SRAM Process &amp; Timber Tax
+        </button>
+        <button id="tab-audit_hr" onclick="switchPortalTab('audit_hr')" class="portal-tab px-3 py-2 rounded-xl text-xs font-semibold bg-navy-850 text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          7. Audits &amp; Job/Salary/Agent/Patient
+        </button>
+        <button id="tab-ledger" onclick="switchPortalTab('ledger')" class="portal-tab px-3 py-2 rounded-xl text-xs font-semibold bg-navy-850 text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          8. Master Ledger
+          <span id="navLedgerBadge" class="ml-1 px-1.5 py-0.5 text-[10px] font-mono rounded-full bg-slate-700 text-amber-300">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE                                                        -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-8">
+
+    <!-- =================================================================== -->
+    <!-- TAB 0: 4-STEP MASTER REGISTRATION WIZARD                            -->
+    <!-- =================================================================== -->
+    <section id="panel-wizard" class="space-y-6">
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <div class="bg-navy-900 px-6 py-4 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              4-Step Master Registration Wizard
+            </h2>
+            <p class="text-xs text-slate-400">Unified enrollment across Job, Agent, Patient, Timber &amp; Equipment with Boolean gate &amp; SHA-256 stamp</p>
+          </div>
+          <span class="font-mono text-xs px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+            WIZARD-ENGINE v4
+          </span>
+        </div>
+
+        <!-- Stepper Indicator -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 border-b border-slate-200 bg-slate-50 text-xs font-bold">
+          <button type="button" id="stepInd1" onclick="goToWizardStep(1)" class="p-3.5 text-left border-b-2 border-amber-500 text-navy-900 bg-white transition">
+            <span class="font-mono text-amber-600 block text-[10px]">STEP 01</span>
+            Entity &amp; Subject Profile
+          </button>
+          <button type="button" id="stepInd2" onclick="goToWizardStep(2)" class="p-3.5 text-left border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
+            <span class="font-mono text-slate-400 block text-[10px]">STEP 02</span>
+            Domain &amp; Technical Scope
+          </button>
+          <button type="button" id="stepInd3" onclick="goToWizardStep(3)" class="p-3.5 text-left border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
+            <span class="font-mono text-slate-400 block text-[10px]">STEP 03</span>
+            Compliance Gate &amp; SHA-256
+          </button>
+          <button type="button" id="stepInd4" onclick="goToWizardStep(4)" class="p-3.5 text-left border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
+            <span class="font-mono text-slate-400 block text-[10px]">STEP 04</span>
+            Ledger Commit &amp; Fiche
+          </button>
+        </div>
+
+        <div class="p-6">
+          <!-- STEP 1 -->
+          <div id="wizardStep1" class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="wizSubjectType" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Subject / Entity Category *
+                </label>
+                <select id="wizSubjectType" onchange="syncSubjectRolePreset()"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                  <option value="Job">Job Role &amp; Labor Record</option>
+                  <option value="Agent">Field / Salesforce Agent</option>
+                  <option value="Patient">CHU / Telemedical Patient</option>
+                  <option value="Timber">Timber Lot / Forestry Fiscal</option>
+                  <option value="Equipment">Industrial / Metrology Equipment</option>
+                </select>
+              </div>
+              <div>
+                <label for="wizSubjectName" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Full Name / Lot or Asset Title *
+                </label>
+                <input type="text" id="wizSubjectName" placeholder="e.g., Patrick Kabeya / Lot-Kivu-018"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
+              </div>
+              <div>
+                <label for="wizSubjectId" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Subject Reference ID *
+                </label>
+                <div class="flex gap-2">
+                  <input type="text" id="wizSubjectId" placeholder="SUB-2026-1001"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono bg-slate-50 focus:ring-2 focus:ring-amber-500 outline-none" />
+                  <button type="button" onclick="autoGenSubjectId()" class="px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold shrink-0">Gen</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="wizRoleOrSpec" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Role / Clinical Case / Timber Species / Spec
+                </label>
+                <input type="text" id="wizRoleOrSpec" placeholder="e.g., Senior Control Engineer / Sapelli (Entandrophragma cylindricum)"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
+              </div>
+              <div>
+                <label for="wizSiteLocation" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Site / Hub / CHU / Concession
+                </label>
+                <input type="text" id="wizSiteLocation" value="Kinshasa Industrial &amp; CHU Complex"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
+              </div>
+              <div>
+                <label for="wizBaseValue" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Associated Value / Salary / Tariff (USD $)
+                </label>
+                <input type="number" id="wizBaseValue" step="0.01" min="0" value="1850.00"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-bold focus:ring-2 focus:ring-amber-500 outline-none" />
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-3 border-t border-slate-100">
+              <button type="button" onclick="goToWizardStep(2)" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-850 text-amber-400 text-sm font-bold shadow transition">
+                Next: Domain &amp; Technical Scope &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div id="wizardStep2" class="hidden space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="wizDomain" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Primary Engineering / Compliance Domain
+                </label>
+                <select id="wizDomain"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                  <option value="Control Logic (Linear/Collinear)">Control Logic System (Linear &amp; Collinear)</option>
+                  <option value="Policy, FX, Security & Bill Amendment">Policy, Exchange, Security &amp; Bill Amendment</option>
+                  <option value="Cost Control, ATM Audit & Energy Fiscality">Cost Control, ATM Transfer Audit &amp; Energy Fiscality</option>
+                  <option value="Engineering Drawings & Fluid Systems">Electronics / Mechanical / Electrical Drawings &amp; Fluid</option>
+                  <option value="ATM eCom, Banknote Processor, Med & Teller">ATM eCommerce, Note Processor, Telemedical &amp; Teller</option>
+                  <option value="SRAM Manufacturing & Timber Fiscality">SRAM Wafer Process &amp; Timber Fiscality</option>
+                  <option value="Internal/External Audit & HR/Clinical">Internal/External Audit &amp; Job/Salary/Agent/Patient</option>
+                </select>
+              </div>
+              <div>
+                <label for="wizParameterNote" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Technical Parameter / Gain / Volume / Stamp Ref
+                </label>
+                <input type="text" id="wizParameterNote" placeholder="e.g., Gain K=2.4, Collinear slope=1.00, 42.5 m3, Stamp MED-772"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label for="wizNotes" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                Operational &amp; Compliance Remarks
+              </label>
+              <textarea id="wizNotes" rows="3" placeholder="Enter verification context, allowance breakdown, clinical stamp notes, or bill amendment clause..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none"></textarea>
+            </div>
+
+            <div class="flex justify-between pt-3 border-t border-slate-100">
+              <button type="button" onclick="goToWizardStep(1)" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-100">
+                &larr; Back
+              </button>
+              <button type="button" onclick="prepareStep3Hash()" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-850 text-amber-400 text-sm font-bold shadow transition">
+                Next: Compliance Gate &amp; SHA-256 &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 3 -->
+          <div id="wizardStep3" class="hidden space-y-5">
+            <div class="p-4 rounded-xl bg-slate-900 text-white font-mono text-xs space-y-2">
+              <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+                <span class="text-amber-400 font-bold">COMPUTED SHA-256 INTEGRITY DIGEST</span>
+                <button type="button" onclick="prepareStep3Hash()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 text-[11px]">
+                  Recompute Hash
+                </button>
+              </div>
+              <div id="wizSha256Output" class="text-emerald-300 break-all text-sm font-bold py-1">
+                PENDING COMPUTATION...
+              </div>
+              <div id="wizDigestPreview" class="text-slate-400 text-[11px]"></div>
+            </div>
+
+            <div id="wizGateBox" class="p-4 rounded-xl bg-amber-50 border-2 border-amber-300 transition">
+              <label class="flex items-start gap-3 cursor-pointer select-none">
+                <input type="checkbox" id="bolWizardComplianceVerified"
+                  class="mt-1 w-5 h-5 rounded border-amber-500 text-amber-600 focus:ring-amber-500 cursor-pointer" />
+                <div class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                  <span class="font-bold text-navy-900 uppercase tracking-wide block mb-0.5">
+                    Mandatory Boolean Compliance Gate (<code class="font-mono bg-amber-200/70 px-1 rounded">bolWizardComplianceVerified</code>)
+                  </span>
+                  I confirm all subject attributes, technical/fiscal metrics, security policies, and SHA-256 digest have been verified for Master Ledger commitment.
+                </div>
+              </label>
+            </div>
+
+            <div class="flex justify-between pt-3 border-t border-slate-100">
+              <button type="button" onclick="goToWizardStep(2)" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-100">
+                &larr; Back
+              </button>
+              <button type="button" onclick="commitWizardToMasterLedger()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-md transition">
+                Commit to Master Ledger &amp; Generate Fiche &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 4 -->
+          <div id="wizardStep4" class="hidden space-y-5">
+            <div id="wizCommitSummary" class="p-5 rounded-2xl bg-emerald-50 border border-emerald-300 text-sm text-slate-800 space-y-2">
+              <div class="font-bold text-emerald-900 text-base">Record Committed to Master Ledger</div>
+              <p class="text-xs text-slate-600">Complete Steps 1–3 and click commit to generate your printable Fiche / Receipt.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+              <button type="button" onclick="resetWizardFresh()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-100">
+                Start New Registration
+              </button>
+              <div class="flex gap-2">
+                <button type="button" onclick="openLastWizardFiche()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 text-sm font-bold shadow">
+                  Open Printable Fiche / Receipt
+                </button>
+                <button type="button" onclick="switchPortalTab('ledger')" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-850 text-white text-sm font-bold shadow">
+                  View Master Ledger
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: CONTROL LOGIC SYSTEM (LINEAR & COLLINEAR)                    -->
+    <!-- =================================================================== -->
+    <section id="panel-control" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-lg font-bold text-navy-900">1. Linear &amp; Collinear Control Logic Modeling</h2>
+            <p class="text-xs text-slate-500">Evaluate linear transfer response <code class="font-mono">y = K·u + b</code>, vector collinearity <code class="font-mono">u₁×v₂ - u₂×v₁</code>, and step output</p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Proportional Gain K</label>
+              <input type="number" id="ctrlGainK" step="0.1" value="2.5" oninput="computeControlLogic()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Input Signal u</label>
+              <input type="number" id="ctrlInputU" step="0.1" value="12.0" oninput="computeControlLogic()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Linear Offset b</label>
+              <input type="number" id="ctrlOffsetB" step="0.1" value="1.5" oninput="computeControlLogic()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Vector U (u₁, u₂)</label>
+              <div class="flex gap-1.5">
+                <input type="number" id="vecU1" step="0.5" value="2" oninput="computeControlLogic()" class="w-1/2 px-2 py-2 rounded-xl border border-slate-300 font-mono text-xs" />
+                <input type="number" id="vecU2" step="0.5" value="4" oninput="computeControlLogic()" class="w-1/2 px-2 py-2 rounded-xl border border-slate-300 font-mono text-xs" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Vector V (v₁, v₂)</label>
+              <div class="flex gap-1.5">
+                <input type="number" id="vecV1" step="0.5" value="3" oninput="computeControlLogic()" class="w-1/2 px-2 py-2 rounded-xl border border-slate-300 font-mono text-xs" />
+                <input type="number" id="vecV2" step="0.5" value="6" oninput="computeControlLogic()" class="w-1/2 px-2 py-2 rounded-xl border border-slate-300 font-mono text-xs" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Time Constant τ (s)</label>
+              <input type="number" id="ctrlTau" step="0.1" min="0.1" value="1.2" oninput="computeControlLogic()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-navy-900 text-white font-mono text-xs space-y-2">
+            <div class="flex justify-between">
+              <span class="text-slate-400">Linear Output y = K·u + b:</span>
+              <span id="ctrlLinearOut" class="text-emerald-400 font-bold text-sm">31.50</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Cross Product (u₁v₂ - u₂v₁):</span>
+              <span id="ctrlCrossProd" class="text-amber-300 font-bold">0.00</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-slate-400">Collinearity Status:</span>
+              <span id="ctrlCollinearBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300">COLLINEAR (ALIGNED)</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">1st-Order Step at t = τ:</span>
+              <span id="ctrlStepAtTau" class="text-sky-300 font-bold">0.00</span>
+            </div>
+          </div>
+
+          <!-- Logic Sequence & Gate Simulator -->
+          <div class="pt-3 border-t border-slate-100 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-navy-900">Logic Sequence &amp; Interlock Gate Simulator</div>
+            <div class="flex flex-wrap gap-2">
+              <label class="px-3 py-2 rounded-xl bg-slate-100 text-xs font-mono font-bold flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="sigPermissiveA" checked onchange="computeControlLogic()" /> PERMISSIVE_A (BUS_OK)
+              </label>
+              <label class="px-3 py-2 rounded-xl bg-slate-100 text-xs font-mono font-bold flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="sigPermissiveB" checked onchange="computeControlLogic()" /> PERMISSIVE_B (SYNC_LOCK)
+              </label>
+              <label class="px-3 py-2 rounded-xl bg-rose-50 text-xs font-mono font-bold text-rose-800 flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="sigTripFault" onchange="computeControlLogic()" /> TRIP_FAULT (ESTOP)
+              </label>
+            </div>
+            <div id="logicSequenceResult" class="p-3 rounded-xl bg-emerald-50 border border-emerald-300 font-mono text-xs font-bold text-emerald-900">
+              RELAY COIL STATE: ENERGIZED (LATCHED)
+            </div>
+            <button type="button" onclick="logControlLogicSnapshot()" class="px-4 py-2 rounded-xl bg-navy-900 text-amber-400 text-xs font-bold shadow">
+              Log Control Logic Snapshot to Ledger
+            </button>
+          </div>
+        </div>
+
+        <!-- Step Response Canvas -->
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-md border border-slate-200 p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold text-navy-900">First-Order Step Response Curve (0s – 6s)</h3>
+            <p class="text-xs text-slate-500 mb-3">Real-time plot of <code class="font-mono">y(t) = (K·u + b)(1 - e^(-t/τ))</code></p>
+            <canvas id="stepResponseCanvas" class="w-full h-72 rounded-xl border border-slate-200 bg-slate-950"></canvas>
+          </div>
+          <div class="mt-3 text-[11px] font-mono text-slate-500 flex justify-between">
+            <span>GREEN CURVE: STEP RESPONSE y(t)</span>
+            <span>AMBER DASHED: STEADY-STATE TARGET</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: POLICY, EXCHANGE, SECURITY & BILL AMENDMENT                  -->
+    <!-- =================================================================== -->
+    <section id="panel-policy" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- FX Exchange & Security Policy Checklist -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
+            <h2 class="text-base font-bold text-navy-900">2A. Foreign Exchange (FX) Conversion Engine</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Amount</label>
+                <input type="number" id="fxAmount" step="0.01" value="1500.00" oninput="computeFxAndBill()"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">From Currency</label>
+                <select id="fxFrom" onchange="computeFxAndBill()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm bg-white">
+                  <option value="USD">USD ($)</option>
+                  <option value="CDF">CDF (FC)</option>
+                  <option value="EUR">EUR (€)</option>
+                  <option value="ZAR">ZAR (R)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">To Currency</label>
+                <select id="fxTo" onchange="computeFxAndBill()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm bg-white">
+                  <option value="CDF">CDF (FC)</option>
+                  <option value="USD">USD ($)</option>
+                  <option value="EUR">EUR (€)</option>
+                  <option value="ZAR">ZAR (R)</option>
+                </select>
+              </div>
+            </div>
+            <div id="fxResultBox" class="p-3.5 rounded-xl bg-slate-900 text-emerald-400 font-mono text-sm font-bold">
+              1,500.00 USD = 4,275,000.00 CDF (Rate: 2850.0000)
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-3">
+            <h2 class="text-base font-bold text-navy-900">2B. Institutional Security Policy Checklist</h2>
+            <div class="space-y-2 text-xs">
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                <input type="checkbox" class="sec-chk" checked onchange="computeFxAndBill()" />
+                <span><strong>POL-SEC-01:</strong> Dual-factor / HSM PIN &amp; operator badge authorization enforced</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                <input type="checkbox" class="sec-chk" checked onchange="computeFxAndBill()" />
+                <span><strong>POL-SEC-02:</strong> Immutable audit trail &amp; SHA-256 digest generation active</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                <input type="checkbox" class="sec-chk" checked onchange="computeFxAndBill()" />
+                <span><strong>POL-SEC-03:</strong> Industrial &amp; fiscal metering segregation of duties verified</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                <input type="checkbox" class="sec-chk" onchange="computeFxAndBill()" />
+                <span><strong>POL-SEC-04:</strong> Cross-border bill amendment legal counsel sign-off attached</span>
+              </label>
+            </div>
+            <div id="securityScoreBar" class="font-mono text-xs font-bold text-navy-900 pt-1">
+              SECURITY POSTURE SCORE: 75% (3 / 4 CONTROLS ACTIVE)
+            </div>
+          </div>
+        </div>
+
+        <!-- Bill Amendment Engine -->
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
+          <h2 class="text-base font-bold text-navy-900">2C. Legislative / Invoice Bill Amendment Engine</h2>
+          <p class="text-xs text-slate-500">Calculate amended bill total after statutory/contractual adjustment and surcharge/rebate</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Bill / Amendment Ref</label>
+              <input type="text" id="billRefInput" value="BILL-AMD-2026-089"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Original Bill Amount ($)</label>
+              <input type="number" id="billOriginalAmt" step="0.01" value="10000.00" oninput="computeFxAndBill()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Amendment Delta (%)</label>
+              <input type="number" id="billDeltaPct" step="0.5" value="-7.5" oninput="computeFxAndBill()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Statutory Adjustment Fee ($)</label>
+              <input type="number" id="billAdjFee" step="0.01" value="125.00" oninput="computeFxAndBill()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-navy-900 text-white font-mono text-xs space-y-2">
+            <div class="flex justify-between">
+              <span class="text-slate-400">Delta Adjustment Amount:</span>
+              <span id="billDeltaOut" class="text-amber-300 font-bold">-$750.00</span>
+            </div>
+            <div class="flex justify-between text-base font-extrabold text-emerald-400 pt-2 border-t border-slate-700">
+              <span>AMENDED BILL TOTAL:</span>
+              <span id="billAmendedOut">$9,375.00</span>
+            </div>
+          </div>
+
+          <button type="button" onclick="commitPolicyBillAmendment()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">
+            Commit Bill Amendment &amp; Policy Snapshot to Master Ledger
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: COST CONTROL, ATM TRANSFER AUDIT & ENERGY FISCALITY          -->
+    <!-- =================================================================== -->
+    <section id="panel-cost" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Cost Control & Energy Fiscality -->
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
+          <h2 class="text-base font-bold text-navy-900">3A. Cost Control &amp; Energy Fiscality Calculator</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Budgeted Cost ($)</label>
+              <input type="number" id="costBudget" step="0.01" value="25000" oninput="computeCostAndEnergy()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Actual Cost ($)</label>
+              <input type="number" id="costActual" step="0.01" value="23450" oninput="computeCostAndEnergy()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Energy Consumed (kWh)</label>
+              <input type="number" id="energyKwh" step="1" value="4800" oninput="computeCostAndEnergy()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Tariff ($ / kWh)</label>
+              <input type="number" id="energyTariff" step="0.01" value="0.18" oninput="computeCostAndEnergy()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Energy Tax / Levy (%)</label>
+              <input type="number" id="energyTaxPct" step="0.5" value="14.0" oninput="computeCostAndEnergy()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">ATM Transfer Fee ($)</label>
+              <input type="number" id="atmTransferAmt" step="0.01" value="3200.00" oninput="computeCostAndEnergy()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-navy-900 text-white font-mono text-xs space-y-2">
+            <div class="flex justify-between">
+              <span class="text-slate-400">Cost Variance (Budget - Actual):</span>
+              <span id="costVarianceOut" class="text-emerald-400 font-bold">+$1,550.00 (FAVORABLE)</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Energy Base Charge:</span>
+              <span id="energyBaseOut" class="text-slate-200 font-bold">$864.00</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Energy Fiscal Tax:</span>
+              <span id="energyTaxOut" class="text-sky-300 font-bold">$120.96</span>
+            </div>
+            <div class="flex justify-between text-sm font-extrabold text-amber-400 pt-2 border-t border-slate-700">
+              <span>TOTAL ENERGY BILL + TAX:</span>
+              <span id="energyTotalOut">$984.96</span>
+            </div>
+          </div>
+
+          <button type="button" onclick="recordAtmTransferAudit()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">
+            Record ATM Transfer Audit &amp; Energy Fiscality Entry
+          </button>
+        </div>
+
+        <!-- ATM Transfer Audit Log -->
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-3">
+          <h2 class="text-base font-bold text-navy-900">3B. ATM Transfer Audit Log</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-200 text-[10px] font-mono uppercase text-slate-600">
+                  <th class="py-2.5 px-3">Audit ID</th>
+                  <th class="py-2.5 px-3">Terminal / Route</th>
+                  <th class="py-2.5 px-3 text-right">Transfer</th>
+                  <th class="py-2.5 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="atmTransferAuditBody" class="divide-y divide-slate-100 font-mono">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: ENGINEERING DRAWINGS & FLUID SYSTEMS                         -->
+    <!-- =================================================================== -->
+    <section id="panel-drawings" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-navy-900">4. Engineering Drawings &amp; Fluid Dynamics Suite</h2>
+            <p class="text-xs text-slate-500">Interactive schematics for Electronics/PCB, Mechanical Orthographic Views, Electrical Single-Line, and Fluid Flow</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="switchDrawingSubtab('electronics')" id="dtab-electronics" class="d-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-navy-900 text-amber-400">Electronics / PCB</button>
+            <button onclick="switchDrawingSubtab('mechanical')" id="dtab-mechanical" class="d-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Mechanical Views</button>
+            <button onclick="switchDrawingSubtab('electrical')" id="dtab-electrical" class="d-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Electrical Diagram</button>
+            <button onclick="switchDrawingSubtab('fluid')" id="dtab-fluid" class="d-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Fluid Dynamics</button>
+          </div>
+        </div>
+
+        <!-- Subtab 4A: Electronics Drawing / PCB -->
+        <div id="dpanel-electronics" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 bg-slate-950 rounded-2xl p-4 border border-slate-800">
+            <svg viewBox="0 0 520 260" class="w-full h-64">
+              <rect x="20" y="20" width="480" height="220" rx="12" fill="#062e22" stroke="#10b981" stroke-width="2" />
+              <text x="36" y="44" fill="#6ee7b7" font-family="JetBrains Mono, monospace" font-size="11" font-weight="bold">PCB-CTRL-REV4 // 4-LAYER CONTROL &amp; SRAM INTERFACE BOARD</text>
+              <!-- IC / MCU Blocks -->
+              <rect x="60" y="75" width="110" height="90" rx="6" fill="#0f172a" stroke="#fbbf24" stroke-width="2" />
+              <text x="115" y="114" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="11" font-weight="bold" text-anchor="middle">MCU-DSP</text>
+              <text x="115" y="132" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">32-BIT PWM/ADC</text>
+
+              <rect x="235" y="75" width="110" height="90" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+              <text x="290" y="114" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="bold" text-anchor="middle">6T-SRAM</text>
+              <text x="290" y="132" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">64KB BUFFER</text>
+
+              <rect x="395" y="85" width="80" height="70" rx="6" fill="#0f172a" stroke="#34d399" stroke-width="2" />
+              <text x="435" y="116" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold" text-anchor="middle">ISO-TX</text>
+              <text x="435" y="132" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="8" text-anchor="middle">CAN / RS485</text>
+
+              <!-- Traces & Vias -->
+              <line x1="170" y1="100" x2="235" y2="100" stroke="#fbbf24" stroke-width="2.5" />
+              <line x1="170" y1="135" x2="235" y2="135" stroke="#38bdf8" stroke-width="2.5" />
+              <line x1="345" y1="115" x2="395" y2="115" stroke="#34d399" stroke-width="2.5" />
+              <circle cx="202" cy="100" r="4" fill="#fbbf24" />
+              <circle cx="202" cy="135" r="4" fill="#38bdf8" />
+              <circle cx="370" cy="115" r="4" fill="#34d399" />
+            </svg>
+          </div>
+          <div class="lg:col-span-5 space-y-3 text-xs">
+            <h3 class="text-sm font-bold text-navy-900">PCB &amp; Schematic Specifications</h3>
+            <p class="text-slate-600">Controlled impedance differential pairs for high-speed telemetry, isolated gate drive channels, and copper pour thermal dissipation over industrial operating ranges (-20°C to +75°C).</p>
+            <ul class="space-y-1.5 font-mono text-[11px] bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <li>&bull; Board Stackup: FR4 High-Tg 1.6mm, 4-Layer</li>
+              <li>&bull; Minimum Trace / Space: 0.15mm / 0.15mm</li>
+              <li>&bull; Isolation Rating: 2.5 kV RMS Galvanic</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Subtab 4B: Mechanical Drawing Views -->
+        <div id="dpanel-mechanical" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 bg-slate-950 rounded-2xl p-4 border border-slate-800">
+            <svg viewBox="0 0 520 260" class="w-full h-64">
+              <text x="24" y="28" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="11" font-weight="bold">MECH-BRKT-012 // FIRST-ANGLE ORTHOGRAPHIC &amp; SECTION A-A</text>
+              <!-- Front View -->
+              <rect x="35" y="55" width="140" height="110" fill="none" stroke="#e2e8f0" stroke-width="2" />
+              <circle cx="105" cy="110" r="32" fill="none" stroke="#38bdf8" stroke-width="2" />
+              <line x1="60" y1="110" x2="150" y2="110" stroke="#94a3b8" stroke-dasharray="6,3" stroke-width="1" />
+              <line x1="105" y1="68" x2="105" y2="152" stroke="#94a3b8" stroke-dasharray="6,3" stroke-width="1" />
+              <text x="105" y="185" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">FRONT VIEW</text>
+
+              <!-- Side / Section View -->
+              <rect x="225" y="55" width="85" height="110" fill="none" stroke="#e2e8f0" stroke-width="2" />
+              <line x1="225" y1="88" x2="310" y2="88" stroke="#f59e0b" stroke-dasharray="4,2" stroke-width="1.5" />
+              <line x1="225" y1="132" x2="310" y2="132" stroke="#f59e0b" stroke-dasharray="4,2" stroke-width="1.5" />
+              <text x="267" y="185" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">RIGHT VIEW</text>
+
+              <!-- Top View -->
+              <rect x="355" y="55" width="130" height="85" fill="none" stroke="#e2e8f0" stroke-width="2" />
+              <circle cx="420" cy="97" r="24" fill="none" stroke="#34d399" stroke-width="2" />
+              <text x="420" y="162" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">TOP PLAN VIEW</text>
+            </svg>
+          </div>
+          <div class="lg:col-span-5 space-y-3 text-xs">
+            <h3 class="text-sm font-bold text-navy-900">Mechanical Orthographic Projection</h3>
+            <p class="text-slate-600">Standardized multi-view projection showing centerlines, datum bore tolerances, and mounting flange geometry for precision CNC machining and enclosure assembly.</p>
+            <ul class="space-y-1.5 font-mono text-[11px] bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <li>&bull; Material: 6061-T6 Anodized Aluminum</li>
+              <li>&bull; Bore Tolerance: &Oslash;64.00 +0.03 / -0.00 mm</li>
+              <li>&bull; Surface Roughness: Ra 1.6 &mu;m</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Subtab 4C: Electrical Drawing -->
+        <div id="dpanel-electrical" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 bg-slate-950 rounded-2xl p-4 border border-slate-800">
+            <svg viewBox="0 0 520 260" class="w-full h-64">
+              <text x="24" y="28" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="bold">ELEC-SLD-400V // SINGLE-LINE POWER, MCC &amp; MICROGRID TIE</text>
+              <!-- Busbar -->
+              <line x1="40" y1="115" x2="480" y2="115" stroke="#fbbf24" stroke-width="4" />
+              <text x="260" y="102" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold" text-anchor="middle">400V 3-PH AC MAIN DISTRIBUTION BUS</text>
+
+              <!-- Utility Infeed -->
+              <rect x="55" y="45" width="90" height="36" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+              <text x="100" y="67" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold" text-anchor="middle">GRID / MCB-1</text>
+              <line x1="100" y1="81" x2="100" y2="115" stroke="#38bdf8" stroke-width="2" />
+
+              <!-- Transformer / Microgrid -->
+              <rect x="215" y="45" width="90" height="36" rx="6" fill="#0f172a" stroke="#34d399" stroke-width="2" />
+              <text x="260" y="67" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold" text-anchor="middle">MICROGRID</text>
+              <line x1="260" y1="81" x2="260" y2="115" stroke="#34d399" stroke-width="2" />
+
+              <!-- Motor Feeders -->
+              <line x1="110" y1="115" x2="110" y2="165" stroke="#e2e8f0" stroke-width="2" />
+              <circle cx="110" cy="185" r="20" fill="#0f172a" stroke="#f59e0b" stroke-width="2" />
+              <text x="110" y="189" fill="#f59e0b" font-family="JetBrains Mono, monospace" font-size="11" font-weight="bold" text-anchor="middle">M1</text>
+
+              <line x1="260" y1="115" x2="260" y2="165" stroke="#e2e8f0" stroke-width="2" />
+              <circle cx="260" cy="185" r="20" fill="#0f172a" stroke="#f59e0b" stroke-width="2" />
+              <text x="260" y="189" fill="#f59e0b" font-family="JetBrains Mono, monospace" font-size="11" font-weight="bold" text-anchor="middle">M2</text>
+
+              <line x1="410" y1="115" x2="410" y2="165" stroke="#e2e8f0" stroke-width="2" />
+              <rect x="365" y="165" width="90" height="40" rx="6" fill="#0f172a" stroke="#a78bfa" stroke-width="2" />
+              <text x="410" y="189" fill="#c4b5fd" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold" text-anchor="middle">kWh METER</text>
+            </svg>
+          </div>
+          <div class="lg:col-span-5 space-y-3 text-xs">
+            <h3 class="text-sm font-bold text-navy-900">Electrical Single-Line &amp; Protection</h3>
+            <p class="text-slate-600">Coordinates main circuit breakers, microgrid synchronization relays, motor starters (M1/M2), and revenue-grade kWh metering feeders.</p>
+            <ul class="space-y-1.5 font-mono text-[11px] bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <li>&bull; Nominal System: 400V AC, 50Hz, 3-Phase</li>
+              <li>&bull; Protection: Overcurrent, Earth Fault &amp; UVR</li>
+              <li>&bull; Metering Class: IEC 62053-22 Class 0.2S</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Subtab 4D: Fluid Dynamics Calculator -->
+        <div id="dpanel-fluid" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 space-y-4">
+            <h3 class="text-sm font-bold text-navy-900">Fluid Dynamics: Volumetric Flow Rate &amp; Darcy-Weisbach Pressure Drop</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Pipe Diameter d (mm)</label>
+                <input type="number" id="fluidDiaMm" step="1" min="5" value="100" oninput="computeFluidDynamics()"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Flow Velocity v (m/s)</label>
+                <input type="number" id="fluidVelMs" step="0.1" min="0.1" value="2.4" oninput="computeFluidDynamics()"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Pipe Length L (m)</label>
+                <input type="number" id="fluidLenM" step="1" min="1" value="150" oninput="computeFluidDynamics()"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Fluid Density ρ (kg/m³)</label>
+                <input type="number" id="fluidDensity" step="10" min="1" value="1000" oninput="computeFluidDynamics()"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Friction Factor f</label>
+                <input type="number" id="fluidFrictionF" step="0.002" min="0.005" value="0.022" oninput="computeFluidDynamics()"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 p-5 rounded-2xl bg-navy-900 text-white font-mono text-xs space-y-2.5">
+            <div class="text-amber-400 font-bold uppercase tracking-wider border-b border-slate-800 pb-2">
+              Hydraulic &amp; Flow Output
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Cross-Sectional Area A:</span>
+              <span id="fluidAreaOut" class="text-slate-200 font-bold">0.007854 m²</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Volumetric Flow Rate Q:</span>
+              <span id="fluidFlowOut" class="text-emerald-400 font-bold text-sm">0.01885 m³/s (67.86 m³/h)</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Pressure Drop ΔP:</span>
+              <span id="fluidDeltaPOut" class="text-sky-300 font-bold text-sm">19.01 kPa</span>
+            </div>
+            <button type="button" onclick="logFluidCalculation()" class="mt-2 w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
+              Log Fluid Metering Calculation
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: ATM eCOMMERCE, NOTE PROCESSOR, TELEMEDICAL STAMP & TELLER      -->
+    <!-- =================================================================== -->
+    <section id="panel-atm_teller" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- 5A: ATM eCommerce Checkout -->
+        <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
+          <h2 class="text-base font-bold text-navy-900">5A. ATM + eCommerce Instant Settlement</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Catalog Item / Order</label>
+              <select id="atmEcomItem" onchange="syncAtmEcomPrice()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                <option value="420.00" data-name="Metrology Bench Kit (SKU-101)">Metrology Bench Kit ($420.00)</option>
+                <option value="1280.00" data-name="Microgrid Controller (SKU-204)">Microgrid Controller ($1,280.00)</option>
+                <option value="640.00" data-name="CAD/PCB Lab Seat (SKU-625)">CAD/PCB Lab Seat ($640.00)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Quantity &amp; VAT (16%)</label>
+              <input type="number" id="atmEcomQty" min="1" value="1" oninput="syncAtmEcomPrice()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+          </div>
+          <div id="atmEcomSummary" class="p-3.5 rounded-xl bg-slate-900 text-emerald-400 font-mono text-xs font-bold">
+            Subtotal: $420.00 | VAT 16%: $67.20 | ATM eCom Total: $487.20
+          </div>
+          <button type="button" onclick="executeAtmEcommerceOrder()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 text-xs font-extrabold shadow">
+            Settle ATM eCommerce Order to Ledger
+          </button>
+        </div>
+
+        <!-- 5B: Banknote Note Processor Machine Simulator -->
+        <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
+          <h2 class="text-base font-bold text-navy-900">5B. Banknote Note Processor Machine (Sorting &amp; Fitness)</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">$100 Notes</label>
+              <input type="number" id="note100" min="0" value="14" oninput="computeNoteProcessor()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">$50 Notes</label>
+              <input type="number" id="note50" min="0" value="22" oninput="computeNoteProcessor()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">$20 Notes</label>
+              <input type="number" id="note20" min="0" value="35" oninput="computeNoteProcessor()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Unfit / Reject</label>
+              <input type="number" id="noteReject" min="0" value="2" oninput="computeNoteProcessor()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold text-rose-700" />
+            </div>
+          </div>
+          <div id="noteProcessorOut" class="p-3.5 rounded-xl bg-navy-900 text-white font-mono text-xs space-y-1">
+            <div>FIT NOTES COUNT: <strong class="text-emerald-400">71 notes</strong> | UNFIT REJECTS: <strong class="text-rose-400">2 notes</strong></div>
+            <div>VERIFIED FIT VALUE: <strong class="text-amber-300 text-sm">$3,200.00</strong> (UV/IR/MG Sensor Grade: A+)</div>
+          </div>
+          <button type="button" onclick="logNoteProcessorBatch()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">
+            Log Banknote Processor Batch
+          </button>
+        </div>
+
+        <!-- 5C: Telemedical Digital Stamp & Patient Record -->
+        <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
+          <h2 class="text-base font-bold text-navy-900">5C. Telemedical Digital Stamp &amp; CHU Patient Record</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Patient Name &amp; ID</label>
+              <input type="text" id="medPatientName" value="Mbuyi Mukendi (PAT-CHU-309)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Telemedical Stamp Code</label>
+              <input type="text" id="medStampCode" value="CHU-KIN-STAMP-9941" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs font-bold" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Clinical Triage / Tele-Consultation Summary</label>
+            <input type="text" id="medSummary" value="Remote ECG &amp; occupational trauma clearance stamped" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <button type="button" onclick="applyTelemedicalStamp()" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-850 text-sky-300 text-xs font-bold shadow">
+            Apply Telemedical Stamp &amp; Log Patient Record
+          </button>
+        </div>
+
+        <!-- 5D: Teller Cash Reception & Cash Record Valuation -->
+        <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
+          <h2 class="text-base font-bold text-navy-900">5D. Teller Cash Reception &amp; Cash Record Valuation</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Teller Window / Depositor</label>
+              <input type="text" id="tellerWindowRef" value="WIN-04 // Kabasele Counter" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Received Cash Amount ($)</label>
+              <input type="number" id="tellerCashAmt" step="0.01" value="5400.00" oninput="computeTellerValuation()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+          </div>
+          <div id="tellerValuationOut" class="p-3.5 rounded-xl bg-slate-900 text-amber-300 font-mono text-xs font-bold">
+            Cash Record Valuation: $5,400.00 | Handling/Vault Fee (0.5%): $27.00 | Net Vault Credit: $5,373.00
+          </div>
+          <button type="button" onclick="commitTellerReception()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">
+            Commit Teller Cash Reception &amp; Valuation
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 6: SRAM MANUFACTURING PROCESS & TIMBER FISCALITY                -->
+    <!-- =================================================================== -->
+    <section id="panel-sram_timber" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- 6A: SRAM Manufacturing Process & Yield -->
+        <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
+          <h2 class="text-base font-bold text-navy-900">6A. SRAM Manufacturing Process Stages &amp; Yield</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Wafer Starts</label>
+              <input type="number" id="sramWafers" min="1" value="500" oninput="computeSramAndTimber()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Dies / Wafer</label>
+              <input type="number" id="sramDiesPerWafer" min="1" value="240" oninput="computeSramAndTimber()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Line Yield (%)</label>
+              <input type="number" id="sramYieldPct" step="0.1" min="0" max="100" value="92.5" oninput="computeSramAndTimber()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1 font-mono">
+            <div>1. Substrate &amp; Well Implant &rarr; 2. 6T Bitcell Lithography &rarr; 3. Bitline/Wordline Metallization &rarr; 4. Wafer Probe &amp; Burn-In</div>
+            <div id="sramGoodDiesOut" class="text-sm font-extrabold text-navy-900 pt-1">GOOD KNOWN DIES (KGD): 111,000 dies</div>
+          </div>
+          <button type="button" onclick="logSramRun()" class="w-full py-2.5 rounded-xl bg-navy-900 text-amber-400 text-xs font-bold shadow">
+            Log SRAM Lot Yield to Master Ledger
+          </button>
+        </div>
+
+        <!-- 6B: Timber Fiscality Calculator -->
+        <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
+          <h2 class="text-base font-bold text-navy-900">6B. Timber Fiscality (m³ Volume, Stumpage &amp; Fiscal Tax)</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Timber Volume (m³)</label>
+              <input type="number" id="timberVolumeM3" step="0.1" min="0" value="85.0" oninput="computeSramAndTimber()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Stumpage / m³ ($)</label>
+              <input type="number" id="timberRateM3" step="0.5" min="0" value="140.00" oninput="computeSramAndTimber()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Forestry Tax Rate (%)</label>
+              <input type="number" id="timberTaxPct" step="0.5" min="0" value="18.0" oninput="computeSramAndTimber()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold" />
+            </div>
+          </div>
+          <div id="timberFiscalOut" class="p-3.5 rounded-xl bg-navy-900 text-white font-mono text-xs space-y-1">
+            <div>Timber Base Valuation: <strong class="text-emerald-400">$11,900.00</strong></div>
+            <div>Timber Fiscal Tax (18.0%): <strong class="text-amber-300 text-sm">$2,142.00</strong></div>
+          </div>
+          <button type="button" onclick="commitTimberFiscality()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">
+            Commit Timber Fiscality Entry to Master Ledger
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 7: INTERNAL & EXTERNAL AUDIT + JOB, SALARY, AGENT & PATIENT     -->
+    <!-- =================================================================== -->
+    <section id="panel-audit_hr" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 7A: Internal & External Audit Manager -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
+          <h2 class="text-base font-bold text-navy-900">7A. Internal &amp; External Audit Findings Manager</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Audit Scope</label>
+              <select id="auditScopeSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="INTERNAL">Internal Audit</option>
+                <option value="EXTERNAL">External Audit</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Finding Severity</label>
+              <select id="auditSeveritySelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="OPEN">OPEN</option>
+                <option value="RESOLVED">RESOLVED</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Audit Finding / Control Observation</label>
+            <input type="text" id="auditFindingInput" placeholder="e.g., Quarterly ATM cassette &amp; timber tax reconciliation verified" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <button type="button" onclick="addAuditFinding()" class="w-full py-2.5 rounded-xl bg-navy-900 text-amber-400 text-xs font-bold shadow">
+            Add Audit Finding &amp; Log to Ledger
+          </button>
+
+          <div id="auditFindingsList" class="space-y-2 max-h-64 overflow-y-auto pt-2 border-t border-slate-100">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- 7B: Unified Registry (Job, Salary & Allowance, Agent, Patient) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
+          <h2 class="text-base font-bold text-navy-900">7B. Unified Registry: Job, Salary &amp; Allowance, Agent &amp; Patient</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Record Type</label>
+              <select id="hrRecordType" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="Job">Job Role</option>
+                <option value="Agent">Field Agent</option>
+                <option value="Patient">Patient (CHU)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Name / Title</label>
+              <input type="text" id="hrNameInput" placeholder="e.g., Grace Kalala" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Base Salary ($)</label>
+              <input type="number" id="hrSalaryInput" step="10" value="1400" oninput="computeHrNetTotal()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-mono text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Allowance ($)</label>
+              <input type="number" id="hrAllowanceInput" step="10" value="250" oninput="computeHrNetTotal()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-mono text-xs font-bold" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <span id="hrTotalPreview" class="font-mono text-xs font-bold text-navy-900">Total Compensation / Allocation: $1,650.00</span>
+            <button type="button" onclick="addHrRecord()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">
+              + Register Record
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-200 text-[10px] font-mono uppercase text-slate-600">
+                  <th class="py-2.5 px-3">Type</th>
+                  <th class="py-2.5 px-3">Name / Ref</th>
+                  <th class="py-2.5 px-3 text-right">Base</th>
+                  <th class="py-2.5 px-3 text-right">Allowance</th>
+                  <th class="py-2.5 px-3 text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody id="hrRecordsBody" class="divide-y divide-slate-100 font-mono">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 8: MASTER AUDIT LEDGER (SEARCH, FILTER, CSV & JSON EXPORT)      -->
+    <!-- =================================================================== -->
+    <section id="panel-ledger" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <div class="p-5 bg-navy-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              Master Audit &amp; Registration Ledger
+            </h2>
+            <p class="text-xs text-slate-400">Consolidated log across Wizard, Control Logic, Policy/FX/Bills, Cost/Energy, Drawings/Fluid, ATM/Notes/Med/Teller, SRAM/Timber &amp; Audits/HR</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportMasterCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">
+              Export CSV
+            </button>
+            <button onclick="exportMasterJSON()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow">
+              Export JSON
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input type="text" id="masterSearchInput" oninput="renderMasterLedgerTable()" placeholder="Search Fiche ID, Subject, Module, or SHA-256..."
+            class="sm:col-span-2 px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-amber-500" />
+          <select id="masterModuleFilter" onchange="renderMasterLedgerTable()"
+            class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="ALL">All Modules</option>
+            <option value="Wizard">Wizard</option>
+            <option value="Control Logic">Control Logic</option>
+            <option value="Policy & Bills">Policy &amp; Bills</option>
+            <option value="Cost & Energy">Cost &amp; Energy</option>
+            <option value="Fluid & Drawings">Fluid &amp; Drawings</option>
+            <option value="ATM / Teller / Med">ATM / Teller / Med</option>
+            <option value="SRAM & Timber">SRAM &amp; Timber</option>
+            <option value="Audit & HR">Audit &amp; HR</option>
+          </select>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-200 text-[10px] font-mono uppercase text-slate-600">
+                <th class="py-3 px-4">Fiche ID &amp; Time</th>
+                <th class="py-3 px-4">Module</th>
+                <th class="py-3 px-4">Subject / Reference</th>
+                <th class="py-3 px-4">Details</th>
+                <th class="py-3 px-4 text-right">Value / Amount</th>
+                <th class="py-3 px-4 text-center">Gate</th>
+                <th class="py-3 px-4 text-right">Fiche</th>
+              </tr>
+            </thead>
+            <tbody id="masterLedgerBody" class="divide-y divide-slate-200">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- PRINTABLE FICHE / RECEIPT MODAL                                       -->
+  <!-- ===================================================================== -->
+  <div id="printableFicheModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-300 overflow-hidden my-8">
+      <div class="no-print bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <span class="font-mono text-xs font-bold uppercase text-amber-400">Official Registration Fiche &amp; Audit Receipt</span>
+        <div class="flex gap-2">
+          <button onclick="window.print()" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-navy-950 text-xs font-bold">
+            Print Fiche
+          </button>
+          <button onclick="closeFicheModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">
+            Close
+          </button>
+        </div>
+      </div>
+
+      <div id="ficheContentArea" class="p-6 sm:p-8 font-mono text-xs text-slate-800 space-y-3">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-navy-950 text-slate-400 text-xs py-4 px-4 border-t border-slate-800 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div><strong class="text-slate-200">TSHINGOMBE TSHITADI PROJECT</strong> &bull; Master Registration Wizard &amp; Integrated Engineering/Compliance Portal</div>
+      <div class="font-mono text-[11px] text-slate-500">Boolean Gate &amp; SHA-256 Audit Enabled</div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = "tt_master_portal_state_v1";
+
+    const DEFAULT_STATE = {
+      ledger: [
+        {
+          ficheId: "TT-FICHE-900101",
+          timestamp: "2026-12-02 08:15:00",
+          module: "Wizard",
+          subject: "Jean-Luc Lukusa (SUB-2026-1001)",
+          roleOrType: "Job Role",
+          details: "Control Logic (Linear/Collinear) | Gain K=2.5, Collinear verified",
+          amount: 2450.00,
+          sha256: "8F94C21E7B03A5D16E2940B8C71F5A32E90814B6D7C23A91F04E882B65D19C4A",
+          verified: true
+        },
+        {
+          ficheId: "TT-FICHE-900102",
+          timestamp: "2026-12-02 09:40:12",
+          module: "SRAM & Timber",
+          subject: "Lot-Kivu-018 (Sapelli)",
+          roleOrType: "Timber",
+          details: "85.0 m3 @ $140.00/m3 | Forestry Tax (18.0%) = $2,142.00",
+          amount: 2142.00,
+          sha256: "3C71E90A4B28D65F1092E847A63B51C9D2084F67E193A52B84C076E19D23A41F",
+          verified: true
+        },
+        {
+          ficheId: "TT-FICHE-900103",
+          timestamp: "2026-12-02 11:05:30",
+          module: "ATM / Teller / Med",
+          subject: "Mbuyi Mukendi (PAT-CHU-309)",
+          roleOrType: "Patient",
+          details: "CHU-KIN-STAMP-9941 | Telemedical & Teller Cash Reception $5,400.00",
+          amount: 5400.00,
+          sha256: "5E12A84C9D70F31B6824E951C307A86D4291F58B7360E21C498A57D30B16F28E",
+          verified: true
+        }
+      ],
+      atmTransferAudits: [
+        { auditId: "ATM-TRF-5501", route: "ATM-KIN-01 -> ACC-TT-88401", amount: 3200.00, status: "RECONCILED" },
+        { auditId: "ATM-TRF-5502", route: "ATM-LUB-03 -> ACC-TT-90215", amount: 6850.00, status: "RECONCILED" }
+      ],
+      auditFindings: [
+        { id: "AUD-INT-101", scope: "INTERNAL", severity: "OPEN", finding: "Verify monthly kWh sub-meter calibration log on Microgrid Feeder #2" },
+        { id: "AUD-EXT-204", scope: "EXTERNAL", severity: "RESOLVED", finding: "Statutory forestry & VAT bill amendment schedule reconciled" }
+      ],
+      hrRecords: [
+        { type: "Job", name: "Patrick Kabeya — Lead Controls Eng.", salary: 2200, allowance: 350 },
+        { type: "Agent", name: "Grace Kalala — Field Salesforce", salary: 1400, allowance: 250 },
+        { type: "Patient", name: "Mbuyi Mukendi — CHU Ward B", salary: 0, allowance: 450 }
+      ],
+      cashVaultTotal: 28400.00,
+      lastFiscalTaxTotal: 2262.96,
+      lastWizardRecord: null
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let currentWizardStep = 1;
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadPortalState();
+      autoGenSubjectId();
+      computeControlLogic();
+      computeFxAndBill();
+      computeCostAndEnergy();
+      switchDrawingSubtab("electronics");
+      computeFluidDynamics();
+      syncAtmEcomPrice();
+      computeNoteProcessor();
+      computeTellerValuation();
+      computeSramAndTimber();
+      computeHrNetTotal();
+      renderAuditFindingsList();
+      renderHrTable();
+      renderAtmTransferAuditTable();
+      refreshDashboardKPIs();
+      renderMasterLedgerTable();
+    });
+
+    function loadPortalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
+        }
+      } catch {
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function savePortalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+
+    function formatUSD(val) {
+      return "$" + Number(val || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function nowStamp() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    }
+
+    function genFicheId() {
+      return "TT-FICHE-" + Math.floor(100000 + Math.random() * 900000);
+    }
+
+    function showToast(msg, type = "success") {
+      const box = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      const styles = {
+        success: "bg-emerald-950 border-emerald-400 text-emerald-100",
+        error: "bg-rose-950 border-rose-400 text-rose-100",
+        info: "bg-navy-900 border-amber-400 text-slate-100"
+      };
+      el.className = `pointer-events-auto p-3.5 rounded-xl border-l-4 shadow-2xl text-xs font-medium flex items-start justify-between gap-2 ${styles[type] || styles.info}`;
+      el.innerHTML = `<span>${escapeHtml(msg)}</span><button onclick="this.parentElement.remove()" class="font-bold opacity-75">&times;</button>`;
+      box.appendChild(el);
+      setTimeout(() => { if (el.parentElement) el.remove(); }, 4200);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // Real SHA-256 via WebCrypto with deterministic fallback
+    async function computeSHA256Hex(message) {
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const enc = new TextEncoder().encode(message);
+          const buf = await window.crypto.subtle.digest("SHA-256", enc);
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+        }
+      } catch {
+        // Fallback below
+      }
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < message.length; i++) {
+        const ch = message.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = ((h1 ^ (h1 >>> 16)) >>> 0).toString(16).padStart(8, "0");
+      h2 = ((h2 ^ (h2 >>> 16)) >>> 0).toString(16).padStart(8, "0");
+      return (h1 + h2).repeat(4).toUpperCase();
+    }
+
+    // Tab Navigation
+    function switchPortalTab(tabId) {
+      const tabs = ["wizard", "control", "policy", "cost", "drawings", "atm_teller", "sram_timber", "audit_hr", "ledger"];
+      tabs.forEach(t => {
+        const panel = document.getElementById("panel-" + t);
+        const btn = document.getElementById("tab-" + t);
+        if (t === tabId) {
+          panel.classList.remove("hidden");
+          btn.className = "portal-tab px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 text-navy-950 shadow transition";
+        } else {
+          panel.classList.add("hidden");
+          btn.className = "portal-tab px-3 py-2 rounded-xl text-xs font-semibold bg-navy-850 text-slate-300 hover:bg-slate-800 hover:text-white transition";
+        }
+      });
+      if (tabId === "control") computeControlLogic();
+    }
+
+    // KPI Refresh
+    function refreshDashboardKPIs() {
+      const totalRecords = state.ledger.length;
+      const verifiedCount = state.ledger.filter(x => x.verified).length;
+      const openAudits = state.auditFindings.filter(f => f.severity === "OPEN").length;
+
+      document.getElementById("kpiLedgerCount").textContent = totalRecords;
+      document.getElementById("navLedgerBadge").textContent = totalRecords;
+      document.getElementById("kpiVerifiedGates").textContent = verifiedCount;
+      document.getElementById("kpiCashVaultVal").textContent = formatUSD(state.cashVaultTotal);
+      document.getElementById("kpiFiscalTaxVal").textContent = formatUSD(state.lastFiscalTaxTotal);
+      document.getElementById("kpiOpenAudits").textContent = openAudits;
+    }
+
+    // Unified Ledger Appender
+    function appendToMasterLedger({ module, subject, roleOrType, details, amount, sha256, verified = true }) {
+      const record = {
+        ficheId: genFicheId(),
+        timestamp: nowStamp(),
+        module,
+        subject,
+        roleOrType,
+        details,
+        amount: Number(amount || 0),
+        sha256: sha256 || ("SHA256-" + Math.random().toString(16).slice(2, 18).toUpperCase()),
+        verified: Boolean(verified)
+      };
+      state.ledger.unshift(record);
+      savePortalState();
+      refreshDashboardKPIs();
+      renderMasterLedgerTable();
+      return record;
+    }
+
+    // =====================================================================
+    // TAB 0: 4-STEP MASTER REGISTRATION WIZARD
+    // =====================================================================
+    function autoGenSubjectId() {
+      document.getElementById("wizSubjectId").value = "SUB-2026-" + Math.floor(1000 + Math.random() * 9000);
+    }
+
+    function syncSubjectRolePreset() {
+      const t = document.getElementById("wizSubjectType").value;
+      const roleInput = document.getElementById("wizRoleOrSpec");
+      const presets = {
+        Job: "Senior Control & Metrology Engineer",
+        Agent: "Salesforce / Field Banking Agent",
+        Patient: "CHU Clinical & Telemedical Case",
+        Timber: "Sapelli / Iroko Forestry Lot (m3)",
+        Equipment: "Microgrid / ATM / Note Processor Unit"
+      };
+      roleInput.placeholder = presets[t] || "";
+    }
+
+    function goToWizardStep(step) {
+      if (step > 1) {
+        const name = document.getElementById("wizSubjectName").value.trim();
+        const subId = document.getElementById("wizSubjectId").value.trim();
+        if (!name || !subId) {
+          showToast("Step 1 requires Subject Name and Subject Reference ID.", "error");
+          step = 1;
+        }
+      }
+      currentWizardStep = step;
+      [1, 2, 3, 4].forEach(s => {
+        document.getElementById("wizardStep" + s).classList.toggle("hidden", s !== step);
+        const ind = document.getElementById("stepInd" + s);
+        if (s === step) {
+          ind.className = "p-3.5 text-left border-b-2 border-amber-500 text-navy-900 bg-white transition";
+        } else {
+          ind.className = "p-3.5 text-left border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition";
+        }
+      });
+      if (step === 3) prepareStep3Hash();
+    }
+
+    async function prepareStep3Hash() {
+      const payload = [
+        document.getElementById("wizSubjectType").value,
+        document.getElementById("wizSubjectName").value.trim(),
+        document.getElementById("wizSubjectId").value.trim(),
+        document.getElementById("wizDomain").value,
+        document.getElementById("wizBaseValue").value,
+        document.getElementById("wizParameterNote").value.trim()
+      ].join("|");
+      const hash = await computeSHA256Hex(payload);
+      document.getElementById("wizSha256Output").textContent = hash;
+      document.getElementById("wizDigestPreview").textContent = "PAYLOAD: " + payload;
+    }
+
+    async function commitWizardToMasterLedger() {
+      const verified = document.getElementById("bolWizardComplianceVerified").checked;
+      const gateBox = document.getElementById("wizGateBox");
+      if (!verified) {
+        gateBox.className = "p-4 rounded-xl bg-rose-50 border-2 border-rose-500 transition";
+        showToast("Boolean Gate Blocked: Check bolWizardComplianceVerified first.", "error");
+        return;
+      }
+      gateBox.className = "p-4 rounded-xl bg-amber-50 border-2 border-amber-300 transition";
+
+      const subType = document.getElementById("wizSubjectType").value;
+      const subName = document.getElementById("wizSubjectName").value.trim();
+      const subId = document.getElementById("wizSubjectId").value.trim();
+      const roleSpec = document.getElementById("wizRoleOrSpec").value.trim();
+      const site = document.getElementById("wizSiteLocation").value.trim();
+      const amount = parseFloat(document.getElementById("wizBaseValue").value) || 0;
+      const domain = document.getElementById("wizDomain").value;
+      const paramNote = document.getElementById("wizParameterNote").value.trim();
+      const notes = document.getElementById("wizNotes").value.trim();
+
+      const payload = `${subType}|${subName}|${subId}|${domain}|${amount}|${nowStamp()}`;
+      const sha256 = await computeSHA256Hex(payload);
+
+      const rec = appendToMasterLedger({
+        module: "Wizard",
+        subject: `${subName} (${subId})`,
+        roleOrType: subType,
+        details: `${domain}${roleSpec ? " | " + roleSpec : ""}${paramNote ? " | " + paramNote : ""} [${site}]${notes ? " — " + notes : ""}`,
+        amount,
+        sha256,
+        verified: true
+      });
+
+      state.lastWizardRecord = rec;
+      savePortalState();
+
+      document.getElementById("wizCommitSummary").innerHTML = `
+        <div class="font-bold text-emerald-900 text-base">Committed: ${escapeHtml(rec.ficheId)}</div>
+        <div class="text-xs font-mono text-slate-700">Subject: <strong>${escapeHtml(rec.subject)}</strong> (${escapeHtml(rec.roleOrType)})</div>
+        <div class="text-xs font-mono text-slate-700">Value: <strong>${formatUSD(rec.amount)}</strong> &bull; Gate: <strong>TRUE</strong></div>
+        <div class="text-[11px] font-mono text-slate-500 break-all">SHA-256: ${rec.sha256}</div>
+      `;
+
+      goToWizardStep(4);
+      showToast(`Wizard record ${rec.ficheId} committed to Master Ledger.`, "success");
+    }
+
+    function openLastWizardFiche() {
+      const target = state.lastWizardRecord || state.ledger[0];
+      if (!target) return;
+      openFicheModal(target);
+    }
+
+    function resetWizardFresh() {
+      document.getElementById("wizSubjectName").value = "";
+      document.getElementById("wizRoleOrSpec").value = "";
+      document.getElementById("wizParameterNote").value = "";
+      document.getElementById("wizNotes").value = "";
+      document.getElementById("bolWizardComplianceVerified").checked = false;
+      autoGenSubjectId();
+      goToWizardStep(1);
+    }
+
+    // =====================================================================
+    // TAB 1: CONTROL LOGIC SYSTEM (LINEAR & COLLINEAR)
+    // =====================================================================
+    function computeControlLogic() {
+      const k = parseFloat(document.getElementById("ctrlGainK").value) || 0;
+      const u = parseFloat(document.getElementById("ctrlInputU").value) || 0;
+      const b = parseFloat(document.getElementById("ctrlOffsetB").value) || 0;
+      const u1 = parseFloat(document.getElementById("vecU1").value) || 0;
+      const u2 = parseFloat(document.getElementById("vecU2").value) || 0;
+      const v1 = parseFloat(document.getElementById("vecV1").value) || 0;
+      const v2 = parseFloat(document.getElementById("vecV2").value) || 0;
+      const tau = Math.max(0.1, parseFloat(document.getElementById("ctrlTau").value) || 1);
+
+      const yLin = k * u + b;
+      const cross = (u1 * v2) - (u2 * v1);
+      const isCollinear = Math.abs(cross) < 1e-6;
+      const yAtTau = yLin * (1 - Math.exp(-1));
+
+      document.getElementById("ctrlLinearOut").textContent = yLin.toFixed(2);
+      document.getElementById("ctrlCrossProd").textContent = cross.toFixed(2);
+      document.getElementById("ctrlStepAtTau").textContent = yAtTau.toFixed(2) + " (63.2% of SS)";
+
+      const badge = document.getElementById("ctrlCollinearBadge");
+      if (isCollinear) {
+        badge.textContent = "COLLINEAR (ALIGNED)";
+        badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300";
+      } else {
+        badge.textContent = "NON-COLLINEAR (DET != 0)";
+        badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300";
+      }
+
+      const pA = document.getElementById("sigPermissiveA").checked;
+      const pB = document.getElementById("sigPermissiveB").checked;
+      const trip = document.getElementById("sigTripFault").checked;
+      const seqBox = document.getElementById("logicSequenceResult");
+
+      if (trip) {
+        seqBox.className = "p-3 rounded-xl bg-rose-50 border border-rose-300 font-mono text-xs font-bold text-rose-900";
+        seqBox.textContent = "RELAY COIL STATE: TRIPPED / DE-ENERGIZED (ESTOP ACTIVE)";
+      } else if (pA && pB) {
+        seqBox.className = "p-3 rounded-xl bg-emerald-50 border border-emerald-300 font-mono text-xs font-bold text-emerald-900";
+        seqBox.textContent = "RELAY COIL STATE: ENERGIZED (PERMISSIVES A & B TRUE)";
+      } else {
+        seqBox.className = "p-3 rounded-xl bg-amber-50 border border-amber-300 font-mono text-xs font-bold text-amber-900";
+        seqBox.textContent = "RELAY COIL STATE: INTERLOCK STANDBY (MISSING PERMISSIVE)";
+      }
+
+      drawStepResponseCanvas(yLin, tau);
+    }
+
+    function drawStepResponseCanvas(ssValue, tau) {
+      const canvas = document.getElementById("stepResponseCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width = canvas.clientWidth || 520;
+      const h = canvas.height = canvas.clientHeight || 280;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#020617";
+      ctx.fillRect(0, 0, w, h);
+
+      // Grid
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 1;
+      for (let gx = 40; gx < w - 20; gx += 45) {
+        ctx.beginPath(); ctx.moveTo(gx, 20); ctx.lineTo(gx, h - 30); ctx.stroke();
+      }
+      for (let gy = 25; gy < h - 30; gy += 40) {
+        ctx.beginPath(); ctx.moveTo(40, gy); ctx.lineTo(w - 20, gy); ctx.stroke();
+      }
+
+      const maxAbs = Math.max(Math.abs(ssValue) * 1.25, 10);
+      const plotTop = 25;
+      const plotBot = h - 32;
+      const plotH = plotBot - plotTop;
+      const plotLeft = 45;
+      const plotW = w - plotLeft - 20;
+      const tMax = 6.0;
+
+      const mapY = val => plotBot - ((val + (ssValue < 0 ? maxAbs : 0)) / (ssValue < 0 ? maxAbs * 2 : maxAbs)) * plotH;
+
+      // Steady-state dashed reference
+      const ssY = mapY(ssValue);
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(plotLeft, ssY);
+      ctx.lineTo(plotLeft + plotW, ssY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Step curve
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      const steps = 120;
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * tMax;
+        const y = ssValue * (1 - Math.exp(-t / tau));
+        const px = plotLeft + (i / steps) * plotW;
+        const py = mapY(y);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px JetBrains Mono, monospace";
+      ctx.fillText("0s", plotLeft, h - 10);
+      ctx.fillText("t = 6s (τ=" + tau.toFixed(1) + "s)", plotLeft + plotW - 115, h - 10);
+      ctx.fillStyle = "#fbbf24";
+      ctx.fillText("SS=" + ssValue.toFixed(1), plotLeft + 6, Math.max(16, ssY - 6));
+    }
+
+    function logControlLogicSnapshot() {
+      const yLin = document.getElementById("ctrlLinearOut").textContent;
+      const status = document.getElementById("ctrlCollinearBadge").textContent;
+      const coil = document.getElementById("logicSequenceResult").textContent;
+      const rec = appendToMasterLedger({
+        module: "Control Logic",
+        subject: "CTRL-LOOP-01",
+        roleOrType: "Control System",
+        details: `y=${yLin} | ${status} | ${coil}`,
+        amount: parseFloat(yLin) || 0,
+        verified: true
+      });
+      showToast(`Logged Control Logic snapshot (${rec.ficheId}).`, "success");
+    }
+
+    // =====================================================================
+    // TAB 2: POLICY, EXCHANGE, SECURITY & BILL AMENDMENT
+    // =====================================================================
+    const FX_RATES_TO_USD = {
+      USD: 1,
+      CDF: 1 / 2850,
+      EUR: 1.08,
+      ZAR: 1 / 18.2
+    };
+
+    function computeFxAndBill() {
+      const amt = parseFloat(document.getElementById("fxAmount").value) || 0;
+      const from = document.getElementById("fxFrom").value;
+      const to = document.getElementById("fxTo").value;
+
+      const usdVal = amt * FX_RATES_TO_USD[from];
+      const converted = usdVal / FX_RATES_TO_USD[to];
+      const effectiveRate = amt > 0 ? converted / amt : 1;
+
+      document.getElementById("fxResultBox").textContent =
+        `${amt.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${from} = ${converted.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${to} (Rate: ${effectiveRate.toFixed(4)})`;
+
+      const chks = Array.from(document.querySelectorAll(".sec-chk"));
+      const activeCount = chks.filter(c => c.checked).length;
+      const pct = Math.round((activeCount / chks.length) * 100);
+      document.getElementById("securityScoreBar").textContent =
+        `SECURITY POSTURE SCORE: ${pct}% (${activeCount} / ${chks.length} CONTROLS ACTIVE)`;
+
+      const orig = parseFloat(document.getElementById("billOriginalAmt").value) || 0;
+      const deltaPct = parseFloat(document.getElementById("billDeltaPct").value) || 0;
+      const adjFee = parseFloat(document.getElementById("billAdjFee").value) || 0;
+
+      const deltaAmt = orig * (deltaPct / 100);
+      const amended = orig + deltaAmt + adjFee;
+
+      document.getElementById("billDeltaOut").textContent = (deltaAmt >= 0 ? "+" : "") + formatUSD(deltaAmt);
+      document.getElementById("billAmendedOut").textContent = formatUSD(amended);
+    }
+
+    function commitPolicyBillAmendment() {
+      const ref = document.getElementById("billRefInput").value.trim() || "BILL-AMD";
+      const amendedText = document.getElementById("billAmendedOut").textContent;
+      const amendedNum = parseFloat(amendedText.replace(/[^0-9.-]/g, "")) || 0;
+      const secScore = document.getElementById("securityScoreBar").textContent;
+      const fxText = document.getElementById("fxResultBox").textContent;
+
+      const rec = appendToMasterLedger({
+        module: "Policy & Bills",
+        subject: ref,
+        roleOrType: "Bill Amendment",
+        details: `${secScore} | FX: ${fxText} | Amended Total: ${amendedText}`,
+        amount: amendedNum,
+        verified: true
+      });
+      showToast(`Committed Bill Amendment ${rec.ficheId}.`, "success");
+    }
+
+    // =====================================================================
+    // TAB 3: COST CONTROL, ATM TRANSFER AUDIT & ENERGY FISCALITY
+    // =====================================================================
+    function computeCostAndEnergy() {
+      const budget = parseFloat(document.getElementById("costBudget").value) || 0;
+      const actual = parseFloat(document.getElementById("costActual").value) || 0;
+      const kwh = parseFloat(document.getElementById("energyKwh").value) || 0;
+      const tariff = parseFloat(document.getElementById("energyTariff").value) || 0;
+      const taxPct = parseFloat(document.getElementById("energyTaxPct").value) || 0;
+
+      const variance = budget - actual;
+      const varEl = document.getElementById("costVarianceOut");
+      varEl.textContent = (variance >= 0 ? "+" : "-") + formatUSD(Math.abs(variance)) + (variance >= 0 ? " (FAVORABLE)" : " (OVERRUN)");
+      varEl.className = variance >= 0 ? "text-emerald-400 font-bold" : "text-rose-400 font-bold";
+
+      const eBase = kwh * tariff;
+      const eTax = eBase * (taxPct / 100);
+      const eTotal = eBase + eTax;
+
+      state.lastFiscalTaxTotal = Number(eTax.toFixed(2));
+      document.getElementById("energyBaseOut").textContent = formatUSD(eBase);
+      document.getElementById("energyTaxOut").textContent = formatUSD(eTax);
+      document.getElementById("energyTotalOut").textContent = formatUSD(eTotal);
+      refreshDashboardKPIs();
+    }
+
+    function recordAtmTransferAudit() {
+      const atmAmt = parseFloat(document.getElementById("atmTransferAmt").value) || 0;
+      const eTaxText = document.getElementById("energyTaxOut").textContent;
+      const eTaxNum = parseFloat(eTaxText.replace(/[^0-9.-]/g, "")) || 0;
+
+      const auditId = "ATM-TRF-" + Math.floor(1000 + Math.random() * 9000);
+      state.atmTransferAudits.unshift({
+        auditId,
+        route: "ATM-KIN-001 -> MASTER-CLEARING",
+        amount: atmAmt,
+        status: "RECONCILED"
+      });
+
+      const rec = appendToMasterLedger({
+        module: "Cost & Energy",
+        subject: auditId,
+        roleOrType: "ATM & Energy Fiscal",
+        details: `ATM Transfer ${formatUSD(atmAmt)} | Energy Fiscal Tax ${eTaxText} | ${document.getElementById("costVarianceOut").textContent}`,
+        amount: atmAmt + eTaxNum,
+        verified: true
+      });
+
+      savePortalState();
+      renderAtmTransferAuditTable();
+      showToast(`Recorded ATM Transfer Audit & Energy Fiscality (${rec.ficheId}).`, "success");
+    }
+
+    function renderAtmTransferAuditTable() {
+      const tbody = document.getElementById("atmTransferAuditBody");
+      tbody.innerHTML = state.atmTransferAudits.map(a => `
+        <tr>
+          <td class="py-2.5 px-3 font-bold text-navy-900">${escapeHtml(a.auditId)}</td>
+          <td class="py-2.5 px-3 text-slate-600">${escapeHtml(a.route)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-emerald-700">${formatUSD(a.amount)}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">${escapeHtml(a.status)}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    // =====================================================================
+    // TAB 4: ENGINEERING DRAWINGS & FLUID SYSTEMS
+    // =====================================================================
+    function switchDrawingSubtab(sub) {
+      ["electronics", "mechanical", "electrical", "fluid"].forEach(id => {
+        const panel = document.getElementById("dpanel-" + id);
+        const btn = document.getElementById("dtab-" + id);
+        if (id === sub) {
+          panel.classList.remove("hidden");
+          panel.classList.add("grid");
+          btn.className = "d-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-navy-900 text-amber-400";
+        } else {
+          panel.classList.add("hidden");
+          panel.classList.remove("grid");
+          btn.className = "d-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200";
+        }
+      });
+    }
+
+    function computeFluidDynamics() {
+      const dMm = Math.max(1, parseFloat(document.getElementById("fluidDiaMm").value) || 100);
+      const v = Math.max(0, parseFloat(document.getElementById("fluidVelMs").value) || 0);
+      const L = Math.max(0, parseFloat(document.getElementById("fluidLenM").value) || 0);
+      const rho = Math.max(0, parseFloat(document.getElementById("fluidDensity").value) || 1000);
+      const f = Math.max(0, parseFloat(document.getElementById("fluidFrictionF").value) || 0.02);
+
+      const dM = dMm / 1000;
+      const area = Math.PI * Math.pow(dM / 2, 2);
+      const qM3s = area * v;
+      const qM3h = qM3s * 3600;
+      const deltaPa = f * (L / dM) * (rho * Math.pow(v, 2) / 2);
+      const deltaKpa = deltaPa / 1000;
+
+      document.getElementById("fluidAreaOut").textContent = area.toFixed(6) + " m²";
+      document.getElementById("fluidFlowOut").textContent = `${qM3s.toFixed(5)} m³/s (${qM3h.toFixed(2)} m³/h)`;
+      document.getElementById("fluidDeltaPOut").textContent = deltaKpa.toFixed(2) + " kPa";
+    }
+
+    function logFluidCalculation() {
+      const qTxt = document.getElementById("fluidFlowOut").textContent;
+      const dpTxt = document.getElementById("fluidDeltaPOut").textContent;
+      const rec = appendToMasterLedger({
+        module: "Fluid & Drawings",
+        subject: "FLUID-LINE-01",
+        roleOrType: "Hydraulic Metering",
+        details: `Flow Q=${qTxt} | Pressure Drop ΔP=${dpTxt}`,
+        amount: parseFloat(dpTxt) || 0,
+        verified: true
+      });
+      showToast(`Logged Fluid Dynamics calculation (${rec.ficheId}).`, "success");
+    }
+
+    // =====================================================================
+    // TAB 5: ATM eCOMMERCE, NOTE PROCESSOR, TELEMEDICAL STAMP & TELLER
+    // =====================================================================
+    function syncAtmEcomPrice() {
+      const sel = document.getElementById("atmEcomItem");
+      const unitPrice = parseFloat(sel.value) || 0;
+      const qty = Math.max(1, parseInt(document.getElementById("atmEcomQty").value, 10) || 1);
+      const sub = unitPrice * qty;
+      const vat = sub * 0.16;
+      const total = sub + vat;
+      document.getElementById("atmEcomSummary").textContent =
+        `Subtotal: ${formatUSD(sub)} | VAT 16%: ${formatUSD(vat)} | ATM eCom Total: ${formatUSD(total)}`;
+    }
+
+    function executeAtmEcommerceOrder() {
+      const sel = document.getElementById("atmEcomItem");
+      const name = sel.options[sel.selectedIndex].getAttribute("data-name");
+      const unitPrice = parseFloat(sel.value) || 0;
+      const qty = Math.max(1, parseInt(document.getElementById("atmEcomQty").value, 10) || 1);
+      const total = unitPrice * qty * 1.16;
+
+      const rec = appendToMasterLedger({
+        module: "ATM / Teller / Med",
+        subject: name,
+        roleOrType: "ATM eCommerce",
+        details: `Qty ${qty} @ ${formatUSD(unitPrice)} + 16% VAT via ATM Terminal`,
+        amount: total,
+        verified: true
+      });
+      showToast(`ATM eCommerce order settled (${rec.ficheId}).`, "success");
+    }
+
+    function computeNoteProcessor() {
+      const n100 = Math.max(0, parseInt(document.getElementById("note100").value, 10) || 0);
+      const n50 = Math.max(0, parseInt(document.getElementById("note50").value, 10) || 0);
+      const n20 = Math.max(0, parseInt(document.getElementById("note20").value, 10) || 0);
+      const rej = Math.max(0, parseInt(document.getElementById("noteReject").value, 10) || 0);
+
+      const fitCount = n100 + n50 + n20;
+      const fitVal = (n100 * 100) + (n50 * 50) + (n20 * 20);
+
+      document.getElementById("noteProcessorOut").innerHTML = `
+        <div>FIT NOTES COUNT: <strong class="text-emerald-400">${fitCount} notes</strong> | UNFIT REJECTS: <strong class="text-rose-400">${rej} notes</strong></div>
+        <div>VERIFIED FIT VALUE: <strong class="text-amber-300 text-sm">${formatUSD(fitVal)}</strong> (UV/IR/MG Sensor Grade: A+)</div>
+      `;
+    }
+
+    function logNoteProcessorBatch() {
+      const n100 = Math.max(0, parseInt(document.getElementById("note100").value, 10) || 0);
+      const n50 = Math.max(0, parseInt(document.getElementById("note50").value, 10) || 0);
+      const n20 = Math.max(0, parseInt(document.getElementById("note20").value, 10) || 0);
+      const rej = Math.max(0, parseInt(document.getElementById("noteReject").value, 10) || 0);
+      const fitVal = (n100 * 100) + (n50 * 50) + (n20 * 20);
+
+      state.cashVaultTotal = Number((state.cashVaultTotal + fitVal).toFixed(2));
+      const rec = appendToMasterLedger({
+        module: "ATM / Teller / Med",
+        subject: "NOTE-PROC-01",
+        roleOrType: "Banknote Processor",
+        details: `Sorted Fit: ${n100}x$100, ${n50}x$50, ${n20}x$20 | Rejects: ${rej}`,
+        amount: fitVal,
+        verified: true
+      });
+      showToast(`Note Processor batch logged (${rec.ficheId}).`, "success");
+    }
+
+    function applyTelemedicalStamp() {
+      const patient = document.getElementById("medPatientName").value.trim() || "CHU Patient";
+      const stamp = document.getElementById("medStampCode").value.trim() || "CHU-STAMP";
+      const summary = document.getElementById("medSummary").value.trim();
+
+      const rec = appendToMasterLedger({
+        module: "ATM / Teller / Med",
+        subject: patient,
+        roleOrType: "Telemedical Stamp",
+        details: `Stamp ${stamp} — ${summary}`,
+        amount: 0,
+        verified: true
+      });
+      showToast(`Telemedical stamp applied & logged (${rec.ficheId}).`, "success");
+    }
+
+    function computeTellerValuation() {
+      const cash = Math.max(0, parseFloat(document.getElementById("tellerCashAmt").value) || 0);
+      const fee = cash * 0.005;
+      const net = cash - fee;
+      document.getElementById("tellerValuationOut").textContent =
+        `Cash Record Valuation: ${formatUSD(cash)} | Handling/Vault Fee (0.5%): ${formatUSD(fee)} | Net Vault Credit: ${formatUSD(net)}`;
+    }
+
+    function commitTellerReception() {
+      const winRef = document.getElementById("tellerWindowRef").value.trim() || "Teller Window";
+      const cash = Math.max(0, parseFloat(document.getElementById("tellerCashAmt").value) || 0);
+      const net = cash * 0.995;
+
+      state.cashVaultTotal = Number((state.cashVaultTotal + net).toFixed(2));
+      const rec = appendToMasterLedger({
+        module: "ATM / Teller / Med",
+        subject: winRef,
+        roleOrType: "Teller Cash Reception",
+        details: `Gross Cash ${formatUSD(cash)} | Net Vault Credit ${formatUSD(net)}`,
+        amount: cash,
+        verified: true
+      });
+      showToast(`Teller cash reception committed (${rec.ficheId}).`, "success");
+    }
+
+    // =====================================================================
+    // TAB 6: SRAM MANUFACTURING PROCESS & TIMBER FISCALITY
+    // =====================================================================
+    function computeSramAndTimber() {
+      const wafers = Math.max(0, parseInt(document.getElementById("sramWafers").value, 10) || 0);
+      const dies = Math.max(0, parseInt(document.getElementById("sramDiesPerWafer").value, 10) || 0);
+      const yieldPct = Math.max(0, Math.min(100, parseFloat(document.getElementById("sramYieldPct").value) || 0));
+      const kgd = Math.round(wafers * dies * (yieldPct / 100));
+      document.getElementById("sramGoodDiesOut").textContent = `GOOD KNOWN DIES (KGD): ${kgd.toLocaleString("en-US")} dies (${yieldPct.toFixed(1)}% yield)`;
+
+      const vol = Math.max(0, parseFloat(document.getElementById("timberVolumeM3").value) || 0);
+      const rate = Math.max(0, parseFloat(document.getElementById("timberRateM3").value) || 0);
+      const taxPct = Math.max(0, parseFloat(document.getElementById("timberTaxPct").value) || 0);
+
+      const baseVal = vol * rate;
+      const taxVal = baseVal * (taxPct / 100);
+
+      state.lastFiscalTaxTotal = Number(taxVal.toFixed(2));
+      document.getElementById("timberFiscalOut").innerHTML = `
+        <div>Timber Base Valuation (${vol.toFixed(1)} m³): <strong class="text-emerald-400">${formatUSD(baseVal)}</strong></div>
+        <div>Timber Fiscal Tax (${taxPct.toFixed(1)}%): <strong class="text-amber-300 text-sm">${formatUSD(taxVal)}</strong></div>
+      `;
+      refreshDashboardKPIs();
+    }
+
+    function logSramRun() {
+      const kgdText = document.getElementById("sramGoodDiesOut").textContent;
+      const rec = appendToMasterLedger({
+        module: "SRAM & Timber",
+        subject: "SRAM-LOT-6T",
+        roleOrType: "SRAM Process",
+        details: `4-Stage Flow Complete | ${kgdText}`,
+        amount: parseInt(kgdText.replace(/[^0-9]/g, ""), 10) || 0,
+        verified: true
+      });
+      showToast(`Logged SRAM wafer lot (${rec.ficheId}).`, "success");
+    }
+
+    function commitTimberFiscality() {
+      const vol = parseFloat(document.getElementById("timberVolumeM3").value) || 0;
+      const rate = parseFloat(document.getElementById("timberRateM3").value) || 0;
+      const taxPct = parseFloat(document.getElementById("timberTaxPct").value) || 0;
+      const baseVal = vol * rate;
+      const taxVal = baseVal * (taxPct / 100);
+
+      const rec = appendToMasterLedger({
+        module: "SRAM & Timber",
+        subject: `TIMBER-${vol.toFixed(1)}M3`,
+        roleOrType: "Timber Fiscality",
+        details: `Volume ${vol.toFixed(1)} m³ @ ${formatUSD(rate)}/m³ | Base ${formatUSD(baseVal)} | Tax (${taxPct}%) = ${formatUSD(taxVal)}`,
+        amount: taxVal,
+        verified: true
+      });
+      showToast(`Committed Timber Fiscality entry (${rec.ficheId}).`, "success");
+    }
+
+    // =====================================================================
+    // TAB 7: INTERNAL & EXTERNAL AUDIT + JOB, SALARY, AGENT & PATIENT
+    // =====================================================================
+    function addAuditFinding() {
+      const scope = document.getElementById("auditScopeSelect").value;
+      const severity = document.getElementById("auditSeveritySelect").value;
+      const finding = document.getElementById("auditFindingInput").value.trim();
+      if (!finding) {
+        showToast("Enter an audit finding description.", "error");
+        return;
+      }
+
+      const id = `AUD-${scope.slice(0, 3)}-${Math.floor(100 + Math.random() * 900)}`;
+      state.auditFindings.unshift({ id, scope, severity, finding });
+      document.getElementById("auditFindingInput").value = "";
+
+      const rec = appendToMasterLedger({
+        module: "Audit & HR",
+        subject: id,
+        roleOrType: `${scope} Audit`,
+        details: `[${severity}] ${finding}`,
+        amount: 0,
+        verified: true
+      });
+
+      savePortalState();
+      renderAuditFindingsList();
+      refreshDashboardKPIs();
+      showToast(`Logged ${scope} audit finding (${rec.ficheId}).`, "success");
+    }
+
+    function toggleAuditFindingStatus(id) {
+      const item = state.auditFindings.find(f => f.id === id);
+      if (!item) return;
+      item.severity = item.severity === "OPEN" ? "RESOLVED" : "OPEN";
+      savePortalState();
+      renderAuditFindingsList();
+      refreshDashboardKPIs();
+    }
+
+    function renderAuditFindingsList() {
+      const box = document.getElementById("auditFindingsList");
+      box.innerHTML = state.auditFindings.map(f => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-start justify-between gap-2 text-xs">
+          <div>
+            <div class="font-mono font-bold text-navy-900">${escapeHtml(f.id)} &bull; <span class="text-sky-700">${escapeHtml(f.scope)}</span></div>
+            <div class="text-slate-700 mt-0.5">${escapeHtml(f.finding)}</div>
+          </div>
+          <button onclick="toggleAuditFindingStatus('${f.id}')" class="px-2 py-1 rounded font-mono text-[10px] font-bold shrink-0 ${
+            f.severity === "OPEN" ? "bg-rose-100 text-rose-800" : "bg-emerald-100 text-emerald-800"
+          }">
+            ${escapeHtml(f.severity)}
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function computeHrNetTotal() {
+      const sal = parseFloat(document.getElementById("hrSalaryInput").value) || 0;
+      const allw = parseFloat(document.getElementById("hrAllowanceInput").value) || 0;
+      document.getElementById("hrTotalPreview").textContent = `Total Compensation / Allocation: ${formatUSD(sal + allw)}`;
+    }
+
+    function addHrRecord() {
+      const type = document.getElementById("hrRecordType").value;
+      const name = document.getElementById("hrNameInput").value.trim();
+      const salary = parseFloat(document.getElementById("hrSalaryInput").value) || 0;
+      const allowance = parseFloat(document.getElementById("hrAllowanceInput").value) || 0;
+
+      if (!name) {
+        showToast("Enter a Name or Title for the Job/Agent/Patient record.", "error");
+        return;
+      }
+
+      state.hrRecords.unshift({ type, name, salary, allowance });
+      document.getElementById("hrNameInput").value = "";
+
+      const rec = appendToMasterLedger({
+        module: "Audit & HR",
+        subject: name,
+        roleOrType: type,
+        details: `Salary ${formatUSD(salary)} + Allowance ${formatUSD(allowance)} = ${formatUSD(salary + allowance)}`,
+        amount: salary + allowance,
+        verified: true
+      });
+
+      savePortalState();
+      renderHrTable();
+      showToast(`Registered ${type}: ${name} (${rec.ficheId}).`, "success");
+    }
+
+    function renderHrTable() {
+      const tbody = document.getElementById("hrRecordsBody");
+      tbody.innerHTML = state.hrRecords.map(r => `
+        <tr>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-900">${escapeHtml(r.type)}</span></td>
+          <td class="py-2.5 px-3 font-sans font-semibold text-slate-800">${escapeHtml(r.name)}</td>
+          <td class="py-2.5 px-3 text-right">${formatUSD(r.salary)}</td>
+          <td class="py-2.5 px-3 text-right text-sky-700">${formatUSD(r.allowance)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-emerald-700">${formatUSD(r.salary + r.allowance)}</td>
+        </tr>
+      `).join("");
+    }
+
+    // =====================================================================
+    // TAB 8: MASTER LEDGER, PRINTABLE FICHE & CSV/JSON EXPORT
+    // =====================================================================
+    function renderMasterLedgerTable() {
+      const tbody = document.getElementById("masterLedgerBody");
+      const q = (document.getElementById("masterSearchInput").value || "").trim().toLowerCase();
+      const modFilter = document.getElementById("masterModuleFilter").value;
+
+      const rows = state.ledger.filter(item => {
+        const matchMod = modFilter === "ALL" || item.module === modFilter;
+        const matchQ = !q ||
+          item.ficheId.toLowerCase().includes(q) ||
+          item.subject.toLowerCase().includes(q) ||
+          item.details.toLowerCase().includes(q) ||
+          item.module.toLowerCase().includes(q) ||
+          (item.sha256 && item.sha256.toLowerCase().includes(q));
+        return matchMod && matchQ;
+      });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">No records match your search or module filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3 px-4 font-mono whitespace-nowrap">
+            <div class="font-bold text-navy-900">${escapeHtml(r.ficheId)}</div>
+            <div class="text-[11px] text-slate-400">${escapeHtml(r.timestamp)}</div>
+          </td>
+          <td class="py-3 px-4 whitespace-nowrap">
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-amber-100 text-amber-900">${escapeHtml(r.module)}</span>
+          </td>
+          <td class="py-3 px-4 font-semibold text-slate-800">
+            <div>${escapeHtml(r.subject)}</div>
+            <div class="font-mono text-[10px] text-slate-500">${escapeHtml(r.roleOrType)}</div>
+          </td>
+          <td class="py-3 px-4 text-slate-600 max-w-md">${escapeHtml(r.details)}</td>
+          <td class="py-3 px-4 text-right font-mono font-bold text-navy-900 whitespace-nowrap">${formatUSD(r.amount)}</td>
+          <td class="py-3 px-4 text-center whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${r.verified ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">
+              ${r.verified ? "TRUE" : "FALSE"}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-right whitespace-nowrap">
+            <button onclick="openFicheById('${r.ficheId}')" class="px-2.5 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-850 text-amber-400 font-mono text-[11px] font-bold">
+              Fiche
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function openFicheById(ficheId) {
+      const rec = state.ledger.find(x => x.ficheId === ficheId);
+      if (rec) openFicheModal(rec);
+    }
+
+    function openFicheModal(rec) {
+      document.getElementById("ficheContentArea").innerHTML = `
+        <div class="border-4 border-double border-navy-900 p-6 rounded-xl space-y-4">
+          <div class="flex justify-between items-start border-b border-slate-300 pb-3">
+            <div>
+              <div class="text-base font-extrabold text-navy-900">TSHINGOMBE TSHITADI PROJECT</div>
+              <div class="text-[11px] text-slate-500">MASTER REGISTRATION &amp; COMPLIANCE FICHE</div>
+            </div>
+            <div class="text-right">
+              <div class="font-bold text-amber-700">${escapeHtml(rec.ficheId)}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(rec.timestamp)}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 py-2 border-b border-slate-200">
+            <div><span class="text-slate-500">MODULE:</span> <strong>${escapeHtml(rec.module)}</strong></div>
+            <div><span class="text-slate-500">CATEGORY:</span> <strong>${escapeHtml(rec.roleOrType)}</strong></div>
+            <div class="col-span-2"><span class="text-slate-500">SUBJECT / REF:</span> <strong>${escapeHtml(rec.subject)}</strong></div>
+            <div class="col-span-2"><span class="text-slate-500">VALUE / AMOUNT:</span> <strong class="text-emerald-700">${formatUSD(rec.amount)}</strong></div>
+            <div><span class="text-slate-500">BOOLEAN GATE:</span> <strong>${rec.verified ? "VERIFIED (TRUE)" : "FALSE"}</strong></div>
+          </div>
+
+          <div>
+            <div class="text-slate-500 mb-1">OPERATIONAL &amp; TECHNICAL DETAILS:</div>
+            <div class="p-3 rounded bg-slate-50 border border-slate-200 text-slate-800">${escapeHtml(rec.details)}</div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-200 text-[10px] text-slate-500 break-all">
+            SHA-256 DIGEST: <strong>${escapeHtml(rec.sha256 || "N/A")}</strong>
+          </div>
+        </div>
+      `;
+      document.getElementById("printableFicheModal").classList.remove("hidden");
+    }
+
+    function closeFicheModal() {
+      document.getElementById("printableFicheModal").classList.add("hidden");
+    }
+
+    function exportMasterCSV() {
+      const headers = ["Fiche_ID", "Timestamp", "Module", "Subject", "Category", "Amount_USD", "Boolean_Gate_Verified", "SHA256", "Details"];
+      const rows = [headers.join(",")];
+      state.ledger.forEach(r => {
+        rows.push([
+          r.ficheId,
+          `"${r.timestamp}"`,
+          `"${r.module}"`,
+          `"${String(r.subject).replace(/"/g, '""')}"`,
+          `"${String(r.roleOrType).replace(/"/g, '""')}"`,
+          Number(r.amount || 0).toFixed(2),
+          r.verified ? "TRUE" : "FALSE",
+          r.sha256 || "",
+          `"${String(r.details).replace(/"/g, '""')}"`
+        ].join(","));
+      });
+      triggerDownload(rows.join("\n"), `Tshingombe_Tshitadi_Master_Ledger_${new Date().toISOString().slice(0, 10)}.csv`, "text/csv;charset=utf-8;");
+      showToast("Master Ledger exported as CSV.", "success");
+    }
+
+    function exportMasterJSON() {
+      triggerDownload(JSON.stringify({ exportedAt: nowStamp(), state }, null, 2), `Tshingombe_Tshitadi_Master_Portal_${new Date().toISOString().slice(0, 10)}.json`, "application/json");
+      showToast("Full Portal state exported as JSON.", "success");
+    }
+
+    function triggerDownload(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>

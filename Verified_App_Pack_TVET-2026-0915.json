@@ -1,0 +1,16 @@
+{
+  "engine": "VBA v2.0.26",
+  "exportedAt": "2026-12-03T06:14:23.992Z",
+  "applicants": [
+    {
+      "studentId": "TVET-2026-0915",
+      "fullName": "Nomsa Dlamini",
+      "campus": "Urban TVET - Johannesburg Central",
+      "priorCredits": 20,
+      "totalCredits": 50,
+      "status": "ACTION_REQUIRED",
+      "timestamp": "2026-12-03T06:14:04.338Z",
+      "vbaEngineHash": "VBA-v2.0.26-VFZFVC0yMDI2LTA5"
+    }
+  ]
+}

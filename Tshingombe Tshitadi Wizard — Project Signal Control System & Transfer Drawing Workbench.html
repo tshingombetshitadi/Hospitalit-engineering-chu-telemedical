@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi Wizard — Project Signal Control System &amp; Transfer Drawing Workbench</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            slatebg: '#0b1120',
+            panel: '#111827',
+            panel2: '#1e293b',
+            amberacc: '#f59e0b',
+            cyanacc: '#06b6d4'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom industrial workbench styling & print rules */
+    body {
+      background-color: #0b1120;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .blueprint-grid {
+      background-color: #091322;
+      background-image:
+        linear-gradient(to right, rgba(6, 182, 212, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(6, 182, 212, 0.08) 1px, transparent 1px),
+        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+    }
+    .input-error-state {
+      border-color: #ef4444 !important;
+      background-color: rgba(127, 29, 29, 0.25) !important;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+    }
+    @keyframes pulseLine {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+    .signal-active {
+      animation: pulseLine 2s infinite ease-in-out;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .print-card {
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slatebg text-slate-100 antialiased">
+
+  <!-- Top Industrial Telemetry Header -->
+  <header class="border-b border-slate-800 bg-panel/95 backdrop-blur sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-3">
+        <!-- Inline SVG Workbench Emblem -->
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500/20 to-cyan-500/20 border border-amber-500/40 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 2L2 7l10 5 10-5-10-5z" />
+            <path d="M2 17l10 5 10-5" />
+            <path d="M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">
+              Tshingombe Tshitadi Wizard
+            </h1>
+            <span class="px-2 py-0.5 text-[11px] font-mono-tech font-semibold rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              SIGNAL &amp; TRANSFER MIS v4.6
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">
+            Project Signal Control System &amp; Transfer Drawing Workbench — Electrical, Electronics &amp; Mechanical (Modules 01–20)
+          </p>
+        </div>
+      </div>
+
+      <!-- Live Status & Export Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700/80 text-xs font-mono-tech flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span class="text-slate-400">OPERATOR:</span>
+          <span id="headerOperatorName" class="text-cyan-300 font-semibold">Tshingombe Tshitadi Fiston</span>
+        </div>
+        <button id="btnExportJson" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export JSON
+        </button>
+        <button id="btnPrintReport" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Print / Report
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Inline Notification Toast Banner (replaces alert()) -->
+  <div id="statusBanner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pt-3 no-print">
+    <div id="statusBannerInner" class="rounded-xl px-4 py-2.5 border text-xs sm:text-sm flex items-center justify-between gap-3">
+      <span id="statusBannerText" class="font-medium"></span>
+      <button id="btnCloseBanner" type="button" class="text-xs font-mono-tech uppercase px-2 py-0.5 rounded bg-black/25 hover:bg-black/40 cursor-pointer">
+        Dismiss
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-6">
+
+    <!-- Multi-Step Wizard Stepper -->
+    <section aria-label="Registration and Workbench Steps" class="bg-panel border border-slate-800 rounded-2xl p-3 sm:p-4 no-print">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" id="wizardStepper">
+        <button type="button" data-step-btn="1" class="step-tab text-left p-3 rounded-xl border border-amber-500/60 bg-amber-500/10 transition cursor-pointer">
+          <div class="flex items-center justify-between text-xs font-mono-tech text-amber-400 font-bold mb-1">
+            <span>STEP 01</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-[10px]">IDENTITY</span>
+          </div>
+          <div class="text-sm font-bold text-white">Engineer &amp; Operator</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">DRC / SAQA NQF Equivalency</div>
+        </button>
+
+        <button type="button" data-step-btn="2" class="step-tab text-left p-3 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-slate-700 transition cursor-pointer">
+          <div class="flex items-center justify-between text-xs font-mono-tech text-cyan-400 font-bold mb-1">
+            <span>STEP 02</span>
+            <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-[10px]">SIGNAL / PLC</span>
+          </div>
+          <div class="text-sm font-bold text-white">Project Signal Control</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">3-Phase, PF &amp; IEC/ISO Standards</div>
+        </button>
+
+        <button type="button" data-step-btn="3" class="step-tab text-left p-3 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-slate-700 transition cursor-pointer">
+          <div class="flex items-center justify-between text-xs font-mono-tech text-cyan-400 font-bold mb-1">
+            <span>STEP 03</span>
+            <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-[10px]">TRANSFER LOGIC</span>
+          </div>
+          <div class="text-sm font-bold text-white">Transfer &amp; Control Logic</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Elec, Electron &amp; Mech State</div>
+        </button>
+
+        <button type="button" data-step-btn="4" class="step-tab text-left p-3 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-slate-700 transition cursor-pointer">
+          <div class="flex items-center justify-between text-xs font-mono-tech text-cyan-400 font-bold mb-1">
+            <span>STEP 04</span>
+            <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-[10px]">MODULES 01-20</span>
+          </div>
+          <div class="text-sm font-bold text-white">Drawing Modules 1–20</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Inspector, Standards &amp; Audit</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Primary Workbench Grid: Wizard & Controls (Left 7 cols) + Live SVG Schematics & Telemetry (Right 5 cols) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: WIZARD STEPS -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- STEP 1: Engineer & Operator Registration -->
+        <div id="wizardStep1" class="wizard-panel bg-panel border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5 print-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-xs font-mono-tech uppercase tracking-wider text-amber-400 font-semibold">Step 1 of 4 • Registration Wizard</span>
+              <h2 class="text-xl font-bold text-white mt-0.5">Engineer &amp; Operator Registration</h2>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-mono-tech">
+              NQF / WA5-WA11 VERIFIED
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="regFullName" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                Full Name (Lead Engineer / Operator)
+              </label>
+              <input id="regFullName" type="text" value="Tshingombe Tshitadi Fiston"
+                class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none px-3.5 py-2.5 text-sm text-white font-medium" />
+            </div>
+
+            <div>
+              <label for="regBadgeId" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                ID / Badge Number
+              </label>
+              <input id="regBadgeId" type="text" value="ENG-DRC-RSA-2026-0174"
+                class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none px-3.5 py-2.5 text-sm text-cyan-200 font-mono-tech" />
+            </div>
+
+            <div>
+              <label for="regFacility" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                Facility / Site / Project Zone
+              </label>
+              <select id="regFacility" class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none px-3.5 py-2.5 text-sm text-white">
+                <option value="Kinshasa / National TVET Commissioning Hub (174 Operators)" selected>Kinshasa / National TVET Commissioning Hub (174 Operators)</option>
+                <option value="Gauteng / City Power Substation &amp; R9.1bn Recovery Zone">Gauteng / City Power Substation &amp; R9.1bn Recovery Zone</option>
+                <option value="Katanga Industrial Electrotechnics &amp; PLC Lab">Katanga Industrial Electrotechnics &amp; PLC Lab</option>
+                <option value="AIU Forensic MIS &amp; Didactic Control Center">AIU Forensic MIS &amp; Didactic Control Center</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="regRole" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                Operational Role &amp; Authority
+              </label>
+              <select id="regRole" class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none px-3.5 py-2.5 text-sm text-white">
+                <option value="Lead Engineer &amp; Head of Department (HOD)" selected>Lead Engineer &amp; Head of Department (HOD)</option>
+                <option value="Senior Control &amp; Protection Systems Engineer">Senior Control &amp; Protection Systems Engineer</option>
+                <option value="TVET Technical Pedagogy Instructor / Assessor">TVET Technical Pedagogy Instructor / Assessor</option>
+                <option value="Commissioned Junior Operator (Cohort 2026)">Commissioned Junior Operator (Cohort 2026)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Qualification Equivalency DRC / SAQA NQF -->
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="regEquivalency" class="text-xs font-bold uppercase tracking-wider text-amber-400">
+                Qualification Equivalency Mapping (DRC ↔ South Africa SAQA NQF)
+              </label>
+              <span id="nqfBadgeTag" class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                SAQA NQF LEVEL 7 • B.ENG / LICENCE EQUIV.
+              </span>
+            </div>
+            <select id="regEquivalency" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none px-3.5 py-2.5 text-sm text-white">
+              <option value="DRC Licence en Sciences Appliquées (Électrotechnique) ↔ SAQA NQF Level 7 (BEngTech / PrEng Track)" data-nqf="SAQA NQF LEVEL 7 • LICENCE / BENG EQUIV." selected>
+                DRC Licence en Sciences Appliquées (Électrotechnique) ↔ SAQA NQF Level 7 (BEngTech / PrEng Track)
+              </option>
+              <option value="DRC Graduat en Électromécanique / Automatismes ↔ SAQA NQF Level 6 (National Diploma / Adv. Cert)" data-nqf="SAQA NQF LEVEL 6 • GRADUAT / DIPLOMA EQUIV.">
+                DRC Graduat en Électromécanique / Automatismes ↔ SAQA NQF Level 6 (National Diploma / Adv. Cert)
+              </option>
+              <option value="DRC Diplôme d'État Technique Industriel ↔ SAQA NQF Level 4/5 (TVET N4–N6 Electrotechnics)" data-nqf="SAQA NQF LEVEL 5 • TVET N4–N6 EQUIV.">
+                DRC Diplôme d'État Technique Industriel ↔ SAQA NQF Level 4/5 (TVET N4–N6 Electrotechnics)
+              </option>
+            </select>
+            <p id="equivalencySummary" class="text-xs text-slate-400 leading-relaxed">
+              Cross-border competency matrix active: Maps DRC engineering credentials to South African NQF Level 7 &amp; Washington Accord WA5 (Engineering Tools) / WA11 (Project Management) descriptors.
+            </p>
+          </div>
+
+          <div class="flex justify-end pt-2 no-print">
+            <button type="button" data-next-step="2" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition flex items-center gap-2 cursor-pointer">
+              Next: Signal Control System
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2: Project Signal Control System Configuration -->
+        <div id="wizardStep2" class="wizard-panel hidden bg-panel border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5 print-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-xs font-mono-tech uppercase tracking-wider text-cyan-400 font-semibold">Step 2 of 4 • Signal &amp; PLC Engine</span>
+              <h2 class="text-xl font-bold text-white mt-0.5">Project Signal Control System Configuration</h2>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-mono-tech">
+              3-PHASE LIVE CALCULATION
+            </span>
+          </div>
+
+          <!-- Standards Selector -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="stdPrimary" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                Primary Diagram &amp; Symbol Standard
+              </label>
+              <select id="stdPrimary" class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none px-3.5 py-2.5 text-sm text-white">
+                <option value="IEC 60617 + ISO 128" selected>IEC 60617 (Graphical Symbols) &amp; ISO 128 (Presentation)</option>
+                <option value="IEC 60617 + SANS 10111">IEC 60617 &amp; SANS 10111 (RSA Engineering Drawing)</option>
+                <option value="ISO 128 + IEC 60364-7-710">ISO 128 &amp; IEC 60364-7-710 (Electrical Installations)</option>
+                <option value="IEC 60617 + OSHA LOTO">IEC 60617 &amp; OSHA Lockout / Tagout Safety Standard</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="plcBusNode" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                PLC Signal Bus &amp; Channel Node
+              </label>
+              <select id="plcBusNode" class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none px-3.5 py-2.5 text-sm text-white font-mono-tech">
+                <option value="PLC-NODE-01 [ATS-MAIN-BUS-A]" selected>PLC-NODE-01 [ATS-MAIN-BUS-A]</option>
+                <option value="PLC-NODE-02 [GEN-SYNC-BUS-B]">PLC-NODE-02 [GEN-SYNC-BUS-B]</option>
+                <option value="PLC-NODE-03 [SERVO-MECH-ACTUATOR]">PLC-NODE-03 [SERVO-MECH-ACTUATOR]</option>
+                <option value="PLC-NODE-04 [FORENSIC-ALARM-IO]">PLC-NODE-04 [FORENSIC-ALARM-IO]</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Live Validated Calculation Text Boxes -->
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">
+                Live Sanitized Input Parameters (Numeric / Decimal Enforced)
+              </h3>
+              <span class="text-[11px] text-slate-400 font-mono-tech">Invalid keys blocked • Out-of-range logged</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <!-- Voltage -->
+              <div>
+                <label for="calcVoltage" class="block text-xs font-medium text-slate-300 mb-1">
+                  Line Voltage V<sub>L-L</sub> (V) <span class="text-slate-500">[50–1100]</span>
+                </label>
+                <input id="calcVoltage" type="text" inputmode="decimal" value="400"
+                  class="calc-numeric w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none px-3 py-2 text-sm font-mono-tech text-white" />
+                <p id="errVoltage" class="text-[11px] text-red-400 mt-1 hidden font-mono-tech"></p>
+              </div>
+
+              <!-- Current -->
+              <div>
+                <label for="calcCurrent" class="block text-xs font-medium text-slate-300 mb-1">
+                  Phase Current I<sub>L</sub> (A) <span class="text-slate-500">[0.1–5000]</span>
+                </label>
+                <input id="calcCurrent" type="text" inputmode="decimal" value="125.5"
+                  class="calc-numeric w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none px-3 py-2 text-sm font-mono-tech text-white" />
+                <p id="errCurrent" class="text-[11px] text-red-400 mt-1 hidden font-mono-tech"></p>
+              </div>
+
+              <!-- Power Factor -->
+              <div>
+                <label for="calcPF" class="block text-xs font-medium text-slate-300 mb-1">
+                  Power Factor cos(φ) <span class="text-slate-500">[0.10–1.00]</span>
+                </label>
+                <input id="calcPF" type="text" inputmode="decimal" value="0.92"
+                  class="calc-numeric w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none px-3 py-2 text-sm font-mono-tech text-white" />
+                <p id="errPF" class="text-[11px] text-red-400 mt-1 hidden font-mono-tech"></p>
+              </div>
+            </div>
+
+            <!-- Calculated Electrical Readouts -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-800">
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                <div class="text-[11px] text-slate-400 uppercase font-mono-tech">Apparent Power (S)</div>
+                <div id="outApparentPower" class="text-base font-bold font-mono-tech text-cyan-300 mt-0.5">86.95 kVA</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                <div class="text-[11px] text-slate-400 uppercase font-mono-tech">Active Power (P)</div>
+                <div id="outActivePower" class="text-base font-bold font-mono-tech text-amber-300 mt-0.5">79.99 kW</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                <div class="text-[11px] text-slate-400 uppercase font-mono-tech">Reactive Power (Q)</div>
+                <div id="outReactivePower" class="text-base font-bold font-mono-tech text-emerald-300 mt-0.5">34.06 kVAR</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PLC Hexadecimal Command String Generator -->
+          <div class="rounded-xl bg-slate-950 border border-cyan-500/30 p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-mono-tech uppercase text-cyan-400 font-bold">
+                PLC Hexadecimal Signal Command Frame (Macro3 Protocol)
+              </span>
+              <button id="btnCopyPlcCmd" type="button" class="text-xs font-mono-tech px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 cursor-pointer">
+                Copy Frame
+              </button>
+            </div>
+            <div id="plcCommandOutput" class="font-mono-tech text-xs sm:text-sm text-emerald-300 break-all bg-slate-900/90 p-3 rounded-lg border border-slate-800">
+              :01 06 0190 04E2 9C40 [CRC-OK]
+            </div>
+          </div>
+
+          <div class="flex justify-between pt-2 no-print">
+            <button type="button" data-prev-step="1" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition cursor-pointer">
+              Back
+            </button>
+            <button type="button" data-next-step="3" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition flex items-center gap-2 cursor-pointer">
+              Next: Transfer &amp; Control Logic
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: Transfer Drawing & Installation Control Logic -->
+        <div id="wizardStep3" class="wizard-panel hidden bg-panel border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5 print-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-xs font-mono-tech uppercase tracking-wider text-amber-400 font-semibold">Step 3 of 4 • Installation Control Logic</span>
+              <h2 class="text-xl font-bold text-white mt-0.5">Transfer Drawing &amp; Multi-Domain Control Logic</h2>
+            </div>
+            <span id="transferStatePill" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-mono-tech font-bold">
+              MODE: AUTO TRANSFER
+            </span>
+          </div>
+
+          <!-- Transfer Switch State Machine Selector -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">
+              Transfer Switch State Machine (ATS / MTS Interlock)
+            </label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="transferModeGroup">
+              <button type="button" data-transfer-mode="AUTO" class="tmode-btn p-3 rounded-xl border border-emerald-400 bg-emerald-500/15 text-left transition cursor-pointer">
+                <div class="text-xs font-mono-tech font-bold text-emerald-300">AUTO</div>
+                <div class="text-[11px] text-slate-300 mt-0.5">Mains ↔ Gen Sync</div>
+              </button>
+              <button type="button" data-transfer-mode="MANUAL" class="tmode-btn p-3 rounded-xl border border-slate-700 bg-slate-900 hover:border-slate-600 text-left transition cursor-pointer">
+                <div class="text-xs font-mono-tech font-bold text-cyan-300">MANUAL</div>
+                <div class="text-[11px] text-slate-300 mt-0.5">Operator Bus Select</div>
+              </button>
+              <button type="button" data-transfer-mode="TEST" class="tmode-btn p-3 rounded-xl border border-slate-700 bg-slate-900 hover:border-slate-600 text-left transition cursor-pointer">
+                <div class="text-xs font-mono-tech font-bold text-amber-300">TEST</div>
+                <div class="text-[11px] text-slate-300 mt-0.5">Simulated Load Bank</div>
+              </button>
+              <button type="button" data-transfer-mode="LOCKOUT" class="tmode-btn p-3 rounded-xl border border-slate-700 bg-slate-900 hover:border-slate-600 text-left transition cursor-pointer">
+                <div class="text-xs font-mono-tech font-bold text-red-400">LOCKOUT</div>
+                <div class="text-[11px] text-slate-300 mt-0.5">OSHA LOTO Isolated</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Electrical, Electronics & Mechanical Sub-System Controls -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <div class="rounded-xl bg-slate-900 border border-slate-800 p-3.5 space-y-2">
+              <div class="text-xs font-mono-tech font-bold text-amber-400 uppercase">1. Electrical Power</div>
+              <label for="elecSourceSelect" class="block text-[11px] text-slate-400">Active Source Feeder</label>
+              <select id="elecSourceSelect" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white font-mono-tech">
+                <option value="UTILITY_GRID_A" selected>Utility Grid A (400V 50Hz)</option>
+                <option value="STANDBY_GEN_B">Standby Gen B (400V 50Hz)</option>
+                <option value="ISOLATED_BUS">Busbar Isolated (0V)</option>
+              </select>
+              <p class="text-[11px] text-slate-400">Break-before-make contactor interlock active.</p>
+            </div>
+
+            <div class="rounded-xl bg-slate-900 border border-slate-800 p-3.5 space-y-2">
+              <div class="text-xs font-mono-tech font-bold text-cyan-400 uppercase">2. Electronics &amp; Signal</div>
+              <label for="elecSignalLoop" class="block text-[11px] text-slate-400">Sensor / Feedback Loop</label>
+              <select id="elecSignalLoop" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white font-mono-tech">
+                <option value="4-20mA + RS485" selected>4–20mA Analog + RS485</option>
+                <option value="0-10V + TTL_SYNC">0–10V Analog + TTL Sync</option>
+                <option value="FIBER_OPTO_ISOLATED">Fiber-Optic Isolated Bus</option>
+              </select>
+              <p class="text-[11px] text-slate-400">Watchdog timer: 25 ms scan cycle.</p>
+            </div>
+
+            <div class="rounded-xl bg-slate-900 border border-slate-800 p-3.5 space-y-2">
+              <div class="text-xs font-mono-tech font-bold text-emerald-400 uppercase">3. Mechanical Linkage</div>
+              <label for="mechStrokeAngle" class="block text-[11px] text-slate-400">
+                Actuator Cam Angle: <span id="mechAngleLabel" class="text-white font-mono-tech font-bold">45°</span>
+              </label>
+              <input id="mechStrokeAngle" type="range" min="0" max="90" step="5" value="45"
+                class="w-full accent-emerald-400 cursor-pointer" />
+              <p class="text-[11px] text-slate-400">Four-bar linkage &amp; cam detent torque check.</p>
+            </div>
+          </div>
+
+          <!-- Mechanical Torque & Shaft Calculation -->
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+            <div>
+              <label for="calcLeverArm" class="block text-xs font-semibold text-slate-300 mb-1">
+                Mechanical Lever Radius r (m) <span class="text-slate-500">[0.05–5.0]</span>
+              </label>
+              <input id="calcLeverArm" type="text" inputmode="decimal" value="0.35"
+                class="calc-numeric w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none px-3 py-2 text-sm font-mono-tech text-white" />
+              <p id="errLeverArm" class="text-[11px] text-red-400 mt-1 hidden font-mono-tech"></p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+              <div class="text-[11px] text-slate-400 uppercase font-mono-tech">Calculated Actuator Torque &amp; Stroke</div>
+              <div id="outMechTorque" class="text-sm sm:text-base font-bold font-mono-tech text-emerald-300 mt-0.5">
+                Torque: 43.93 N·m | Travel: 247.5 mm
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-between pt-2 no-print">
+            <button type="button" data-prev-step="2" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition cursor-pointer">
+              Back
+            </button>
+            <button type="button" data-next-step="4" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition flex items-center gap-2 cursor-pointer">
+              Next: Drawing Modules 1–20
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 4: Drawing Modules 1 to 20 Interactive Selector & Inspector -->
+        <div id="wizardStep4" class="wizard-panel hidden bg-panel border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5 print-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-xs font-mono-tech uppercase tracking-wider text-cyan-400 font-semibold">Step 4 of 4 • Drawing Package Matrix</span>
+              <h2 class="text-xl font-bold text-white mt-0.5">Drawing Modules 01 to 20 Inspector</h2>
+            </div>
+            <span id="activeModuleCodeBadge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-mono-tech font-bold">
+              DWG-MOD-01
+            </span>
+          </div>
+
+          <!-- Domain Filter Chips -->
+          <div class="flex flex-wrap items-center gap-2 no-print" id="moduleDomainFilters">
+            <button type="button" data-domain="ALL" class="dom-btn px-3 py-1 rounded-lg text-xs font-mono-tech font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 cursor-pointer">
+              ALL (01–20)
+            </button>
+            <button type="button" data-domain="Electrical" class="dom-btn px-3 py-1 rounded-lg text-xs font-mono-tech font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500 cursor-pointer">
+              Electrical
+            </button>
+            <button type="button" data-domain="Electronics" class="dom-btn px-3 py-1 rounded-lg text-xs font-mono-tech font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500 cursor-pointer">
+              Electronics
+            </button>
+            <button type="button" data-domain="Mechanical" class="dom-btn px-3 py-1 rounded-lg text-xs font-mono-tech font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500 cursor-pointer">
+              Mechanical
+            </button>
+          </div>
+
+          <!-- 20 Module Selector Grid -->
+          <div id="modulesGrid" class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-10 gap-1.5 no-print"></div>
+
+          <!-- Selected Module Inspector Card -->
+          <div id="moduleInspectorCard" class="rounded-xl bg-slate-900/95 border border-slate-700/80 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span id="inspDomainTag" class="text-[11px] font-mono-tech uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                  ELECTRICAL
+                </span>
+                <h3 id="inspTitle" class="text-base sm:text-lg font-bold text-white mt-1">
+                  Module 01: 3-Phase Main Busbar &amp; Feeder Transfer Schematic
+                </h3>
+              </div>
+              <span id="inspStandardTag" class="text-xs font-mono-tech px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                IEC 60617 • ISO 128
+              </span>
+            </div>
+
+            <p id="inspDescription" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs font-mono-tech">
+              <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+                <div class="text-slate-500 text-[10px]">PROJECTION / VIEW</div>
+                <div id="inspProjection" class="text-slate-200 mt-0.5">Single-Line + 3-Phase R/S/T</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+                <div class="text-slate-500 text-[10px]">SIGNAL / INTERLOCK</div>
+                <div id="inspInterlock" class="text-cyan-300 mt-0.5">24VDC PLC + Auxiliary 87/51</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+                <div class="text-slate-500 text-[10px]">COMPLIANCE GRADE</div>
+                <div id="inspCompliance" class="text-emerald-300 mt-0.5">SAQA NQF L7 • WA5/WA11</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800 no-print">
+              <span class="text-[11px] text-slate-400">
+                Log this drawing module inspection into the Forensic &amp; Audit Ledger:
+              </span>
+              <button id="btnLogModuleInspection" type="button" class="px-3.5 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition cursor-pointer">
+                Record Forensic Audit Entry
+              </button>
+            </div>
+          </div>
+
+          <div class="flex justify-between pt-2 no-print">
+            <button type="button" data-prev-step="3" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition cursor-pointer">
+              Back
+            </button>
+            <button id="btnFinalizeDossier" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition flex items-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Seal &amp; Verify Dossier
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: INTERACTIVE SVG TECHNICAL DIAGRAMS & TELEMETRY -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- Diagram 1: 3-Phase Automatic/Manual Transfer Switch & Signal Control Schematic -->
+        <div class="bg-panel border border-slate-800 rounded-2xl p-4 space-y-3 print-card">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-mono-tech uppercase text-amber-400 font-bold">Interactive Schematic A</span>
+              <h3 class="text-sm sm:text-base font-bold text-white">3-Phase Transfer Switch &amp; Signal Control</h3>
+            </div>
+            <span id="svgModeLabel" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-mono-tech font-bold">
+              AUTO
+            </span>
+          </div>
+
+          <div class="blueprint-grid rounded-xl border border-slate-800 p-2 overflow-hidden">
+            <svg id="transferSchematicSvg" viewBox="0 0 480 250" class="w-full h-auto select-none" role="img" aria-label="3-Phase Transfer Switch and Signal Control Schematic">
+              <!-- Title Block Strip -->
+              <rect x="10" y="10" width="460" height="230" rx="8" fill="none" stroke="rgba(148,163,184,0.25)" stroke-width="1.2" />
+              <text x="22" y="28" fill="#94a3b8" font-size="10" font-family="JetBrains Mono, monospace">SCHEMATIC-ATS-3PH • IEC 60617 / ISO 128</text>
+              <text id="svgBusReadout" x="458" y="28" text-anchor="end" fill="#22d3ee" font-size="10" font-family="JetBrains Mono, monospace">400V • 125.5A</text>
+
+              <!-- Source A (Mains) -->
+              <rect x="28" y="54" width="96" height="46" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" />
+              <text x="76" y="73" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold" font-family="JetBrains Mono, monospace">SOURCE A</text>
+              <text x="76" y="88" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-family="JetBrains Mono, monospace">MAINS 3~ 50Hz</text>
+
+              <!-- Source B (Generator) -->
+              <rect x="28" y="148" width="96" height="46" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+              <text x="76" y="167" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold" font-family="JetBrains Mono, monospace">SOURCE B</text>
+              <text x="76" y="182" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-family="JetBrains Mono, monospace">GEN SET 3~ 50Hz</text>
+
+              <!-- Feeder Lines to Transfer Contacts -->
+              <line id="lineSourceA" x1="124" y1="77" x2="188" y2="96" stroke="#f59e0b" stroke-width="2.5" class="signal-active" />
+              <line id="lineSourceB" x1="124" y1="171" x2="188" y2="148" stroke="#475569" stroke-width="2.5" stroke-dasharray="5,4" />
+
+              <!-- Transfer Switch Contactor Box -->
+              <rect x="184" y="62" width="92" height="122" rx="8" fill="#0f172a" stroke="#06b6d4" stroke-width="1.5" />
+              <text x="230" y="80" text-anchor="middle" fill="#22d3ee" font-size="10" font-weight="bold" font-family="JetBrains Mono, monospace">ATS / LOTO</text>
+              <!-- Moving Switch Blade -->
+              <line id="atsBlade" x1="194" y1="98" x2="266" y2="122" stroke="#34d399" stroke-width="3.5" stroke-linecap="round" />
+              <circle cx="194" cy="98" r="4" fill="#fbbf24" />
+              <circle cx="194" cy="148" r="4" fill="#38bdf8" />
+              <circle cx="266" cy="122" r="4.5" fill="#34d399" />
+              <text id="atsStateText" x="230" y="172" text-anchor="middle" fill="#34d399" font-size="10" font-weight="bold" font-family="JetBrains Mono, monospace">CLOSED: A</text>
+
+              <!-- Signal Control / PLC Module -->
+              <rect x="184" y="196" width="176" height="32" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="1.2" />
+              <text x="272" y="215" text-anchor="middle" fill="#fde68a" font-size="9.5" font-family="JetBrains Mono, monospace">PLC SIGNAL: 4-20mA / RS485</text>
+
+              <!-- Dashed Signal Control Line -->
+              <line x1="230" y1="184" x2="230" y2="196" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3,2" />
+
+              <!-- Load Busbar -->
+              <line id="loadBusLine" x1="276" y1="122" x2="342" y2="122" stroke="#34d399" stroke-width="3" />
+              <rect x="342" y="86" width="114" height="72" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.5" />
+              <text x="399" y="108" text-anchor="middle" fill="#6ee7b7" font-size="10.5" font-weight="bold" font-family="JetBrains Mono, monospace">LOAD BUS 3~</text>
+              <text id="svgPowerReadout" x="399" y="126" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="bold" font-family="JetBrains Mono, monospace">80.0 kW</text>
+              <text id="svgModuleReadout" x="399" y="143" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="JetBrains Mono, monospace">MOD-01 ACTIVE</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Diagram 2: Mechanical Linkage & Orthographic Projection View -->
+        <div class="bg-panel border border-slate-800 rounded-2xl p-4 space-y-3 print-card">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-mono-tech uppercase text-cyan-400 font-bold">Interactive Schematic B</span>
+              <h3 class="text-sm sm:text-base font-bold text-white">Mechanical Linkage &amp; Orthographic View</h3>
+            </div>
+            <span id="mechAngleBadge" class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-[11px] font-mono-tech font-bold">
+              θ = 45°
+            </span>
+          </div>
+
+          <div class="blueprint-grid rounded-xl border border-slate-800 p-2 overflow-hidden">
+            <svg id="mechOrthographicSvg" viewBox="0 0 480 215" class="w-full h-auto select-none" role="img" aria-label="Mechanical Linkage and Orthographic Projection View">
+              <rect x="10" y="10" width="460" height="195" rx="8" fill="none" stroke="rgba(148,163,184,0.25)" stroke-width="1.2" />
+              <text x="22" y="27" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono, monospace">ELEVATION / LINKAGE</text>
+              <line x1="240" y1="14" x2="240" y2="201" stroke="rgba(6,182,212,0.25)" stroke-dasharray="4,4" />
+              <text x="252" y="27" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono, monospace">ORTHOGRAPHIC PLAN (ISO 128)</text>
+
+              <!-- Left Half: Dynamic Linkage Mechanism -->
+              <circle cx="115" cy="118" r="8" fill="#1e293b" stroke="#94a3b8" stroke-width="2" />
+              <circle cx="115" cy="118" r="2.5" fill="#f59e0b" />
+              <line x1="115" y1="118" x2="175" y2="72" stroke="#34d399" stroke-width="4" stroke-linecap="round" id="mechArmLine" />
+              <circle id="mechPinJoint" cx="175" cy="72" r="5" fill="#22d3ee" />
+              <line id="mechCouplerLine" x1="175" y1="72" x2="195" y2="152" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4,2" />
+              <rect id="mechSliderBlock" x="178" y="144" width="34" height="20" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8" />
+              <line x1="60" y1="166" x2="225" y2="166" stroke="#64748b" stroke-width="1.5" />
+
+              <!-- Right Half: Orthographic Projection Frame & Dimension Lines -->
+              <rect x="275" y="56" width="165" height="96" fill="rgba(6,182,212,0.06)" stroke="#22d3ee" stroke-width="1.5" />
+              <!-- Centerlines (ISO 128 chain-dot style) -->
+              <line x1="262" y1="104" x2="454" y2="104" stroke="#f59e0b" stroke-width="1" stroke-dasharray="10,3,2,3" />
+              <line x1="357.5" y1="44" x2="357.5" y2="164" stroke="#f59e0b" stroke-width="1" stroke-dasharray="10,3,2,3" />
+              <!-- Dynamic Bore / Cam Circle -->
+              <circle id="orthoBoreCircle" cx="357.5" cy="104" r="26" fill="#091322" stroke="#34d399" stroke-width="2" />
+              <text id="orthoDimsLabel" x="357.5" y="182" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-family="JetBrains Mono, monospace">
+                BORE Ø52mm • DRWG-01
+              </text>
+            </svg>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Forensic Incident & Audit Log Table with Hash Verification -->
+    <section aria-label="Forensic Incident and Audit Log" class="bg-panel border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 print-card">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-800 pb-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-mono-tech uppercase tracking-wider text-amber-400 font-bold">
+              Crime Busters Forensic &amp; Non-Repudiation Ledger
+            </span>
+            <span id="auditIntegrityPill" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-mono-tech">
+              HASH INTEGRITY: VERIFIED
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Automatically records invalid inputs, control state transitions, and drawing module audits with tamper-evident hashes.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <button id="btnVerifyAllHashes" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-mono-tech font-semibold cursor-pointer">
+            Verify All Hashes
+          </button>
+          <button id="btnClearLog" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-mono-tech font-semibold cursor-pointer">
+            Reset Log
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs font-mono-tech">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400 bg-slate-900/70">
+              <th class="py-2.5 px-3">Timestamp</th>
+              <th class="py-2.5 px-3">Event Type</th>
+              <th class="py-2.5 px-3">Module Tag</th>
+              <th class="py-2.5 px-3">Details / State</th>
+              <th class="py-2.5 px-3">Integrity Hash</th>
+              <th class="py-2.5 px-3">Status</th>
+            </tr>
+          </thead>
+          <tbody id="forensicLogBody" class="divide-y divide-slate-800/70 text-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800 bg-panel/70 py-4 px-4 sm:px-6 text-xs text-slate-400 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>Tshingombe Tshitadi Fiston • Project Signal Control System &amp; Transfer Drawing Workbench (Modules 01–20)</span>
+      <span class="font-mono-tech text-slate-500">ISO 128 • IEC 60617 • SANS 10111 • SAQA NQF • WA5/WA11</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. DRAWING MODULES 01 TO 20 DATASET (Electrical, Electronics, Mechanical)
+      // =========================================================================
+      const DRAWING_MODULES = [
+        { id: 1, code: 'DWG-MOD-01', domain: 'Electrical', title: '3-Phase Main Busbar & Feeder Transfer Schematic', standard: 'IEC 60617 • ISO 128', projection: 'Single-Line + 3-Phase R/S/T', interlock: '24VDC PLC + Auxiliary 87/51', compliance: 'SAQA NQF L7 • WA5/WA11', desc: 'Defines primary 400V/50Hz feeder routing, automatic transfer contactor interlocks, and busbar phase identification.' },
+        { id: 2, code: 'DWG-MOD-02', domain: 'Electrical', title: 'Standby Generator Synchronization & Governor Logic', standard: 'IEC 60617 • IEC 60364', projection: 'Schematic + Timing Diagram', interlock: 'Synchroscope + Reverse Power 32', compliance: 'SAQA NQF L7 • Grid Sync', desc: 'Specifies voltage, frequency, and phase-angle synchronization permissive contacts prior to generator breaker closure.' },
+        { id: 3, code: 'DWG-MOD-03', domain: 'Electrical', title: 'Motor Control Center (MCC) DOL & Star-Delta Starter', standard: 'IEC 60617 • SANS 10111', projection: 'Power + Control Ladder', interlock: 'Thermal Overload 49 + Aux NC', compliance: 'SAQA NQF L6 • Electrotechnics', desc: 'Details contactor coil latching, mechanical/electrical star-delta timer transition, and fault indication lamps.' },
+        { id: 4, code: 'DWG-MOD-04', domain: 'Electrical', title: 'Earthing, Bonding & Protective Conductor Grid', standard: 'IEC 60364-7-710 • SANS 10111', projection: 'Site Plan + Earth Pit Detail', interlock: 'Earth Leakage / RCD Trip Loop', compliance: 'SAQA NQF L7 • Safety Audit', desc: 'Establishes equipotential bonding, earth electrode resistance targets, and PE continuity verification points.' },
+        { id: 5, code: 'DWG-MOD-05', domain: 'Electrical', title: 'Power Factor Correction Capacitor Bank Switching', standard: 'IEC 60617 • ISO 128', projection: '3-Phase Step Matrix Diagram', interlock: 'Discharge Resistor + Var Relay', compliance: 'SAQA NQF L6 • Energy Efficiency', desc: 'Illustrates switched capacitor stages, detuned reactor filtering, and anti-resonance protection interlocks.' },
+        { id: 6, code: 'DWG-MOD-06', domain: 'Electrical', title: 'Lockout / Tagout (LOTO) Energy Isolation Map', standard: 'OSHA LOTO • IEC 60617', projection: 'Isolation Zone Block Plan', interlock: 'Padlock Hasp + Zero-Voltage Test', compliance: 'Forensic Non-Repudiation', desc: 'Maps upstream isolators, pneumatic/mechanical bleed valves, and live-dead-live verification checkpoints.' },
+        { id: 7, code: 'DWG-MOD-07', domain: 'Electrical', title: 'Substation Metering, CT/VT Ratio & Telemetry Wiring', standard: 'ISO 128 • IEC 60617', projection: 'Terminal Block & Polarity View', interlock: 'CT Shorting Link + Burden Check', compliance: 'SAQA NQF L7 • Metering', desc: 'Specifies current/voltage transformer polarity markings, class accuracy, and energy pulse/analog output terminals.' },
+        { id: 8, code: 'DWG-MOD-08', domain: 'Electronics', title: 'PLC Digital/Analog I/O Signal Conditioning Board', standard: 'IEC 60617 • ISO 128', projection: 'Pinout + Opto-Isolation View', interlock: 'Watchdog Timer + 24V Fuse Fail', compliance: 'SAQA NQF L7 • Control Systems', desc: 'Covers 4–20mA current loop receivers, TVS surge suppression, and galvanic isolation across PLC I/O cards.' },
+        { id: 9, code: 'DWG-MOD-09', domain: 'Electronics', title: 'RS485 / Modbus RTU Industrial Fieldbus Topology', standard: 'ISO 128 • IEC 60617', projection: 'Bus Daisy-Chain & Termination', interlock: '120Ω End-of-Line + CRC Check', compliance: 'WA5 • Industrial Comms', desc: 'Defines twisted-pair shield grounding, node addressing, bias resistors, and bus fault diagnostic indicators.' },
+        { id: 10, code: 'DWG-MOD-10', domain: 'Electronics', title: 'PWM Inverter Gate Drive & IGBT Snubber Circuit', standard: 'IEC 60617 • ISO 128', projection: 'PCB Schematic + Gate Waveform', interlock: 'Dead-Time Generator + DESAT', compliance: 'SAQA NQF L7 • Power Electronics', desc: 'Details isolated gate driver supply rails, dead-time insertion, and overcurrent desaturation shutdown paths.' },
+        { id: 11, code: 'DWG-MOD-11', domain: 'Electronics', title: 'Proximity, Inductive & Hall-Effect Position Sensors', standard: 'IEC 60617 • SANS 10111', projection: 'Sensor Mount + NPN/PNP Wiring', interlock: 'Dual-Channel Redundant Compare', compliance: 'SAQA NQF L6 • Mechatronics', desc: 'Specifies sensing distance tolerances, PNP/NPN sinking/sourcing logic, and actuator end-stop confirmation.' },
+        { id: 12, code: 'DWG-MOD-12', domain: 'Electronics', title: 'Emergency Stop Safety Relay & Dual-Channel Guard', standard: 'IEC 60617 • OSHA LOTO', projection: 'Safety Category 3 Logic Diagram', interlock: 'Force-Guided Contacts + Reset', compliance: 'Safety Integrity Audit', desc: 'Implements cross-monitoring safety relays for E-stop mushrooms, safety mats, and interlock gate switches.' },
+        { id: 13, code: 'DWG-MOD-13', domain: 'Electronics', title: '24VDC Switch-Mode PSU & Battery Backup Charger', standard: 'IEC 60617 • IEC 60364', projection: 'Block Schematic + Ripple Spec', interlock: 'DC OK Relay + Low-Volt Cutout', compliance: 'SAQA NQF L6 • Power Supply', desc: 'Documents redundant DC power rails, float/boost charging profiles, and seamless battery transfer diodes.' },
+        { id: 14, code: 'DWG-MOD-14', domain: 'Electronics', title: 'Forensic Event Recorder & Timestamp RTC Module', standard: 'ISO 128 • IEC 60617', projection: 'System Bus + NVRAM Layout', interlock: 'Tamper Switch + Hash Stamp', compliance: 'Crime Busters Forensic MIS', desc: 'Captures sub-second state transitions, operator badge triggers, and cryptographic audit markers.' },
+        { id: 15, code: 'DWG-MOD-15', domain: 'Mechanical', title: 'Transfer Switch Four-Bar Linkage & Cam Geometry', standard: 'ISO 128 • SANS 10111', projection: '1st Angle Elevation + Kinematics', interlock: 'Over-Center Mechanical Detent', compliance: 'SAQA NQF L7 • Mechanical Design', desc: 'Defines crank/coupler link lengths, cam profile angles, and mechanical holding torque without coil power.' },
+        { id: 16, code: 'DWG-MOD-16', domain: 'Mechanical', title: 'Linear Actuator, Lead Screw & Coupler Assembly', standard: 'ISO 128 • SANS 10111', projection: 'Section A-A + Bearing Fit', interlock: 'Limit Switch + Torque Limiter', compliance: 'SAQA NQF L6 • Machine Elements', desc: 'Specifies shaft tolerances, angular contact bearing arrangement, keyways, and axial thrust capacity.' },
+        { id: 17, code: 'DWG-MOD-17', domain: 'Mechanical', title: 'Enclosure IP65 Ventilation, Louvers & Thermal Path', standard: 'ISO 128 • IEC 60364', projection: 'Orthographic Front & Side View', interlock: 'Thermal Thermostat + Fan Tach', compliance: 'WA5 • Enclosure Engineering', desc: 'Outlines cabinet airflow channels, filter media access, and heat dissipation limits for switchgear.' },
+        { id: 18, code: 'DWG-MOD-18', domain: 'Mechanical', title: 'DIN Rail Mounting Plate & Cable Gland Layout', standard: 'SANS 10111 • ISO 128', projection: 'Hole Pattern & Clearance View', interlock: 'Bend Radius + Strain Relief', compliance: 'Installation Standard', desc: 'Provides exact drill coordinates, bend-radius clearances for armored cables, and gland sealing ratings.' },
+        { id: 19, code: 'DWG-MOD-19', domain: 'Mechanical', title: 'Pneumatic / Spring-Return Damper & Valve Linkage', standard: 'ISO 128 • IEC 60617', projection: 'Assembly + Stroke Scale', interlock: 'Fail-Safe Spring Return on Loss', compliance: 'SAQA NQF L6 • Fluid/Mech Power', desc: 'Details pneumatic cylinder bore/stroke, fail-safe spring return direction, and clevis pin tolerances.' },
+        { id: 20, code: 'DWG-MOD-20', domain: 'Mechanical', title: 'Complete As-Built Transfer & Signal General Arrangement', standard: 'ISO 128 • IEC 60617 • SANS 10111', projection: 'Master GA + BOM Schedule', interlock: 'Full System Sign-Off & Seal', compliance: 'AIU / DHET / SAQA Dossier', desc: 'Consolidates electrical, electronic, and mechanical interfaces into the master commissioning drawing package.' }
+      ];
+
+      // =========================================================================
+      // 2. APPLICATION STATE
+      // =========================================================================
+      const state = {
+        step: 1,
+        transferMode: 'AUTO',
+        domainFilter: 'ALL',
+        selectedModuleId: 1,
+        sealed: false,
+        logs: []
+      };
+
+      // =========================================================================
+      // 3. CRYPTOGRAPHIC HASH & NOTIFICATION HELPERS
+      // =========================================================================
+      function computeRowHash(payloadStr) {
+        let hash = 5381;
+        for (let i = 0; i < payloadStr.length; i++) {
+          hash = (((hash * 33) + payloadStr.charCodeAt(i)) & 0x7fffffff);
+        }
+        return 'HASH-' + hash.toString(16).toUpperCase().padStart(8, '0');
+      }
+
+      function showBanner(message, type = 'info') {
+        const banner = document.getElementById('statusBanner');
+        const inner = document.getElementById('statusBannerInner');
+        const text = document.getElementById('statusBannerText');
+        inner.className = 'rounded-xl px-4 py-2.5 border text-xs sm:text-sm flex items-center justify-between gap-3 ';
+        if (type === 'error') {
+          inner.className += 'bg-red-950/80 border-red-500/50 text-red-200';
+        } else if (type === 'success') {
+          inner.className += 'bg-emerald-950/80 border-emerald-500/50 text-emerald-200';
+        } else {
+          inner.className += 'bg-cyan-950/80 border-cyan-500/50 text-cyan-200';
+        }
+        text.textContent = message;
+        banner.classList.remove('hidden');
+      }
+
+      document.getElementById('btnCloseBanner').addEventListener('click', () => {
+        document.getElementById('statusBanner').classList.add('hidden');
+      });
+
+      function addForensicLog(eventType, moduleTag, details) {
+        try {
+          const ts = new Date().toISOString().replace('T', ' ').substring(0, 19);
+          const operator = document.getElementById('regFullName').value.trim() || 'Tshingombe Tshitadi Fiston';
+          const corePayload = `${ts}|${eventType}|${moduleTag}|${details}|${operator}`;
+          const hash = computeRowHash(corePayload);
+          state.logs.unshift({
+            timestamp: ts,
+            eventType,
+            moduleTag,
+            details,
+            operator,
+            hash,
+            verified: true
+          });
+          if (state.logs.length > 40) {
+            state.logs.pop();
+          }
+          renderForensicLog();
+        } catch (err) {
+          showBanner('Forensic logging error: ' + err.message, 'error');
+        }
+      }
+
+      function renderForensicLog() {
+        const tbody = document.getElementById('forensicLogBody');
+        const integrityPill = document.getElementById('auditIntegrityPill');
+        tbody.innerHTML = '';
+
+        let allValid = true;
+        state.logs.forEach((entry, idx) => {
+          const recomputed = computeRowHash(`${entry.timestamp}|${entry.eventType}|${entry.moduleTag}|${entry.details}|${entry.operator}`);
+          const isValid = entry.verified && (recomputed === entry.hash);
+          if (!isValid) allValid = false;
+
+          const tr = document.createElement('tr');
+          const badgeClass =
+            entry.eventType.includes('ANOMALY') || entry.eventType.includes('LOCKOUT')
+              ? 'bg-red-500/15 text-red-300 border-red-500/30'
+              : entry.eventType.includes('AUDIT') || entry.eventType.includes('SEAL')
+              ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+              : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
+
+          tr.innerHTML = `
+            <td class="py-2 px-3 whitespace-nowrap text-slate-400">${entry.timestamp}</td>
+            <td class="py-2 px-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded border text-[11px] font-bold ${badgeClass}">${entry.eventType}</span>
+            </td>
+            <td class="py-2 px-3 whitespace-nowrap text-cyan-300">${entry.moduleTag}</td>
+            <td class="py-2 px-3 text-slate-200">${entry.details}</td>
+            <td class="py-2 px-3 whitespace-nowrap text-amber-300">${entry.hash}</td>
+            <td class="py-2 px-3 whitespace-nowrap">
+              <span class="${isValid ? 'text-emerald-400' : 'text-red-400 font-bold'}">
+                ${isValid ? '● INTACT' : '▲ TAMPERED'}
+              </span>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        if (allValid) {
+          integrityPill.textContent = 'HASH INTEGRITY: VERIFIED';
+          integrityPill.className = 'px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-mono-tech';
+        } else {
+          integrityPill.textContent = 'HASH INTEGRITY: ALERT';
+          integrityPill.className = 'px-2 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/40 text-[11px] font-mono-tech font-bold';
+        }
+      }
+
+      // =========================================================================
+      // 4. WIZARD STEP NAVIGATION
+      // =========================================================================
+      function setWizardStep(stepNum) {
+        state.step = stepNum;
+        document.querySelectorAll('.wizard-panel').forEach((panel, idx) => {
+          panel.classList.toggle('hidden', idx + 1 !== stepNum);
+        });
+        document.querySelectorAll('.step-tab').forEach((btn) => {
+          const bStep = Number(btn.getAttribute('data-step-btn'));
+          if (bStep === stepNum) {
+            btn.className = 'step-tab text-left p-3 rounded-xl border border-amber-500/60 bg-amber-500/10 transition cursor-pointer';
+          } else {
+            btn.className = 'step-tab text-left p-3 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-slate-700 transition cursor-pointer';
+          }
+        });
+      }
+
+      document.querySelectorAll('[data-step-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => setWizardStep(Number(btn.getAttribute('data-step-btn'))));
+      });
+      document.querySelectorAll('[data-next-step]').forEach((btn) => {
+        btn.addEventListener('click', () => setWizardStep(Number(btn.getAttribute('data-next-step'))));
+      });
+      document.querySelectorAll('[data-prev-step]').forEach((btn) => {
+        btn.addEventListener('click', () => setWizardStep(Number(btn.getAttribute('data-prev-step'))));
+      });
+
+      // Step 1 live sync
+      const regFullNameInput = document.getElementById('regFullName');
+      regFullNameInput.addEventListener('input', () => {
+        document.getElementById('headerOperatorName').textContent =
+          regFullNameInput.value.trim() || 'Tshingombe Tshitadi Fiston';
+      });
+
+      const regEquivSelect = document.getElementById('regEquivalency');
+      regEquivSelect.addEventListener('change', () => {
+        const opt = regEquivSelect.options[regEquivSelect.selectedIndex];
+        document.getElementById('nqfBadgeTag').textContent = opt.getAttribute('data-nqf') || 'SAQA NQF VERIFIED';
+        addForensicLog('NQF_MAPPING', 'STEP1_EQUIVALENCY', opt.value);
+      });
+
+      // =========================================================================
+      // 5. LIVE NUMERIC SANITIZATION & CALCULATION ENGINE
+      // =========================================================================
+      function attachNumericSanitizer(inputEl, minVal, maxVal, errElId, fieldLabel) {
+        const errEl = document.getElementById(errElId);
+
+        // Block non-digit, non-single-decimal characters at keypress
+        inputEl.addEventListener('keypress', (e) => {
+          const code = e.which || e.keyCode;
+          if (code === 8 || code === 13) return;
+          const char = String.fromCharCode(code);
+          if (char === '.') {
+            if (inputEl.value.includes('.')) {
+              e.preventDefault();
+              showBanner(`Decimal point already present in ${fieldLabel}.`, 'error');
+            }
+            return;
+          }
+          if (!/[0-9]/.test(char)) {
+            e.preventDefault();
+            showBanner(`Blocked non-numeric character "${char}" in ${fieldLabel}.`, 'error');
+            addForensicLog('INPUT_ANOMALY', fieldLabel.toUpperCase().replace(/\s+/g, '_'), `Blocked character "${char}"`);
+          }
+        });
+
+        function validateAndCalc() {
+          const raw = inputEl.value.trim();
+          const num = parseFloat(raw);
+          let invalid = false;
+          let reason = '';
+
+          if (raw === '' || Number.isNaN(num) || !Number.isFinite(num)) {
+            invalid = true;
+            reason = `Enter a valid number (${minVal}–${maxVal}).`;
+          } else if (num < minVal || num > maxVal) {
+            invalid = true;
+            reason = `Out of bounds (${minVal} to ${maxVal} allowed).`;
+          }
+
+          if (invalid) {
+            inputEl.classList.add('input-error-state');
+            errEl.textContent = reason;
+            errEl.classList.remove('hidden');
+            addForensicLog('VALIDATION_ANOMALY', fieldLabel.toUpperCase().replace(/\s+/g, '_'), `${reason} [Input: "${raw}"]`);
+            return null;
+          } else {
+            inputEl.classList.remove('input-error-state');
+            errEl.classList.add('hidden');
+            return num;
+          }
+        }
+
+        inputEl.addEventListener('input', () => {
+          validateAndCalc();
+          recalculateSystem();
+        });
+        inputEl.addEventListener('blur', () => {
+          validateAndCalc();
+          recalculateSystem();
+        });
+      }
+
+      const voltInput = document.getElementById('calcVoltage');
+      const currInput = document.getElementById('calcCurrent');
+      const pfInput = document.getElementById('calcPF');
+      const leverInput = document.getElementById('calcLeverArm');
+
+      attachNumericSanitizer(voltInput, 50, 1100, 'errVoltage', 'Line Voltage');
+      attachNumericSanitizer(currInput, 0.1, 5000, 'errCurrent', 'Phase Current');
+      attachNumericSanitizer(pfInput, 0.1, 1.0, 'errPF', 'Power Factor');
+      attachNumericSanitizer(leverInput, 0.05, 5.0, 'errLeverArm', 'Lever Radius');
+
+      function recalculateSystem() {
+        const v = parseFloat(voltInput.value);
+        const i = parseFloat(currInput.value);
+        const pf = parseFloat(pfInput.value);
+        const r = parseFloat(leverInput.value);
+        const angleDeg = Number(document.getElementById('mechStrokeAngle').value) || 0;
+
+        const validElec = !Number.isNaN(v) && v >= 50 && v <= 1100 &&
+                         !Number.isNaN(i) && i >= 0.1 && i <= 5000 &&
+                         !Number.isNaN(pf) && pf >= 0.1 && pf <= 1.0;
+
+        if (validElec) {
+          // 3-phase apparent power S = sqrt(3) * V * I / 1000 (kVA)
+          const sKva = (Math.sqrt(3) * v * i) / 1000;
+          const pKw = sKva * pf;
+          const sinPhi = Math.sqrt(Math.max(0, 1 - pf * pf));
+          const qKvar = sKva * sinPhi;
+
+          document.getElementById('outApparentPower').textContent = `${sKva.toFixed(2)} kVA`;
+          document.getElementById('outActivePower').textContent = `${pKw.toFixed(2)} kW`;
+          document.getElementById('outReactivePower').textContent = `${qKvar.toFixed(2)} kVAR`;
+
+          document.getElementById('svgBusReadout').textContent = `${v.toFixed(0)}V • ${i.toFixed(1)}A`;
+          document.getElementById('svgPowerReadout').textContent = `${pKw.toFixed(1)} kW`;
+
+          // Build PLC Hex Command String (Macro3 simulation)
+          const vHex = Math.round(v).toString(16).toUpperCase().padStart(4, '0');
+          const iHex = Math.round(i * 10).toString(16).toUpperCase().padStart(4, '0');
+          const pfHex = Math.round(pf * 100).toString(16).toUpperCase().padStart(4, '0');
+          const crc = computeRowHash(`${vHex}${iHex}${pfHex}${state.transferMode}`).slice(-4);
+          const plcCmd = `:01 10 0190 0003 06 ${vHex} ${iHex} ${pfHex} ${crc}`;
+          document.getElementById('plcCommandOutput').textContent = plcCmd;
+        }
+
+        const validMech = !Number.isNaN(r) && r >= 0.05 && r <= 5.0;
+        if (validMech) {
+          const rad = (angleDeg * Math.PI) / 180;
+          // Equivalent force proportional to current/pf scaled safely for instructional simulation
+          const forceN = Math.max(25, (Number.isNaN(i) ? 100 : i) * 1.0);
+          const torqueNm = forceN * r * Math.max(0.25, Math.sin(rad || 0.4));
+          const travelMm = r * 1000 * Math.sin(rad);
+          document.getElementById('outMechTorque').textContent =
+            `Torque: ${torqueNm.toFixed(2)} N·m | Travel: ${travelMm.toFixed(1)} mm`;
+        }
+
+        updateMechanicalSvg(angleDeg, validMech ? r : 0.35);
+      }
+
+      document.getElementById('btnCopyPlcCmd').addEventListener('click', () => {
+        const txt = document.getElementById('plcCommandOutput').textContent.trim();
+        const helper = document.createElement('textarea');
+        helper.value = txt;
+        document.body.appendChild(helper);
+        helper.select();
+        try {
+          document.execCommand('copy');
+          showBanner('Copied PLC command frame to clipboard.', 'success');
+        } catch (err) {
+          showBanner('Copy failed in restricted frame.', 'error');
+        }
+        document.body.removeChild(helper);
+      });
+
+      // =========================================================================
+      // 6. TRANSFER SWITCH STATE MACHINE & INTERACTIVE SVGs
+      // =========================================================================
+      function setTransferMode(mode) {
+        state.transferMode = mode;
+        const pill = document.getElementById('transferStatePill');
+        const svgBadge = document.getElementById('svgModeLabel');
+        const blade = document.getElementById('atsBlade');
+        const stateText = document.getElementById('atsStateText');
+        const lineA = document.getElementById('lineSourceA');
+        const lineB = document.getElementById('lineSourceB');
+        const loadLine = document.getElementById('loadBusLine');
+        const sourceSelect = document.getElementById('elecSourceSelect');
+
+        document.querySelectorAll('.tmode-btn').forEach((btn) => {
+          const isCurrent = btn.getAttribute('data-transfer-mode') === mode;
+          btn.className = isCurrent
+            ? 'tmode-btn p-3 rounded-xl border border-amber-400 bg-amber-500/15 text-left transition cursor-pointer'
+            : 'tmode-btn p-3 rounded-xl border border-slate-700 bg-slate-900 hover:border-slate-600 text-left transition cursor-pointer';
+        });
+
+        svgBadge.textContent = mode;
+
+        if (mode === 'AUTO') {
+          pill.textContent = 'MODE: AUTO TRANSFER';
+          pill.className = 'px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-mono-tech font-bold';
+          blade.setAttribute('x1', '194'); blade.setAttribute('y1', '98');
+          blade.setAttribute('x2', '266'); blade.setAttribute('y2', '122');
+          blade.setAttribute('stroke', '#34d399');
+          stateText.textContent = 'AUTO -> A';
+          stateText.setAttribute('fill', '#34d399');
+          lineA.setAttribute('stroke', '#f59e0b');
+          lineA.removeAttribute('stroke-dasharray');
+          lineB.setAttribute('stroke', '#475569');
+          lineB.setAttribute('stroke-dasharray', '5,4');
+          loadLine.setAttribute('stroke', '#34d399');
+          sourceSelect.value = 'UTILITY_GRID_A';
+        } else if (mode === 'MANUAL') {
+          pill.textContent = 'MODE: MANUAL BUS B';
+          pill.className = 'px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 text-xs font-mono-tech font-bold';
+          blade.setAttribute('x1', '194'); blade.setAttribute('y1', '148');
+          blade.setAttribute('x2', '266'); blade.setAttribute('y2', '122');
+          blade.setAttribute('stroke', '#38bdf8');
+          stateText.textContent = 'MAN -> B';
+          stateText.setAttribute('fill', '#38bdf8');
+          lineB.setAttribute('stroke', '#38bdf8');
+          lineB.removeAttribute('stroke-dasharray');
+          lineA.setAttribute('stroke', '#475569');
+          lineA.setAttribute('stroke-dasharray', '5,4');
+          loadLine.setAttribute('stroke', '#38bdf8');
+          sourceSelect.value = 'STANDBY_GEN_B';
+        } else if (mode === 'TEST') {
+          pill.textContent = 'MODE: TEST SIMULATION';
+          pill.className = 'px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-mono-tech font-bold';
+          blade.setAttribute('x1', '194'); blade.setAttribute('y1', '122');
+          blade.setAttribute('x2', '266'); blade.setAttribute('y2', '122');
+          blade.setAttribute('stroke', '#fbbf24');
+          stateText.textContent = 'TEST LOAD';
+          stateText.setAttribute('fill', '#fbbf24');
+          lineA.setAttribute('stroke', '#fbbf24');
+          lineB.setAttribute('stroke', '#fbbf24');
+          loadLine.setAttribute('stroke', '#fbbf24');
+        } else {
+          // LOCKOUT (OSHA LOTO)
+          pill.textContent = 'MODE: LOCKOUT (LOTO)';
+          pill.className = 'px-3 py-1 rounded-full bg-red-500/20 border border-red-500/50 text-red-300 text-xs font-mono-tech font-bold';
+          blade.setAttribute('x1', '194'); blade.setAttribute('y1', '122');
+          blade.setAttribute('x2', '242'); blade.setAttribute('y2', '92');
+          blade.setAttribute('stroke', '#ef4444');
+          stateText.textContent = 'LOTO OPEN';
+          stateText.setAttribute('fill', '#f87171');
+          lineA.setAttribute('stroke', '#7f1d1d');
+          lineA.setAttribute('stroke-dasharray', '3,4');
+          lineB.setAttribute('stroke', '#7f1d1d');
+          lineB.setAttribute('stroke-dasharray', '3,4');
+          loadLine.setAttribute('stroke', '#ef4444');
+          sourceSelect.value = 'ISOLATED_BUS';
+        }
+
+        recalculateSystem();
+        addForensicLog('TRANSFER_STATE', 'ATS_LOGIC', `Switched transfer mode to ${mode}`);
+      }
+
+      document.querySelectorAll('.tmode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setTransferMode(btn.getAttribute('data-transfer-mode')));
+      });
+
+      const mechSlider = document.getElementById('mechStrokeAngle');
+      mechSlider.addEventListener('input', () => {
+        const deg = mechSlider.value;
+        document.getElementById('mechAngleLabel').textContent = `${deg}°`;
+        document.getElementById('mechAngleBadge').textContent = `θ = ${deg}°`;
+        recalculateSystem();
+      });
+
+      function updateMechanicalSvg(angleDeg, radiusM) {
+        const rad = (angleDeg * Math.PI) / 180;
+        const armLen = 58;
+        const pivotX = 115;
+        const pivotY = 118;
+        const jointX = pivotX + armLen * Math.cos(rad);
+        const jointY = pivotY - armLen * Math.sin(rad);
+        const sliderX = 165 + 35 * Math.sin(rad);
+
+        document.getElementById('mechArmLine').setAttribute('x2', jointX.toFixed(1));
+        document.getElementById('mechArmLine').setAttribute('y2', jointY.toFixed(1));
+        document.getElementById('mechPinJoint').setAttribute('cx', jointX.toFixed(1));
+        document.getElementById('mechPinJoint').setAttribute('cy', jointY.toFixed(1));
+
+        document.getElementById('mechCouplerLine').setAttribute('x1', jointX.toFixed(1));
+        document.getElementById('mechCouplerLine').setAttribute('y1', jointY.toFixed(1));
+        document.getElementById('mechCouplerLine').setAttribute('x2', (sliderX + 17).toFixed(1));
+        document.getElementById('mechCouplerLine').setAttribute('y2', '154');
+
+        document.getElementById('mechSliderBlock').setAttribute('x', sliderX.toFixed(1));
+
+        const boreR = Math.max(14, Math.min(38, 16 + radiusM * 30));
+        document.getElementById('orthoBoreCircle').setAttribute('r', boreR.toFixed(1));
+        const modStr = String(state.selectedModuleId).padStart(2, '0');
+        document.getElementById('orthoDimsLabel').textContent =
+          `BORE Ø${(boreR * 2).toFixed(0)}mm • MOD-${modStr}`;
+      }
+
+      // =========================================================================
+      // 7. DRAWING MODULES 1–20 RENDERER & INSPECTOR
+      // =========================================================================
+      function renderModulesGrid() {
+        const grid = document.getElementById('modulesGrid');
+        grid.innerHTML = '';
+
+        DRAWING_MODULES.forEach((mod) => {
+          const matchesDomain = state.domainFilter === 'ALL' || mod.domain === state.domainFilter;
+          const isSelected = mod.id === state.selectedModuleId;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = String(mod.id).padStart(2, '0');
+          btn.title = `${mod.code}: ${mod.title}`;
+
+          let cls = 'py-2 rounded-lg text-xs font-mono-tech font-bold border transition cursor-pointer ';
+          if (!matchesDomain) {
+            cls += 'opacity-30 bg-slate-950 border-slate-800 text-slate-500';
+          } else if (isSelected) {
+            cls += 'bg-amber-500 text-slate-950 border-amber-300 shadow-sm';
+          } else {
+            cls += 'bg-slate-900 hover:bg-slate-800 text-cyan-300 border-slate-700/80';
+          }
+          btn.className = cls;
+          btn.addEventListener('click', () => selectModule(mod.id));
+          grid.appendChild(btn);
+        });
+      }
+
+      function selectModule(id) {
+        const mod = DRAWING_MODULES.find((m) => m.id === id) || DRAWING_MODULES[0];
+        state.selectedModuleId = mod.id;
+
+        document.getElementById('activeModuleCodeBadge').textContent = mod.code;
+        document.getElementById('inspDomainTag').textContent = mod.domain.toUpperCase();
+        document.getElementById('inspTitle').textContent = `Module ${String(mod.id).padStart(2, '0')}: ${mod.title}`;
+        document.getElementById('inspStandardTag').textContent = mod.standard;
+        document.getElementById('inspDescription').textContent = mod.desc;
+        document.getElementById('inspProjection').textContent = mod.projection;
+        document.getElementById('inspInterlock').textContent = mod.interlock;
+        document.getElementById('inspCompliance').textContent = mod.compliance;
+        document.getElementById('svgModuleReadout').textContent = `MOD-${String(mod.id).padStart(2, '0')} ACTIVE`;
+
+        renderModulesGrid();
+        recalculateSystem();
+      }
+
+      document.querySelectorAll('.dom-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.domainFilter = btn.getAttribute('data-domain');
+          document.querySelectorAll('.dom-btn').forEach((b) => {
+            const active = b.getAttribute('data-domain') === state.domainFilter;
+            b.className = active
+              ? 'dom-btn px-3 py-1 rounded-lg text-xs font-mono-tech font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 cursor-pointer'
+              : 'dom-btn px-3 py-1 rounded-lg text-xs font-mono-tech font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500 cursor-pointer';
+          });
+          renderModulesGrid();
+        });
+      });
+
+      document.getElementById('btnLogModuleInspection').addEventListener('click', () => {
+        const mod = DRAWING_MODULES.find((m) => m.id === state.selectedModuleId) || DRAWING_MODULES[0];
+        addForensicLog('MODULE_AUDIT', mod.code, `Inspected ${mod.domain}: ${mod.title} [${mod.standard}]`);
+        showBanner(`Recorded forensic audit entry for ${mod.code}.`, 'success');
+      });
+
+      // =========================================================================
+      // 8. DOSSIER SEALING, EXPORT (JSON & PRINT), AND FORENSIC VERIFICATION
+      // =========================================================================
+      function buildDossierObject() {
+        return {
+          workbenchTitle: 'Tshingombe Tshitadi Wizard — Project Signal Control System & Transfer Drawing Workbench',
+          generatedAt: new Date().toISOString(),
+          sealed: state.sealed,
+          registration: {
+            fullName: document.getElementById('regFullName').value.trim(),
+            badgeId: document.getElementById('regBadgeId').value.trim(),
+            facility: document.getElementById('regFacility').value,
+            role: document.getElementById('regRole').value,
+            qualificationEquivalency: document.getElementById('regEquivalency').value
+          },
+          signalControl: {
+            standards: document.getElementById('stdPrimary').value,
+            plcNode: document.getElementById('plcBusNode').value,
+            voltageV: parseFloat(voltInput.value),
+            currentA: parseFloat(currInput.value),
+            powerFactor: parseFloat(pfInput.value),
+            apparentPower: document.getElementById('outApparentPower').textContent,
+            activePower: document.getElementById('outActivePower').textContent,
+            reactivePower: document.getElementById('outReactivePower').textContent,
+            plcCommandFrame: document.getElementById('plcCommandOutput').textContent.trim()
+          },
+          transferAndMechanical: {
+            transferMode: state.transferMode,
+            electricalSource: document.getElementById('elecSourceSelect').value,
+            signalLoop: document.getElementById('elecSignalLoop').value,
+            leverRadiusM: parseFloat(leverInput.value),
+            actuatorAngleDeg: Number(mechSlider.value),
+            torqueAndTravel: document.getElementById('outMechTorque').textContent
+          },
+          selectedDrawingModule: DRAWING_MODULES.find((m) => m.id === state.selectedModuleId) || DRAWING_MODULES[0],
+          totalDrawingModules: DRAWING_MODULES.length,
+          forensicAuditLog: state.logs
+        };
+      }
+
+      document.getElementById('btnFinalizeDossier').addEventListener('click', () => {
+        state.sealed = true;
+        addForensicLog('DOSSIER_SEALED', 'WORKBENCH_FINAL', `Sealed registration & signal dossier by ${document.getElementById('regFullName').value.trim()}`);
+        showBanner('Dossier cryptographically sealed with latest forensic audit hash.', 'success');
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        try {
+          const dossier = buildDossierObject();
+          const blob = new Blob([JSON.stringify(dossier, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Tshingombe_Tshitadi_Signal_Transfer_Dossier_${Date.now()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          addForensicLog('EXPORT_JSON', 'DOSSIER_EXPORT', 'Exported complete engineering dossier JSON');
+          showBanner('Exported JSON engineering dossier.', 'success');
+        } catch (err) {
+          showBanner('Failed to export JSON: ' + err.message, 'error');
+        }
+      });
+
+      document.getElementById('btnPrintReport').addEventListener('click', () => {
+        addForensicLog('PRINT_REPORT', 'DOSSIER_REPORT', 'Triggered printable summary report view');
+        window.print();
+      });
+
+      document.getElementById('btnVerifyAllHashes').addEventListener('click', () => {
+        renderForensicLog();
+        showBanner(`Verified ${state.logs.length} forensic audit records against rolling hash signatures.`, 'success');
+      });
+
+      document.getElementById('btnClearLog').addEventListener('click', () => {
+        state.logs = [];
+        addForensicLog('LOG_RESET', 'FORENSIC_LEDGER', 'Initialized clean forensic audit trail');
+        showBanner('Forensic audit log reset.', 'info');
+      });
+
+      // =========================================================================
+      // 9. INITIALIZATION
+      // =========================================================================
+      renderModulesGrid();
+      selectModule(1);
+      setTransferMode('AUTO');
+      recalculateSystem();
+      addForensicLog('SYSTEM_INIT', 'WIZARD_CORE', 'Loaded Tshingombe Tshitadi Wizard (Modules 01–20)');
+    })();
+  </script>
+</body>
+</html>

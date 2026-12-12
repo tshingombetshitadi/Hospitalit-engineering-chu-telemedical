@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portail PNC — Enregistrement, Brevets/Licences, Service/PTS &amp; Audit RC-01..RC-06</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900">
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white border-b-4 border-amber-500 shadow-md no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-300">
+            <span>République Démocratique du Congo</span>
+            <span>•</span>
+            <span>Police Nationale Congolaise (PNC)</span>
+            <span>•</span>
+            <span>Loi organique n° 11/013</span>
+          </div>
+          <h1 id="appTitle" class="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
+            Portail d'Enregistrement, de Brevets/Licences (PTS) &amp; d'Audit RC-01..RC-06
+          </h1>
+          <p id="appSubtitle" class="text-xs sm:text-sm text-slate-300 mt-0.5">
+            Gestion relationnelle (Agent_ID, Poste_ID), brevets/habilitations, affectations de service et conformité sur 20 modules / 60 points
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span id="sessionStatusLabel" class="font-semibold text-emerald-300">Session locale active</span>
+            </div>
+            <div class="text-slate-400 mt-0.5 mono" id="sessionMeta">localStorage • Kinshasa / RDC</div>
+          </div>
+
+          <button
+            type="button"
+            id="langToggleBtn"
+            onclick="toggleLanguage()"
+            class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 font-bold text-sm transition cursor-pointer shadow"
+          >
+            FR / EN
+          </button>
+
+          <button
+            type="button"
+            onclick="resetDemoData()"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-medium text-xs transition cursor-pointer"
+          >
+            <span id="resetBtnLabel">Réinitialiser données</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5">
+        <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-3.5">
+          <div id="kpiAgentsLabel" class="text-xs font-medium text-slate-400">Agents enregistrés (Agents)</div>
+          <div id="kpiAgentsValue" class="text-2xl font-extrabold text-white mt-1 mono">0</div>
+          <div id="kpiAgentsSub" class="text-[11px] text-emerald-400 mt-0.5">Catégories A1–E • Clé Agent_ID</div>
+        </div>
+
+        <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-3.5">
+          <div id="kpiBrevetsLabel" class="text-xs font-medium text-slate-400">Brevets &amp; Licences (PST / RH)</div>
+          <div id="kpiBrevetsValue" class="text-2xl font-extrabold text-amber-300 mt-1 mono">0</div>
+          <div id="kpiBrevetsSub" class="text-[11px] text-slate-300 mt-0.5">Habilitations &amp; empreintes</div>
+        </div>
+
+        <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-3.5">
+          <div id="kpiServicesLabel" class="text-xs font-medium text-slate-400">Fiches de Service / Unité</div>
+          <div id="kpiServicesValue" class="text-2xl font-extrabold text-sky-300 mt-1 mono">0</div>
+          <div id="kpiServicesSub" class="text-[11px] text-slate-300 mt-0.5">Clés Agent_ID &amp; Poste_ID</div>
+        </div>
+
+        <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-3.5">
+          <div id="kpiAuditLabel" class="text-xs font-medium text-slate-400">Alertes &amp; Bloquants RC-01..RC-06</div>
+          <div id="kpiAuditValue" class="text-2xl font-extrabold text-rose-400 mt-1 mono">0 / 0</div>
+          <div id="kpiAuditSub" class="text-[11px] text-slate-300 mt-0.5">Bloquants / Alertes à vérifier</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Message Banner (replaces alert/confirm) -->
+  <div id="toastBanner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 no-print">
+    <div id="toastInner" class="rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3 shadow-sm">
+      <span id="toastText"></span>
+      <button type="button" onclick="hideToast()" class="text-xs font-bold uppercase px-2 py-1 rounded hover:bg-black/10 cursor-pointer">
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <nav class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 no-print" aria-label="Navigation principale">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
+      <button
+        type="button"
+        id="tab-registration"
+        onclick="switchTab('registration')"
+        class="tab-btn px-4 py-3 rounded-xl text-left text-sm font-semibold transition cursor-pointer bg-slate-900 text-white shadow"
+      >
+        <div id="tab1Title">1. Agents &amp; Brevets/Licences</div>
+        <div id="tab1Desc" class="text-[11px] opacity-80 font-normal mt-0.5">Identité, Cat. A1–E, PST &amp; empreinte</div>
+      </button>
+
+      <button
+        type="button"
+        id="tab-service"
+        onclick="switchTab('service')"
+        class="tab-btn px-4 py-3 rounded-xl text-left text-sm font-semibold transition cursor-pointer text-slate-700 hover:bg-slate-100"
+      >
+        <div id="tab2Title">2. Formulaire Service / Unité / PTS</div>
+        <div id="tab2Desc" class="text-[11px] opacity-75 font-normal mt-0.5">Agent_ID, Poste_ID &amp; contrôle RC-01..06</div>
+      </button>
+
+      <button
+        type="button"
+        id="tab-audit"
+        onclick="switchTab('audit')"
+        class="tab-btn px-4 py-3 rounded-xl text-left text-sm font-semibold transition cursor-pointer text-slate-700 hover:bg-slate-100"
+      >
+        <div id="tab3Title">3. Audit de Masse &amp; Exports</div>
+        <div id="tab3Desc" class="text-[11px] opacity-75 font-normal mt-0.5">Filtres RC, CSV (;), JSON &amp; impression</div>
+      </button>
+
+      <button
+        type="button"
+        id="tab-modules"
+        onclick="switchTab('modules')"
+        class="tab-btn px-4 py-3 rounded-xl text-left text-sm font-semibold transition cursor-pointer text-slate-700 hover:bg-slate-100"
+      >
+        <div id="tab4Title">4. 20 Modules &amp; Évaluation /60</div>
+        <div id="tab4Desc" class="text-[11px] opacity-75 font-normal mt-0.5">Loi 11/013, barème /60 &amp; PIR</div>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- TAB 1: AGENT & BREVET/LICENCE REGISTRATION -->
+    <section id="panel-registration" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <!-- Agent Registration Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+            <div>
+              <h2 id="agentFormTitle" class="text-lg font-bold text-slate-900">Enregistrement &amp; Identification Agent</h2>
+              <p id="agentFormSub" class="text-xs text-slate-500">Table <span class="mono">Agents</span> • Clé unique <span class="mono">Agent_ID</span> • Catégories A1–E</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 mono">Agents</span>
+          </div>
+
+          <form id="agentForm" onsubmit="handleAgentSubmit(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="agentIdInput" class="block text-xs font-semibold text-slate-700 mb-1">Agent_ID / Matricule *</label>
+                <input
+                  type="text"
+                  id="agentIdInput"
+                  required
+                  placeholder="ex. PNC-DPST-2026-00412"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm mono focus:outline-none focus:ring-2 focus:ring-slate-900"
+                />
+              </div>
+              <div>
+                <label for="agentNameInput" class="block text-xs font-semibold text-slate-700 mb-1">Nom, Postnom et Prénom *</label>
+                <input
+                  type="text"
+                  id="agentNameInput"
+                  required
+                  placeholder="ex. TSHINGOMBE TSHITADI"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="agentCategoryInput" class="block text-xs font-semibold text-slate-700 mb-1">Catégorie (A1–E) *</label>
+                <select
+                  id="agentCategoryInput"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900"
+                >
+                  <option value="A1">A1 — Cadre Supérieur</option>
+                  <option value="A2">A2 — Cadre / Officier</option>
+                  <option value="B">B — Sous-Officier Supérieur</option>
+                  <option value="C">C — Sous-Officier Subalterne</option>
+                  <option value="D">D — Agent de Police</option>
+                  <option value="E">E — Personnel Auxiliaire / Appui</option>
+                </select>
+              </div>
+              <div>
+                <label for="agentGradeInput" class="block text-xs font-semibold text-slate-700 mb-1">Grade statutaire *</label>
+                <input
+                  type="text"
+                  id="agentGradeInput"
+                  required
+                  placeholder="ex. Commissaire Supérieur Principal"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+                />
+              </div>
+              <div>
+                <label for="agentStatusInput" class="block text-xs font-semibold text-slate-700 mb-1">Statut administratif *</label>
+                <select
+                  id="agentStatusInput"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900"
+                >
+                  <option value="ACTIF">ACTIF</option>
+                  <option value="DETACHE">DETACHE</option>
+                  <option value="RETRAITE">RETRAITE (Cessation)</option>
+                  <option value="REVOQUE">REVOQUE (Cessation)</option>
+                  <option value="SUSPENDU">SUSPENDU</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="agentPosteDefaultInput" class="block text-xs font-semibold text-slate-700 mb-1">Unité / Poste de rattachement</label>
+                <select
+                  id="agentPosteDefaultInput"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900"
+                ></select>
+              </div>
+              <div>
+                <label for="agentSpecialityInput" class="block text-xs font-semibold text-slate-700 mb-1">Spécialité / Filière</label>
+                <input
+                  type="text"
+                  id="agentSpecialityInput"
+                  placeholder="ex. Police Scientifique et Technique (PTS)"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+                />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <button
+                type="submit"
+                class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition cursor-pointer shadow-sm"
+              >
+                <span id="saveAgentBtnLabel">Enregistrer / Mettre à jour l'Agent</span>
+              </button>
+              <button
+                type="button"
+                onclick="clearAgentForm()"
+                class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition cursor-pointer"
+              >
+                <span id="clearAgentBtnLabel">Vider</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Brevet / Licence / Habilitation Registration Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+            <div>
+              <h2 id="brevetFormTitle" class="text-lg font-bold text-slate-900">Enregistrement Brevet, Licence &amp; Habilitation</h2>
+              <p id="brevetFormSub" class="text-xs text-slate-500">Table <span class="mono">Brevets_Licences</span> • Liée via <span class="mono">Agent_ID</span> • Domaine PST/Technique</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 mono">Brevets_Licences</span>
+          </div>
+
+          <form id="brevetForm" onsubmit="handleBrevetSubmit(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="brevetIdInput" class="block text-xs font-semibold text-slate-700 mb-1">Licence_ID / N° Brevet *</label>
+                <input
+                  type="text"
+                  id="brevetIdInput"
+                  required
+                  placeholder="ex. BRV-PTS-2026-089"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm mono focus:outline-none focus:ring-2 focus:ring-amber-600"
+                />
+              </div>
+              <div>
+                <label for="brevetAgentIdInput" class="block text-xs font-semibold text-slate-700 mb-1">Agent_ID lié *</label>
+                <input
+                  type="text"
+                  id="brevetAgentIdInput"
+                  required
+                  list="agentIdDatalist"
+                  placeholder="ex. PNC-DPST-2026-00412"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm mono focus:outline-none focus:ring-2 focus:ring-amber-600"
+                />
+                <datalist id="agentIdDatalist"></datalist>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="brevetTypeInput" class="block text-xs font-semibold text-slate-700 mb-1">Type de titre *</label>
+                <select
+                  id="brevetTypeInput"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-600"
+                >
+                  <option value="BREVET">Brevet de service / spécialité</option>
+                  <option value="LICENCE">Licence technique / professionnelle</option>
+                  <option value="HABILITATION">Habilitation opérationnelle / PST</option>
+                  <option value="STAGE_FORMATION">Attestation de stage / formation</option>
+                </select>
+              </div>
+              <div>
+                <label for="brevetDomainInput" class="block text-xs font-semibold text-slate-700 mb-1">Domaine PST / Technique *</label>
+                <select
+                  id="brevetDomainInput"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-600"
+                >
+                  <option value="PTS / Police Scientifique et Technique">PTS / Police Scientifique et Technique</option>
+                  <option value="Technique / Criminalistique &amp; Scellés">Technique / Criminalistique &amp; Scellés</option>
+                  <option value="Police Judiciaire / OPJ">Police Judiciaire / OPJ</option>
+                  <option value="Intervention Rapide / Ordre Public">Intervention Rapide / Ordre Public</option>
+                  <option value="Administration / Audit &amp; Logistique">Administration / Audit &amp; Logistique</option>
+                </select>
+              </div>
+              <div>
+                <label for="brevetStatusInput" class="block text-xs font-semibold text-slate-700 mb-1">Statut de la pièce *</label>
+                <select
+                  id="brevetStatusInput"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-600"
+                >
+                  <option value="VALIDE">VALIDE</option>
+                  <option value="VERIFIE">VERIFIE</option>
+                  <option value="A_VERIFIER">A_VERIFIER</option>
+                  <option value="EXPIRE">EXPIRE</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="brevetTitleInput" class="block text-xs font-semibold text-slate-700 mb-1">Intitulé complet du brevet / licence *</label>
+              <input
+                type="text"
+                id="brevetTitleInput"
+                required
+                placeholder="ex. Brevet Supérieur d'Expertise en Police Scientifique et Technique (PTS)"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="brevetIssueDateInput" class="block text-xs font-semibold text-slate-700 mb-1">Date de délivrance *</label>
+                <input
+                  type="date"
+                  id="brevetIssueDateInput"
+                  required
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600"
+                />
+              </div>
+              <div>
+                <label for="brevetExpiryDateInput" class="block text-xs font-semibold text-slate-700 mb-1">Date d'expiration (optionnel)</label>
+                <input
+                  type="date"
+                  id="brevetExpiryDateInput"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600"
+                />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <button
+                type="submit"
+                class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-semibold text-sm transition cursor-pointer shadow-sm"
+              >
+                <span id="saveBrevetBtnLabel">Enregistrer le Brevet / Licence</span>
+              </button>
+              <button
+                type="button"
+                onclick="clearBrevetForm()"
+                class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition cursor-pointer"
+              >
+                <span id="clearBrevetBtnLabel">Vider</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Registered Agents Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 print-shadow-none">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h3 id="agentsTableTitle" class="text-base font-bold text-slate-900">Répertoire des Agents Enregistrés (Agents)</h3>
+            <p class="text-xs text-slate-500">Clé primaire <span class="mono">Agent_ID</span>, catégorie statutaire (<span class="mono">A1–E</span>), grade, statut et empreinte déterministe</p>
+          </div>
+          <input
+            type="text"
+            id="agentSearchInput"
+            oninput="renderAgentsTable()"
+            placeholder="Filtrer par Agent_ID, nom ou grade..."
+            class="rounded-xl border border-slate-300 px-3 py-2 text-xs w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-slate-900 no-print"
+          />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2.5 px-3 font-semibold">Agent_ID</th>
+                <th class="py-2.5 px-3 font-semibold">Identité</th>
+                <th class="py-2.5 px-3 font-semibold">Cat.</th>
+                <th class="py-2.5 px-3 font-semibold">Grade</th>
+                <th class="py-2.5 px-3 font-semibold">Statut</th>
+                <th class="py-2.5 px-3 font-semibold">Spécialité / Unité</th>
+                <th class="py-2.5 px-3 font-semibold">Empreinte</th>
+                <th class="py-2.5 px-3 font-semibold no-print">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="agentsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Registered Brevets & Licences Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 print-shadow-none">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h3 id="brevetsTableTitle" class="text-base font-bold text-slate-900">Registre des Brevets, Licences &amp; Habilitations (Brevets_Licences)</h3>
+            <p class="text-xs text-slate-500">Rattaché à <span class="mono">Agent_ID</span> avec vérification du domaine PST/Technique, validité et empreinte de ligne</p>
+          </div>
+          <span class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
+            Contrôle RC-01 / RC-05 / RC-06
+          </span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2.5 px-3 font-semibold">Licence_ID</th>
+                <th class="py-2.5 px-3 font-semibold">Agent_ID</th>
+                <th class="py-2.5 px-3 font-semibold">Type</th>
+                <th class="py-2.5 px-3 font-semibold">Intitulé</th>
+                <th class="py-2.5 px-3 font-semibold">Domaine PST / Tech</th>
+                <th class="py-2.5 px-3 font-semibold">Validité</th>
+                <th class="py-2.5 px-3 font-semibold">Pièce</th>
+                <th class="py-2.5 px-3 font-semibold">Empreinte</th>
+                <th class="py-2.5 px-3 font-semibold no-print">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="brevetsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SERVICE, UNIT & PTS ASSIGNMENT FORM -->
+    <section id="panel-service" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Assignment Form (2 cols) -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+            <div>
+              <h2 id="serviceFormTitle" class="text-lg font-bold text-slate-900">Formulaire de Service, d'Unité &amp; de Mission PTS</h2>
+              <p id="serviceFormSub" class="text-xs text-slate-500">Table <span class="mono">Formulaire_Service</span> • Évaluation en direct des règles <span class="mono">RC-01</span> à <span class="mono">RC-06</span></p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-100 text-sky-900 mono">Formulaire_Service</span>
+          </div>
+
+          <form id="serviceForm" onsubmit="handleServiceSubmit(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="serviceIdInput" class="block text-xs font-semibold text-slate-700 mb-1">Service_ID *</label>
+                <input
+                  type="text"
+                  id="serviceIdInput"
+                  required
+                  oninput="refreshLiveRulePreview()"
+                  placeholder="ex. SRV-PTS-2026-021"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm mono focus:outline-none focus:ring-2 focus:ring-sky-700"
+                />
+              </div>
+
+              <div>
+                <label for="serviceAgentIdInput" class="block text-xs font-semibold text-slate-700 mb-1">Agent_ID *</label>
+                <input
+                  type="text"
+                  id="serviceAgentIdInput"
+                  required
+                  list="agentIdDatalist"
+                  oninput="refreshLiveRulePreview()"
+                  placeholder="ex. PNC-DPST-2026-00412"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm mono focus:outline-none focus:ring-2 focus:ring-sky-700"
+                />
+              </div>
+
+              <div>
+                <label for="servicePosteIdInput" class="block text-xs font-semibold text-slate-700 mb-1">Poste_ID (Postes_Unites) *</label>
+                <select
+                  id="servicePosteIdInput"
+                  onchange="refreshLiveRulePreview()"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white mono focus:outline-none focus:ring-2 focus:ring-sky-700"
+                ></select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="serviceTypeInput" class="block text-xs font-semibold text-slate-700 mb-1">Type de service / mission *</label>
+                <select
+                  id="serviceTypeInput"
+                  onchange="refreshLiveRulePreview()"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-700"
+                >
+                  <option value="PTS / Constatation &amp; Expertise Technique">PTS / Constatation &amp; Expertise Technique</option>
+                  <option value="Unité Territoriale / Garde &amp; Sécurité">Unité Territoriale / Garde &amp; Sécurité</option>
+                  <option value="Intervention Rapide / Ordre Public">Intervention Rapide / Ordre Public</option>
+                  <option value="Police Judiciaire / Enquête OPJ">Police Judiciaire / Enquête OPJ</option>
+                  <option value="Audit / Inventaire Contradictoire">Audit / Inventaire Contradictoire</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="serviceActeInput" class="block text-xs font-semibold text-slate-700 mb-1">Référence d'acte / Ordre de service / Réquisition</label>
+                <input
+                  type="text"
+                  id="serviceActeInput"
+                  oninput="refreshLiveRulePreview()"
+                  placeholder="ex. OS-DPST-2026-114"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-700"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="serviceStartInput" class="block text-xs font-semibold text-slate-700 mb-1">Date de début *</label>
+                <input
+                  type="date"
+                  id="serviceStartInput"
+                  required
+                  onchange="refreshLiveRulePreview()"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-700"
+                />
+              </div>
+
+              <div>
+                <label for="serviceEndInput" class="block text-xs font-semibold text-slate-700 mb-1">Date de fin (optionnel)</label>
+                <input
+                  type="date"
+                  id="serviceEndInput"
+                  onchange="refreshLiveRulePreview()"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-700"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="serviceObsInput" class="block text-xs font-semibold text-slate-700 mb-1">Observations / Notes d'affectation</label>
+              <input
+                type="text"
+                id="serviceObsInput"
+                placeholder="ex. Prise en charge laboratoire mobile PTS &amp; scellés"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-700"
+              />
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <button
+                type="submit"
+                class="px-5 py-2.5 rounded-xl bg-sky-800 hover:bg-sky-700 text-white font-semibold text-sm transition cursor-pointer shadow-sm"
+              >
+                <span id="submitServiceBtnLabel">Évaluer &amp; Enregistrer le Service</span>
+              </button>
+              <button
+                type="button"
+                onclick="clearServiceForm()"
+                class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition cursor-pointer"
+              >
+                <span id="clearServiceBtnLabel">Réinitialiser le formulaire</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Live RC-01 to RC-06 Evaluation Panel (1 col) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <h3 id="livePreviewTitle" class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2.5">
+              Diagnostic en direct RC-01..RC-06
+            </h3>
+            <p class="text-xs text-slate-500 mt-1.5 mb-3">
+              Distinction immédiate entre <strong>Erreur bloquante</strong> (empêche l'enregistrement) et <strong>Alerte à vérifier</strong> (enregistré avec signalement).
+            </p>
+            <div id="liveRuleList" class="space-y-2 text-xs"></div>
+          </div>
+
+          <div id="liveOverallVerdict" class="mt-4 p-3 rounded-xl border text-xs font-semibold bg-slate-50 border-slate-200 text-slate-700">
+            En attente de saisie...
+          </div>
+        </div>
+      </div>
+
+      <!-- Postes_Unites Reference Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <h3 id="postesRefTitle" class="text-base font-bold text-slate-900 mb-1">Référentiel des Postes &amp; Unités (Postes_Unites)</h3>
+        <p class="text-xs text-slate-500 mb-4">Clé <span class="mono">Poste_ID</span>, unité/service, catégorie statutaire attendue et exigences liées</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2 px-3 font-semibold">Poste_ID</th>
+                <th class="py-2 px-3 font-semibold">Intitulé du Poste</th>
+                <th class="py-2 px-3 font-semibold">Unité / Service</th>
+                <th class="py-2 px-3 font-semibold">Cat. Requise</th>
+                <th class="py-2 px-3 font-semibold">Exigence PTS / Contrôle</th>
+              </tr>
+            </thead>
+            <tbody id="postesTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MASS AUDIT LEDGER & EXPORTS -->
+    <section id="panel-audit" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 print-shadow-none">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-100 pb-4 mb-4">
+          <div>
+            <h2 id="auditLedgerTitle" class="text-lg font-bold text-slate-900">Registre d'Audit de Masse &amp; Exports (RC-01 à RC-06)</h2>
+            <p id="auditLedgerSub" class="text-xs text-slate-500">Exécutez l'audit global des fiches de service, filtrez par statut ou règle, et exportez en CSV (;), JSON ou impression</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 no-print">
+            <button
+              type="button"
+              onclick="runBulkAudit()"
+              class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm transition cursor-pointer shadow-sm"
+            >
+              <span id="runBulkAuditBtnLabel">Lancer l'Audit de Masse</span>
+            </button>
+            <button
+              type="button"
+              onclick="exportServicesCSV()"
+              class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-xs sm:text-sm transition cursor-pointer"
+            >
+              <span id="exportCsvBtnLabel">Export CSV (;)</span>
+            </button>
+            <button
+              type="button"
+              onclick="exportSnapshotJSON()"
+              class="px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-white font-semibold text-xs sm:text-sm transition cursor-pointer"
+            >
+              <span id="exportJsonBtnLabel">Export JSON</span>
+            </button>
+            <button
+              type="button"
+              onclick="window.print()"
+              class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 font-semibold text-xs sm:text-sm transition cursor-pointer"
+            >
+              <span id="printReportBtnLabel">Imprimer / Rapport</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4 no-print">
+          <div>
+            <label for="auditStatusFilter" class="block text-xs font-semibold text-slate-700 mb-1">Filtrer par statut de contrôle</label>
+            <select
+              id="auditStatusFilter"
+              onchange="renderAuditTable()"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white"
+            >
+              <option value="ALL">Tous les statuts</option>
+              <option value="CONFORME">CONFORME</option>
+              <option value="ALERTE_A_VERIFIER">ALERTE_A_VERIFIER</option>
+              <option value="ERREUR_BLOQUANTE">ERREUR_BLOQUANTE</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="auditRuleFilter" class="block text-xs font-semibold text-slate-700 mb-1">Filtrer par règle RC-01..RC-06</label>
+            <select
+              id="auditRuleFilter"
+              onchange="renderAuditTable()"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white"
+            >
+              <option value="ALL">Toutes les règles</option>
+              <option value="RC-01">RC-01 (Intégrité clés/référentiels)</option>
+              <option value="RC-02">RC-02 (Bornes de dates)</option>
+              <option value="RC-03">RC-03 (Chevauchement périodes)</option>
+              <option value="RC-04">RC-04 (Statut actif / catégorie / poste)</option>
+              <option value="RC-05">RC-05 (Pièce justificative / acte)</option>
+              <option value="RC-06">RC-06 (Brevet / licence / PST)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="auditSearchFilter" class="block text-xs font-semibold text-slate-700 mb-1">Recherche texte (Service_ID, Agent_ID, Poste_ID)</label>
+            <input
+              type="text"
+              id="auditSearchFilter"
+              oninput="renderAuditTable()"
+              placeholder="ex. TSHINGOMBE, PST, RC-02..."
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"
+            />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2.5 px-3 font-semibold">Service_ID</th>
+                <th class="py-2.5 px-3 font-semibold">Agent_ID</th>
+                <th class="py-2.5 px-3 font-semibold">Poste_ID</th>
+                <th class="py-2.5 px-3 font-semibold">Type de Service</th>
+                <th class="py-2.5 px-3 font-semibold">Période</th>
+                <th class="py-2.5 px-3 font-semibold">Statut</th>
+                <th class="py-2.5 px-3 font-semibold">Règles</th>
+                <th class="py-2.5 px-3 font-semibold">Diagnostic / Observations</th>
+                <th class="py-2.5 px-3 font-semibold">Empreinte</th>
+                <th class="py-2.5 px-3 font-semibold no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Audit Log -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 print-shadow-none">
+        <h3 id="auditLogTitle" class="text-base font-bold text-slate-900 mb-3">Journal d'Audit &amp; Traçabilité (Journal_Audit)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2 px-3 font-semibold">Horodatage</th>
+                <th class="py-2 px-3 font-semibold">Action</th>
+                <th class="py-2 px-3 font-semibold">Cible</th>
+                <th class="py-2 px-3 font-semibold">Règle</th>
+                <th class="py-2 px-3 font-semibold">Niveau</th>
+                <th class="py-2 px-3 font-semibold">Détail</th>
+              </tr>
+            </thead>
+            <tbody id="auditLogBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 20-MODULE & 60-POINT ASSESSMENT REFERENCE -->
+    <section id="panel-modules" class="tab-panel hidden space-y-6">
+      <!-- 60-Point Grading Tiers -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <h2 id="gradingTitle" class="text-lg font-bold text-slate-900 mb-1">Barème d'Évaluation Finale sur 60 Points &amp; Parcours de Remédiation</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mb-4">
+          Répartition type de l'épreuve : <strong>Section A — QCM (20 pts)</strong>, <strong>Section B — Questions ouvertes QO1..QO6 (24 pts)</strong>, <strong>Section C — Étude de cas intégrée (16 pts)</strong>.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+            <div class="text-xs font-bold uppercase text-emerald-800">52,0 – 60,0 / 60 (87–100%)</div>
+            <div class="text-base font-extrabold text-emerald-950 mt-1">Élevé (ME)</div>
+            <p class="text-xs text-emerald-900 mt-1">Validé — Maîtrise experte opérationnelle, juridique et documentaire.</p>
+          </div>
+
+          <div class="rounded-xl border border-sky-200 bg-sky-50 p-4">
+            <div class="text-xs font-bold uppercase text-sky-800">40,0 – 51,5 / 60 (67–86%)</div>
+            <div class="text-base font-extrabold text-sky-950 mt-1">Satisfaisant (A)</div>
+            <p class="text-xs text-sky-900 mt-1">Validé — Acquis consolidés sur l'ensemble du référentiel.</p>
+          </div>
+
+          <div class="rounded-xl border border-amber-200 bg-amber-50 p-4">
+            <div class="text-xs font-bold uppercase text-amber-800">24,0 – 39,5 / 60 (40–66%)</div>
+            <div class="text-base font-extrabold text-amber-950 mt-1">Intermédiaire (ECA) → PIR</div>
+            <p class="text-xs text-amber-900 mt-1">Plan Individuel de Rattrapage ciblé (PIR), entretien de restitution et réévaluation.</p>
+          </div>
+
+          <div class="rounded-xl border border-rose-200 bg-rose-50 p-4">
+            <div class="text-xs font-bold uppercase text-rose-800">&lt; 24,0 / 60 (&lt; 40%)</div>
+            <div class="text-base font-extrabold text-rose-950 mt-1">Insuffisant (NA) → Reprise</div>
+            <p class="text-xs text-rose-900 mt-1">À reprendre — Entretien de restitution, reprise structurée et nouvelle épreuve.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 20 Modules Overview Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <h3 id="modulesTableTitle" class="text-base font-bold text-slate-900 mb-3">Référentiel Complet des 20 Modules (Loi organique n° 11/013, Fiche PNC &amp; Audit)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2 px-3 font-semibold">Module</th>
+                <th class="py-2 px-3 font-semibold">Bloc Thématique</th>
+                <th class="py-2 px-3 font-semibold">Intitulé &amp; Contenu Essentiel</th>
+              </tr>
+            </thead>
+            <tbody id="modulesTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 text-xs text-slate-500 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>PNC — Loi organique n° 11/013 du 11 août 2011 • Registres liés, PST &amp; Audit RC-01..RC-06</span>
+      <span>Persistance locale automatique (localStorage)</span>
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'PNC_PORTAL_STATE_V1';
+
+    const POSTES_UNITES = [
+      { id: 'PST-DPST-LAB-01', title: 'Expert Criminalistique & Scellés PTS', unit: 'Direction Police Scientifique & Technique (DPST)', reqCat: 'A1', ptsRequired: true },
+      { id: 'PST-DPST-TER-02', title: 'Technicien Relevé de Scène PTS', unit: 'Brigade Technique & Scientifique Provinciale', reqCat: 'B', ptsRequired: true },
+      { id: 'TER-COMM-LOC-03', title: 'Chef de Poste / Unité Territoriale', unit: 'Commissariat Local / Territorial', reqCat: 'B', ptsRequired: false },
+      { id: 'INT-RAP-ORD-04', title: 'Chef d\'Équipe Intervention Rapide', unit: 'Unité d\'Intervention Rapide', reqCat: 'B', ptsRequired: false },
+      { id: 'PJ-OPJ-ENQ-05', title: 'Officier de Police Judiciaire (OPJ)', unit: 'Service d\'Investigation & Police Judiciaire', reqCat: 'A2', ptsRequired: false },
+      { id: 'AUD-INSP-INV-06', title: 'Contrôleur Inventaire & Reddition', unit: 'Cellule Contrôle, Logistique & Audit', reqCat: 'A2', ptsRequired: false }
+    ];
+
+    const MODULES_20 = [
+      { code: 'M01', block: 'Bloc 1 — Fondements & Missions', fr: 'Nature civile, neutralité, apolitisme et subordination à l\'autorité civile', en: 'Civilian nature, neutrality, apoliticism and subordination to civil authority' },
+      { code: 'M02', block: 'Bloc 1 — Fondements & Missions', fr: 'Missions générales (sécurité, ordre public, police judiciaire) et missions particulières', en: 'General duties (security, public order, judicial police) and special duties' },
+      { code: 'M03', block: 'Bloc 2 — Éthique & Usage de la force', fr: 'Déontologie, droits humains, probité et continuité du service (sans grève)', en: 'Ethics, human rights, probity and continuity of service (no strike)' },
+      { code: 'M04', block: 'Bloc 2 — Éthique & Usage de la force', fr: 'Usage gradué, nécessaire et proportionné de la force et compte rendu écrit', en: 'Graduated, necessary and proportionate use of force and written reporting' },
+      { code: 'M05', block: 'Bloc 3 — Gouvernance & Territoire', fr: 'Conseil supérieur de la police et commandement du Commissariat général', en: 'Higher Police Council and General Commissariat command structure' },
+      { code: 'M06', block: 'Bloc 3 — Gouvernance & Territoire', fr: 'Inspection générale : contrôle, inspection, audit et évaluation', en: 'Inspectorate General: control, inspection, audit and evaluation' },
+      { code: 'M07', block: 'Bloc 3 — Gouvernance & Territoire', fr: 'Maillage territorial : niveaux central, provincial, territorial et local', en: 'Territorial footprint: central, provincial, territorial and local levels' },
+      { code: 'M08', block: 'Bloc 4 — Coordination externe', fr: 'Réquisition administrative, police judiciaire sous contrôle judiciaire et rôle vs FARDC', en: 'Administrative requisition, judicial police under judicial oversight and FARDC boundaries' },
+      { code: 'M09', block: 'Bloc 5 — RH & Logistique', fr: 'Catégories A1–E, distinction grade / emploi et règles d\'avancement', en: 'Categories A1–E, rank vs. post distinction and advancement rules' },
+      { code: 'M10', block: 'Bloc 5 — RH & Logistique', fr: 'Recrutement, formation initiale, stages et spécialisations (dont PST)', en: 'Recruitment, initial training, internships and specializations (including PTS)' },
+      { code: 'M11', block: 'Bloc 5 — RH & Logistique', fr: 'Régime disciplinaire, droits de la défense et cessation définitive de service', en: 'Disciplinary regime, defense rights and final termination of service' },
+      { code: 'M12', block: 'Bloc 5 — RH & Logistique', fr: 'Gestion logistico-financière : armement, transmissions, charroi, casernement, inventaires', en: 'Logistics & financial management: arms, comms, fleet, quarters, inventories' },
+      { code: 'M13', block: 'Bloc 6 — Conformité & Données', fr: 'Dispositions transitoires et finales, abrogation des règles contraires et mise en conformité', en: 'Transitional and final provisions, repeal of conflicting rules and compliance' },
+      { code: 'M14', block: 'Bloc 6 — Conformité & Données', fr: 'Fiche de Renseignements Individuels PNC : identité administrative et situation familiale', en: 'PNC Individual Information Sheet: administrative identity and family status' },
+      { code: 'M15', block: 'Bloc 6 — Conformité & Données', fr: 'Études, formations, spécialisations, stages et distinctions honorifiques', en: 'Education, trainings, specializations, internships and honors/awards' },
+      { code: 'M16', block: 'Bloc 6 — Conformité & Données', fr: 'Historique des grades, fonctions et affectations : contrôle chronologique', en: 'History of ranks, functions and assignments: chronological verification' },
+      { code: 'M17', block: 'Bloc 6 — Conformité & Données', fr: 'Modélisation relationnelle en tables liées : clés Agent_ID et Poste_ID', en: 'Relational table modeling: Agent_ID and Poste_ID foreign keys' },
+      { code: 'M18', block: 'Bloc 6 — Conformité & Données', fr: 'Règles de contrôle de cohérence RC-01 à RC-06 (bloquantes vs alertes à vérifier)', en: 'Consistency rules RC-01 to RC-06 (blockers vs. alerts to verify)' },
+      { code: 'M19', block: 'Bloc 6 — Conformité & Données', fr: 'Audit, inventaire contradictoire, qualification des découvertes et reddition des comptes', en: 'Audit, contradictory inventory, findings/discoveries and accountability' },
+      { code: 'M20', block: 'Bloc 7 — Synthèse transversale', fr: 'Intégration opérationnelle, inspection, reddition des comptes et plan d\'actions correctives', en: 'Operational integration, inspection, accountability and corrective action plan' }
+    ];
+
+    const DEFAULT_STATE = {
+      lang: 'fr',
+      activeTab: 'registration',
+      agents: [
+        {
+          agentId: 'PNC-DPST-2026-00412',
+          name: 'TSHINGOMBE TSHITADI',
+          category: 'A1',
+          grade: 'Commissaire Supérieur Principal',
+          status: 'ACTIF',
+          posteId: 'PST-DPST-LAB-01',
+          speciality: 'Police Scientifique et Technique (PTS)'
+        },
+        {
+          agentId: 'PNC-TER-2026-00819',
+          name: 'KABONGO KALALA Jean',
+          category: 'B',
+          grade: 'Sous-Officier Supérieur',
+          status: 'ACTIF',
+          posteId: 'TER-COMM-LOC-03',
+          speciality: 'Unité Territoriale & Proximité'
+        },
+        {
+          agentId: 'PNC-RET-2025-00104',
+          name: 'MBUYI WA MBUYI Pierre',
+          category: 'D',
+          grade: 'Agent de Police Principal',
+          status: 'RETRAITE',
+          posteId: 'INT-RAP-ORD-04',
+          speciality: 'Intervention Rapide (Retraité)'
+        }
+      ],
+      brevets: [
+        {
+          licenceId: 'BRV-PTS-2026-001',
+          agentId: 'PNC-DPST-2026-00412',
+          type: 'BREVET',
+          title: 'Brevet Supérieur de Police Scientifique et Technique (PTS)',
+          domain: 'PTS / Police Scientifique et Technique',
+          issueDate: '2024-07-15',
+          expiryDate: '2028-07-14',
+          pieceStatus: 'VALIDE'
+        },
+        {
+          licenceId: 'HAB-TER-2025-044',
+          agentId: 'PNC-TER-2026-00819',
+          type: 'HABILITATION',
+          title: 'Habilitation Commandement de Poste & Ordre Public',
+          domain: 'Intervention Rapide / Ordre Public',
+          issueDate: '2025-02-10',
+          expiryDate: '',
+          pieceStatus: 'A_VERIFIER'
+        }
+      ],
+      services: [
+        {
+          serviceId: 'SRV-PTS-2026-001',
+          agentId: 'PNC-DPST-2026-00412',
+          posteId: 'PST-DPST-LAB-01',
+          type: 'PTS / Constatation & Expertise Technique',
+          startDate: '2026-12-01',
+          endDate: '2026-12-31',
+          acteRef: 'OS-DPST-2026-092',
+          observations: 'Expertise scène et chaîne de scellés PTS'
+        },
+        {
+          serviceId: 'SRV-TER-2026-002',
+          agentId: 'PNC-TER-2026-00819',
+          posteId: 'TER-COMM-LOC-03',
+          type: 'Unité Territoriale / Garde & Sécurité',
+          startDate: '2026-12-10',
+          endDate: '2026-12-05',
+          acteRef: '',
+          observations: 'Ligne test illustrant RC-02 (date fin < début) et RC-05 (acte manquant)'
+        },
+        {
+          serviceId: 'SRV-RET-2026-003',
+          agentId: 'PNC-RET-2025-00104',
+          posteId: 'INT-RAP-ORD-04',
+          type: 'Intervention Rapide / Ordre Public',
+          startDate: '2026-12-01',
+          endDate: '2026-12-20',
+          acteRef: 'OS-INT-2026-018',
+          observations: 'Ligne test illustrant RC-04 (agent retraité non actif) et RC-06'
+        }
+      ],
+      auditLogs: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          lang: parsed.lang === 'en' ? 'en' : 'fr',
+          activeTab: parsed.activeTab || 'registration',
+          agents: Array.isArray(parsed.agents) ? parsed.agents : structuredClone(DEFAULT_STATE.agents),
+          brevets: Array.isArray(parsed.brevets) ? parsed.brevets : structuredClone(DEFAULT_STATE.brevets),
+          services: Array.isArray(parsed.services) ? parsed.services : structuredClone(DEFAULT_STATE.services),
+          auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : []
+        };
+      } catch (err) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        showToast('Erreur de sauvegarde locale / Local storage error', 'error');
+      }
+    }
+
+    function computeRowHash(inputStr) {
+      const s = String(inputStr || '');
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < s.length; i++) {
+        const ch = s.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193) >>> 0;
+        h2 = (Math.imul(h2, 31) + ch + i) >>> 0;
+      }
+      return 'PNC-' + h1.toString(16).toUpperCase().padStart(8, '0') + '-' + h2.toString(16).toUpperCase().padStart(6, '0');
+    }
+
+    function addAuditLog(action, target, rule, level, detail) {
+      state.auditLogs.unshift({
+        timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+        action,
+        target,
+        rule,
+        level,
+        detail
+      });
+      if (state.auditLogs.length > 150) {
+        state.auditLogs = state.auditLogs.slice(0, 150);
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const inner = document.getElementById('toastInner');
+      const text = document.getElementById('toastText');
+      text.textContent = msg;
+
+      inner.className = 'rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3 shadow-sm ';
+      if (type === 'error') {
+        inner.className += 'bg-rose-50 border-rose-300 text-rose-900';
+      } else if (type === 'warning') {
+        inner.className += 'bg-amber-50 border-amber-300 text-amber-950';
+      } else {
+        inner.className += 'bg-emerald-50 border-emerald-300 text-emerald-950';
+      }
+      banner.classList.remove('hidden');
+    }
+
+    function hideToast() {
+      document.getElementById('toastBanner').classList.add('hidden');
+    }
+
+    function findAgent(agentId) {
+      const needle = String(agentId || '').trim().toUpperCase();
+      return state.agents.find(a => String(a.agentId).trim().toUpperCase() === needle) || null;
+    }
+
+    function findPoste(posteId) {
+      const needle = String(posteId || '').trim().toUpperCase();
+      return POSTES_UNITES.find(p => String(p.id).trim().toUpperCase() === needle) || null;
+    }
+
+    function checkBrevetForAgent(agentId, requiresPts) {
+      const needle = String(agentId || '').trim().toUpperCase();
+      const matches = state.brevets.filter(b => String(b.agentId).trim().toUpperCase() === needle);
+      if (matches.length === 0) {
+        return { ok: false, reason: 'Aucun brevet/licence enregistré / No brevet or licence on record' };
+      }
+      const validMatch = matches.find(b => {
+        const st = String(b.pieceStatus || '').toUpperCase();
+        const notExpired = !b.expiryDate || b.expiryDate >= new Date().toISOString().substring(0, 10);
+        const ptsOk = !requiresPts || /PTS|SCIENTIFIQUE|TECHNIQUE/i.test(`${b.domain} ${b.title}`);
+        return (st === 'VALIDE' || st === 'VERIFIE') && notExpired && ptsOk;
+      });
+      if (validMatch) {
+        return { ok: true, reason: validMatch.licenceId };
+      }
+      if (requiresPts) {
+        return { ok: false, reason: 'Brevet/Licence PTS valide non vérifié / Valid PTS credential not verified' };
+      }
+      return { ok: false, reason: 'Titre à vérifier ou expiré / Credential pending verification or expired' };
+    }
+
+    function hasOverlap(serviceRecord, allServices) {
+      if (!serviceRecord.startDate) return false;
+      const startA = serviceRecord.startDate;
+      const endA = serviceRecord.endDate || '9999-12-31';
+      return allServices.some(other => {
+        if (other.serviceId === serviceRecord.serviceId) return false;
+        if (String(other.agentId).trim().toUpperCase() !== String(serviceRecord.agentId).trim().toUpperCase()) return false;
+        if (!other.startDate) return false;
+        const startB = other.startDate;
+        const endB = other.endDate || '9999-12-31';
+        return startA <= endB && endA >= startB;
+      });
+    }
+
+    function evaluateServiceRecord(rec, allServices = state.services) {
+      const blockers = [];
+      const alerts = [];
+      const rules = [];
+
+      const agent = findAgent(rec.agentId);
+      const poste = findPoste(rec.posteId);
+
+      // RC-01: Referential integrity
+      if (!agent || !poste) {
+        const missing = [];
+        if (!agent) missing.push(`Agent_ID "${rec.agentId}"`);
+        if (!poste) missing.push(`Poste_ID "${rec.posteId}"`);
+        blockers.push(`RC-01: Référence manquante / Missing reference (${missing.join(', ')})`);
+        rules.push('RC-01');
+      }
+
+      // RC-02: Date bounds
+      if (!rec.startDate) {
+        blockers.push('RC-02: Date de début obligatoire / Start date required');
+        rules.push('RC-02');
+      } else if (rec.endDate && rec.endDate < rec.startDate) {
+        blockers.push(`RC-02: Date de fin (${rec.endDate}) antérieure au début (${rec.startDate}) / End date before start date`);
+        rules.push('RC-02');
+      }
+
+      // RC-03: Overlap
+      if (rec.startDate && hasOverlap(rec, allServices)) {
+        alerts.push('RC-03: Chevauchement de période de service à vérifier / Overlapping assignment dates to verify');
+        rules.push('RC-03');
+      }
+
+      // RC-04: Status & category compatibility
+      if (agent) {
+        if (String(agent.status).toUpperCase() !== 'ACTIF') {
+          blockers.push(`RC-04: Agent non actif (statut: ${agent.status}) / Agent not active`);
+          rules.push('RC-04');
+        } else if (poste && poste.reqCat && String(agent.category).toUpperCase() !== String(poste.reqCat).toUpperCase()) {
+          alerts.push(`RC-04: Écart catégorie (${agent.category} vs requis ${poste.reqCat}) / Category mismatch`);
+          rules.push('RC-04');
+        }
+      }
+
+      // RC-05: Supporting document / act reference
+      if (!String(rec.acteRef || '').trim()) {
+        alerts.push('RC-05: Référence d\'acte / ordre de service manquante / Missing order or act reference');
+        rules.push('RC-05');
+      }
+
+      // RC-06: Brevet / Licence / PTS requirement
+      const needsPts = Boolean(poste && poste.ptsRequired) || /PTS|SCIENTIFIQUE|TECHNIQUE/i.test(`${rec.type} ${rec.observations || ''}`);
+      if (agent) {
+        const brevCheck = checkBrevetForAgent(rec.agentId, needsPts);
+        if (!brevCheck.ok) {
+          alerts.push(`RC-06: ${brevCheck.reason}`);
+          rules.push('RC-06');
+        }
+      }
+
+      const uniqueRules = [...new Set(rules)];
+      let status = 'CONFORME';
+      if (blockers.length > 0) {
+        status = 'ERREUR_BLOQUANTE';
+      } else if (alerts.length > 0) {
+        status = 'ALERTE_A_VERIFIER';
+      }
+
+      const messages = [...blockers, ...alerts];
+      const diagnosis = messages.length > 0 ? messages.join(' • ') : 'Contrôles RC-01 à RC-06 conformes / All RC-01..RC-06 checks passed';
+      const hash = computeRowHash(`${rec.serviceId}|${rec.agentId}|${rec.posteId}|${rec.type}|${rec.startDate}|${rec.endDate || ''}|${status}|${uniqueRules.join(',')}`);
+
+      return {
+        status,
+        rules: uniqueRules,
+        blockers,
+        alerts,
+        diagnosis,
+        hash
+      };
+    }
+
+    function handleAgentSubmit(e) {
+      e.preventDefault();
+      const agentId = document.getElementById('agentIdInput').value.trim().toUpperCase();
+      const name = document.getElementById('agentNameInput').value.trim();
+      const category = document.getElementById('agentCategoryInput').value;
+      const grade = document.getElementById('agentGradeInput').value.trim();
+      const status = document.getElementById('agentStatusInput').value;
+      const posteId = document.getElementById('agentPosteDefaultInput').value;
+      const speciality = document.getElementById('agentSpecialityInput').value.trim();
+
+      if (!agentId || !name || !grade) {
+        showToast('Veuillez renseigner Agent_ID, Nom et Grade.', 'error');
+        return;
+      }
+
+      const existingIdx = state.agents.findIndex(a => a.agentId.toUpperCase() === agentId);
+      const record = { agentId, name, category, grade, status, posteId, speciality };
+
+      if (existingIdx >= 0) {
+        state.agents[existingIdx] = record;
+        addAuditLog('UPDATE_AGENT', agentId, 'RC-01/RC-04', 'INFO', `Mise à jour agent ${name} (${category}, ${status})`);
+        showToast(`Agent ${agentId} mis à jour / updated.`, 'success');
+      } else {
+        state.agents.push(record);
+        addAuditLog('CREATE_AGENT', agentId, 'RC-01/RC-04', 'INFO', `Nouvel agent ${name} (${category}, ${status})`);
+        showToast(`Agent ${agentId} enregistré / registered.`, 'success');
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function editAgent(agentId) {
+      const a = findAgent(agentId);
+      if (!a) return;
+      document.getElementById('agentIdInput').value = a.agentId;
+      document.getElementById('agentNameInput').value = a.name;
+      document.getElementById('agentCategoryInput').value = a.category;
+      document.getElementById('agentGradeInput').value = a.grade;
+      document.getElementById('agentStatusInput').value = a.status;
+      document.getElementById('agentPosteDefaultInput').value = a.posteId || '';
+      document.getElementById('agentSpecialityInput').value = a.speciality || '';
+      switchTab('registration');
+      showToast(`Édition de l'agent ${a.agentId} chargée / Loaded for editing.`, 'info');
+    }
+
+    function deleteAgent(agentId) {
+      state.agents = state.agents.filter(a => a.agentId !== agentId);
+      addAuditLog('DELETE_AGENT', agentId, 'RC-01', 'WARNING', `Suppression fiche agent ${agentId}`);
+      saveState();
+      renderAll();
+      showToast(`Agent ${agentId} supprimé / removed.`, 'warning');
+    }
+
+    function clearAgentForm() {
+      document.getElementById('agentForm').reset();
+    }
+
+    function handleBrevetSubmit(e) {
+      e.preventDefault();
+      const licenceId = document.getElementById('brevetIdInput').value.trim().toUpperCase();
+      const agentId = document.getElementById('brevetAgentIdInput').value.trim().toUpperCase();
+      const type = document.getElementById('brevetTypeInput').value;
+      const domain = document.getElementById('brevetDomainInput').value;
+      const pieceStatus = document.getElementById('brevetStatusInput').value;
+      const title = document.getElementById('brevetTitleInput').value.trim();
+      const issueDate = document.getElementById('brevetIssueDateInput').value;
+      const expiryDate = document.getElementById('brevetExpiryDateInput').value;
+
+      if (!findAgent(agentId)) {
+        addAuditLog('BLOCK_BREVET', licenceId, 'RC-01', 'ERREUR_BLOQUANTE', `Agent_ID inconnu: ${agentId}`);
+        saveState();
+        renderAll();
+        showToast(`Erreur bloquante RC-01 : Agent_ID "${agentId}" inexistant dans Agents.`, 'error');
+        return;
+      }
+
+      if (expiryDate && issueDate && expiryDate < issueDate) {
+        addAuditLog('BLOCK_BREVET', licenceId, 'RC-02', 'ERREUR_BLOQUANTE', `Expiration (${expiryDate}) < Délivrance (${issueDate})`);
+        saveState();
+        renderAll();
+        showToast('Erreur bloquante RC-02 : la date d\'expiration est antérieure à la date de délivrance.', 'error');
+        return;
+      }
+
+      const entry = { licenceId, agentId, type, domain, pieceStatus, title, issueDate, expiryDate };
+      const idx = state.brevets.findIndex(b => b.licenceId.toUpperCase() === licenceId);
+      if (idx >= 0) {
+        state.brevets[idx] = entry;
+      } else {
+        state.brevets.push(entry);
+      }
+
+      const alertLevel = (pieceStatus === 'VALIDE' || pieceStatus === 'VERIFIE') ? 'INFO' : 'ALERTE_A_VERIFIER';
+      addAuditLog('SAVE_BREVET', licenceId, 'RC-05/RC-06', alertLevel, `${type} (${domain}) lié à ${agentId} [${pieceStatus}]`);
+      saveState();
+      renderAll();
+      showToast(`Brevet/Licence ${licenceId} enregistré / saved.`, alertLevel === 'INFO' ? 'success' : 'warning');
+    }
+
+    function deleteBrevet(licenceId) {
+      state.brevets = state.brevets.filter(b => b.licenceId !== licenceId);
+      addAuditLog('DELETE_BREVET', licenceId, 'RC-06', 'WARNING', `Suppression titre ${licenceId}`);
+      saveState();
+      renderAll();
+      showToast(`Titre ${licenceId} supprimé / deleted.`, 'warning');
+    }
+
+    function clearBrevetForm() {
+      document.getElementById('brevetForm').reset();
+    }
+
+    function getDraftServiceFromForm() {
+      return {
+        serviceId: document.getElementById('serviceIdInput').value.trim().toUpperCase() || 'DRAFT-SRV',
+        agentId: document.getElementById('serviceAgentIdInput').value.trim().toUpperCase(),
+        posteId: document.getElementById('servicePosteIdInput').value.trim().toUpperCase(),
+        type: document.getElementById('serviceTypeInput').value,
+        acteRef: document.getElementById('serviceActeInput').value.trim(),
+        startDate: document.getElementById('serviceStartInput').value,
+        endDate: document.getElementById('serviceEndInput').value,
+        observations: document.getElementById('serviceObsInput').value.trim()
+      };
+    }
+
+    function refreshLiveRulePreview() {
+      const draft = getDraftServiceFromForm();
+      const evalRes = evaluateServiceRecord(draft, state.services);
+      const listEl = document.getElementById('liveRuleList');
+      const verdictEl = document.getElementById('liveOverallVerdict');
+
+      const ruleDefs = [
+        { code: 'RC-01', label: 'Clés Agent_ID & Poste_ID / Key integrity' },
+        { code: 'RC-02', label: 'Bornes chronologiques / Date order' },
+        { code: 'RC-03', label: 'Chevauchement / Assignment overlap' },
+        { code: 'RC-04', label: 'Statut actif & catégorie / Active & category' },
+        { code: 'RC-05', label: 'Acte ou ordre / Order or act ref' },
+        { code: 'RC-06', label: 'Brevet / Licence / PST / Credential & PTS' }
+      ];
+
+      listEl.innerHTML = ruleDefs.map(r => {
+        const hit = evalRes.blockers.find(b => b.startsWith(r.code)) || evalRes.alerts.find(a => a.startsWith(r.code));
+        if (!hit) {
+          return `<div class="flex items-center justify-between px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900">
+            <span class="font-bold mono">${r.code}</span>
+            <span>${r.label}</span>
+            <span class="font-bold text-xs">OK</span>
+          </div>`;
+        }
+        const isBlocker = evalRes.blockers.some(b => b.startsWith(r.code));
+        return `<div class="px-3 py-2 rounded-lg ${isBlocker ? 'bg-rose-50 border border-rose-300 text-rose-950' : 'bg-amber-50 border border-amber-300 text-amber-950'}">
+          <div class="flex items-center justify-between font-bold">
+            <span class="mono">${r.code}</span>
+            <span class="text-[11px] uppercase">${isBlocker ? 'BLOQUANT / BLOCKER' : 'ALERTE / ALERT'}</span>
+          </div>
+          <div class="mt-0.5 text-[11px]">${hit}</div>
+        </div>`;
+      }).join('');
+
+      if (evalRes.status === 'ERREUR_BLOQUANTE') {
+        verdictEl.className = 'mt-4 p-3 rounded-xl border text-xs font-semibold bg-rose-100 border-rose-300 text-rose-950';
+        verdictEl.textContent = 'VERDICT : ERREUR BLOQUANTE — L\'enregistrement sera rejeté tant que RC-01/RC-02/RC-04 bloquant n\'est pas corrigé.';
+      } else if (evalRes.status === 'ALERTE_A_VERIFIER') {
+        verdictEl.className = 'mt-4 p-3 rounded-xl border text-xs font-semibold bg-amber-100 border-amber-300 text-amber-950';
+        verdictEl.textContent = 'VERDICT : ALERTE À VÉRIFIER — L\'enregistrement est accepté mais journalisé pour contrôle.';
+      } else {
+        verdictEl.className = 'mt-4 p-3 rounded-xl border text-xs font-semibold bg-emerald-100 border-emerald-300 text-emerald-950';
+        verdictEl.textContent = 'VERDICT : CONFORME — Tous les contrôles RC-01 à RC-06 sont satisfaits.';
+      }
+    }
+
+    function handleServiceSubmit(e) {
+      e.preventDefault();
+      const rec = {
+        serviceId: document.getElementById('serviceIdInput').value.trim().toUpperCase(),
+        agentId: document.getElementById('serviceAgentIdInput').value.trim().toUpperCase(),
+        posteId: document.getElementById('servicePosteIdInput').value.trim().toUpperCase(),
+        type: document.getElementById('serviceTypeInput').value,
+        acteRef: document.getElementById('serviceActeInput').value.trim(),
+        startDate: document.getElementById('serviceStartInput').value,
+        endDate: document.getElementById('serviceEndInput').value,
+        observations: document.getElementById('serviceObsInput').value.trim()
+      };
+
+      const evalRes = evaluateServiceRecord(rec, state.services);
+      if (evalRes.status === 'ERREUR_BLOQUANTE') {
+        addAuditLog('BLOCK_SERVICE', rec.serviceId, evalRes.rules.join(','), 'ERREUR_BLOQUANTE', evalRes.diagnosis);
+        saveState();
+        renderAll();
+        showToast(`Enregistrement bloqué / Blocked : ${evalRes.diagnosis}`, 'error');
+        return;
+      }
+
+      const idx = state.services.findIndex(s => s.serviceId.toUpperCase() === rec.serviceId);
+      if (idx >= 0) {
+        state.services[idx] = rec;
+      } else {
+        state.services.push(rec);
+      }
+
+      addAuditLog('SAVE_SERVICE', rec.serviceId, evalRes.rules.join(',') || 'OK', evalRes.status, evalRes.diagnosis);
+      saveState();
+      renderAll();
+
+      if (evalRes.status === 'ALERTE_A_VERIFIER') {
+        showToast(`Service ${rec.serviceId} enregistré avec alerte / Saved with alert : ${evalRes.diagnosis}`, 'warning');
+      } else {
+        showToast(`Service ${rec.serviceId} enregistré conforme / Saved compliant.`, 'success');
+      }
+    }
+
+    function deleteService(serviceId) {
+      state.services = state.services.filter(s => s.serviceId !== serviceId);
+      addAuditLog('DELETE_SERVICE', serviceId, 'AUDIT', 'WARNING', `Suppression fiche service ${serviceId}`);
+      saveState();
+      renderAll();
+      showToast(`Fiche service ${serviceId} supprimée / removed.`, 'warning');
+    }
+
+    function clearServiceForm() {
+      document.getElementById('serviceForm').reset();
+      refreshLiveRulePreview();
+    }
+
+    function runBulkAudit() {
+      let okCount = 0;
+      let alertCount = 0;
+      let blockCount = 0;
+
+      state.services.forEach(rec => {
+        const res = evaluateServiceRecord(rec, state.services);
+        if (res.status === 'CONFORME') okCount++;
+        else if (res.status === 'ALERTE_A_VERIFIER') alertCount++;
+        else blockCount++;
+
+        addAuditLog('BULK_AUDIT', rec.serviceId, res.rules.join(',') || 'OK', res.status, res.diagnosis);
+      });
+
+      saveState();
+      renderAll();
+      showToast(
+        `Audit de masse terminé (${state.services.length} lignes) : ${okCount} conformes, ${alertCount} alertes, ${blockCount} bloquants.`,
+        blockCount > 0 ? 'error' : (alertCount > 0 ? 'warning' : 'success')
+      );
+    }
+
+    function exportServicesCSV() {
+      const headers = [
+        'Service_ID', 'Agent_ID', 'Poste_ID', 'Type_Service', 'Date_Debut', 'Date_Fin',
+        'Reference_Acte', 'Statut_Controle', 'Regles_RC', 'Diagnostic', 'Empreinte_Ligne'
+      ];
+      const rows = state.services.map(rec => {
+        const res = evaluateServiceRecord(rec, state.services);
+        return [
+          rec.serviceId,
+          rec.agentId,
+          rec.posteId,
+          rec.type,
+          rec.startDate,
+          rec.endDate || '',
+          rec.acteRef || '',
+          res.status,
+          res.rules.join('|') || 'OK',
+          res.diagnosis,
+          res.hash
+        ];
+      });
+
+      const csvContent = [headers, ...rows]
+        .map(line => line.map(cell => `"${String(cell ?? '').replaceAll('"', '""')}"`).join(';'))
+        .join('\r\n');
+
+      triggerDownload('\uFEFF' + csvContent, `pnc_audit_services_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+      addAuditLog('EXPORT_CSV', 'Formulaire_Service', 'EXPORT', 'INFO', `Export CSV (;) de ${rows.length} lignes`);
+      saveState();
+      renderAuditLogTable();
+      showToast('Export CSV (;) généré / Semicolon CSV exported.', 'success');
+    }
+
+    function exportSnapshotJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        legalReference: 'Loi organique n° 11/013 du 11 août 2011',
+        agents: state.agents,
+        brevets: state.brevets,
+        services: state.services.map(s => ({ ...s, audit: evaluateServiceRecord(s, state.services) })),
+        auditLogs: state.auditLogs
+      };
+      triggerDownload(JSON.stringify(payload, null, 2), `pnc_snapshot_${new Date().toISOString().slice(0, 10)}.json`, 'application/json;charset=utf-8;');
+      addAuditLog('EXPORT_JSON', 'Snapshot_PNC', 'EXPORT', 'INFO', 'Export instantané JSON complet');
+      saveState();
+      renderAuditLogTable();
+      showToast('Export JSON généré / JSON snapshot exported.', 'success');
+    }
+
+    function triggerDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function resetDemoData() {
+      state = structuredClone(DEFAULT_STATE);
+      addAuditLog('RESET_DEMO', 'PORTAL_STATE', 'INIT', 'INFO', 'Réinitialisation des données de démonstration');
+      saveState();
+      renderAll();
+      showToast('Données initiales restaurées (incluant Tshingombe Tshitadi et cas RC-01..RC-06).', 'info');
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      const activePanel = document.getElementById(`panel-${tabId}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = 'tab-btn px-4 py-3 rounded-xl text-left text-sm font-semibold transition cursor-pointer text-slate-700 hover:bg-slate-100';
+      });
+      const activeBtn = document.getElementById(`tab-${tabId}`);
+      if (activeBtn) {
+        activeBtn.className = 'tab-btn px-4 py-3 rounded-xl text-left text-sm font-semibold transition cursor-pointer bg-slate-900 text-white shadow';
+      }
+
+      if (tabId === 'service') {
+        refreshLiveRulePreview();
+      }
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'fr' ? 'en' : 'fr';
+      document.documentElement.lang = state.lang;
+      saveState();
+      applyLanguage();
+      renderModulesTable();
+    }
+
+    function applyLanguage() {
+      const isEn = state.lang === 'en';
+      document.getElementById('appTitle').textContent = isEn
+        ? 'PNC Registration, Brevets/Licences (PTS) & RC-01..RC-06 Audit Portal'
+        : 'Portail d\'Enregistrement, de Brevets/Licences (PTS) & d\'Audit RC-01..RC-06';
+      document.getElementById('appSubtitle').textContent = isEn
+        ? 'Relational tracking (Agent_ID, Poste_ID), brevets/habilitations, service assignments & 20-module / 60-point compliance'
+        : 'Gestion relationnelle (Agent_ID, Poste_ID), brevets/habilitations, affectations de service et conformité sur 20 modules / 60 points';
+      document.getElementById('sessionStatusLabel').textContent = isEn ? 'Active local session' : 'Session locale active';
+      document.getElementById('resetBtnLabel').textContent = isEn ? 'Reset sample data' : 'Réinitialiser données';
+
+      document.getElementById('kpiAgentsLabel').textContent = isEn ? 'Registered Agents (Agents)' : 'Agents enregistrés (Agents)';
+      document.getElementById('kpiBrevetsLabel').textContent = isEn ? 'Brevets & Licences (PTS / HR)' : 'Brevets & Licences (PST / RH)';
+      document.getElementById('kpiServicesLabel').textContent = isEn ? 'Service / Unit Records' : 'Fiches de Service / Unité';
+      document.getElementById('kpiAuditLabel').textContent = isEn ? 'RC-01..06 Blockers / Alerts' : 'Alertes & Bloquants RC-01..RC-06';
+
+      document.getElementById('tab1Title').textContent = isEn ? '1. Agents & Brevets/Licences' : '1. Agents & Brevets/Licences';
+      document.getElementById('tab2Title').textContent = isEn ? '2. Service, Unit & PTS Form' : '2. Formulaire Service / Unité / PTS';
+      document.getElementById('tab3Title').textContent = isEn ? '3. Mass Audit & Exports' : '3. Audit de Masse & Exports';
+      document.getElementById('tab4Title').textContent = isEn ? '4. 20 Modules & /60 Rubric' : '4. 20 Modules & Évaluation /60';
+    }
+
+    function populateSelectors() {
+      const posteSelects = [
+        document.getElementById('agentPosteDefaultInput'),
+        document.getElementById('servicePosteIdInput')
+      ];
+      posteSelects.forEach(sel => {
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = POSTES_UNITES.map(p =>
+          `<option value="${p.id}">${p.id} — ${p.title} (${p.unit})</option>`
+        ).join('');
+        if (prev && POSTES_UNITES.some(p => p.id === prev)) {
+          sel.value = prev;
+        }
+      });
+
+      const datalist = document.getElementById('agentIdDatalist');
+      if (datalist) {
+        datalist.innerHTML = state.agents.map(a => `<option value="${a.agentId}">${a.name} (${a.category})</option>`).join('');
+      }
+    }
+
+    function renderKPIs() {
+      document.getElementById('kpiAgentsValue').textContent = state.agents.length;
+      document.getElementById('kpiBrevetsValue').textContent = state.brevets.length;
+      document.getElementById('kpiServicesValue').textContent = state.services.length;
+
+      let blockers = 0;
+      let alerts = 0;
+      state.services.forEach(rec => {
+        const res = evaluateServiceRecord(rec, state.services);
+        if (res.status === 'ERREUR_BLOQUANTE') blockers++;
+        else if (res.status === 'ALERTE_A_VERIFIER') alerts++;
+      });
+
+      document.getElementById('kpiAuditValue').textContent = `${blockers} / ${alerts}`;
+    }
+
+    function renderAgentsTable() {
+      const query = String(document.getElementById('agentSearchInput')?.value || '').trim().toUpperCase();
+      const tbody = document.getElementById('agentsTableBody');
+      const filtered = state.agents.filter(a =>
+        !query ||
+        `${a.agentId} ${a.name} ${a.grade} ${a.category} ${a.speciality || ''}`.toUpperCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">Aucun agent trouvé / No matching agent.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(a => {
+        const hash = computeRowHash(`${a.agentId}|${a.name}|${a.category}|${a.grade}|${a.status}`);
+        const statusBadge = a.status === 'ACTIF'
+          ? 'bg-emerald-100 text-emerald-800'
+          : 'bg-rose-100 text-rose-800';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-bold mono text-slate-900">${a.agentId}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-800">${a.name}</td>
+            <td class="py-2.5 px-3 mono font-bold">${a.category}</td>
+            <td class="py-2.5 px-3">${a.grade}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${statusBadge}">${a.status}</span></td>
+            <td class="py-2.5 px-3 text-xs text-slate-600">${a.speciality || '-'} <span class="mono text-slate-400">(${a.posteId || '-'})</span></td>
+            <td class="py-2.5 px-3 mono text-[11px] text-slate-500">${hash}</td>
+            <td class="py-2.5 px-3 no-print whitespace-nowrap">
+              <button type="button" onclick="editAgent('${a.agentId}')" class="text-xs font-semibold text-sky-700 hover:underline mr-2 cursor-pointer">Éditer</button>
+              <button type="button" onclick="deleteAgent('${a.agentId}')" class="text-xs font-semibold text-rose-700 hover:underline cursor-pointer">Suppr.</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderBrevetsTable() {
+      const tbody = document.getElementById('brevetsTableBody');
+      if (state.brevets.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-400">Aucun brevet ou licence enregistré / No brevet or licence recorded.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.brevets.map(b => {
+        const hash = computeRowHash(`${b.licenceId}|${b.agentId}|${b.type}|${b.title}|${b.domain}|${b.pieceStatus}`);
+        const badgeClass = (b.pieceStatus === 'VALIDE' || b.pieceStatus === 'VERIFIE')
+          ? 'bg-emerald-100 text-emerald-800'
+          : 'bg-amber-100 text-amber-900';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-bold mono text-slate-900">${b.licenceId}</td>
+            <td class="py-2.5 px-3 mono text-sky-800 font-semibold">${b.agentId}</td>
+            <td class="py-2.5 px-3 text-xs font-bold">${b.type}</td>
+            <td class="py-2.5 px-3 font-medium">${b.title}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-700">${b.domain}</td>
+            <td class="py-2.5 px-3 mono text-xs">${b.issueDate || '-'} → ${b.expiryDate || '∞'}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${badgeClass}">${b.pieceStatus}</span></td>
+            <td class="py-2.5 px-3 mono text-[11px] text-slate-500">${hash}</td>
+            <td class="py-2.5 px-3 no-print">
+              <button type="button" onclick="deleteBrevet('${b.licenceId}')" class="text-xs font-semibold text-rose-700 hover:underline cursor-pointer">Suppr.</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderPostesTable() {
+      const tbody = document.getElementById('postesTableBody');
+      tbody.innerHTML = POSTES_UNITES.map(p => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 font-bold mono text-slate-900">${p.id}</td>
+          <td class="py-2 px-3 font-medium">${p.title}</td>
+          <td class="py-2 px-3 text-slate-600">${p.unit}</td>
+          <td class="py-2 px-3 mono font-bold">${p.reqCat}</td>
+          <td class="py-2 px-3 text-xs">${p.ptsRequired ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">Brevet / Habilitation PST</span>' : '<span class="text-slate-500">Standard</span>'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAuditTable() {
+      const statusFilter = document.getElementById('auditStatusFilter')?.value || 'ALL';
+      const ruleFilter = document.getElementById('auditRuleFilter')?.value || 'ALL';
+      const search = String(document.getElementById('auditSearchFilter')?.value || '').trim().toUpperCase();
+      const tbody = document.getElementById('auditTableBody');
+
+      const rows = state.services
+        .map(rec => ({ rec, res: evaluateServiceRecord(rec, state.services) }))
+        .filter(({ rec, res }) => {
+          if (statusFilter !== 'ALL' && res.status !== statusFilter) return false;
+          if (ruleFilter !== 'ALL' && !res.rules.includes(ruleFilter)) return false;
+          if (search) {
+            const hay = `${rec.serviceId} ${rec.agentId} ${rec.posteId} ${rec.type} ${res.diagnosis} ${res.rules.join(' ')}`.toUpperCase();
+            if (!hay.includes(search)) return false;
+          }
+          return true;
+        });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-slate-400">Aucune ligne correspondante / No matching records.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(({ rec, res }) => {
+        let badgeClass = 'bg-emerald-100 text-emerald-800';
+        if (res.status === 'ERREUR_BLOQUANTE') badgeClass = 'bg-rose-100 text-rose-800';
+        else if (res.status === 'ALERTE_A_VERIFIER') badgeClass = 'bg-amber-100 text-amber-900';
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-bold mono">${rec.serviceId}</td>
+            <td class="py-2.5 px-3 mono">${rec.agentId}</td>
+            <td class="py-2.5 px-3 mono">${rec.posteId}</td>
+            <td class="py-2.5 px-3 text-xs font-medium">${rec.type}</td>
+            <td class="py-2.5 px-3 mono text-xs whitespace-nowrap">${rec.startDate || '-'} → ${rec.endDate || '-'}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${badgeClass}">${res.status}</span></td>
+            <td class="py-2.5 px-3 mono text-xs font-bold">${res.rules.join(', ') || 'OK'}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-700">${res.diagnosis}</td>
+            <td class="py-2.5 px-3 mono text-[11px] text-slate-500">${res.hash}</td>
+            <td class="py-2.5 px-3 no-print">
+              <button type="button" onclick="deleteService('${rec.serviceId}')" class="text-xs font-semibold text-rose-700 hover:underline cursor-pointer">Suppr.</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAuditLogTable() {
+      const tbody = document.getElementById('auditLogBody');
+      if (state.auditLogs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-400">Aucune entrée de journal enregistrée pour le moment.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.auditLogs.slice(0, 25).map(log => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 mono text-slate-500 whitespace-nowrap">${log.timestamp}</td>
+          <td class="py-2 px-3 font-bold text-slate-800">${log.action}</td>
+          <td class="py-2 px-3 mono">${log.target}</td>
+          <td class="py-2 px-3 mono font-semibold">${log.rule}</td>
+          <td class="py-2 px-3 font-bold text-xs">${log.level}</td>
+          <td class="py-2 px-3 text-slate-700">${log.detail}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderModulesTable() {
+      const tbody = document.getElementById('modulesTableBody');
+      const isEn = state.lang === 'en';
+      tbody.innerHTML = MODULES_20.map(m => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 font-bold mono text-slate-900">${m.code}</td>
+          <td class="py-2 px-3 text-xs font-semibold text-amber-900">${m.block}</td>
+          <td class="py-2 px-3 text-slate-700">${isEn ? m.en : m.fr}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAll() {
+      applyLanguage();
+      populateSelectors();
+      renderKPIs();
+      renderAgentsTable();
+      renderBrevetsTable();
+      renderPostesTable();
+      renderAuditTable();
+      renderAuditLogTable();
+      renderModulesTable();
+      refreshLiveRulePreview();
+      switchTab(state.activeTab);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>

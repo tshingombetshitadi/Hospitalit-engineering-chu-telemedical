@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bank ATM Registration, Cash Cassette & Fiscal Audit Ledger</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#091724',
+              900: '#0f2537',
+              800: '#16354f',
+              700: '#1e4769',
+            },
+            steel: {
+              100: '#eef3f8',
+              200: '#d7e1ec',
+              300: '#b7c7d9',
+              400: '#8da3bc',
+              600: '#4b637e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @media print {
+      body * { visibility: hidden; }
+      #reportModal, #reportModal * { visibility: visible; }
+      #reportModal { position: absolute; left: 0; top: 0; width: 100%; background: white !important; padding: 0 !important; }
+      #reportModal .no-print { display: none !important; }
+    }
+    .industrial-bevel {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 1px 3px rgba(15,37,55,0.12);
+    }
+    .led-pulse {
+      animation: pulseGreen 2s infinite;
+    }
+    @keyframes pulseGreen {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-200 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification Banner -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main Window Container -->
+  <div class="max-w-[1440px] w-full mx-auto my-2 sm:my-4 bg-steel-100 border-2 border-navy-800 rounded-lg shadow-2xl overflow-hidden flex flex-col flex-1">
+
+    <!-- Top Title Bar (VBA / Industrial Control Style) -->
+    <div class="bg-navy-950 text-slate-300 px-3 py-1.5 text-xs flex items-center justify-between border-b border-navy-700">
+      <div class="flex items-center gap-2 font-mono">
+        <span class="inline-block w-2.5 h-2.5 rounded-sm bg-sky-400"></span>
+        <span>frmATMCashFiscalAudit — [ATM_Cash_Fiscal_Ledger.xlsm]</span>
+      </div>
+      <div class="font-mono text-[11px] text-slate-400 hidden sm:block">
+        KINSHASA CENTRAL CLEARING • ISO-8583 / SHA-256 INTEGRITY
+      </div>
+    </div>
+
+    <!-- Main Header Banner -->
+    <header class="bg-gradient-to-r from-navy-900 via-navy-800 to-navy-900 text-white px-4 sm:px-6 py-4 border-b-2 border-steel-400">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <!-- Vector Emblem -->
+          <div class="w-12 h-12 rounded-lg bg-navy-950 border border-sky-400/40 flex items-center justify-center shrink-0 shadow-inner">
+            <svg class="w-7 h-7 text-sky-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white">
+              Bank ATM Registration, Cash Cassette &amp; Fiscal Audit Ledger
+            </h1>
+            <p class="text-xs sm:text-sm text-sky-200/80">
+              Electro-Mechanical Vault Telemetry, Counter-Comparator Reconciliation &amp; Tax Register
+            </p>
+          </div>
+        </div>
+
+        <!-- Live System Status Pill & Real-time Clock -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="bg-navy-950 border border-slate-700 rounded-md px-3.5 py-2 flex items-center gap-2.5 shadow-inner">
+            <span class="text-xs font-semibold text-slate-300">System Status:</span>
+            <span class="text-xs font-bold text-emerald-400">ATM Cash &amp; Fiscal Audit Active</span>
+            <span class="w-3 h-3 rounded-full bg-emerald-500 led-pulse inline-block"></span>
+          </div>
+          <div class="bg-navy-950 border border-slate-700 rounded-md px-3 py-2 font-mono text-xs text-sky-300" id="liveClock">
+            02/12/2026 11:48:00
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Multi-Tab Navigation Bar -->
+    <nav class="bg-steel-200 px-3 pt-2 border-b border-steel-400 flex flex-wrap gap-1" role="tablist">
+      <button onclick="switchTab('tabOverview')" id="btn-tabOverview" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-bold rounded-t-md border border-b-0 border-steel-400 bg-white text-navy-900 shadow-sm transition">
+        [1. Overview &amp; KPIs]
+      </button>
+      <button onclick="switchTab('tabRegistration')" id="btn-tabRegistration" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-t-md border border-b-0 border-steel-300 bg-steel-100 text-slate-700 hover:bg-white/70 transition">
+        [2. ATM Terminal Registration]
+      </button>
+      <button onclick="switchTab('tabComparator')" id="btn-tabComparator" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-t-md border border-b-0 border-steel-300 bg-steel-100 text-slate-700 hover:bg-white/70 transition">
+        [3. Cash Cassette &amp; Reconciliation]
+      </button>
+      <button onclick="switchTab('tabAuditTrail')" id="btn-tabAuditTrail" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-t-md border border-b-0 border-steel-300 bg-steel-100 text-slate-700 hover:bg-white/70 transition">
+        [4. Fiscal Audit Trail &amp; Export]
+      </button>
+    </nav>
+
+    <!-- TAB CONTENTS WRAPPER -->
+    <main class="p-3 sm:p-5 flex-1">
+
+      <!-- ===================================================================== -->
+      <!-- TAB 1: OVERVIEW & KPIs                                                -->
+      <!-- ===================================================================== -->
+      <section id="tabOverview" class="tab-panel space-y-5">
+        <!-- KPI Cards Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white border border-steel-300 rounded-lg p-4 industrial-bevel">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Registered ATMs</span>
+              <span class="px-2 py-0.5 text-[11px] font-mono font-bold bg-sky-100 text-navy-800 rounded">FLEET</span>
+            </div>
+            <div class="mt-2 flex items-baseline justify-between">
+              <span id="kpiTotalAtms" class="text-2xl sm:text-3xl font-extrabold font-mono text-navy-900">0</span>
+              <span class="text-xs text-emerald-700 font-semibold">Kinshasa &amp; Provinces</span>
+            </div>
+          </div>
+
+          <div class="bg-white border border-steel-300 rounded-lg p-4 industrial-bevel">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Cash Vault Balance</span>
+              <span class="px-2 py-0.5 text-[11px] font-mono font-bold bg-emerald-100 text-emerald-800 rounded">CDF + USD</span>
+            </div>
+            <div class="mt-2">
+              <div id="kpiTotalCdf" class="text-xl sm:text-2xl font-extrabold font-mono text-navy-900">0 CDF</div>
+              <div id="kpiTotalUsd" class="text-xs font-mono font-semibold text-emerald-700 mt-0.5">$0.00 USD Reserve</div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-steel-300 rounded-lg p-4 industrial-bevel">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Pending Reconciliations</span>
+              <span class="px-2 py-0.5 text-[11px] font-mono font-bold bg-amber-100 text-amber-800 rounded">ACTION</span>
+            </div>
+            <div class="mt-2 flex items-baseline justify-between">
+              <span id="kpiPendingCount" class="text-2xl sm:text-3xl font-extrabold font-mono text-amber-600">0</span>
+              <span id="kpiTotalFiscalTax" class="text-xs font-mono text-slate-600">Tax: 0 CDF</span>
+            </div>
+          </div>
+
+          <div class="bg-white border border-steel-300 rounded-lg p-4 industrial-bevel">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Audit Compliance Score</span>
+              <span class="px-2 py-0.5 text-[11px] font-mono font-bold bg-indigo-100 text-indigo-800 rounded">VERIFIED</span>
+            </div>
+            <div class="mt-2">
+              <div class="flex items-baseline justify-between">
+                <span id="kpiComplianceScore" class="text-2xl sm:text-3xl font-extrabold font-mono text-navy-900">0%</span>
+                <span class="text-xs text-slate-500">SHA-256 Sealed</span>
+              </div>
+              <div class="w-full bg-slate-200 h-2 rounded-full mt-2 overflow-hidden">
+                <div id="kpiComplianceBar" class="bg-emerald-600 h-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle Section: Status Breakdown & Cassette Fill Levels -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Terminal Status Matrix -->
+          <div class="lg:col-span-5 bg-white border border-steel-300 rounded-lg p-4 industrial-bevel flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between border-b border-steel-200 pb-2.5 mb-3">
+                <h2 class="text-sm font-bold text-navy-900 uppercase tracking-wide">ATM Terminal Status Breakdown</h2>
+                <button onclick="switchTab('tabRegistration')" class="text-xs font-semibold text-sky-700 hover:underline">+ Register ATM</button>
+              </div>
+              <div id="statusBreakdownContainer" class="space-y-3">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-steel-200 bg-slate-50 rounded p-2.5 text-xs text-slate-600 flex items-center justify-between">
+              <span>Telemetry Polling Interval: <strong class="font-mono text-navy-900">15 sec</strong></span>
+              <span>Switch Gateway: <strong class="font-mono text-emerald-700">ONLINE</strong></span>
+            </div>
+          </div>
+
+          <!-- Cassette Fill Levels Table -->
+          <div class="lg:col-span-7 bg-white border border-steel-300 rounded-lg p-4 industrial-bevel">
+            <div class="flex items-center justify-between border-b border-steel-200 pb-2.5 mb-3">
+              <h2 class="text-sm font-bold text-navy-900 uppercase tracking-wide">Live Cash Cassette Fill Levels &amp; Vault Status</h2>
+              <span class="text-xs font-mono text-slate-500">Max Cap: 150,000,000 CDF</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-steel-100 text-navy-900 border-b border-steel-300">
+                    <th class="py-2 px-2.5 font-bold">ATM ID</th>
+                    <th class="py-2 px-2.5 font-bold">Branch / Location</th>
+                    <th class="py-2 px-2.5 font-bold">Cassette Fill (CDF)</th>
+                    <th class="py-2 px-2.5 font-bold">USD Cassette</th>
+                    <th class="py-2 px-2.5 font-bold">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="overviewCassetteTable" class="divide-y divide-steel-200 font-mono">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 2: ATM TERMINAL REGISTRATION & CASH ENTRY (MAIN FORM)             -->
+      <!-- ===================================================================== -->
+      <section id="tabRegistration" class="tab-panel hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+          <!-- LEFT COLUMN: Extracted ATM & Terminal Data -->
+          <div class="lg:col-span-4 bg-white border border-steel-300 rounded-lg p-4 industrial-bevel flex flex-col justify-between">
+            <div>
+              <div class="border-b border-steel-200 pb-2 mb-3 flex items-center justify-between">
+                <h2 class="text-xs sm:text-sm font-extrabold text-navy-900 uppercase tracking-wide">
+                  Extracted ATM &amp; Terminal Data
+                </h2>
+                <span class="text-[11px] font-mono text-slate-500">UNIT: CDF / USD</span>
+              </div>
+
+              <div class="space-y-2.5 text-xs">
+                <!-- ATM Terminal ID + Auto-generate button -->
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">ATM Terminal ID</label>
+                  <div class="flex gap-1.5">
+                    <input type="text" id="regAtmId" value="ATM-CD-KIN-0455" class="w-full font-mono font-bold text-navy-900 bg-slate-50 border border-steel-300 rounded px-2.5 py-1.5 focus:outline-none focus:border-navy-700" />
+                    <button type="button" onclick="generateNextAtmId()" title="Auto-generate next ATM ID" class="px-2.5 py-1.5 bg-navy-800 hover:bg-navy-700 text-white font-mono font-bold rounded text-xs shrink-0 transition">
+                      Next ID
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Bank Branch / Location -->
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Bank Branch / Location</label>
+                  <select id="regBranch" class="w-full bg-slate-50 border border-steel-300 rounded px-2.5 py-1.5 text-slate-800 focus:outline-none focus:border-navy-700">
+                    <option value="Kinshasa - Gombe / Boulevard du 30 Juin">Kinshasa - Gombe / Boulevard du 30 Juin</option>
+                    <option value="Kinshasa - Limete / 7ème Rue Industrielle">Kinshasa - Limete / 7ème Rue Industrielle</option>
+                    <option value="Kinshasa - Lemba / Terminus Super Lemba">Kinshasa - Lemba / Terminus Super Lemba</option>
+                    <option value="Kinshasa - Ngaliema / Kintambo Magasin">Kinshasa - Ngaliema / Kintambo Magasin</option>
+                    <option value="Lubumbashi - Centre-Ville / Av. Mobutu">Lubumbashi - Centre-Ville / Av. Mobutu</option>
+                    <option value="Goma - Boulevard Kanyamuhanga">Goma - Boulevard Kanyamuhanga</option>
+                  </select>
+                </div>
+
+                <!-- Network Switch / IP / VLAN Ref -->
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Network Switch / VLAN</label>
+                    <input type="text" id="regVlanRef" value="SW-BANK-VLAN104" class="w-full font-mono text-slate-800 bg-slate-50 border border-steel-300 rounded px-2.5 py-1.5 focus:outline-none focus:border-navy-700" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Terminal Hardware State</label>
+                    <select id="regHardwareState" class="w-full bg-slate-50 border border-steel-300 rounded px-2 py-1.5 text-slate-800 focus:outline-none focus:border-navy-700">
+                      <option value="Active">Active</option>
+                      <option value="Cash Low">Cash Low</option>
+                      <option value="Maintenance">Maintenance</option>
+                      <option value="Offline">Offline</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Cassettes Load -->
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Cassette 1 &amp; 2 Load (CDF)</label>
+                    <input type="number" id="regCassetteCdf" value="85000000" min="0" step="50000" oninput="recalculateRegistration()" class="w-full font-mono font-semibold text-right bg-slate-50 border border-steel-300 rounded px-2.5 py-1.5 focus:outline-none focus:border-navy-700" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Cassette 3 Load (USD)</label>
+                    <input type="number" id="regCassetteUsd" value="25000" min="0" step="100" oninput="recalculateRegistration()" class="w-full font-mono font-semibold text-right bg-slate-50 border border-steel-300 rounded px-2.5 py-1.5 focus:outline-none focus:border-navy-700" />
+                  </div>
+                </div>
+
+                <!-- Dispensed Amount & Fiscal Tax Rate -->
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Cash Dispensed (CDF)</label>
+                    <input type="number" id="regDispensedCdf" value="18500000" min="0" step="10000" oninput="recalculateRegistration()" class="w-full font-mono font-semibold text-right bg-slate-50 border border-steel-300 rounded px-2.5 py-1.5 focus:outline-none focus:border-navy-700" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Fiscal Tax / Fee Rate (%)</label>
+                    <input type="number" id="regTaxRate" value="16" min="0" max="100" step="0.5" oninput="recalculateRegistration()" class="w-full font-mono font-semibold text-right bg-slate-50 border border-steel-300 rounded px-2.5 py-1.5 focus:outline-none focus:border-navy-700" />
+                  </div>
+                </div>
+
+                <!-- Read-Only Calculated Totals -->
+                <div class="bg-steel-100 border border-steel-300 rounded-md p-2.5 space-y-1.5 mt-2">
+                  <div class="flex justify-between items-center">
+                    <span class="text-slate-600 font-semibold">Remaining Cassette (CDF):</span>
+                    <input type="text" id="calcRemainingCdf" readonly class="w-44 text-right font-mono font-bold text-navy-900 bg-white border border-steel-300 rounded px-2 py-1" />
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <span class="text-slate-600 font-semibold">Fiscal Tax Valuation (CDF):</span>
+                    <input type="text" id="calcFiscalTaxCdf" readonly class="w-44 text-right font-mono font-bold text-amber-800 bg-white border border-steel-300 rounded px-2 py-1" />
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <span class="text-slate-800 font-bold">Net Reconciled Total (CDF):</span>
+                    <input type="text" id="calcNetReconciledCdf" readonly class="w-44 text-right font-mono font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-300 rounded px-2 py-1" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CENTER COLUMN: Verification & Fiscal Control -->
+          <div class="lg:col-span-4 bg-white border border-steel-300 rounded-lg p-4 industrial-bevel flex flex-col justify-between">
+            <div class="space-y-3 text-xs">
+              <div class="border-b border-steel-200 pb-2 flex items-center justify-between">
+                <h2 class="text-xs sm:text-sm font-extrabold text-navy-900 uppercase tracking-wide">
+                  Verification &amp; Fiscal Control
+                </h2>
+                <span class="px-2 py-0.5 bg-navy-900 text-white font-mono text-[10px] rounded">AUDIT GATE</span>
+              </div>
+
+              <!-- Fiche Ledger Item ID -->
+              <div class="flex items-center justify-between gap-2 bg-slate-50 border border-steel-300 rounded p-2">
+                <label for="regFicheId" class="font-bold text-slate-700 shrink-0">Fiche Ledger Item ID:</label>
+                <input type="text" id="regFicheId" value="[ LEDGER-atm:750895 ]" class="w-48 font-mono font-bold text-center text-navy-900 bg-white border border-steel-300 rounded px-2 py-1" />
+              </div>
+
+              <!-- Verification Checkboxes -->
+              <div class="space-y-2 bg-steel-100/70 border border-steel-300 rounded p-3">
+                <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                  <input type="checkbox" id="chkEppVerified" checked onchange="updateAuditProgress()" class="mt-0.5 w-4 h-4 accent-navy-800 rounded" />
+                  <div>
+                    <div class="font-bold text-navy-900">EPP Encryption &amp; Physical Vault Verified</div>
+                    <div class="text-[11px] text-slate-500">Tamper sensors armed &amp; key checksum valid</div>
+                  </div>
+                </label>
+
+                <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                  <input type="checkbox" id="chkCassetteVerified" checked onchange="updateAuditProgress()" class="mt-0.5 w-4 h-4 accent-navy-800 rounded" />
+                  <div>
+                    <div class="font-bold text-navy-900">Cash Cassette Count &amp; Counter-Comparator Reconciled</div>
+                    <div class="text-[11px] text-slate-500">Physical notes match electronic dispenser counters</div>
+                  </div>
+                </label>
+
+                <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                  <input type="checkbox" id="chkFiscalCleared" onchange="updateAuditProgress()" class="mt-0.5 w-4 h-4 accent-navy-800 rounded" />
+                  <div>
+                    <div class="font-bold text-navy-900">Fiscal Receipt &amp; Switch Log Cleared</div>
+                    <div class="text-[11px] text-slate-500">Sequential tax register &amp; ISO switch journal synced</div>
+                  </div>
+                </label>
+              </div>
+
+              <!-- Verification Status Dropdown -->
+              <div>
+                <label for="regVerificationStatus" class="block font-bold text-slate-700 mb-1">Verification Status</label>
+                <select id="regVerificationStatus" onchange="updateAuditProgress()" class="w-full font-semibold bg-white border-2 border-navy-800 rounded px-2.5 py-2 text-navy-900 focus:outline-none">
+                  <option value="Pending">Pending</option>
+                  <option value="Terminal Audit">Terminal Audit</option>
+                  <option value="Cash Cassette Verified" selected>Cash Cassette Verified</option>
+                  <option value="Fiscal Cleared">Fiscal Cleared</option>
+                  <option value="Fully Reconciled">Fully Reconciled</option>
+                  <option value="Rejected">Rejected</option>
+                </select>
+              </div>
+
+              <!-- Dynamic Audit Progress Bar -->
+              <div>
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-bold text-slate-700">ATM Fiscal Audit Progress:</span>
+                  <span id="auditProgressText" class="font-mono font-extrabold text-navy-900">66%</span>
+                </div>
+                <div class="w-full h-5 bg-slate-200 border border-steel-400 rounded overflow-hidden p-0.5">
+                  <div id="auditProgressBar" class="h-full bg-sky-600 text-white text-[11px] font-mono font-bold flex items-center justify-center rounded-sm transition-all duration-300" style="width: 66%;">
+                    66%
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="space-y-2 pt-4 mt-3 border-t border-steel-200">
+              <button type="button" onclick="confirmAndLogAtm()" class="w-full py-2.5 px-3 bg-gradient-to-b from-navy-700 to-navy-900 hover:from-navy-800 hover:to-navy-950 text-white font-bold text-xs tracking-wide rounded border border-navy-950 shadow-md active:translate-y-0.5 transition">
+                [ CONFIRM &amp; LOG ATM CASH &amp; FISCAL DATA ]
+              </button>
+              <button type="button" onclick="openAuditReportModal()" class="w-full py-2 px-3 bg-gradient-to-b from-white to-steel-200 hover:from-steel-100 hover:to-steel-300 text-navy-900 font-bold text-xs tracking-wide rounded border border-steel-400 shadow-sm active:translate-y-0.5 transition">
+                [ GENERATE DETAILED ATM &amp; CASH AUDIT REPORT ]
+              </button>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: ATM & Cash Verification Evidence (Schematic & Monitor) -->
+          <div class="lg:col-span-4 bg-white border border-steel-300 rounded-lg p-4 industrial-bevel flex flex-col justify-between">
+            <div>
+              <div class="border-b border-steel-200 pb-2 mb-3 flex items-center justify-between">
+                <h2 class="text-xs sm:text-sm font-extrabold text-navy-900 uppercase tracking-wide">
+                  ATM &amp; Cash Verification Evidence
+                </h2>
+                <span class="text-[11px] font-mono text-emerald-700 font-bold">LIVE TELEMETRY</span>
+              </div>
+
+              <!-- Hardware Health Schematic Panel -->
+              <div class="bg-navy-950 text-slate-100 rounded-lg p-3 border border-navy-700 space-y-2.5">
+                <div class="flex items-center justify-between text-[11px] font-mono text-sky-300 border-b border-navy-800 pb-1.5">
+                  <span>UNIT: <strong id="evidenceAtmId">ATM-CD-KIN-0455</strong></span>
+                  <span>EPP-3DES / AES-256</span>
+                </div>
+
+                <!-- 4 Hardware Subsystems -->
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div class="bg-navy-900 border border-navy-700 rounded p-2 flex items-center justify-between">
+                    <div>
+                      <div class="text-[10px] text-slate-400">ENCRYPTED PIN PAD</div>
+                      <div class="font-mono font-bold text-emerald-400">EPP ARMED</div>
+                    </div>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                  </div>
+                  <div class="bg-navy-900 border border-navy-700 rounded p-2 flex items-center justify-between">
+                    <div>
+                      <div class="text-[10px] text-slate-400">CASH DISPENSER</div>
+                      <div class="font-mono font-bold text-emerald-400">READY (3 CASS)</div>
+                    </div>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                  </div>
+                  <div class="bg-navy-900 border border-navy-700 rounded p-2 flex items-center justify-between">
+                    <div>
+                      <div class="text-[10px] text-slate-400">EMV CARD READER</div>
+                      <div class="font-mono font-bold text-emerald-400">ANTI-SKIM OK</div>
+                    </div>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                  </div>
+                  <div class="bg-navy-900 border border-navy-700 rounded p-2 flex items-center justify-between">
+                    <div>
+                      <div class="text-[10px] text-slate-400">SWITCH UPLINK</div>
+                      <div id="evidenceVlan" class="font-mono font-bold text-sky-400">VLAN104</div>
+                    </div>
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                  </div>
+                </div>
+
+                <!-- Visual Cassette Load Gauges -->
+                <div class="bg-navy-900/90 border border-navy-800 rounded p-2.5 space-y-2">
+                  <div class="text-[11px] font-semibold text-slate-300 flex justify-between">
+                    <span>Cassette 1 &amp; 2 (CDF Vault)</span>
+                    <span id="evidenceCdfPct" class="font-mono text-sky-300">57%</span>
+                  </div>
+                  <div class="w-full h-2 bg-navy-950 rounded-full overflow-hidden">
+                    <div id="evidenceCdfBar" class="h-full bg-sky-400 transition-all duration-300" style="width: 57%"></div>
+                  </div>
+
+                  <div class="text-[11px] font-semibold text-slate-300 flex justify-between pt-1">
+                    <span>Cassette 3 (USD Reserve)</span>
+                    <span id="evidenceUsdPct" class="font-mono text-emerald-300">50%</span>
+                  </div>
+                  <div class="w-full h-2 bg-navy-950 rounded-full overflow-hidden">
+                    <div id="evidenceUsdBar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 50%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Counter-Comparator Verification Box -->
+              <div class="mt-3 bg-emerald-50 border-2 border-emerald-600/70 rounded-lg p-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-emerald-900 uppercase">Counter-Comparator Check</span>
+                  <span class="px-2 py-0.5 bg-emerald-600 text-white font-mono text-[10px] font-bold rounded">MATCHED</span>
+                </div>
+                <div class="mt-1.5 grid grid-cols-2 gap-2 text-[11px] font-mono">
+                  <div class="bg-white p-1.5 rounded border border-emerald-200">
+                    <span class="text-slate-500 block text-[10px]">Physical Counter</span>
+                    <strong id="evidencePhysTotal" class="text-slate-900">66,500,000 CDF</strong>
+                  </div>
+                  <div class="bg-white p-1.5 rounded border border-emerald-200">
+                    <span class="text-slate-500 block text-[10px]">Comparator Variance</span>
+                    <strong class="text-emerald-700">0.00 CDF (0.0%)</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM CONSOLE: Live Timestamped Audit Log -->
+        <div class="bg-white border border-steel-300 rounded-lg p-3 industrial-bevel">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-extrabold text-navy-900 uppercase tracking-wide">
+              Live Timestamped Audit Log (SHA-256 Sealed Console)
+            </span>
+            <span class="text-[11px] font-mono text-slate-500">APPEND-ONLY JOURNAL</span>
+          </div>
+          <div id="liveAuditConsole" class="bg-navy-950 text-emerald-400 font-mono text-xs p-3 rounded border border-navy-800 h-36 overflow-y-auto space-y-1 leading-relaxed">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 3: CASH CASSETTE & COUNTER-COMPARATOR RECONCILIATION              -->
+      <!-- ===================================================================== -->
+      <section id="tabComparator" class="tab-panel hidden space-y-4">
+        <div class="bg-white border border-steel-300 rounded-lg p-4 sm:p-5 industrial-bevel">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-steel-200 pb-3 mb-4 gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-navy-900">Cash Cassette Denomination &amp; Counter-Comparator Reconciliation</h2>
+              <p class="text-xs text-slate-600">Enter physical banknote counts from the mechanical counter-comparator to verify against the ATM Electronic Journal (EJ).</p>
+            </div>
+            <button type="button" onclick="syncComparatorToRegistration()" class="px-3.5 py-2 bg-navy-800 hover:bg-navy-700 text-white text-xs font-bold rounded shadow transition self-start">
+              Push Reconciled Load to Registration Form →
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Denomination Table -->
+            <div class="lg:col-span-7 overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-navy-900 text-white">
+                    <th class="py-2.5 px-3">Cassette Slot</th>
+                    <th class="py-2.5 px-3">Denomination</th>
+                    <th class="py-2.5 px-3">Physical Note Count</th>
+                    <th class="py-2.5 px-3 text-right">Computed Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-steel-200 font-mono">
+                  <tr class="bg-slate-50">
+                    <td class="py-2.5 px-3 font-bold text-navy-900">Cassette A (CDF)</td>
+                    <td class="py-2.5 px-3">20,000 CDF</td>
+                    <td class="py-2.5 px-3">
+                      <input type="number" id="denom20k" value="2500" min="0" oninput="calculateComparator()" class="w-28 bg-white border border-steel-300 rounded px-2 py-1 text-right font-bold" />
+                    </td>
+                    <td id="sub20k" class="py-2.5 px-3 text-right font-bold text-navy-900">50,000,000 CDF</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-bold text-navy-900">Cassette B (CDF)</td>
+                    <td class="py-2.5 px-3">10,000 CDF</td>
+                    <td class="py-2.5 px-3">
+                      <input type="number" id="denom10k" value="2500" min="0" oninput="calculateComparator()" class="w-28 bg-white border border-steel-300 rounded px-2 py-1 text-right font-bold" />
+                    </td>
+                    <td id="sub10k" class="py-2.5 px-3 text-right font-bold text-navy-900">25,000,000 CDF</td>
+                  </tr>
+                  <tr class="bg-slate-50">
+                    <td class="py-2.5 px-3 font-bold text-navy-900">Cassette C (CDF)</td>
+                    <td class="py-2.5 px-3">5,000 CDF</td>
+                    <td class="py-2.5 px-3">
+                      <input type="number" id="denom5k" value="2000" min="0" oninput="calculateComparator()" class="w-28 bg-white border border-steel-300 rounded px-2 py-1 text-right font-bold" />
+                    </td>
+                    <td id="sub5k" class="py-2.5 px-3 text-right font-bold text-navy-900">10,000,000 CDF</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-bold text-emerald-800">Cassette D1 (USD)</td>
+                    <td class="py-2.5 px-3">$100 USD</td>
+                    <td class="py-2.5 px-3">
+                      <input type="number" id="denom100usd" value="200" min="0" oninput="calculateComparator()" class="w-28 bg-white border border-steel-300 rounded px-2 py-1 text-right font-bold" />
+                    </td>
+                    <td id="sub100usd" class="py-2.5 px-3 text-right font-bold text-emerald-800">$20,000.00 USD</td>
+                  </tr>
+                  <tr class="bg-slate-50">
+                    <td class="py-2.5 px-3 font-bold text-emerald-800">Cassette D2 (USD)</td>
+                    <td class="py-2.5 px-3">$50 USD</td>
+                    <td class="py-2.5 px-3">
+                      <input type="number" id="denom50usd" value="100" min="0" oninput="calculateComparator()" class="w-28 bg-white border border-steel-300 rounded px-2 py-1 text-right font-bold" />
+                    </td>
+                    <td id="sub50usd" class="py-2.5 px-3 text-right font-bold text-emerald-800">$5,000.00 USD</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Reconciliation Result Panel -->
+            <div class="lg:col-span-5 bg-steel-100 border border-steel-300 rounded-lg p-4 space-y-3">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-navy-900 border-b border-steel-300 pb-2">
+                Counter-Comparator Variance Analysis
+              </h3>
+
+              <div class="space-y-2 text-xs">
+                <div class="flex justify-between items-center bg-white p-2.5 rounded border border-steel-300">
+                  <span class="font-semibold text-slate-600">Physical Counter Total (CDF):</span>
+                  <span id="compPhysCdf" class="font-mono font-extrabold text-navy-900 text-sm">85,000,000 CDF</span>
+                </div>
+                <div class="flex justify-between items-center bg-white p-2.5 rounded border border-steel-300">
+                  <span class="font-semibold text-slate-600">Physical Counter Total (USD):</span>
+                  <span id="compPhysUsd" class="font-mono font-extrabold text-emerald-800 text-sm">$25,000.00 USD</span>
+                </div>
+
+                <div class="pt-1">
+                  <label class="block font-bold text-slate-700 mb-1">ATM Electronic Journal (EJ) Expected CDF:</label>
+                  <input type="number" id="compEjExpectedCdf" value="85000000" min="0" step="5000" oninput="calculateComparator()" class="w-full font-mono font-bold text-right bg-white border border-steel-400 rounded px-3 py-2 text-navy-900" />
+                </div>
+
+                <!-- Variance Alert Box -->
+                <div id="compVarianceBox" class="p-3 rounded-lg border-2 border-emerald-600 bg-emerald-50 text-emerald-900">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold uppercase text-xs">Reconciliation Status</span>
+                    <span id="compBadge" class="px-2 py-0.5 rounded bg-emerald-600 text-white font-mono text-[10px] font-bold">BALANCED</span>
+                  </div>
+                  <div class="mt-1.5 font-mono text-sm font-extrabold" id="compVarianceText">
+                    Variance: 0 CDF (Exact Match)
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 4: FISCAL AUDIT TRAIL & EXPORT                                    -->
+      <!-- ===================================================================== -->
+      <section id="tabAuditTrail" class="tab-panel hidden space-y-4">
+        <div class="bg-white border border-steel-300 rounded-lg p-4 industrial-bevel space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-steel-200 pb-3">
+            <div>
+              <h2 class="text-base font-extrabold text-navy-900">Master ATM Cash &amp; Fiscal Audit Trail Ledger</h2>
+              <p class="text-xs text-slate-600">Cryptographically hashed operational records persisted in local browser storage.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="exportLedgerCsv()" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded shadow flex items-center gap-1.5 transition">
+                <span>Export CSV Ledger</span>
+              </button>
+              <button type="button" onclick="resetDemoData()" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold rounded border border-steel-300 transition">
+                Reset Sample Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter & Search Bar -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-steel-100 p-3 rounded border border-steel-300 text-xs">
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Search by ATM ID, Branch Location, or Fiche ID</label>
+              <input type="text" id="auditSearchInput" oninput="renderAuditTable()" placeholder="e.g. ATM-CD-KIN, Gombe, LEDGER-atm..." class="w-full bg-white border border-steel-300 rounded px-3 py-1.5 focus:outline-none focus:border-navy-700" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Filter by Verification Status</label>
+              <select id="auditStatusFilter" onchange="renderAuditTable()" class="w-full bg-white border border-steel-300 rounded px-3 py-1.5 font-semibold text-navy-900">
+                <option value="ALL">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Terminal Audit">Terminal Audit</option>
+                <option value="Cash Cassette Verified">Cash Cassette Verified</option>
+                <option value="Fiscal Cleared">Fiscal Cleared</option>
+                <option value="Fully Reconciled">Fully Reconciled</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Audit Records Table -->
+          <div class="overflow-x-auto border border-steel-300 rounded">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-navy-900 text-white">
+                  <th class="py-2.5 px-2.5">Timestamp</th>
+                  <th class="py-2.5 px-2.5">ATM ID / Fiche</th>
+                  <th class="py-2.5 px-2.5">Branch / Location</th>
+                  <th class="py-2.5 px-2.5 text-right">Remaining CDF</th>
+                  <th class="py-2.5 px-2.5 text-right">USD Load</th>
+                  <th class="py-2.5 px-2.5 text-right">Fiscal Tax (CDF)</th>
+                  <th class="py-2.5 px-2.5">Status</th>
+                  <th class="py-2.5 px-2.5">SHA-256 Hash</th>
+                  <th class="py-2.5 px-2.5 text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="masterAuditTableBody" class="divide-y divide-steel-200 font-mono text-[11px]">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer Status Strip -->
+    <footer class="bg-navy-900 text-slate-300 px-4 py-2 text-[11px] font-mono flex flex-col sm:flex-row justify-between items-center gap-1 border-t border-navy-700">
+      <span>READY • CENTRAL BANK &amp; FISCAL AUDIT LEDGER v4.2</span>
+      <span>PERSISTENCE: LOCALSTORAGE ACTIVE • CRYPTO: WEB SUBTLE SHA-256</span>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PRINTABLE / DOWNLOADABLE DETAILED AUDIT REPORT MODAL                  -->
+  <!-- ===================================================================== -->
+  <div id="reportModal" class="fixed inset-0 bg-slate-950/75 z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white max-w-3xl w-full rounded-lg shadow-2xl border-2 border-navy-900 overflow-hidden my-8">
+      <div class="bg-navy-900 text-white px-5 py-3 flex items-center justify-between no-print">
+        <span class="font-bold text-sm">Detailed ATM Cash &amp; Fiscal Audit Report Preview</span>
+        <button onclick="closeReportModal()" class="text-slate-300 hover:text-white font-mono text-sm px-2 py-0.5 rounded bg-navy-800">✕ Close</button>
+      </div>
+      <div id="reportModalBody" class="p-6 space-y-4 text-xs text-slate-800">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="bg-steel-100 px-5 py-3 border-t border-steel-300 flex flex-wrap justify-end gap-2 no-print">
+        <button onclick="exportLedgerCsv()" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded">
+          Download CSV Ledger
+        </button>
+        <button onclick="window.print()" class="px-3.5 py-2 bg-navy-800 hover:bg-navy-900 text-white font-bold text-xs rounded">
+          Print / Save as PDF
+        </button>
+        <button onclick="closeReportModal()" class="px-3.5 py-2 bg-white border border-steel-400 text-slate-800 font-bold text-xs rounded">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC (STATE, CRYPTO SHA-256, CALCULATIONS & UI RENDERING) -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'atm_fiscal_audit_records_v1';
+
+    const DEFAULT_RECORDS = [
+      {
+        id: 'ATM-CD-KIN-0451',
+        ficheId: '[ LEDGER-atm:750891 ]',
+        branch: 'Kinshasa - Gombe / Boulevard du 30 Juin',
+        vlanRef: 'SW-BANK-VLAN101',
+        hardwareState: 'Active',
+        cassetteCdf: 120000000,
+        cassetteUsd: 40000,
+        dispensedCdf: 32500000,
+        taxRate: 16,
+        remainingCdf: 87500000,
+        fiscalTaxCdf: 5200000,
+        netReconciledCdf: 82300000,
+        status: 'Fully Reconciled',
+        checks: { epp: true, cassette: true, fiscal: true },
+        timestamp: '02/12/2026 08:15:10',
+        hash: 'a94f81c2e7b03d9410f6e2b84a1c903d7e5b2194c8f0a3d61e9b47c20581fa12'
+      },
+      {
+        id: 'ATM-CD-KIN-0452',
+        ficheId: '[ LEDGER-atm:750892 ]',
+        branch: 'Kinshasa - Limete / 7ème Rue Industrielle',
+        vlanRef: 'SW-BANK-VLAN102',
+        hardwareState: 'Active',
+        cassetteCdf: 95000000,
+        cassetteUsd: 30000,
+        dispensedCdf: 21000000,
+        taxRate: 16,
+        remainingCdf: 74000000,
+        fiscalTaxCdf: 3360000,
+        netReconciledCdf: 70640000,
+        status: 'Fiscal Cleared',
+        checks: { epp: true, cassette: true, fiscal: true },
+        timestamp: '02/12/2026 09:04:42',
+        hash: '3c7e90b14d82a5f6c19e4b7028d3a6f519c8e2b47a0d6f3185c9e4b2a701d839'
+      },
+      {
+        id: 'ATM-CD-KIN-0453',
+        ficheId: '[ LEDGER-atm:750893 ]',
+        branch: 'Kinshasa - Lemba / Terminus Super Lemba',
+        vlanRef: 'SW-BANK-VLAN103',
+        hardwareState: 'Cash Low',
+        cassetteCdf: 60000000,
+        cassetteUsd: 15000,
+        dispensedCdf: 44000000,
+        taxRate: 16,
+        remainingCdf: 16000000,
+        fiscalTaxCdf: 7040000,
+        netReconciledCdf: 8960000,
+        status: 'Cash Cassette Verified',
+        checks: { epp: true, cassette: true, fiscal: false },
+        timestamp: '02/12/2026 10:22:19',
+        hash: '7f1d48a92c60e3b518d7a4f920c6e1b385a9d2f74c1e8b0639d5a2f81c4e7b90'
+      },
+      {
+        id: 'ATM-CD-LUB-0454',
+        ficheId: '[ LEDGER-atm:750894 ]',
+        branch: 'Lubumbashi - Centre-Ville / Av. Mobutu',
+        vlanRef: 'SW-BANK-VLAN204',
+        hardwareState: 'Maintenance',
+        cassetteCdf: 110000000,
+        cassetteUsd: 35000,
+        dispensedCdf: 15000000,
+        taxRate: 16,
+        remainingCdf: 95000000,
+        fiscalTaxCdf: 2400000,
+        netReconciledCdf: 92600000,
+        status: 'Pending',
+        checks: { epp: true, cassette: false, fiscal: false },
+        timestamp: '02/12/2026 11:10:05',
+        hash: 'e52b94c71a83f6d029e4b8c175a3d9f620c8e1b49a7d5f3286c1e9b4a027d654'
+      }
+    ];
+
+    let atmRecords = [];
+
+    // Formatting Helpers
+    function formatCdf(num) {
+      return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(num)) + ' CDF';
+    }
+
+    function formatUsd(num) {
+      return '$' + new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num) + ' USD';
+    }
+
+    function getFormattedNow() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    // Web Crypto SHA-256 Hash Generator
+    async function computeSha256(message) {
+      try {
+        const msgBuffer = new TextEncoder().encode(message);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (err) {
+        // Fallback deterministic hex if subtle crypto unavailable
+        let h = 0x811c9dc5;
+        for (let i = 0; i < message.length; i++) {
+          h ^= message.charCodeAt(i);
+          h = Math.imul(h, 0x01000193);
+        }
+        return (h >>> 0).toString(16).padStart(16, '0').repeat(4);
+      }
+    }
+
+    // Toast Notification (Replaces alert)
+    function showToast(title, message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const borderColor = type === 'error' ? 'border-rose-600 bg-rose-950 text-rose-100' : 'border-emerald-500 bg-navy-950 text-white';
+      toast.className = `pointer-events-auto border-l-4 ${borderColor} px-4 py-3 rounded shadow-xl max-w-sm text-xs transition-all duration-300`;
+      toast.innerHTML = `<div class="font-bold">${title}</div><div class="text-slate-300 mt-0.5">${message}</div>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    // Load & Save LocalStorage
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            atmRecords = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('Failed to parse localStorage records', e);
+      }
+      atmRecords = JSON.parse(JSON.stringify(DEFAULT_RECORDS));
+      saveRecords();
+    }
+
+    function saveRecords() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(atmRecords));
+      } catch (e) {
+        console.error('Failed to save to localStorage', e);
+      }
+    }
+
+    // Tab Navigation
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-navy-900', 'font-bold', 'border-steel-400', 'shadow-sm');
+        btn.classList.add('bg-steel-100', 'text-slate-700', 'font-semibold', 'border-steel-300');
+      });
+
+      document.getElementById(tabId).classList.remove('hidden');
+      const activeBtn = document.getElementById('btn-' + tabId);
+      activeBtn.classList.remove('bg-steel-100', 'text-slate-700', 'font-semibold', 'border-steel-300');
+      activeBtn.classList.add('bg-white', 'text-navy-900', 'font-bold', 'border-steel-400', 'shadow-sm');
+    }
+
+    // Auto-Generate Next ATM ID & Fiche ID
+    function generateNextAtmId() {
+      let maxNum = 454;
+      atmRecords.forEach(r => {
+        const match = r.id.match(/(\d+)$/);
+        if (match) {
+          const n = parseInt(match[1], 10);
+          if (n > maxNum) maxNum = n;
+        }
+      });
+      const currentInputMatch = document.getElementById('regAtmId').value.match(/(\d+)$/);
+      if (currentInputMatch) {
+        const curr = parseInt(currentInputMatch[1], 10);
+        if (curr >= maxNum) maxNum = curr;
+      }
+      const nextNum = String(maxNum + 1).padStart(4, '0');
+      document.getElementById('regAtmId').value = `ATM-CD-KIN-${nextNum}`;
+      document.getElementById('regFicheId').value = `[ LEDGER-atm:75${nextNum} ]`;
+      recalculateRegistration();
+    }
+
+    // Live Form Calculations & Right Panel Telemetry Sync
+    function recalculateRegistration() {
+      const atmId = document.getElementById('regAtmId').value.trim() || 'ATM-CD-KIN-0455';
+      const vlanRef = document.getElementById('regVlanRef').value.trim() || 'VLAN104';
+      const cassetteCdf = Math.max(0, parseFloat(document.getElementById('regCassetteCdf').value) || 0);
+      const cassetteUsd = Math.max(0, parseFloat(document.getElementById('regCassetteUsd').value) || 0);
+      const dispensedCdf = Math.max(0, parseFloat(document.getElementById('regDispensedCdf').value) || 0);
+      const taxRate = Math.max(0, parseFloat(document.getElementById('regTaxRate').value) || 0);
+
+      const remainingCdf = Math.max(0, cassetteCdf - dispensedCdf);
+      const fiscalTaxCdf = Math.round(dispensedCdf * (taxRate / 100));
+      const netReconciledCdf = Math.max(0, remainingCdf - fiscalTaxCdf);
+
+      document.getElementById('calcRemainingCdf').value = formatCdf(remainingCdf);
+      document.getElementById('calcFiscalTaxCdf').value = formatCdf(fiscalTaxCdf);
+      document.getElementById('calcNetReconciledCdf').value = formatCdf(netReconciledCdf);
+
+      // Update Right Column Evidence Monitor
+      document.getElementById('evidenceAtmId').textContent = atmId;
+      const vlanShort = vlanRef.includes('VLAN') ? vlanRef.substring(vlanRef.indexOf('VLAN')) : vlanRef;
+      document.getElementById('evidenceVlan').textContent = vlanShort;
+
+      const cdfPct = Math.min(100, Math.round((remainingCdf / 150000000) * 100));
+      const usdPct = Math.min(100, Math.round((cassetteUsd / 50000) * 100));
+
+      document.getElementById('evidenceCdfPct').textContent = `${cdfPct}%`;
+      document.getElementById('evidenceCdfBar').style.width = `${cdfPct}%`;
+      document.getElementById('evidenceUsdPct').textContent = `${usdPct}%`;
+      document.getElementById('evidenceUsdBar').style.width = `${usdPct}%`;
+      document.getElementById('evidencePhysTotal').textContent = formatCdf(remainingCdf);
+    }
+
+    // Dynamic Progress Bar Calculation
+    function updateAuditProgress() {
+      const c1 = document.getElementById('chkEppVerified').checked;
+      const c2 = document.getElementById('chkCassetteVerified').checked;
+      const c3 = document.getElementById('chkFiscalCleared').checked;
+      const status = document.getElementById('regVerificationStatus').value;
+
+      let checkedCount = (c1 ? 1 : 0) + (c2 ? 1 : 0) + (c3 ? 1 : 0);
+      let pct = Math.round((checkedCount / 3) * 100);
+
+      if (status === 'Fully Reconciled' && checkedCount === 3) {
+        pct = 100;
+      } else if (status === 'Rejected') {
+        pct = 0;
+      }
+
+      const bar = document.getElementById('auditProgressBar');
+      const txt = document.getElementById('auditProgressText');
+      bar.style.width = `${pct}%`;
+      bar.textContent = `${pct}%`;
+      txt.textContent = `${pct}%`;
+
+      bar.className = 'h-full text-white text-[11px] font-mono font-bold flex items-center justify-center rounded-sm transition-all duration-300 ' +
+        (status === 'Rejected' ? 'bg-rose-600' : pct === 100 ? 'bg-emerald-600' : 'bg-sky-600');
+    }
+
+    // Confirm & Log ATM Cash & Fiscal Record
+    async function confirmAndLogAtm() {
+      const id = document.getElementById('regAtmId').value.trim();
+      const branch = document.getElementById('regBranch').value;
+      const vlanRef = document.getElementById('regVlanRef').value.trim();
+      const hardwareState = document.getElementById('regHardwareState').value;
+      const ficheId = document.getElementById('regFicheId').value.trim();
+      const status = document.getElementById('regVerificationStatus').value;
+
+      const cassetteCdf = Math.max(0, parseFloat(document.getElementById('regCassetteCdf').value) || 0);
+      const cassetteUsd = Math.max(0, parseFloat(document.getElementById('regCassetteUsd').value) || 0);
+      const dispensedCdf = Math.max(0, parseFloat(document.getElementById('regDispensedCdf').value) || 0);
+      const taxRate = Math.max(0, parseFloat(document.getElementById('regTaxRate').value) || 0);
+
+      if (!id || !vlanRef || !ficheId) {
+        showToast('Validation Error', 'ATM Terminal ID, VLAN Ref, and Fiche Ledger ID are required.', 'error');
+        return;
+      }
+
+      const remainingCdf = Math.max(0, cassetteCdf - dispensedCdf);
+      const fiscalTaxCdf = Math.round(dispensedCdf * (taxRate / 100));
+      const netReconciledCdf = Math.max(0, remainingCdf - fiscalTaxCdf);
+      const timestamp = getFormattedNow();
+
+      const payloadToHash = `${id}|${ficheId}|${remainingCdf}|${cassetteUsd}|${fiscalTaxCdf}|${status}|${timestamp}`;
+      const sha256Hash = await computeSha256(payloadToHash);
+
+      const newRecord = {
+        id,
+        ficheId,
+        branch,
+        vlanRef,
+        hardwareState,
+        cassetteCdf,
+        cassetteUsd,
+        dispensedCdf,
+        taxRate,
+        remainingCdf,
+        fiscalTaxCdf,
+        netReconciledCdf,
+        status,
+        checks: {
+          epp: document.getElementById('chkEppVerified').checked,
+          cassette: document.getElementById('chkCassetteVerified').checked,
+          fiscal: document.getElementById('chkFiscalCleared').checked
+        },
+        timestamp,
+        hash: sha256Hash
+      };
+
+      // Update existing ATM ID or prepend new record
+      const existingIdx = atmRecords.findIndex(r => r.id.toLowerCase() === id.toLowerCase());
+      if (existingIdx >= 0) {
+        atmRecords[existingIdx] = newRecord;
+      } else {
+        atmRecords.unshift(newRecord);
+      }
+
+      saveRecords();
+      refreshAllViews();
+      showToast('Record Confirmed & Sealed', `${id} logged with SHA-256 hash ${sha256Hash.slice(0, 12)}...`);
+    }
+
+    // Render Live Console Logs
+    function renderConsoleLogs() {
+      const consoleEl = document.getElementById('liveAuditConsole');
+      consoleEl.innerHTML = atmRecords.map(r => {
+        const shortHash = r.hash.slice(0, 14) + '...';
+        const statusColor = r.status === 'Rejected' ? 'text-rose-400' : r.status === 'Fully Reconciled' ? 'text-emerald-300' : 'text-sky-300';
+        return `<div><span class="text-slate-400">[${r.timestamp}]</span> <strong class="text-white">${r.id}</strong> | ${r.ficheId} | Net: <span class="text-amber-300">${formatCdf(r.netReconciledCdf)}</span> | Status: <span class="${statusColor}">${r.status}</span> | SHA256: <span class="text-slate-400">${shortHash}</span></div>`;
+      }).join('');
+    }
+
+    // Render Overview KPIs & Charts
+    function renderOverview() {
+      const totalAtms = atmRecords.length;
+      const totalCdf = atmRecords.reduce((acc, r) => acc + r.remainingCdf, 0);
+      const totalUsd = atmRecords.reduce((acc, r) => acc + r.cassetteUsd, 0);
+      const totalTax = atmRecords.reduce((acc, r) => acc + r.fiscalTaxCdf, 0);
+      const pendingCount = atmRecords.filter(r => r.status === 'Pending' || r.status === 'Terminal Audit').length;
+      const compliantCount = atmRecords.filter(r => ['Fully Reconciled', 'Fiscal Cleared', 'Cash Cassette Verified'].includes(r.status)).length;
+      const complianceScore = totalAtms > 0 ? Math.round((compliantCount / totalAtms) * 100) : 0;
+
+      document.getElementById('kpiTotalAtms').textContent = totalAtms;
+      document.getElementById('kpiTotalCdf').textContent = formatCdf(totalCdf);
+      document.getElementById('kpiTotalUsd').textContent = formatUsd(totalUsd) + ' Reserve';
+      document.getElementById('kpiPendingCount').textContent = pendingCount;
+      document.getElementById('kpiTotalFiscalTax').textContent = 'Tax: ' + formatCdf(totalTax);
+      document.getElementById('kpiComplianceScore').textContent = `${complianceScore}%`;
+      document.getElementById('kpiComplianceBar').style.width = `${complianceScore}%`;
+
+      // Status Breakdown
+      const states = [
+        { label: 'Active', color: 'bg-emerald-500', badge: 'bg-emerald-100 text-emerald-800' },
+        { label: 'Cash Low', color: 'bg-amber-500', badge: 'bg-amber-100 text-amber-800' },
+        { label: 'Maintenance', color: 'bg-sky-500', badge: 'bg-sky-100 text-sky-800' },
+        { label: 'Offline', color: 'bg-rose-500', badge: 'bg-rose-100 text-rose-800' }
+      ];
+
+      const statusHtml = states.map(st => {
+        const count = atmRecords.filter(r => r.hardwareState === st.label).length;
+        const pct = totalAtms > 0 ? Math.round((count / totalAtms) * 100) : 0;
+        return `
+          <div>
+            <div class="flex justify-between items-center text-xs mb-1">
+              <span class="font-bold text-slate-700">${st.label}</span>
+              <span class="px-2 py-0.5 rounded font-mono font-bold text-[11px] ${st.badge}">${count} ATM (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="${st.color} h-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('statusBreakdownContainer').innerHTML = statusHtml;
+
+      // Cassette Fill Table
+      const tableHtml = atmRecords.map(r => {
+        const fillPct = Math.min(100, Math.round((r.remainingCdf / 150000000) * 100));
+        const barColor = fillPct < 25 ? 'bg-amber-500' : 'bg-navy-700';
+        const statePill = r.hardwareState === 'Active' ? 'bg-emerald-100 text-emerald-800' :
+                          r.hardwareState === 'Cash Low' ? 'bg-amber-100 text-amber-800' :
+                          r.hardwareState === 'Maintenance' ? 'bg-sky-100 text-sky-800' : 'bg-rose-100 text-rose-800';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-2.5 font-bold text-navy-900">${r.id}</td>
+            <td class="py-2 px-2.5 font-sans text-slate-700">${r.branch}</td>
+            <td class="py-2 px-2.5">
+              <div class="flex items-center gap-2">
+                <div class="w-20 bg-slate-200 h-2 rounded-full overflow-hidden shrink-0">
+                  <div class="${barColor} h-full" style="width: ${fillPct}%"></div>
+                </div>
+                <span>${formatCdf(r.remainingCdf)}</span>
+              </div>
+            </td>
+            <td class="py-2 px-2.5 text-emerald-800 font-semibold">${formatUsd(r.cassetteUsd)}</td>
+            <td class="py-2 px-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-sans font-bold ${statePill}">${r.hardwareState}</span></td>
+          </tr>
+        `;
+      }).join('');
+      document.getElementById('overviewCassetteTable').innerHTML = tableHtml;
+    }
+
+    // Tab 3: Cash Cassette Denomination Comparator
+    let lastCompCdf = 85000000;
+    let lastCompUsd = 25000;
+
+    function calculateComparator() {
+      const c20k = Math.max(0, parseInt(document.getElementById('denom20k').value, 10) || 0);
+      const c10k = Math.max(0, parseInt(document.getElementById('denom10k').value, 10) || 0);
+      const c5k = Math.max(0, parseInt(document.getElementById('denom5k').value, 10) || 0);
+      const u100 = Math.max(0, parseInt(document.getElementById('denom100usd').value, 10) || 0);
+      const u50 = Math.max(0, parseInt(document.getElementById('denom50usd').value, 10) || 0);
+
+      const s20k = c20k * 20000;
+      const s10k = c10k * 10000;
+      const s5k = c5k * 5000;
+      const s100u = u100 * 100;
+      const s50u = u50 * 50;
+
+      lastCompCdf = s20k + s10k + s5k;
+      lastCompUsd = s100u + s50u;
+
+      document.getElementById('sub20k').textContent = formatCdf(s20k);
+      document.getElementById('sub10k').textContent = formatCdf(s10k);
+      document.getElementById('sub5k').textContent = formatCdf(s5k);
+      document.getElementById('sub100usd').textContent = formatUsd(s100u);
+      document.getElementById('sub50usd').textContent = formatUsd(s50u);
+
+      document.getElementById('compPhysCdf').textContent = formatCdf(lastCompCdf);
+      document.getElementById('compPhysUsd').textContent = formatUsd(lastCompUsd);
+
+      const expectedEj = Math.max(0, parseFloat(document.getElementById('compEjExpectedCdf').value) || 0);
+      const variance = lastCompCdf - expectedEj;
+
+      const box = document.getElementById('compVarianceBox');
+      const badge = document.getElementById('compBadge');
+      const text = document.getElementById('compVarianceText');
+
+      if (variance === 0) {
+        box.className = 'p-3 rounded-lg border-2 border-emerald-600 bg-emerald-50 text-emerald-900';
+        badge.className = 'px-2 py-0.5 rounded bg-emerald-600 text-white font-mono text-[10px] font-bold';
+        badge.textContent = 'BALANCED';
+        text.textContent = 'Variance: 0 CDF (Exact Counter-Comparator Match)';
+      } else {
+        box.className = 'p-3 rounded-lg border-2 border-rose-600 bg-rose-50 text-rose-900';
+        badge.className = 'px-2 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] font-bold';
+        badge.textContent = 'VARIANCE ALERT';
+        const sign = variance > 0 ? '+' : '';
+        text.textContent = `Variance: ${sign}${formatCdf(variance)} (Discrepancy Flagged)`;
+      }
+    }
+
+    function syncComparatorToRegistration() {
+      document.getElementById('regCassetteCdf').value = lastCompCdf;
+      document.getElementById('regCassetteUsd').value = lastCompUsd;
+      document.getElementById('chkCassetteVerified').checked = true;
+      recalculateRegistration();
+      updateAuditProgress();
+      switchTab('tabRegistration');
+      showToast('Cassette Totals Synced', `Loaded ${formatCdf(lastCompCdf)} & ${formatUsd(lastCompUsd)} into registration form.`);
+    }
+
+    // Tab 4: Master Audit Table Render, Inspect & Delete
+    function renderAuditTable() {
+      const search = document.getElementById('auditSearchInput').value.trim().toLowerCase();
+      const statusFilter = document.getElementById('auditStatusFilter').value;
+
+      const filtered = atmRecords.filter(r => {
+        const matchesStatus = statusFilter === 'ALL' || r.status === statusFilter;
+        const matchesQuery = !search ||
+          r.id.toLowerCase().includes(search) ||
+          r.branch.toLowerCase().includes(search) ||
+          r.ficheId.toLowerCase().includes(search);
+        return matchesStatus && matchesQuery;
+      });
+
+      const tbody = document.getElementById('masterAuditTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-500 font-sans">No ATM audit records match the current filter criteria.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const statusColor = r.status === 'Fully Reconciled' ? 'bg-emerald-100 text-emerald-800' :
+                            r.status === 'Rejected' ? 'bg-rose-100 text-rose-800' :
+                            r.status === 'Pending' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-2.5 text-slate-600 whitespace-nowrap">${r.timestamp}</td>
+            <td class="py-2 px-2.5">
+              <div class="font-bold text-navy-900">${r.id}</div>
+              <div class="text-[10px] text-slate-500">${r.ficheId}</div>
+            </td>
+            <td class="py-2 px-2.5 font-sans text-slate-700">${r.branch}</td>
+            <td class="py-2 px-2.5 text-right font-bold text-navy-900">${formatCdf(r.remainingCdf)}</td>
+            <td class="py-2 px-2.5 text-right text-emerald-800 font-semibold">${formatUsd(r.cassetteUsd)}</td>
+            <td class="py-2 px-2.5 text-right text-amber-800">${formatCdf(r.fiscalTaxCdf)}</td>
+            <td class="py-2 px-2.5 font-sans"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${statusColor}">${r.status}</span></td>
+            <td class="py-2 px-2.5 text-slate-500" title="${r.hash}">${r.hash.slice(0, 12)}...</td>
+            <td class="py-2 px-2.5 text-center whitespace-nowrap font-sans">
+              <button onclick="inspectRecord('${r.id}')" class="px-2 py-1 bg-sky-100 hover:bg-sky-200 text-navy-900 font-bold rounded text-[11px] mr-1">Load</button>
+              <button onclick="deleteRecord('${r.id}')" class="px-2 py-1 bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold rounded text-[11px]">Del</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function inspectRecord(atmId) {
+      const rec = atmRecords.find(r => r.id === atmId);
+      if (!rec) return;
+      document.getElementById('regAtmId').value = rec.id;
+      document.getElementById('regBranch').value = rec.branch;
+      document.getElementById('regVlanRef').value = rec.vlanRef;
+      document.getElementById('regHardwareState').value = rec.hardwareState;
+      document.getElementById('regFicheId').value = rec.ficheId;
+      document.getElementById('regCassetteCdf').value = rec.cassetteCdf;
+      document.getElementById('regCassetteUsd').value = rec.cassetteUsd;
+      document.getElementById('regDispensedCdf').value = rec.dispensedCdf;
+      document.getElementById('regTaxRate').value = rec.taxRate;
+      document.getElementById('regVerificationStatus').value = rec.status;
+      document.getElementById('chkEppVerified').checked = rec.checks.epp;
+      document.getElementById('chkCassetteVerified').checked = rec.checks.cassette;
+      document.getElementById('chkFiscalCleared').checked = rec.checks.fiscal;
+
+      recalculateRegistration();
+      updateAuditProgress();
+      switchTab('tabRegistration');
+      showToast('Record Loaded', `Loaded ${rec.id} into Terminal Registration workspace.`);
+    }
+
+    function deleteRecord(atmId) {
+      atmRecords = atmRecords.filter(r => r.id !== atmId);
+      saveRecords();
+      refreshAllViews();
+      showToast('Record Removed', `Removed ${atmId} from local audit ledger.`, 'error');
+    }
+
+    function resetDemoData() {
+      atmRecords = JSON.parse(JSON.stringify(DEFAULT_RECORDS));
+      saveRecords();
+      refreshAllViews();
+      showToast('Ledger Reset', 'Sample ATM & fiscal records restored.');
+    }
+
+    // Export CSV Ledger
+    function exportLedgerCsv() {
+      const headers = [
+        'ATM_ID', 'Fiche_Ledger_ID', 'Branch_Location', 'VLAN_Ref', 'Hardware_State',
+        'Cassette_Load_CDF', 'Cassette_Load_USD', 'Dispensed_CDF', 'Tax_Rate_Pct',
+        'Remaining_CDF', 'Fiscal_Tax_CDF', 'Net_Reconciled_CDF', 'Verification_Status',
+        'Timestamp', 'SHA256_Integrity_Hash'
+      ];
+      const rows = atmRecords.map(r => [
+        r.id, r.ficheId, `"${r.branch}"`, r.vlanRef, r.hardwareState,
+        r.cassetteCdf, r.cassetteUsd, r.dispensedCdf, r.taxRate,
+        r.remainingCdf, r.fiscalTaxCdf, r.netReconciledCdf, `"${r.status}"`,
+        r.timestamp, r.hash
+      ].join(','));
+
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `ATM_Cash_Fiscal_Ledger_${Date.now()}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('CSV Export Complete', 'ATM Cash & Fiscal Audit CSV file downloaded.');
+    }
+
+    // Detailed Report Modal
+    function openAuditReportModal() {
+      const totalCdf = atmRecords.reduce((acc, r) => acc + r.remainingCdf, 0);
+      const totalUsd = atmRecords.reduce((acc, r) => acc + r.cassetteUsd, 0);
+      const totalTax = atmRecords.reduce((acc, r) => acc + r.fiscalTaxCdf, 0);
+      const totalNet = atmRecords.reduce((acc, r) => acc + r.netReconciledCdf, 0);
+
+      const rowsHtml = atmRecords.map(r => `
+        <tr class="border-b border-slate-300">
+          <td class="py-1.5 px-2 font-mono font-bold">${r.id}</td>
+          <td class="py-1.5 px-2">${r.branch}</td>
+          <td class="py-1.5 px-2 font-mono text-right">${formatCdf(r.remainingCdf)}</td>
+          <td class="py-1.5 px-2 font-mono text-right">${formatUsd(r.cassetteUsd)}</td>
+          <td class="py-1.5 px-2 font-mono text-right">${formatCdf(r.fiscalTaxCdf)}</td>
+          <td class="py-1.5 px-2 font-bold">${r.status}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('reportModalBody').innerHTML = `
+        <div class="border-b-2 border-navy-900 pb-3 flex justify-between items-start">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-widest text-sky-700">Official Financial &amp; Fiscal Audit Statement</div>
+            <h3 class="text-lg font-extrabold text-navy-900">ATM Cash Vault &amp; Fiscal Register Consolidated Report</h3>
+          </div>
+          <div class="text-right font-mono text-[11px] text-slate-600">
+            <div>Generated: ${getFormattedNow()}</div>
+            <div>Terminals Audited: ${atmRecords.length}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-100 p-3 rounded border border-slate-300 font-mono">
+          <div>
+            <span class="text-[10px] text-slate-500 block font-sans">Remaining Vault CDF</span>
+            <strong class="text-navy-900">${formatCdf(totalCdf)}</strong>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-500 block font-sans">Vault Reserve USD</span>
+            <strong class="text-emerald-800">${formatUsd(totalUsd)}</strong>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-500 block font-sans">Total Fiscal Tax</span>
+            <strong class="text-amber-800">${formatCdf(totalTax)}</strong>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-500 block font-sans">Net Reconciled CDF</span>
+            <strong class="text-navy-900">${formatCdf(totalNet)}</strong>
+          </div>
+        </div>
+
+        <table class="w-full text-left border-collapse text-[11px]">
+          <thead>
+            <tr class="bg-navy-900 text-white">
+              <th class="py-1.5 px-2">ATM ID</th>
+              <th class="py-1.5 px-2">Branch Location</th>
+              <th class="py-1.5 px-2 text-right">Remaining CDF</th>
+              <th class="py-1.5 px-2 text-right">USD Load</th>
+              <th class="py-1.5 px-2 text-right">Fiscal Tax</th>
+              <th class="py-1.5 px-2">Audit Status</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+
+        <div class="pt-4 flex justify-between text-[11px] text-slate-500 border-t border-slate-300">
+          <span>SHA-256 Ledger Integrity Verified • Automated Audit Engine</span>
+          <span>Authorized Sign-Off: ______________________</span>
+        </div>
+      `;
+
+      const modal = document.getElementById('reportModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReportModal() {
+      const modal = document.getElementById('reportModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function refreshAllViews() {
+      renderOverview();
+      renderConsoleLogs();
+      renderAuditTable();
+    }
+
+    // Initialize Clock & Application State
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('liveClock').textContent = getFormattedNow();
+      setInterval(() => {
+        document.getElementById('liveClock').textContent = getFormattedNow();
+      }, 1000);
+
+      loadRecords();
+      recalculateRegistration();
+      updateAuditProgress();
+      calculateComparator();
+      refreshAllViews();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi — Registration Wizard, Linear Control &amp; Electrical / Telecom / Telemedical / ICT Transfer Switch Studio</title>
+  <style>
+    :root {
+      --bg: #070d1a;
+      --panel: #0f182e;
+      --panel-2: #16223f;
+      --border: #273963;
+      --text: #e8eefb;
+      --muted: #93a6c9;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      padding: 14px 22px;
+      background: #0a1224;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    header h1 { margin: 0; font-size: 1.06rem; }
+    header p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    button {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    button.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    button.warn { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.5); color: #fde68a; }
+    main { max-width: 1400px; margin: 0 auto; padding: 18px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .layout-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; }
+    @media (max-width: 980px) { .layout-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 0.96rem; color: var(--accent); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+    .kpi .k { font-size: 0.72rem; color: var(--muted); }
+    .kpi .v { font-size: 0.95rem; font-weight: 700; margin-top: 2px; }
+    canvas, svg.cad {
+      width: 100%;
+      background: #091021;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: block;
+    }
+    pre {
+      margin: 0;
+      padding: 12px;
+      background: #080e1c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      overflow: auto;
+      max-height: 410px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--accent); background: var(--panel-2); }
+    .ok { color: var(--ok); font-weight: 700; }
+    .warn { color: var(--warn); font-weight: 700; }
+    .err { color: var(--err); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="uiTitle">Tshingombe Tshitadi — Registration Wizard, Linear Control &amp; Electrical / Telecom / Telemedical / ICT Transfer Switch</h1>
+      <p id="uiSubtitle">10.40.0.0/16 • PCB-TSH-IF-V1 • ATS Transfer Switch • Electrical Trade • Telecommunication • Telemedical • ICT Network</p>
+    </div>
+    <div class="controls">
+      <button id="btnEn" class="active" type="button">EN</button>
+      <button id="btnFr" type="button">FR</button>
+      <button class="tab-btn active" data-tab="tab-reg" type="button" id="navReg">1. Registration &amp; Linear Logic</button>
+      <button class="tab-btn" data-tab="tab-drawings" type="button" id="navDraw">2. Electrical, Telecom, Telemedical &amp; ICT Drawings</button>
+      <button class="tab-btn" data-tab="tab-ats" type="button" id="navAts">3. Transfer Switch &amp; Registry</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: REGISTRATION WIZARD & LINEAR CONTROL LOGIC -->
+    <section id="tab-reg" class="view active">
+      <div class="layout-2">
+        <div>
+          <div class="card">
+            <h2 id="hWizard">Registration Wizard &amp; Node Assignment</h2>
+            <div class="grid-2">
+              <div>
+                <label for="regId" id="lblRegId">Registration ID</label>
+                <input id="regId" type="text" value="REG-TSH-ATS-2026-01" />
+              </div>
+              <div>
+                <label for="siteName" id="lblSite">Site / Facility</label>
+                <input id="siteName" type="text" value="Kinshasa — 1416 Paka / Clinical &amp; Telecom Hub" />
+              </div>
+              <div>
+                <label for="nodeIdx" id="lblNode">Node / Subscriber Index (1–1,000,000)</label>
+                <input id="nodeIdx" type="number" min="1" max="1000000" value="1040" />
+              </div>
+              <div>
+                <label for="domainSelect" id="lblDomain">Primary Engineering Domain</label>
+                <select id="domainSelect">
+                  <option value="ELECTRICAL_TRADE_ATS">Electrical Trade &amp; Automatic Transfer Switch (ATS)</option>
+                  <option value="TELECOMMUNICATION_1M">Telecommunication (1M Central, PABX, 10k GSM/GPRS)</option>
+                  <option value="TELEMEDICAL_PACS_HL7">Telemedical (DICOM PACS, HL7/FHIR, IEC 60364-7-710)</option>
+                  <option value="ICT_NETWORK_SICI">ICT Network &amp; SICI Cyber Core (10.40.0.0/16)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 id="hLinear">Linear Control Logic System (y = kp·(x - sp) + bias, Clamped)</h2>
+            <div class="grid-3">
+              <div>
+                <label for="xInput">Process Input x (0–100)</label>
+                <input id="xInput" type="number" step="1" value="68" />
+              </div>
+              <div>
+                <label for="spInput">Setpoint sp</label>
+                <input id="spInput" type="number" step="1" value="50" />
+              </div>
+              <div>
+                <label for="kpInput">Gain kp</label>
+                <input id="kpInput" type="number" step="0.1" value="1.5" />
+              </div>
+              <div>
+                <label for="biasInput">Bias b</label>
+                <input id="biasInput" type="number" step="1" value="0" />
+              </div>
+              <div>
+                <label for="minOut">Min Output</label>
+                <input id="minOut" type="number" step="1" value="0" />
+              </div>
+              <div>
+                <label for="maxOut">Max Output</label>
+                <input id="maxOut" type="number" step="1" value="100" />
+              </div>
+            </div>
+
+            <div class="kpis">
+              <div class="kpi">
+                <div class="k" id="kpiLinLbl">Linear Control Output y_lin</div>
+                <div class="v" id="kpiLinVal">27.0 %</div>
+              </div>
+              <div class="kpi">
+                <div class="k" id="kpiVlanLbl">Mapped VLAN &amp; Binary Node</div>
+                <div class="v" id="kpiVlanVal">VLAN 99 • 00000000010000010000</div>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button class="primary" id="btnRegister" type="button">Register &amp; Trigger Switch</button>
+              <button class="warn" id="btnRecall" type="button">Recall Relay / Normal Return</button>
+              <button id="btnCopyJson" type="button">Copy JSON</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2 id="hWave">Linear Transfer Characteristic &amp; Step Response</h2>
+            <canvas id="linCanvas" width="640" height="240"></canvas>
+          </div>
+          <div class="card">
+            <h2 id="hJson">Live Registration &amp; Control JSON</h2>
+            <pre id="jsonOut"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ELECTRICAL TRADE, TELECOMMUNICATION, TELEMEDICAL & ICT DRAWINGS -->
+    <section id="tab-drawings" class="view">
+      <div class="card">
+        <h2 id="hDrawings">Engineering Drawings: Electrical Trade, Telecommunication, Telemedical &amp; ICT Network</h2>
+        <div class="btn-row" style="margin-bottom: 10px;">
+          <button class="primary" id="btnDwgElectrical" type="button">1. Electrical Trade &amp; ATS Diagram</button>
+          <button id="btnDwgTelecom" type="button">2. Telecommunication &amp; PABX/GSM Diagram</button>
+          <button id="btnDwgTelemedical" type="button">3. Telemedical (DICOM/HL7/IT) Drawing</button>
+          <button id="btnDwgIct" type="button">4. ICT Network &amp; Transfer Switch Diagram</button>
+        </div>
+        <svg id="dwgSvg" class="cad" viewBox="0 0 920 380"></svg>
+      </div>
+    </section>
+
+    <!-- TAB 3: TRANSFER SWITCH & REGISTRATION TABLE -->
+    <section id="tab-ats" class="view">
+      <div class="card">
+        <h2 id="hAts">Transfer Switch Logic (Main Source / Backup Source / Interlock / Relay K1) &amp; Registrations</h2>
+        <div class="grid-3" style="margin-bottom: 12px;">
+          <div>
+            <label for="srcMain">Source A (Main Utility / Grid)</label>
+            <select id="srcMain">
+              <option value="OK">OK (230/400V Nominal)</option>
+              <option value="FAIL">FAIL (Under/Over Voltage or Outage)</option>
+            </select>
+          </div>
+          <div>
+            <label for="srcBackup">Source B (PV / LiFePO4 / UPS / Gen)</label>
+            <select id="srcBackup">
+              <option value="OK">OK (Ready / Online)</option>
+              <option value="FAIL">FAIL (Unavailable)</option>
+            </select>
+          </div>
+          <div>
+            <label for="atsMode">Transfer Switch Mode</label>
+            <select id="atsMode">
+              <option value="AUTO_TRANSFER">AUTO_TRANSFER (Source A -> Source B)</option>
+              <option value="LOCK_MAIN">LOCK_MAIN (Force Source A)</option>
+              <option value="LOCK_BACKUP">LOCK_BACKUP (Force Source B)</option>
+            </select>
+          </div>
+        </div>
+        <div class="kpi" style="margin-bottom: 12px;">
+          <div class="k">Active Transfer Switch Bus &amp; Relay K1 Status</div>
+          <div class="v" id="atsStatusBanner">BUS FED BY SOURCE A (MAIN) • RELAY K1: NORMAL_RECALLED</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Reg ID</th>
+              <th>Site</th>
+              <th>Domain</th>
+              <th>x / y_lin</th>
+              <th>Active Source</th>
+              <th>Relay K1</th>
+            </tr>
+          </thead>
+          <tbody id="regTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const state = {
+      lang: "en",
+      relayState: "NORMAL_RECALLED",
+      currentDrawing: "electrical",
+      records: []
+    };
+
+    const i18n = {
+      en: {
+        title: "Tshingombe Tshitadi — Registration Wizard, Linear Control & Electrical / Telecom / Telemedical / ICT Transfer Switch",
+        subtitle: "10.40.0.0/16 • PCB-TSH-IF-V1 • ATS Transfer Switch • Electrical Trade • Telecommunication • Telemedical • ICT Network",
+        navReg: "1. Registration & Linear Logic",
+        navDraw: "2. Electrical, Telecom, Telemedical & ICT Drawings",
+        navAts: "3. Transfer Switch & Registry",
+        btnRegister: "Register & Trigger Switch",
+        btnRecall: "Recall Relay / Normal Return",
+        btnCopyJson: "Copy JSON"
+      },
+      fr: {
+        title: "Tshingombe Tshitadi — Assistant d'Enregistrement, Logique Linéaire & Inverseur Électrique / Télécom / Télémédical / ICT",
+        subtitle: "10.40.0.0/16 • PCB-TSH-IF-V1 • Inverseur ATS • Électricité • Télécommunication • Télémédecine • Réseau ICT",
+        navReg: "1. Enregistrement & Logique Linéaire",
+        navDraw: "2. Schémas Élec, Télécom, Télémédical & ICT",
+        navAts: "3. Inverseur de Transfert & Registre",
+        btnRegister: "Enregistrer & Déclencher",
+        btnRecall: "Rappel Relais / Retour Normal",
+        btnCopyJson: "Copier le JSON"
+      }
+    };
+
+    function applyLang() {
+      const t = i18n[state.lang];
+      $("uiTitle").textContent = t.title;
+      $("uiSubtitle").textContent = t.subtitle;
+      $("navReg").textContent = t.navReg;
+      $("navDraw").textContent = t.navDraw;
+      $("navAts").textContent = t.navAts;
+      $("btnRegister").textContent = t.btnRegister;
+      $("btnRecall").textContent = t.btnRecall;
+      $("btnCopyJson").textContent = t.btnCopyJson;
+      $("btnEn").classList.toggle("active", state.lang === "en");
+      $("btnFr").classList.toggle("active", state.lang === "fr");
+    }
+
+    function computeLinear() {
+      const x = parseFloat($("xInput").value) || 0;
+      const sp = parseFloat($("spInput").value) || 0;
+      const kp = parseFloat($("kpInput").value) || 0;
+      const bias = parseFloat($("biasInput").value) || 0;
+      const minO = parseFloat($("minOut").value);
+      const maxO = parseFloat($("maxOut").value);
+      const lo = Number.isNaN(minO) ? 0 : minO;
+      const hi = Number.isNaN(maxO) ? 100 : maxO;
+      const raw = kp * (x - sp) + bias;
+      return Number(Math.max(lo, Math.min(hi, raw)).toFixed(2));
+    }
+
+    function computeTransferSwitch() {
+      const mainOk = $("srcMain").value === "OK";
+      const bakOk = $("srcBackup").value === "OK";
+      const mode = $("atsMode").value;
+      if (mode === "LOCK_MAIN") return mainOk ? "SOURCE_A_MAIN" : "NO_POWER_LOCKED";
+      if (mode === "LOCK_BACKUP") return bakOk ? "SOURCE_B_BACKUP" : "NO_POWER_LOCKED";
+      if (mainOk) return "SOURCE_A_MAIN";
+      if (bakOk) return "SOURCE_B_BACKUP_TRANSFERRED";
+      return "NO_POWER_OUTAGE";
+    }
+
+    function vlanForDomain(dom) {
+      if (dom === "TELECOMMUNICATION_1M") return "VLAN 20/50 (10.40.20.10 / 10.40.50.10)";
+      if (dom === "TELEMEDICAL_PACS_HL7") return "VLAN 30/40 (10.40.40.10 PACS)";
+      if (dom === "ICT_NETWORK_SICI") return "VLAN 10/99 (10.40.0.0/16 Core)";
+      return "VLAN 99 (10.40.99.0/24 Power/ATS)";
+    }
+
+    function buildSnapshot() {
+      const idx = Math.max(1, Math.min(1000000, parseInt($("nodeIdx").value, 10) || 1));
+      const dom = $("domainSelect").value;
+      const yLin = computeLinear();
+      const activeSrc = computeTransferSwitch();
+      return {
+        project: "Tshingombe Tshitadi — Registration, Linear Control & Transfer Switch System",
+        registration_id: $("regId").value.trim(),
+        site: $("siteName").value.trim(),
+        node_index: idx,
+        binary_20bit: idx.toString(2).padStart(20, "0"),
+        domain: dom,
+        vlan_mapping: vlanForDomain(dom),
+        linear_control: {
+          x: parseFloat($("xInput").value) || 0,
+          setpoint: parseFloat($("spInput").value) || 0,
+          kp: parseFloat($("kpInput").value) || 0,
+          bias: parseFloat($("biasInput").value) || 0,
+          y_linear: yLin
+        },
+        transfer_switch: {
+          mode: $("atsMode").value,
+          source_a_main: $("srcMain").value,
+          source_b_backup: $("srcBackup").value,
+          active_feed: activeSrc
+        },
+        relay_k1_state: state.relayState
+      };
+    }
+
+    function drawLinearCanvas(yVal) {
+      const cv = $("linCanvas");
+      if (!cv) return;
+      const ctx = cv.getContext("2d");
+      const w = cv.width, h = cv.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#091021";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "#1e2d4f";
+      for (let g = 30; g < h - 20; g += 40) {
+        ctx.beginPath(); ctx.moveTo(45, g); ctx.lineTo(w - 20, g); ctx.stroke();
+      }
+
+      const sp = parseFloat($("spInput").value) || 0;
+      const kp = parseFloat($("kpInput").value) || 0;
+      const bias = parseFloat($("biasInput").value) || 0;
+      const lo = parseFloat($("minOut").value) || 0;
+      const hi = parseFloat($("maxOut").value) || 100;
+
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let px = 0; px <= 100; px += 2) {
+        const yy = Math.max(lo, Math.min(hi, kp * (px - sp) + bias));
+        const cx = 45 + (px / 100) * (w - 70);
+        const cy = h - 28 - (Math.max(0, Math.min(100, yy)) / 100) * (h - 56);
+        if (px === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+      }
+      ctx.stroke();
+
+      const curX = Math.max(0, Math.min(100, parseFloat($("xInput").value) || 0));
+      const dotX = 45 + (curX / 100) * (w - 70);
+      const dotY = h - 28 - (Math.max(0, Math.min(100, yVal)) / 100) * (h - 56);
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath(); ctx.arc(dotX, dotY, 6, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#93a6c9";
+      ctx.font = "11px system-ui";
+      ctx.fillText(`Linear Characteristic y_lin(x) | Operating Point: x=${curX}, y=${yVal}`, 50, 18);
+    }
+
+    function drawEngineeringSvg(kind) {
+      const svg = $("dwgSvg");
+      if (!svg) return;
+      const activeSrc = computeTransferSwitch();
+      const diagrams = {
+        electrical: {
+          title: "ELECTRICAL TRADE & AUTOMATIC TRANSFER SWITCH (ATS) — SOURCE A / SOURCE B / RELAY K1",
+          nodes: [
+            { x: 30, y: 55, w: 230, h: 90, t: "SOURCE A — MAIN UTILITY", s: "230/400V • Breaker / Metering" },
+            { x: 30, y: 200, w: 230, h: 90, t: "SOURCE B — PV / UPS / GEN", s: "Felicity PV+LiFePO4 / UPS • PA150" },
+            { x: 335, y: 125, w: 250, h: 105, t: "TRANSFER SWITCH & PCB-TSH-IF-V1", s: `Active: ${activeSrc} • K1: ${state.relayState}` },
+            { x: 655, y: 125, w: 235, h: 105, t: "PROTECTED DISTRIBUTION BUS", s: "IEC 60364 • Interlock NC • 24V/4-20mA" }
+          ],
+          links: [[260, 100, 335, 165], [260, 245, 335, 195], [585, 177, 655, 177]]
+        },
+        telecom: {
+          title: "TELECOMMUNICATION DRAWING — 1M SUBSCRIBERS CENTRAL, PABX, 10,000 GSM/GPRS & SIM",
+          nodes: [
+            { x: 30, y: 65, w: 235, h: 95, t: "10,000 GSM/GPRS RELAYS", s: "BTS-0001..10000 • SIM/APN • VLAN 50-54" },
+            { x: 335, y: 65, w: 245, h: 95, t: "CENTRAL TELECOM & PABX", s: "10.40.20.10 • SIP/E1 • FXS/FXO • Fax" },
+            { x: 650, y: 65, w: 240, h: 95, t: "PCB-TSH-IF-V1 & RELAY K1", s: "J3 UART/Hook • J2 COM/NO/NC Recall" },
+            { x: 185, y: 225, w: 530, h: 85, t: "SUBSCRIBER & TRUNK ROUTING (10.40.0.0/16)", s: "QoS EF Voice/Alerts • SHA-256 Chunk Retry on GPRS Recovery" }
+          ],
+          links: [[265, 112, 335, 112], [580, 112, 650, 112], [457, 160, 457, 225]]
+        },
+        telemedical: {
+          title: "TELEMEDICAL DRAWING — DICOM PACS, HL7/FHIR LAB & IEC 60364-7-710 CLINICAL SAFETY",
+          nodes: [
+            { x: 30, y: 65, w: 235, h: 95, t: "IMAGING & LAB MODALITIES", s: "US / ES / RX / MG / CT • BACT/ALERT 3D" },
+            { x: 335, y: 65, w: 245, h: 95, t: "PACS & HL7/FHIR CLINICAL HUB", s: "PACS 10.40.40.10 • HL7 10.40.30.20" },
+            { x: 650, y: 65, w: 240, h: 95, t: "CLINICAL POWER & O2 SAFETY", s: "IT/CPI (IEC 60364-7-710) • O2 Interlock" },
+            { x: 185, y: 225, w: 530, h: 85, t: "CONTROL ROOM & PATIENT RECORD FLOW", s: "Medical File + Reception + Audit Trail (SHA-256)" }
+          ],
+          links: [[265, 112, 335, 112], [580, 112, 650, 112], [457, 160, 457, 225]]
+        },
+        ict: {
+          title: "ICT NETWORK & TRANSFER SWITCH DRAWING — 10.40.0.0/16 VLAN SEGMENTATION & SWITCHOVER",
+          nodes: [
+            { x: 30, y: 65, w: 235, h: 95, t: "CORE SWITCH & VLAN ROUTER", s: "10.40.0.0/16 • VLAN 10..99 • ACL Isolation" },
+            { x: 335, y: 65, w: 245, h: 95, t: "SICI CYBER SERVER & SQLITE", s: "SHA-256 Chain • Telemetry & Audit Logs" },
+            { x: 650, y: 65, w: 240, h: 95, t: "TRANSFER SWITCH & LINK FAILOVER", s: `Primary/Backup Switch • ${activeSrc}` },
+            { x: 185, y: 225, w: 530, h: 85, t: "SEGMENTED ACCESS ZONES", s: "Voice (VLAN 20) • Clinical (VLAN 30/40) • GSM/GPRS (VLAN 50-54) • SCADA (VLAN 99)" }
+          ],
+          links: [[265, 112, 335, 112], [580, 112, 650, 112], [457, 160, 457, 225]]
+        }
+      };
+      const d = diagrams[kind] || diagrams.electrical;
+      const linesHtml = d.links.map(([x1, y1, x2, y2]) =>
+        `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#38bdf8" stroke-width="2" />`
+      ).join("");
+      const boxesHtml = d.nodes.map((n) => `
+        <g>
+          <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10" fill="#13203d" stroke="#38bdf8" stroke-width="1.5" />
+          <text x="${n.x + n.w / 2}" y="${n.y + 36}" text-anchor="middle" fill="#e8eefb" font-size="11.5" font-weight="bold">${n.t}</text>
+          <text x="${n.x + n.w / 2}" y="${n.y + 62}" text-anchor="middle" fill="#93a6c9" font-size="10">${n.s}</text>
+        </g>
+      `).join("");
+      svg.innerHTML = `
+        <text x="24" y="28" fill="#38bdf8" font-size="12" font-weight="bold">${d.title}</text>
+        ${linesHtml}
+        ${boxesHtml}
+      `;
+    }
+
+    function render() {
+      const snap = buildSnapshot();
+      const idx = snap.node_index;
+      const dom = snap.domain;
+      const yLin = snap.linear_control.y_linear;
+      const activeSrc = snap.transfer_switch.active_feed;
+
+      $("kpiLinVal").textContent = `${yLin} %`;
+      $("kpiVlanVal").textContent = `${vlanForDomain(dom)} • ${snap.binary_20bit}`;
+      $("atsStatusBanner").textContent = `ACTIVE FEED: ${activeSrc} • RELAY K1: ${state.relayState} • NODE #${idx}`;
+      $("jsonOut").textContent = JSON.stringify({
+        timestamp_utc: new Date().toISOString(),
+        snapshot: snap,
+        total_registered: state.records.length,
+        records: state.records
+      }, null, 2);
+
+      $("regTableBody").innerHTML = state.records.map((r) => `
+        <tr>
+          <td>${r.registration_id}</td>
+          <td>${r.site}</td>
+          <td>${r.domain}</td>
+          <td>x=${r.linear_control.x} / y=${r.linear_control.y_linear}</td>
+          <td class="ok">${r.transfer_switch.active_feed}</td>
+          <td>${r.relay_k1_state}</td>
+        </tr>
+      `).join("");
+
+      drawLinearCanvas(yLin);
+      drawEngineeringSvg(state.currentDrawing);
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+        btn.classList.add("active");
+        $(btn.dataset.tab).classList.add("active");
+        render();
+      });
+    });
+
+    $("btnEn").addEventListener("click", () => { state.lang = "en"; applyLang(); render(); });
+    $("btnFr").addEventListener("click", () => { state.lang = "fr"; applyLang(); render(); });
+
+    $("btnRegister").addEventListener("click", () => {
+      state.relayState = "ENERGIZED";
+      state.records.unshift(buildSnapshot());
+      render();
+    });
+    $("btnRecall").addEventListener("click", () => {
+      state.relayState = "NORMAL_RECALLED";
+      state.records.unshift(buildSnapshot());
+      render();
+    });
+    $("btnCopyJson").addEventListener("click", () => {
+      navigator.clipboard?.writeText($("jsonOut").textContent);
+    });
+
+    function setDrawingBtn(id, key) {
+      ["btnDwgElectrical", "btnDwgTelecom", "btnDwgTelemedical", "btnDwgIct"].forEach((b) => $(b).classList.remove("primary"));
+      $(id).classList.add("primary");
+      state.currentDrawing = key;
+      drawEngineeringSvg(key);
+    }
+    $("btnDwgElectrical").addEventListener("click", () => setDrawingBtn("btnDwgElectrical", "electrical"));
+    $("btnDwgTelecom").addEventListener("click", () => setDrawingBtn("btnDwgTelecom", "telecom"));
+    $("btnDwgTelemedical").addEventListener("click", () => setDrawingBtn("btnDwgTelemedical", "telemedical"));
+    $("btnDwgIct").addEventListener("click", () => setDrawingBtn("btnDwgIct", "ict"));
+
+    document.querySelectorAll("input, select").forEach((el) => el.addEventListener("input", render));
+
+    applyLang();
+    state.records.push(buildSnapshot());
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TSHINGOMBE WIZARD: Control Logic System & Architectural Engineering Studio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cad: {
+              bg: '#020617',
+              panel: '#0f172a',
+              border: '#1e293b',
+              cyan: '#06b6d4',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+              rose: '#f43f5e'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Blueprint grid background */
+    .blueprint-grid {
+      background-color: #020617;
+      background-image: 
+        linear-gradient(to right, rgba(6, 182, 212, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(6, 182, 212, 0.07) 1px, transparent 1px),
+        linear-gradient(to right, rgba(6, 182, 212, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(6, 182, 212, 0.14) 1px, transparent 1px);
+      background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #06b6d4; }
+
+    /* Glowing signal pulse */
+    @keyframes signalPulse {
+      0%, 100% { filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.8)); }
+      50% { filter: drop-shadow(0 0 10px rgba(16, 185, 129, 1)); }
+    }
+    .signal-active {
+      animation: signalPulse 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Top Navigation & Telemetry Header -->
+  <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-cyan-500/10 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shadow-lg shadow-cyan-500/10">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">TSHINGOMBE WIZARD</h1>
+            <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 rounded">v2026.4 CAD</span>
+          </div>
+          <p class="text-xs text-slate-400 font-mono">Control Logic System &amp; Architectural Engineering Studio</p>
+        </div>
+      </div>
+
+      <!-- Author & Credential Telemetry Badge -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-4 text-xs font-mono bg-slate-950/80 border border-slate-800 px-3 py-2 rounded-lg">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-slate-400">LEAD ENGINEER:</span>
+          <span class="text-cyan-300 font-semibold">TSHINGOMBE TSHITADI FISTON</span>
+        </div>
+        <span class="hidden sm:inline text-slate-700">|</span>
+        <div class="text-slate-400">
+          CLEARANCE: <span class="text-amber-400">SQA / IASME / ECSA</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 flex overflow-x-auto border-t border-slate-800/80 gap-1 sm:gap-2 py-1.5" aria-label="Studio Modules">
+      <button onclick="switchTab('wizard')" id="tab-wizard" class="tab-btn active-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-cyan-500/15 text-cyan-300 border border-cyan-500/40">
+        <span class="font-mono text-xs opacity-75">01</span> Web Registration Wizard
+      </button>
+      <button onclick="switchTab('cad')" id="tab-cad" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent">
+        <span class="font-mono text-xs opacity-75">02</span> Linear &amp; Collinear CAD
+      </button>
+      <button onclick="switchTab('elevation')" id="tab-elevation" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent">
+        <span class="font-mono text-xs opacity-75">03</span> Module Architecture &amp; Elevation
+      </button>
+      <button onclick="switchTab('logic')" id="tab-logic" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent">
+        <span class="font-mono text-xs opacity-75">04</span> Control Logic Simulator
+      </button>
+    </nav>
+  </header>
+
+  <!-- Notification Toast Banner (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Main Workspace Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 1: WEB REGISTRATION & VERIFICATION WIZARD                      -->
+    <!-- ===================================================================== -->
+    <section id="panel-wizard" class="studio-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Column: Multi-Step Wizard -->
+        <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 shadow-xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-800">
+            <div>
+              <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                <span class="text-cyan-400 font-mono">[WIZ-01]</span> Module Registration &amp; Audit Wizard
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Register engineering &amp; curriculum modules with cryptographic BlockMark UUID verification.</p>
+            </div>
+            <span id="wizard-step-badge" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
+              STEP 1 OF 4
+            </span>
+          </div>
+
+          <!-- Progress Stepper Bar -->
+          <div class="grid grid-cols-4 gap-2 my-5">
+            <div id="step-ind-1" class="h-1.5 rounded-full bg-cyan-400 transition-all"></div>
+            <div id="step-ind-2" class="h-1.5 rounded-full bg-slate-800 transition-all"></div>
+            <div id="step-ind-3" class="h-1.5 rounded-full bg-slate-800 transition-all"></div>
+            <div id="step-ind-4" class="h-1.5 rounded-full bg-slate-800 transition-all"></div>
+          </div>
+
+          <!-- Step 1: Engineer & Governance Credentials -->
+          <div id="wiz-step-1" class="wiz-step space-y-4">
+            <h3 class="text-sm font-semibold text-cyan-300 uppercase tracking-wider font-mono">1. Principal Architect &amp; Credential Profile</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-mono text-slate-400 mb-1">Principal Lead Name</label>
+                <input type="text" id="reg-author" value="Tshingombe Tshitadi Fiston" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-cyan-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-mono text-slate-400 mb-1">Accreditation Framework</label>
+                <select id="reg-framework" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-cyan-400">
+                  <option value="SQA / Qualifications Scotland (SCQF L6-L8)">SQA / Qualifications Scotland (SCQF L6-L8)</option>
+                  <option value="IASME Cyber Essentials Plus Governance">IASME Cyber Essentials Plus Governance</option>
+                  <option value="EC-Council ECSA Practical Control Standard">EC-Council ECSA Practical Control Standard</option>
+                  <option value="ISO/IEC Educational & Engineering Audit">ISO/IEC Educational &amp; Engineering Audit</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-mono text-slate-400 mb-1">Organization / Centre ID</label>
+                <input type="text" id="reg-org" value="GBLTD07897132 - BlockMark Verified Centre" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-cyan-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-mono text-slate-400 mb-1">Verification Tier</label>
+                <select id="reg-tier" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-cyan-400">
+                  <option value="Tier 1: Holistic Internal Verification (IV)">Tier 1: Holistic Internal Verification (IV)</option>
+                  <option value="Tier 2: External Quality Assurance Audit">Tier 2: External Quality Assurance Audit</option>
+                  <option value="Tier 3: Full Cryptographic Seal + ASP">Tier 3: Full Cryptographic Seal + ASP</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Module Specification & Engineering Scope -->
+          <div id="wiz-step-2" class="wiz-step hidden space-y-4">
+            <h3 class="text-sm font-semibold text-cyan-300 uppercase tracking-wider font-mono">2. Module Architecture &amp; Coursework Parameters</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-mono text-slate-400 mb-1">Module / System Title</label>
+                <input type="text" id="reg-title" value="Cyber-Secure Curriculum Engineering & Control Systems" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-cyan-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-mono text-slate-400 mb-1">Module Code</label>
+                <input type="text" id="reg-code" value="ENG-SQA-2026-X9" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-cyan-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-mono text-slate-400 mb-1">Credit / Load Rating</label>
+                <input type="text" id="reg-credits" value="24 SCQF Credits / 240 Notional Hours" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-cyan-400" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-mono text-slate-400 mb-1">Logical Modelling &amp; Assessment Outcomes</label>
+                <textarea id="reg-outcomes" rows="3" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-cyan-400">1. Validate linear & collinear geometric CAD alignments.
+2. Execute PLC/Algorigram logic verification under SQA 2026 standards.
+3. Enforce IAM & Equality Act 2010 accessibility protocols.</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Compliance, AI & Security Audit Checklist -->
+          <div id="wiz-step-3" class="wiz-step hidden space-y-4">
+            <h3 class="text-sm font-semibold text-cyan-300 uppercase tracking-wider font-mono">3. Pre-Issuance Compliance &amp; Security Gate</h3>
+            <div class="space-y-3 bg-slate-950 p-4 rounded-lg border border-slate-800">
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input type="checkbox" id="chk-cyber" checked class="mt-1 rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-0" />
+                <div>
+                  <span class="text-sm font-medium text-white">IASME Cyber Essentials Plus Perimeter Verified</span>
+                  <p class="text-xs text-slate-400">MIS and coursework packaging repositories comply with active 2026–2027 security boundaries.</p>
+                </div>
+              </label>
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input type="checkbox" id="chk-ai" checked class="mt-1 rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-0" />
+                <div>
+                  <span class="text-sm font-medium text-white">Generative AI Grounding &amp; Malpractice Guardrails</span>
+                  <p class="text-xs text-slate-400">Assessment Support Packs (ASPs) enforce human-in-the-loop verification and process journals.</p>
+                </div>
+              </label>
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input type="checkbox" id="chk-equality" checked class="mt-1 rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-0" />
+                <div>
+                  <span class="text-sm font-medium text-white">Equality Act 2010 &amp; Assessment Arrangements Ready</span>
+                  <p class="text-xs text-slate-400">Digital readers, extra time, and adapted papers logged with documentary audit trail.</p>
+                </div>
+              </label>
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input type="checkbox" id="chk-uar" checked class="mt-1 rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-0" />
+                <div>
+                  <span class="text-sm font-medium text-white">Logigram &amp; Algorigram Traceability Matrix Attached</span>
+                  <p class="text-xs text-slate-400">Every learning outcome maps directly to verifiable assessment evidence.</p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Step 4: Cryptographic UUID Certificate Generation -->
+          <div id="wiz-step-4" class="wiz-step hidden space-y-4">
+            <h3 class="text-sm font-semibold text-emerald-400 uppercase tracking-wider font-mono">4. Verified Certificate &amp; Registry Seal</h3>
+            <div class="bg-gradient-to-br from-slate-950 via-slate-900 to-cyan-950/30 border-2 border-emerald-500/40 rounded-xl p-5 relative overflow-hidden">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3 mb-4">
+                <div>
+                  <span class="text-[10px] font-mono uppercase tracking-widest text-emerald-400">BLOCKMARK REGISTRY • VERIFIED CREDENTIAL</span>
+                  <h4 id="cert-out-title" class="text-base sm:text-lg font-bold text-white mt-0.5">Cyber-Secure Curriculum Engineering</h4>
+                </div>
+                <span class="px-2.5 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 rounded text-xs font-mono font-bold self-start">ACTIVE SEAL</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+                <div>
+                  <span class="text-slate-500 block">ISSUED TO / ARCHITECT:</span>
+                  <span id="cert-out-author" class="text-slate-200 font-semibold">Tshingombe Tshitadi Fiston</span>
+                </div>
+                <div>
+                  <span class="text-slate-500 block">MODULE CODE &amp; LOAD:</span>
+                  <span id="cert-out-code" class="text-cyan-300">ENG-SQA-2026-X9</span>
+                </div>
+                <div>
+                  <span class="text-slate-500 block">GOVERNANCE FRAMEWORK:</span>
+                  <span id="cert-out-framework" class="text-slate-200">SQA / Qualifications Scotland</span>
+                </div>
+                <div>
+                  <span class="text-slate-500 block">TIMESTAMP (UTC):</span>
+                  <span id="cert-out-date" class="text-amber-300">2026-11-30 15:46:00 UTC</span>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="overflow-hidden">
+                  <span class="text-[10px] font-mono text-slate-500 block">CRYPTOGRAPHIC UUID v4 HASH:</span>
+                  <code id="cert-out-uuid" class="text-xs sm:text-sm text-emerald-400 font-mono select-all">ffc6208c-dd41-43ae-8c6a-f4c07024748a</code>
+                </div>
+                <button onclick="copyCertificateUUID()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 rounded-lg text-xs font-mono transition shrink-0">
+                  Copy UUID
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Wizard Navigation Controls -->
+          <div class="flex items-center justify-between pt-5 mt-5 border-t border-slate-800">
+            <button id="wiz-prev-btn" onclick="changeWizardStep(-1)" disabled class="px-4 py-2 rounded-lg text-xs font-mono bg-slate-800 text-slate-400 border border-slate-700 disabled:opacity-40 hover:bg-slate-750 transition">
+              &larr; PREVIOUS
+            </button>
+            <div class="flex items-center gap-2">
+              <button id="wiz-next-btn" onclick="changeWizardStep(1)" class="px-5 py-2 rounded-lg text-xs font-mono font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition shadow-lg shadow-cyan-500/20">
+                NEXT STEP &rarr;
+              </button>
+              <button id="wiz-commit-btn" onclick="commitToRegistry()" class="hidden px-5 py-2 rounded-lg text-xs font-mono font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-lg shadow-emerald-500/20">
+                + COMMIT TO REGISTRY
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Registry Ledger -->
+        <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <h3 class="text-sm font-bold text-white font-mono flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cyan-400"></span> BLOCKMARK LEDGER
+            </h3>
+            <span id="registry-count" class="text-xs font-mono text-slate-400">3 Records</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-2 mb-4">Verified certificates &amp; module audit logs inspected by lead architect.</p>
+
+          <div id="registry-list" class="space-y-3 overflow-y-auto max-h-[420px] pr-1 flex-1">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 2: INTERACTIVE LINEAR & COLLINEAR DRAWING STUDIO (CAD)         -->
+    <!-- ===================================================================== -->
+    <section id="panel-cad" class="studio-panel hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5">
+        <!-- Toolbar -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="text-cyan-400 font-mono">[CAD-02]</span> Linear &amp; Collinear Geometric Drawing Studio
+            </h2>
+            <p class="text-xs text-slate-400">Plot nodes, construct linear vectors, enforce orthogonal/collinear snap, and compute real-time determinant collinearity ($\Delta = 0$).</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="setCadMode('point')" id="cad-btn-point" class="cad-tool-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-cyan-500/20 text-cyan-300 border border-cyan-500/50">
+              + Plot Node
+            </button>
+            <button onclick="setCadMode('vector')" id="cad-btn-vector" class="cad-tool-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700 hover:border-cyan-500/40">
+              &nearr; Linear Vector
+            </button>
+            <button onclick="toggleSnapGrid()" id="cad-btn-snap" class="px-3 py-1.5 rounded-lg text-xs font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">
+              Snap: ON (20px)
+            </button>
+            <button onclick="toggleOrthoLock()" id="cad-btn-ortho" class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-800 text-slate-400 border border-slate-700">
+              Ortho: OFF
+            </button>
+            <button onclick="loadCollinearPreset()" class="px-3 py-1.5 rounded-lg text-xs font-mono bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25">
+              Load Collinear Axis
+            </button>
+            <button onclick="clearCadCanvas()" class="px-3 py-1.5 rounded-lg text-xs font-mono bg-rose-500/15 text-rose-300 border border-rose-500/40 hover:bg-rose-500/25">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- Main CAD Viewport & Telemetry Sidebar -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mt-4">
+          <!-- Interactive Canvas -->
+          <div class="lg:col-span-8 relative rounded-xl overflow-hidden border border-slate-700 blueprint-grid h-[420px] sm:h-[480px]" id="cad-canvas-wrapper">
+            <canvas id="cad-canvas" class="w-full h-full cursor-crosshair block"></canvas>
+            <!-- Floating Coordinate HUD -->
+            <div class="absolute bottom-3 left-3 bg-slate-950/90 border border-slate-800 px-3 py-1.5 rounded-lg text-xs font-mono flex items-center gap-4 pointer-events-none">
+              <span class="text-slate-400">X: <strong id="hud-x" class="text-cyan-400">000</strong></span>
+              <span class="text-slate-400">Y: <strong id="hud-y" class="text-cyan-400">000</strong></span>
+              <span class="text-slate-400">NODES: <strong id="hud-nodes" class="text-emerald-400">0</strong></span>
+            </div>
+          </div>
+
+          <!-- Geometric Verification & Collinearity Telemetry -->
+          <div class="lg:col-span-4 bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-4">
+            <div class="space-y-4">
+              <h3 class="text-xs font-mono uppercase tracking-wider text-cyan-400 border-b border-slate-800 pb-2">
+                Geometric Alignment Telemetry
+              </h3>
+
+              <!-- Collinearity Status Card -->
+              <div id="collinear-status-box" class="p-3.5 rounded-lg border border-slate-800 bg-slate-900/80">
+                <div class="text-[11px] font-mono text-slate-400">COLLINEARITY CHECK (LAST 3 NODES)</div>
+                <div id="collinear-verdict" class="text-sm font-bold font-mono text-slate-300 mt-1">AWAITING &ge; 3 NODES</div>
+                <div id="collinear-math" class="text-xs font-mono text-slate-500 mt-1">det(A,B,C) = x1(y2-y3) + x2(y3-y1) + x3(y1-y2)</div>
+              </div>
+
+              <!-- Vector Metrics -->
+              <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+                <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800">
+                  <span class="text-slate-500 block text-[10px]">TOTAL VECTOR LENGTH</span>
+                  <span id="metric-length" class="text-white font-semibold text-sm">0.00 mm</span>
+                </div>
+                <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800">
+                  <span class="text-slate-500 block text-[10px]">PRIMARY AZIMUTH</span>
+                  <span id="metric-angle" class="text-amber-400 font-semibold text-sm">0.0°</span>
+                </div>
+              </div>
+
+              <!-- Node Coordinate Table -->
+              <div>
+                <span class="text-[11px] font-mono text-slate-400 block mb-1.5">PLOTTED VERTICES &amp; VECTORS</span>
+                <div id="cad-node-list" class="max-h-44 overflow-y-auto space-y-1 text-xs font-mono pr-1">
+                  <div class="text-slate-600 italic">Click on the blueprint grid to plot nodes...</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-[11px] font-mono text-slate-500 border-t border-slate-800 pt-2">
+              TIP: Plot 3 points along a straight axis (horizontal, vertical, or diagonal) to verify exact collinearity.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 3: MODULE ARCHITECTURE & ELEVATION VIEWER                      -->
+    <!-- ===================================================================== -->
+    <section id="panel-elevation" class="studio-panel hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="text-cyan-400 font-mono">[ARC-03]</span> Module Architecture &amp; Structural Elevation Viewer
+            </h2>
+            <p class="text-xs text-slate-400">Interactive architectural elevation blueprint mapping curriculum engineering layers, data flow buses, and structural load tolerances.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="selectElevationTier('all')" class="elev-filter-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">All Elevations</button>
+            <button onclick="selectElevationTier('L4')" class="elev-filter-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">EL +12.0m (Governance)</button>
+            <button onclick="selectElevationTier('L3')" class="elev-filter-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">EL +8.0m (AI &amp; Logic)</button>
+            <button onclick="selectElevationTier('L2')" class="elev-filter-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">EL +4.0m (Assessment)</button>
+            <button onclick="selectElevationTier('L1')" class="elev-filter-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">EL +0.0m (Cyber Foundation)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-4">
+          <!-- Interactive SVG Architectural Elevation Blueprint -->
+          <div class="lg:col-span-8 blueprint-grid border border-slate-700 rounded-xl p-3 sm:p-4 overflow-x-auto">
+            <svg id="elevation-svg" viewBox="0 0 800 470" class="w-full h-auto min-w-[600px] select-none font-mono">
+              <!-- Datum & Grid Axis Lines -->
+              <defs>
+                <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#06b6d4" />
+                </marker>
+                <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+                </marker>
+              </defs>
+
+              <!-- Vertical Structural Columns (Two Buses, One Thread Architecture) -->
+              <line x1="170" y1="35" x2="170" y2="430" stroke="#334155" stroke-width="2" stroke-dasharray="6,4" />
+              <line x1="430" y1="35" x2="430" y2="430" stroke="#06b6d4" stroke-width="2.5" stroke-dasharray="8,4" />
+              <line x1="690" y1="35" x2="690" y2="430" stroke="#334155" stroke-width="2" stroke-dasharray="6,4" />
+
+              <!-- Column Headers -->
+              <text x="170" y="22" fill="#94a3b8" font-size="10" text-anchor="middle">BUS A: STANDARDS</text>
+              <text x="430" y="22" fill="#22d3ee" font-size="10" font-weight="bold" text-anchor="middle">CORE THREAD: IQA &amp; AUDIT</text>
+              <text x="690" y="22" fill="#94a3b8" font-size="10" text-anchor="middle">BUS B: OPTIMIZATION</text>
+
+              <!-- TIER 4: EL +12.00m -->
+              <g id="tier-L4" onclick="inspectTier('L4')" class="cursor-pointer transition-opacity hover:opacity-95">
+                <text x="15" y="75" fill="#f59e0b" font-size="11" font-weight="bold">EL +12.0m</text>
+                <line x1="85" y1="71" x2="120" y2="71" stroke="#f59e0b" stroke-width="1.5" />
+                <rect x="120" y="42" width="620" height="62" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1.8" />
+                <text x="140" y="65" fill="#fbbf24" font-size="12" font-weight="bold">TIER 04: EXECUTIVE GOVERNANCE &amp; AWARDING PROCEDURES</text>
+                <text x="140" y="85" fill="#cbd5e1" font-size="10">SQA Qualification Cycle • Awarding Meetings • Holistic Judgement • UAR Decisions</text>
+                <rect x="645" y="54" width="80" height="22" rx="4" fill="#f59e0b" fill-opacity="0.15" stroke="#f59e0b" stroke-width="1" />
+                <text x="685" y="69" fill="#fbbf24" font-size="9" text-anchor="middle">LOAD: 18.4 kN</text>
+              </g>
+
+              <!-- Flow Connector 4 <-> 3 -->
+              <line x1="430" y1="104" x2="430" y2="132" stroke="#06b6d4" stroke-width="2" marker-end="url(#arrow-cyan)" marker-start="url(#arrow-cyan)" />
+
+              <!-- TIER 3: EL +8.00m -->
+              <g id="tier-L3" onclick="inspectTier('L3')" class="cursor-pointer transition-opacity hover:opacity-95">
+                <text x="15" y="168" fill="#22d3ee" font-size="11" font-weight="bold">EL +8.0m</text>
+                <line x1="85" y1="164" x2="120" y2="164" stroke="#22d3ee" stroke-width="1.5" />
+                <rect x="120" y="135" width="620" height="62" rx="6" fill="#0f172a" stroke="#06b6d4" stroke-width="1.8" />
+                <text x="140" y="158" fill="#22d3ee" font-size="12" font-weight="bold">TIER 03: AI-AUGMENTED DESIGN &amp; LOGICAL MODELLING</text>
+                <text x="140" y="178" fill="#cbd5e1" font-size="10">Gemini Grounded Generation • NotebookLM • Logigrams &amp; Algorigrams • Unit Specs</text>
+                <rect x="645" y="147" width="80" height="22" rx="4" fill="#06b6d4" fill-opacity="0.15" stroke="#06b6d4" stroke-width="1" />
+                <text x="685" y="162" fill="#22d3ee" font-size="9" text-anchor="middle">LOAD: 32.0 kN</text>
+              </g>
+
+              <!-- Flow Connector 3 <-> 2 -->
+              <line x1="430" y1="197" x2="430" y2="225" stroke="#06b6d4" stroke-width="2" marker-end="url(#arrow-cyan)" marker-start="url(#arrow-cyan)" />
+
+              <!-- TIER 2: EL +4.00m -->
+              <g id="tier-L2" onclick="inspectTier('L2')" class="cursor-pointer transition-opacity hover:opacity-95">
+                <text x="15" y="261" fill="#34d399" font-size="11" font-weight="bold">EL +4.0m</text>
+                <line x1="85" y1="257" x2="120" y2="257" stroke="#34d399" stroke-width="1.5" />
+                <rect x="120" y="228" width="620" height="62" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.8" />
+                <text x="140" y="251" fill="#34d399" font-size="12" font-weight="bold">TIER 02: ASSESSMENT EXECUTION &amp; INCLUSION LAYER</text>
+                <text x="140" y="271" fill="#cbd5e1" font-size="10">Psychology &amp; Engineering QPs • Equality Act 2010 Arrangements • Packaging 2026</text>
+                <rect x="645" y="240" width="80" height="22" rx="4" fill="#10b981" fill-opacity="0.15" stroke="#10b981" stroke-width="1" />
+                <text x="685" y="255" fill="#34d399" font-size="9" text-anchor="middle">LOAD: 46.5 kN</text>
+              </g>
+
+              <!-- Flow Connector 2 <-> 1 -->
+              <line x1="430" y1="290" x2="430" y2="318" stroke="#10b981" stroke-width="2" marker-end="url(#arrow-emerald)" marker-start="url(#arrow-emerald)" />
+
+              <!-- TIER 1: EL +0.00m (Foundation) -->
+              <g id="tier-L1" onclick="inspectTier('L1')" class="cursor-pointer transition-opacity hover:opacity-95">
+                <text x="15" y="354" fill="#f43f5e" font-size="11" font-weight="bold">EL +0.0m</text>
+                <line x1="85" y1="350" x2="120" y2="350" stroke="#f43f5e" stroke-width="1.5" />
+                <rect x="120" y="321" width="620" height="68" rx="6" fill="#0f172a" stroke="#f43f5e" stroke-width="2" />
+                <text x="140" y="345" fill="#fb7185" font-size="12" font-weight="bold">TIER 01: CYBER-PHYSICAL FOUNDATION &amp; REGISTRY TRUST</text>
+                <text x="140" y="365" fill="#cbd5e1" font-size="10">IASME Cyber Essentials Plus • EC-Council ECSA • Microsoft SC-900 IAM • BlockMark UUID</text>
+                <rect x="645" y="335" width="80" height="22" rx="4" fill="#f43f5e" fill-opacity="0.15" stroke="#f43f5e" stroke-width="1" />
+                <text x="685" y="350" fill="#fb7185" font-size="9" text-anchor="middle">BASE: 95.0 kN</text>
+              </g>
+
+              <!-- Structural Ground Hatching -->
+              <line x1="95" y1="402" x2="765" y2="402" stroke="#64748b" stroke-width="3" />
+              <text x="430" y="422" fill="#64748b" font-size="10" text-anchor="middle">DATUM 0.00 — ZERO-TRUST CRYPTOGRAPHIC BEDROCK</text>
+            </svg>
+          </div>
+
+          <!-- Right Column: Structural & Architectural Spec Inspector -->
+          <div class="lg:col-span-4 bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
+            <div id="tier-inspector-content" class="space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <span class="text-xs font-mono text-cyan-400 uppercase">ELEVATION SPEC INSPECTOR</span>
+                <span id="spec-badge" class="px-2 py-0.5 text-[10px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30 rounded">EL +12.0m</span>
+              </div>
+
+              <div>
+                <h3 id="spec-title" class="text-base font-bold text-white">Tier 04: Executive Governance &amp; Awarding</h3>
+                <p id="spec-desc" class="text-xs text-slate-400 mt-1 leading-relaxed">
+                  Top-level structural crown governing national qualification validation, awarding meetings, holistic judgement protocols, and Uptake Analysis Reviews (UAR).
+                </p>
+              </div>
+
+              <div class="space-y-2 text-xs font-mono">
+                <div class="bg-slate-900 p-2.5 rounded border border-slate-800 flex justify-between">
+                  <span class="text-slate-500">STRUCTURAL MATERIAL:</span>
+                  <span id="spec-mat" class="text-slate-200">SQA / SCQF Standards</span>
+                </div>
+                <div class="bg-slate-900 p-2.5 rounded border border-slate-800 flex justify-between">
+                  <span class="text-slate-500">AXIAL DATA LOAD:</span>
+                  <span id="spec-load" class="text-cyan-300">18.4 kN / Audit Cycle</span>
+                </div>
+                <div class="bg-slate-900 p-2.5 rounded border border-slate-800 flex justify-between">
+                  <span class="text-slate-500">SAFETY FACTOR:</span>
+                  <span id="spec-safety" class="text-emerald-400">SF = 2.85 (Verified)</span>
+                </div>
+              </div>
+
+              <div>
+                <span class="text-[11px] font-mono text-slate-400 block mb-1">KEY SUB-MODULES:</span>
+                <ul id="spec-modules" class="text-xs text-slate-300 space-y-1 list-disc list-inside font-mono">
+                  <li>Gateway &rarr; Review Lifecycle</li>
+                  <li>Depute Principal Assessor Controls</li>
+                  <li>Annual Portfolio Clear-Up</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="pt-3 mt-4 border-t border-slate-800 text-[11px] font-mono text-slate-500">
+              Click any elevation tier on the blueprint to inspect structural load &amp; curriculum specifications.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 4: CONTROL LOGIC SYSTEM SIMULATOR (PLC / LOGIGRAM / ALGORIGRAM)-->
+    <!-- ===================================================================== -->
+    <section id="panel-logic" class="studio-panel hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="text-cyan-400 font-mono">[PLC-04]</span> Control Logic System &amp; Algorigram Simulator
+            </h2>
+            <p class="text-xs text-slate-400">Toggle digital field sensors to evaluate real-time Boolean gates (AND, OR, NOT, XOR) and linear state transitions for automated coursework release.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="runAutoSequence()" id="btn-auto-seq" class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition">
+              &#9654; Run Linear Auto-Scan
+            </button>
+            <button onclick="resetLogicInputs()" class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">
+              Reset Inputs
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-4">
+          <!-- Left: Digital Input Switches -->
+          <div class="lg:col-span-3 bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+            <h3 class="text-xs font-mono uppercase tracking-wider text-cyan-400 border-b border-slate-800 pb-2">
+              Digital Inputs (Sensors)
+            </h3>
+
+            <!-- Input I0 -->
+            <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-mono font-bold text-white">I0: CYBER_CERT_ACTIVE</div>
+                <div class="text-[11px] text-slate-400">BlockMark IASME Valid</div>
+              </div>
+              <button onclick="toggleLogicInput('I0')" id="sw-I0" class="w-12 h-6 rounded-full bg-emerald-500 p-0.5 transition-colors flex items-center justify-end">
+                <span class="w-5 h-5 rounded-full bg-slate-950 shadow"></span>
+              </button>
+            </div>
+
+            <!-- Input I1 -->
+            <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-mono font-bold text-white">I1: IV_SAMPLE_SIGNED</div>
+                <div class="text-[11px] text-slate-400">Moderator Approval</div>
+              </div>
+              <button onclick="toggleLogicInput('I1')" id="sw-I1" class="w-12 h-6 rounded-full bg-emerald-500 p-0.5 transition-colors flex items-center justify-end">
+                <span class="w-5 h-5 rounded-full bg-slate-950 shadow"></span>
+              </button>
+            </div>
+
+            <!-- Input I2 -->
+            <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-mono font-bold text-white">I2: AI_MALPRACTICE_FLAG</div>
+                <div class="text-[11px] text-slate-400">Unverified GenAI Text</div>
+              </div>
+              <button onclick="toggleLogicInput('I2')" id="sw-I2" class="w-12 h-6 rounded-full bg-slate-700 p-0.5 transition-colors flex items-center justify-start">
+                <span class="w-5 h-5 rounded-full bg-slate-950 shadow"></span>
+              </button>
+            </div>
+
+            <!-- Input I3 -->
+            <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-mono font-bold text-white">I3: EQUALITY_OVERRIDE</div>
+                <div class="text-[11px] text-slate-400">Assessment Arrangement</div>
+              </div>
+              <button onclick="toggleLogicInput('I3')" id="sw-I3" class="w-12 h-6 rounded-full bg-slate-700 p-0.5 transition-colors flex items-center justify-start">
+                <span class="w-5 h-5 rounded-full bg-slate-950 shadow"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Center: Interactive Logic Gate Diagram (SVG) -->
+          <div class="lg:col-span-6 blueprint-grid border border-slate-700 rounded-xl p-4 flex items-center justify-center overflow-x-auto">
+            <svg viewBox="0 0 560 320" class="w-full h-auto min-w-[460px] font-mono select-none">
+              <!-- Input Nodes -->
+              <circle cx="35" cy="50" r="8" id="node-I0" fill="#10b981" />
+              <text x="18" y="35" fill="#e2e8f0" font-size="11" font-weight="bold">I0</text>
+
+              <circle cx="35" cy="110" r="8" id="node-I1" fill="#10b981" />
+              <text x="18" y="95" fill="#e2e8f0" font-size="11" font-weight="bold">I1</text>
+
+              <circle cx="35" cy="195" r="8" id="node-I2" fill="#475569" />
+              <text x="18" y="180" fill="#e2e8f0" font-size="11" font-weight="bold">I2</text>
+
+              <circle cx="35" cy="265" r="8" id="node-I3" fill="#475569" />
+              <text x="18" y="250" fill="#e2e8f0" font-size="11" font-weight="bold">I3</text>
+
+              <!-- Wires Stage 1 -->
+              <path id="wire-I0-AND" d="M 43 50 L 110 50 L 110 68 L 150 68" fill="none" stroke="#10b981" stroke-width="2.5" />
+              <path id="wire-I1-AND" d="M 43 110 L 110 110 L 110 92 L 150 92" fill="none" stroke="#10b981" stroke-width="2.5" />
+              <path id="wire-I2-NOT" d="M 43 195 L 150 195" fill="none" stroke="#475569" stroke-width="2.5" />
+              <path id="wire-I3-XOR" d="M 43 265 L 290 265 L 290 215 L 330 215" fill="none" stroke="#475569" stroke-width="2.5" />
+
+              <!-- Gate 1: AND (I0 & I1) -->
+              <rect x="150" y="52" width="76" height="56" rx="8" fill="#0f172a" stroke="#06b6d4" stroke-width="2" />
+              <text x="188" y="84" fill="#22d3ee" font-size="12" font-weight="bold" text-anchor="middle">AND</text>
+              <text x="188" y="122" fill="#64748b" font-size="9" text-anchor="middle">G1: SECURITY+IV</text>
+
+              <!-- Gate 2: NOT (I2) -->
+              <rect x="150" y="170" width="76" height="50" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2" />
+              <text x="188" y="199" fill="#fbbf24" font-size="12" font-weight="bold" text-anchor="middle">NOT</text>
+              <text x="188" y="234" fill="#64748b" font-size="9" text-anchor="middle">G2: CLEAN_AI</text>
+
+              <!-- Wires Stage 2 -->
+              <path id="wire-AND-FINAL" d="M 226 80 L 330 80 L 330 115 L 370 115" fill="none" stroke="#10b981" stroke-width="2.5" />
+              <path id="wire-NOT-XOR" d="M 226 195 L 330 195" fill="none" stroke="#10b981" stroke-width="2.5" />
+
+              <!-- Gate 3: OR / XOR Integrity Merge -->
+              <rect x="330" y="180" width="76" height="50" rx="8" fill="#0f172a" stroke="#a855f7" stroke-width="2" />
+              <text x="368" y="209" fill="#c084fc" font-size="12" font-weight="bold" text-anchor="middle">OR</text>
+              <text x="368" y="244" fill="#64748b" font-size="9" text-anchor="middle">G3: ACCESS_OK</text>
+
+              <!-- Wire Stage 3 -->
+              <path id="wire-OR-FINAL" d="M 406 205 L 420 205 L 420 155 L 370 155" fill="none" stroke="#10b981" stroke-width="2.5" />
+
+              <!-- Gate 4: MASTER AND OUTPUT -->
+              <rect x="370" y="102" width="84" height="66" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="2.2" />
+              <text x="412" y="133" fill="#34d399" font-size="12" font-weight="bold" text-anchor="middle">MASTER</text>
+              <text x="412" y="148" fill="#34d399" font-size="10" text-anchor="middle">AND</text>
+
+              <!-- Output Wire -->
+              <path id="wire-OUT" d="M 454 135 L 505 135" fill="none" stroke="#10b981" stroke-width="3" />
+
+              <!-- Output Actuator Q0 -->
+              <circle cx="520" cy="135" r="14" id="node-Q0" fill="#10b981" class="signal-active" />
+              <text x="520" y="165" fill="#34d399" font-size="11" font-weight="bold" text-anchor="middle">Q0: RELEASE</text>
+            </svg>
+          </div>
+
+          <!-- Right: Linear State Machine & Execution Telemetry -->
+          <div class="lg:col-span-3 bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <h3 class="text-xs font-mono uppercase tracking-wider text-cyan-400 border-b border-slate-800 pb-2">
+                Linear State Transition
+              </h3>
+
+              <!-- Output Banner -->
+              <div id="plc-output-card" class="p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/40">
+                <span class="text-[10px] font-mono text-emerald-300 block">ACTUATOR Q0 STATUS</span>
+                <span id="plc-output-text" class="text-sm font-bold font-mono text-emerald-400">HIGH (1) — AUTHORIZED</span>
+              </div>
+
+              <!-- Sequential States -->
+              <div class="space-y-1.5 text-xs font-mono">
+                <div id="state-S0" class="p-2 rounded border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 flex justify-between">
+                  <span>S0: INIT_AUDIT</span><span>[OK]</span>
+                </div>
+                <div id="state-S1" class="p-2 rounded border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 flex justify-between">
+                  <span>S1: CYBER_GATE</span><span>[OK]</span>
+                </div>
+                <div id="state-S2" class="p-2 rounded border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 flex justify-between">
+                  <span>S2: AI_COMPLIANCE</span><span>[OK]</span>
+                </div>
+                <div id="state-S3" class="p-2 rounded border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 flex justify-between">
+                  <span>S3: SEAL_PACKAGE</span><span>[READY]</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-slate-900 p-2.5 rounded border border-slate-800 text-[11px] font-mono text-slate-400">
+              LOGIC EQUATION:<br/>
+              <span class="text-cyan-300">Q0 = (I0 &and; I1) &and; (&not;I2 &or; I3)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900/80 border-t border-slate-800 py-3 px-4 sm:px-6 text-xs font-mono text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>TSHINGOMBE WIZARD • CYBER-SECURE CURRICULUM ENGINEERING &amp; CAD STUDIO</span>
+      <span>AUTHOR: TSHINGOMBE TSHITADI FISTON • 2026</span>
+    </div>
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    // =========================================================================
+    // 1. GLOBAL NAVIGATION & TOAST NOTIFICATION SYSTEM
+    // =========================================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.studio-panel').forEach(panel => panel.classList.add('hidden'));
+      document.getElementById(`panel-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-cyan-500/15', 'text-cyan-300', 'border-cyan-500/40');
+        btn.classList.add('text-slate-400', 'border-transparent');
+      });
+
+      const activeBtn = document.getElementById(`tab-${tabId}`);
+      activeBtn.classList.remove('text-slate-400', 'border-transparent');
+      activeBtn.classList.add('bg-cyan-500/15', 'text-cyan-300', 'border-cyan-500/40');
+
+      if (tabId === 'cad') {
+        resizeCadCanvas();
+      }
+    }
+
+    function showToast(title, message, type = 'cyan') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        cyan: 'border-cyan-500/50 bg-slate-900 text-cyan-300',
+        emerald: 'border-emerald-500/50 bg-slate-900 text-emerald-300',
+        amber: 'border-amber-500/50 bg-slate-900 text-amber-300'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto border ${colors[type] || colors.cyan} rounded-xl p-3.5 shadow-2xl backdrop-blur-md transition-all duration-300`;
+      toast.innerHTML = `
+        <div class="text-xs font-mono font-bold uppercase">${title}</div>
+        <div class="text-xs text-slate-300 mt-0.5">${message}</div>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 2. MODULE 1: WEB REGISTRATION & BLOCKMARK VERIFICATION WIZARD
+    // =========================================================================
+    let currentWizardStep = 1;
+    let registryRecords = [
+      {
+        title: 'Cyber Essentials Plus Governance',
+        code: 'IASME-CEP-2026',
+        author: 'Tshingombe Tshitadi Fiston',
+        uuid: '2aa944d0-2bff-47cd-8745-4e8f1d12ed81',
+        status: 'ACTIVE'
+      },
+      {
+        title: 'EC-Council Certified Security Analyst (Practical)',
+        code: 'ECSA-PRAC-2026',
+        author: 'Tshingombe Tshitadi Fiston',
+        uuid: '01916076-40c6-49d4-a62b-bf058b18e40f',
+        status: 'ACTIVE'
+      },
+      {
+        title: 'Microsoft Security, Compliance & Identity',
+        code: 'MSFT-SC900-2026',
+        author: 'Tshingombe Tshitadi Fiston',
+        uuid: 'ffc6208c-dd41-43ae-8c6a-f4c07024748a',
+        status: 'ACTIVE'
+      }
+    ];
+
+    function generateUUIDv4() {
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        const r = Math.random() * 16 | 0;
+        const v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+      });
+    }
+
+    function changeWizardStep(delta) {
+      const nextStep = currentWizardStep + delta;
+      if (nextStep < 1 || nextStep > 4) return;
+      currentWizardStep = nextStep;
+      updateWizardUI();
+    }
+
+    function updateWizardUI() {
+      document.getElementById('wizard-step-badge').textContent = `STEP ${currentWizardStep} OF 4`;
+
+      for (let i = 1; i <= 4; i++) {
+        const stepEl = document.getElementById(`wiz-step-${i}`);
+        const indEl = document.getElementById(`step-ind-${i}`);
+        if (i === currentWizardStep) {
+          stepEl.classList.remove('hidden');
+        } else {
+          stepEl.classList.add('hidden');
+        }
+
+        if (i <= currentWizardStep) {
+          indEl.classList.remove('bg-slate-800');
+          indEl.classList.add('bg-cyan-400');
+        } else {
+          indEl.classList.remove('bg-cyan-400');
+          indEl.classList.add('bg-slate-800');
+        }
+      }
+
+      document.getElementById('wiz-prev-btn').disabled = currentWizardStep === 1;
+
+      if (currentWizardStep === 4) {
+        document.getElementById('wiz-next-btn').classList.add('hidden');
+        document.getElementById('wiz-commit-btn').classList.remove('hidden');
+        populateCertificatePreview();
+      } else {
+        document.getElementById('wiz-next-btn').classList.remove('hidden');
+        document.getElementById('wiz-commit-btn').classList.add('hidden');
+      }
+    }
+
+    function populateCertificatePreview() {
+      document.getElementById('cert-out-title').textContent = document.getElementById('reg-title').value || 'Untitled Engineering Module';
+      document.getElementById('cert-out-author').textContent = document.getElementById('reg-author').value || 'Tshingombe Tshitadi Fiston';
+      document.getElementById('cert-out-code').textContent = `${document.getElementById('reg-code').value} (${document.getElementById('reg-credits').value})`;
+      document.getElementById('cert-out-framework').textContent = document.getElementById('reg-framework').value;
+      document.getElementById('cert-out-date').textContent = new Date().toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
+      document.getElementById('cert-out-uuid').textContent = generateUUIDv4();
+    }
+
+    function copyCertificateUUID() {
+      const uuidText = document.getElementById('cert-out-uuid').textContent;
+      const tempInput = document.createElement('input');
+      tempInput.value = uuidText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('UUID Copied', `Cryptographic ID ${uuidText.slice(0, 8)}... copied to clipboard.`, 'emerald');
+    }
+
+    function commitToRegistry() {
+      const newRecord = {
+        title: document.getElementById('cert-out-title').textContent,
+        code: document.getElementById('reg-code').value,
+        author: document.getElementById('cert-out-author').textContent,
+        uuid: document.getElementById('cert-out-uuid').textContent,
+        status: 'VERIFIED'
+      };
+      registryRecords.unshift(newRecord);
+      renderRegistryList();
+      showToast('Registry Updated', 'Module committed to BlockMark Ledger with active UUID seal.', 'emerald');
+      currentWizardStep = 1;
+      updateWizardUI();
+    }
+
+    function renderRegistryList() {
+      const container = document.getElementById('registry-list');
+      document.getElementById('registry-count').textContent = `${registryRecords.length} Records`;
+      container.innerHTML = registryRecords.map(rec => `
+        <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500/40 transition">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-white truncate">${rec.title}</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 rounded shrink-0">${rec.status}</span>
+          </div>
+          <div class="text-[11px] font-mono text-cyan-400 mt-1">${rec.code}</div>
+          <div class="text-[10px] font-mono text-slate-500 mt-1 truncate">ID: ${rec.uuid}</div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 3. MODULE 2: LINEAR & COLLINEAR CAD DRAWING STUDIO
+    // =========================================================================
+    const cadCanvas = document.getElementById('cad-canvas');
+    const cadCtx = cadCanvas.getContext('2d');
+    let cadNodes = [];
+    let cadVectors = [];
+    let cadMode = 'point'; // 'point' or 'vector'
+    let snapEnabled = true;
+    let orthoEnabled = false;
+    let gridSize = 20;
+    let mousePos = { x: 0, y: 0 };
+    let pendingVectorStart = null;
+
+    function resizeCadCanvas() {
+      const wrapper = document.getElementById('cad-canvas-wrapper');
+      if (!wrapper || wrapper.clientWidth === 0) return;
+      cadCanvas.width = wrapper.clientWidth;
+      cadCanvas.height = wrapper.clientHeight;
+      drawCadScene();
+    }
+
+    window.addEventListener('resize', resizeCadCanvas);
+
+    function setCadMode(mode) {
+      cadMode = mode;
+      pendingVectorStart = null;
+      document.querySelectorAll('.cad-tool-btn').forEach(btn => {
+        btn.classList.remove('bg-cyan-500/20', 'text-cyan-300', 'border-cyan-500/50');
+        btn.classList.add('bg-slate-800', 'text-slate-300', 'border-slate-700');
+      });
+      const activeBtn = document.getElementById(`cad-btn-${mode}`);
+      activeBtn.classList.remove('bg-slate-800', 'text-slate-300', 'border-slate-700');
+      activeBtn.classList.add('bg-cyan-500/20', 'text-cyan-300', 'border-cyan-500/50');
+      drawCadScene();
+    }
+
+    function toggleSnapGrid() {
+      snapEnabled = !snapEnabled;
+      const btn = document.getElementById('cad-btn-snap');
+      btn.textContent = snapEnabled ? 'Snap: ON (20px)' : 'Snap: OFF';
+      btn.className = snapEnabled
+        ? 'px-3 py-1.5 rounded-lg text-xs font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'
+        : 'px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-800 text-slate-400 border border-slate-700';
+    }
+
+    function toggleOrthoLock() {
+      orthoEnabled = !orthoEnabled;
+      const btn = document.getElementById('cad-btn-ortho');
+      btn.textContent = orthoEnabled ? 'Ortho: ON (90°)' : 'Ortho: OFF';
+      btn.className = orthoEnabled
+        ? 'px-3 py-1.5 rounded-lg text-xs font-mono bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+        : 'px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-800 text-slate-400 border border-slate-700';
+    }
+
+    function getSnappedCoords(rawX, rawY) {
+      let x = rawX;
+      let y = rawY;
+      if (snapEnabled) {
+        x = Math.round(x / gridSize) * gridSize;
+        y = Math.round(y / gridSize) * gridSize;
+      }
+      const refPoint = pendingVectorStart || (cadNodes.length > 0 ? cadNodes[cadNodes.length - 1] : null);
+      if (orthoEnabled && refPoint) {
+        const dx = Math.abs(x - refPoint.x);
+        const dy = Math.abs(y - refPoint.y);
+        if (dx >= dy) {
+          y = refPoint.y;
+        } else {
+          x = refPoint.x;
+        }
+      }
+      return { x, y };
+    }
+
+    cadCanvas.addEventListener('mousemove', (e) => {
+      const rect = cadCanvas.getBoundingClientRect();
+      const snapped = getSnappedCoords(e.clientX - rect.left, e.clientY - rect.top);
+      mousePos = snapped;
+      document.getElementById('hud-x').textContent = String(snapped.x).padStart(3, '0');
+      document.getElementById('hud-y').textContent = String(snapped.y).padStart(3, '0');
+      drawCadScene();
+    });
+
+    cadCanvas.addEventListener('click', (e) => {
+      const rect = cadCanvas.getBoundingClientRect();
+      const pt = getSnappedCoords(e.clientX - rect.left, e.clientY - rect.top);
+
+      if (cadMode === 'point') {
+        const label = `P${cadNodes.length + 1}`;
+        cadNodes.push({ x: pt.x, y: pt.y, label });
+        if (cadNodes.length > 1) {
+          const prev = cadNodes[cadNodes.length - 2];
+          cadVectors.push({ from: prev, to: cadNodes[cadNodes.length - 1] });
+        }
+      } else if (cadMode === 'vector') {
+        if (!pendingVectorStart) {
+          const label = `V${cadNodes.length + 1}`;
+          const node = { x: pt.x, y: pt.y, label };
+          cadNodes.push(node);
+          pendingVectorStart = node;
+        } else {
+          const label = `V${cadNodes.length + 1}`;
+          const endNode = { x: pt.x, y: pt.y, label };
+          cadNodes.push(endNode);
+          cadVectors.push({ from: pendingVectorStart, to: endNode });
+          pendingVectorStart = null;
+        }
+      }
+
+      updateCadTelemetry();
+      drawCadScene();
+    });
+
+    function loadCollinearPreset() {
+      cadNodes = [
+        { x: 100, y: 120, label: 'P1' },
+        { x: 240, y: 200, label: 'P2' },
+        { x: 380, y: 280, label: 'P3' },
+        { x: 520, y: 360, label: 'P4' }
+      ];
+      cadVectors = [
+        { from: cadNodes[0], to: cadNodes[1] },
+        { from: cadNodes[1], to: cadNodes[2] },
+        { from: cadNodes[2], to: cadNodes[3] }
+      ];
+      pendingVectorStart = null;
+      updateCadTelemetry();
+      drawCadScene();
+      showToast('Collinear Axis Loaded', '4 vertices plotted along linear slope m = 0.571.', 'cyan');
+    }
+
+    function clearCadCanvas() {
+      cadNodes = [];
+      cadVectors = [];
+      pendingVectorStart = null;
+      updateCadTelemetry();
+      drawCadScene();
+    }
+
+    function updateCadTelemetry() {
+      document.getElementById('hud-nodes').textContent = cadNodes.length;
+
+      // Total length & angle
+      let totalLen = 0;
+      cadVectors.forEach(v => {
+        totalLen += Math.hypot(v.to.x - v.from.x, v.to.y - v.from.y);
+      });
+      document.getElementById('metric-length').textContent = `${totalLen.toFixed(2)} mm`;
+
+      if (cadVectors.length > 0) {
+        const lastV = cadVectors[cadVectors.length - 1];
+        const rad = Math.atan2(lastV.to.y - lastV.from.y, lastV.to.x - lastV.from.x);
+        const deg = (rad * 180 / Math.PI).toFixed(1);
+        document.getElementById('metric-angle').textContent = `${deg}°`;
+      } else {
+        document.getElementById('metric-angle').textContent = '0.0°';
+      }
+
+      // Collinearity check on last 3 nodes using triangle area determinant
+      const verdictEl = document.getElementById('collinear-verdict');
+      const mathEl = document.getElementById('collinear-math');
+      const boxEl = document.getElementById('collinear-status-box');
+
+      if (cadNodes.length >= 3) {
+        const a = cadNodes[cadNodes.length - 3];
+        const b = cadNodes[cadNodes.length - 2];
+        const c = cadNodes[cadNodes.length - 1];
+        const det = a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y);
+        const isCollinear = Math.abs(det) < 0.001;
+
+        if (isCollinear) {
+          verdictEl.textContent = 'COLLINEAR ALIGNMENT VERIFIED';
+          verdictEl.className = 'text-sm font-bold font-mono text-emerald-400 mt-1';
+          boxEl.className = 'p-3.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10';
+          mathEl.textContent = `det(${a.label},${b.label},${c.label}) = 0.00 (180° Linear Axis)`;
+        } else {
+          verdictEl.textContent = 'NON-COLLINEAR VECTOR DEVIATION';
+          verdictEl.className = 'text-sm font-bold font-mono text-amber-400 mt-1';
+          boxEl.className = 'p-3.5 rounded-lg border border-amber-500/40 bg-amber-500/10';
+          mathEl.textContent = `det(${a.label},${b.label},${c.label}) = ${det.toFixed(1)} px² (Angular Offset)`;
+        }
+      } else {
+        verdictEl.textContent = 'AWAITING ≥ 3 NODES';
+        verdictEl.className = 'text-sm font-bold font-mono text-slate-300 mt-1';
+        boxEl.className = 'p-3.5 rounded-lg border border-slate-800 bg-slate-900/80';
+        mathEl.textContent = 'det(A,B,C) = x1(y2-y3) + x2(y3-y1) + x3(y1-y2)';
+      }
+
+      // Node list
+      const listEl = document.getElementById('cad-node-list');
+      if (cadNodes.length === 0) {
+        listEl.innerHTML = '<div class="text-slate-600 italic">Click on the blueprint grid to plot nodes...</div>';
+      } else {
+        listEl.innerHTML = cadNodes.map(n => `
+          <div class="flex items-center justify-between bg-slate-900 px-2.5 py-1.5 rounded border border-slate-800">
+            <span class="text-cyan-400 font-bold">${n.label}</span>
+            <span class="text-slate-300">(${n.x}, ${n.y})</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function drawCadScene() {
+      const w = cadCanvas.width;
+      const h = cadCanvas.height;
+      cadCtx.clearRect(0, 0, w, h);
+
+      // Extended infinite collinear guideline if >= 2 nodes exist
+      if (cadNodes.length >= 2) {
+        const n1 = cadNodes[cadNodes.length - 2];
+        const n2 = cadNodes[cadNodes.length - 1];
+        const dx = n2.x - n1.x;
+        const dy = n2.y - n1.y;
+        if (dx !== 0 || dy !== 0) {
+          cadCtx.save();
+          cadCtx.strokeStyle = 'rgba(245, 158, 11, 0.25)';
+          cadCtx.setLineDash([6, 6]);
+          cadCtx.lineWidth = 1.2;
+          cadCtx.beginPath();
+          cadCtx.moveTo(n1.x - dx * 20, n1.y - dy * 20);
+          cadCtx.lineTo(n2.x + dx * 20, n2.y + dy * 20);
+          cadCtx.stroke();
+          cadCtx.restore();
+        }
+      }
+
+      // Draw linear vectors
+      cadVectors.forEach(v => {
+        cadCtx.save();
+        cadCtx.strokeStyle = '#06b6d4';
+        cadCtx.lineWidth = 2.5;
+        cadCtx.beginPath();
+        cadCtx.moveTo(v.from.x, v.from.y);
+        cadCtx.lineTo(v.to.x, v.to.y);
+        cadCtx.stroke();
+
+        // Midpoint length label
+        const mx = (v.from.x + v.to.x) / 2;
+        const my = (v.from.y + v.to.y) / 2;
+        const dist = Math.hypot(v.to.x - v.from.x, v.to.y - v.from.y).toFixed(0);
+        cadCtx.fillStyle = '#94a3b8';
+        cadCtx.font = '10px JetBrains Mono';
+        cadCtx.fillText(`${dist}mm`, mx + 6, my - 6);
+        cadCtx.restore();
+      });
+
+      // Rubber-band preview line
+      const anchor = pendingVectorStart || (cadMode === 'point' && cadNodes.length > 0 ? cadNodes[cadNodes.length - 1] : null);
+      if (anchor && mousePos.x > 0) {
+        cadCtx.save();
+        cadCtx.strokeStyle = 'rgba(16, 185, 129, 0.55)';
+        cadCtx.setLineDash([4, 4]);
+        cadCtx.lineWidth = 1.5;
+        cadCtx.beginPath();
+        cadCtx.moveTo(anchor.x, anchor.y);
+        cadCtx.lineTo(mousePos.x, mousePos.y);
+        cadCtx.stroke();
+        cadCtx.restore();
+      }
+
+      // Draw plotted nodes
+      cadNodes.forEach((pt, idx) => {
+        cadCtx.save();
+        cadCtx.fillStyle = idx === cadNodes.length - 1 ? '#10b981' : '#06b6d4';
+        cadCtx.strokeStyle = '#020617';
+        cadCtx.lineWidth = 2;
+        cadCtx.beginPath();
+        cadCtx.arc(pt.x, pt.y, 5.5, 0, Math.PI * 2);
+        cadCtx.fill();
+        cadCtx.stroke();
+
+        cadCtx.fillStyle = '#f8fafc';
+        cadCtx.font = 'bold 11px JetBrains Mono';
+        cadCtx.fillText(`${pt.label} [${pt.x},${pt.y}]`, pt.x + 9, pt.y - 8);
+        cadCtx.restore();
+      });
+
+      // Draw crosshair cursor marker
+      if (mousePos.x > 0 && mousePos.y > 0) {
+        cadCtx.save();
+        cadCtx.strokeStyle = 'rgba(34, 211, 238, 0.5)';
+        cadCtx.lineWidth = 1;
+        cadCtx.beginPath();
+        cadCtx.moveTo(mousePos.x - 10, mousePos.y);
+        cadCtx.lineTo(mousePos.x + 10, mousePos.y);
+        cadCtx.moveTo(mousePos.x, mousePos.y - 10);
+        cadCtx.lineTo(mousePos.x, mousePos.y + 10);
+        cadCtx.stroke();
+        cadCtx.restore();
+      }
+    }
+
+    // =========================================================================
+    // 4. MODULE 3: MODULE ARCHITECTURE & ELEVATION VIEWER
+    // =========================================================================
+    const elevationSpecs = {
+      L4: {
+        badge: 'EL +12.0m',
+        title: 'Tier 04: Executive Governance & Awarding',
+        desc: 'Top-level structural crown governing national qualification validation, awarding meetings, holistic judgement protocols, and Uptake Analysis Reviews (UAR).',
+        mat: 'SQA / SCQF Standards',
+        load: '18.4 kN / Audit Cycle',
+        safety: 'SF = 2.85 (Verified)',
+        modules: ['Gateway → Review Lifecycle', 'Depute Principal Assessor Controls', 'Annual Portfolio Clear-Up']
+      },
+      L3: {
+        badge: 'EL +8.0m',
+        title: 'Tier 03: AI-Augmented Design & Logical Modelling',
+        desc: 'Mid-upper computational tier integrating Gemini Grounded Generation, NotebookLM source grounding, Logigram decision trees, and Algorigram procedures.',
+        mat: 'Gemini Pro + Algorigram',
+        load: '32.0 kN / Design Sprint',
+        safety: 'SF = 2.40 (Grounded)',
+        modules: ['Unit Specification Generator', 'Assessment Support Packs (ASPs)', 'Process-Oriented SQA@Source']
+      },
+      L2: {
+        badge: 'EL +4.0m',
+        title: 'Tier 02: Assessment Execution & Inclusion Layer',
+        desc: 'Operational delivery floor managing National 5 & Higher Question Papers, Equality Act 2010 assessment arrangements, and 2026 coursework packaging.',
+        mat: 'Equality Act 2010 / ASP',
+        load: '46.5 kN / Exam Diet',
+        safety: 'SF = 2.15 (Compliant)',
+        modules: ['Psychology & Engineering QPs', 'Digital Reader & Extra Time Protocols', 'Packaging Coursework 2026']
+      },
+      L1: {
+        badge: 'EL +0.0m',
+        title: 'Tier 01: Cyber-Physical Foundation & Registry Trust',
+        desc: 'Zero-trust cryptographic bedrock enforced by IASME Cyber Essentials Plus, EC-Council ECSA penetration testing, Microsoft SC-900 IAM, and BlockMark UUIDs.',
+        mat: 'IASME / BlockMark UUID',
+        load: '95.0 kN / Base Foundation',
+        safety: 'SF = 3.50 (Zero-Trust)',
+        modules: ['Cyber Essentials Plus Perimeter', 'RBAC & Identity Governance', 'Immutable Certificate Inspection']
+      }
+    };
+
+    function inspectTier(tierKey) {
+      const data = elevationSpecs[tierKey];
+      if (!data) return;
+      document.getElementById('spec-badge').textContent = data.badge;
+      document.getElementById('spec-title').textContent = data.title;
+      document.getElementById('spec-desc').textContent = data.desc;
+      document.getElementById('spec-mat').textContent = data.mat;
+      document.getElementById('spec-load').textContent = data.load;
+      document.getElementById('spec-safety').textContent = data.safety;
+      document.getElementById('spec-modules').innerHTML = data.modules.map(m => `<li>${m}</li>`).join('');
+    }
+
+    function selectElevationTier(tierFilter) {
+      document.querySelectorAll('.elev-filter-btn').forEach(btn => {
+        btn.classList.remove('bg-cyan-500/20', 'text-cyan-300', 'border-cyan-500/40');
+        btn.classList.add('bg-slate-800', 'text-slate-300', 'border-slate-700');
+      });
+      event.target.classList.remove('bg-slate-800', 'text-slate-300', 'border-slate-700');
+      event.target.classList.add('bg-cyan-500/20', 'text-cyan-300', 'border-cyan-500/40');
+
+      ['L4', 'L3', 'L2', 'L1'].forEach(t => {
+        const group = document.getElementById(`tier-${t}`);
+        if (tierFilter === 'all' || tierFilter === t) {
+          group.style.opacity = '1';
+        } else {
+          group.style.opacity = '0.25';
+        }
+      });
+
+      if (tierFilter !== 'all') {
+        inspectTier(tierFilter);
+      }
+    }
+
+    // =========================================================================
+    // 5. MODULE 4: CONTROL LOGIC SYSTEM SIMULATOR (PLC / LOGIGRAM)
+    // =========================================================================
+    const logicState = {
+      I0: true,  // Cyber Cert Active
+      I1: true,  // IV Sample Signed
+      I2: false, // AI Malpractice Flag
+      I3: false  // Equality Override
+    };
+
+    function toggleLogicInput(key) {
+      logicState[key] = !logicState[key];
+      renderLogicSimulation();
+    }
+
+    function resetLogicInputs() {
+      logicState.I0 = true;
+      logicState.I1 = true;
+      logicState.I2 = false;
+      logicState.I3 = false;
+      renderLogicSimulation();
+      showToast('PLC Reset', 'Control inputs restored to nominal baseline.', 'cyan');
+    }
+
+    function runAutoSequence() {
+      showToast('Auto-Scan Initiated', 'Stepping through linear sensor states...', 'cyan');
+      const sequence = [
+        { I0: false, I1: false, I2: true, I3: false },
+        { I0: true,  I1: false, I2: true, I3: false },
+        { I0: true,  I1: true,  I2: true, I3: false },
+        { I0: true,  I1: true,  I2: true, I3: true  },
+        { I0: true,  I1: true,  I2: false, I3: false }
+      ];
+      sequence.forEach((step, idx) => {
+        setTimeout(() => {
+          Object.assign(logicState, step);
+          renderLogicSimulation();
+        }, idx * 650);
+      });
+    }
+
+    function renderLogicSimulation() {
+      const activeColor = '#10b981';
+      const inactiveColor = '#475569';
+      const alertColor = '#f43f5e';
+
+      // Update Toggle Switches & Input Nodes
+      ['I0', 'I1', 'I2', 'I3'].forEach(key => {
+        const val = logicState[key];
+        const sw = document.getElementById(`sw-${key}`);
+        const node = document.getElementById(`node-${key}`);
+        const isAlertInput = key === 'I2';
+
+        if (val) {
+          sw.className = `w-12 h-6 rounded-full ${isAlertInput ? 'bg-rose-500' : 'bg-emerald-500'} p-0.5 transition-colors flex items-center justify-end`;
+          node.setAttribute('fill', isAlertInput ? alertColor : activeColor);
+        } else {
+          sw.className = 'w-12 h-6 rounded-full bg-slate-700 p-0.5 transition-colors flex items-center justify-start';
+          node.setAttribute('fill', inactiveColor);
+        }
+      });
+
+      // Evaluate Gates
+      const gateAND = logicState.I0 && logicState.I1;
+      const gateNOT = !logicState.I2;
+      const gateOR  = gateNOT || logicState.I3;
+      const outQ0   = gateAND && gateOR;
+
+      // Update SVG Wires
+      document.getElementById('wire-I0-AND').setAttribute('stroke', logicState.I0 ? activeColor : inactiveColor);
+      document.getElementById('wire-I1-AND').setAttribute('stroke', logicState.I1 ? activeColor : inactiveColor);
+      document.getElementById('wire-I2-NOT').setAttribute('stroke', logicState.I2 ? alertColor : inactiveColor);
+      document.getElementById('wire-I3-XOR').setAttribute('stroke', logicState.I3 ? activeColor : inactiveColor);
+      document.getElementById('wire-AND-FINAL').setAttribute('stroke', gateAND ? activeColor : inactiveColor);
+      document.getElementById('wire-NOT-XOR').setAttribute('stroke', gateNOT ? activeColor : inactiveColor);
+      document.getElementById('wire-OR-FINAL').setAttribute('stroke', gateOR ? activeColor : inactiveColor);
+      document.getElementById('wire-OUT').setAttribute('stroke', outQ0 ? activeColor : alertColor);
+
+      const q0Node = document.getElementById('node-Q0');
+      const outCard = document.getElementById('plc-output-card');
+      const outText = document.getElementById('plc-output-text');
+
+      if (outQ0) {
+        q0Node.setAttribute('fill', activeColor);
+        q0Node.classList.add('signal-active');
+        outCard.className = 'p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/40';
+        outText.className = 'text-sm font-bold font-mono text-emerald-400';
+        outText.textContent = 'HIGH (1) — AUTHORIZED';
+      } else {
+        q0Node.setAttribute('fill', alertColor);
+        q0Node.classList.remove('signal-active');
+        outCard.className = 'p-3 rounded-lg bg-rose-500/15 border border-rose-500/40';
+        outText.className = 'text-sm font-bold font-mono text-rose-400';
+        outText.textContent = 'LOW (0) — INTERLOCKED';
+      }
+
+      // Update Sequential States
+      updateStateRow('state-S0', true, 'S0: INIT_AUDIT', '[OK]');
+      updateStateRow('state-S1', gateAND, 'S1: CYBER_GATE', gateAND ? '[PASS]' : '[HOLD]');
+      updateStateRow('state-S2', gateOR, 'S2: AI_COMPLIANCE', gateOR ? '[PASS]' : '[FLAG]');
+      updateStateRow('state-S3', outQ0, 'S3: SEAL_PACKAGE', outQ0 ? '[READY]' : '[LOCKED]');
+    }
+
+    function updateStateRow(elId, isOk, label, status) {
+      const el = document.getElementById(elId);
+      el.className = isOk
+        ? 'p-2 rounded border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 flex justify-between'
+        : 'p-2 rounded border border-rose-500/40 bg-rose-500/10 text-rose-300 flex justify-between';
+      el.innerHTML = `<span>${label}</span><span>${status}</span>`;
+    }
+
+    // Initialize Application on Window Load
+    window.onload = function() {
+      renderRegistryList();
+      updateWizardUI();
+      renderLogicSimulation();
+    };
+  </script>
+</body>
+</html>

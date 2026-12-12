@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Technical Registration & Electro-Mechanical Logic Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            blueprint: {
+              950: '#070f1d',
+              900: '#0b172a',
+              800: '#132542',
+              700: '#1e3a63',
+              500: '#0284c7',
+              400: '#38bdf8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Technical CAD Grid Background */
+    .cad-grid {
+      background-color: #091322;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to right, rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+      background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+    }
+
+    .light-grid {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+
+    /* Interactive SVG Component Highlight */
+    .cad-comp {
+      cursor: pointer;
+      transition: filter 0.15s ease, opacity 0.15s ease;
+    }
+    .cad-comp:hover {
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.85));
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: white !important;
+      }
+      #printable-dossier {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="light-grid text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION HEADER -->
+  <header class="bg-blueprint-900 text-white border-b border-blueprint-700 sticky top-0 z-40 shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        <!-- Brand Identity -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-inner border border-sky-300/30 shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-white" data-i18n="appTitle">
+                Tshingombe Technical Registration & Electro-Mechanical Logic Studio
+              </h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                NQF 5–9 / IEC 60617 / ISO 128
+              </span>
+            </div>
+            <p class="text-xs text-slate-300" data-i18n="appSubtitle">
+              Academic Framework Registration, Career Recruitment Recall & Multi-Domain Control Simulation
+            </p>
+          </div>
+        </div>
+
+        <!-- Module Switcher & Language Toggle -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl bg-blueprint-950 p-1 border border-blueprint-700">
+            <button id="nav-mod-1" onclick="switchModule(1)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-sky-600 text-white shadow">
+              <span data-i18n="navMod1">1. Registration & Career Wizard</span>
+            </button>
+            <button id="nav-mod-2" onclick="switchModule(2)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
+              <span data-i18n="navMod2">2. Logic & CAD Drawing Studio</span>
+            </button>
+          </div>
+
+          <!-- EN / FR Switch -->
+          <button onclick="toggleLanguage()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blueprint-800 hover:bg-blueprint-700 border border-blueprint-600 text-xs font-mono font-bold text-sky-300 transition">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+            </svg>
+            <span id="lang-label">EN / FR</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- =====================================================================
+         MODULE 1: MULTI-STEP COURSE & CAREER REGISTRATION WIZARD
+         ===================================================================== -->
+    <section id="module-1" class="space-y-6">
+      <!-- Top Wizard Banner & Stepper -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 no-print">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <span class="inline-block text-xs font-mono font-semibold uppercase tracking-wider text-sky-600 mb-1" data-i18n="wizTag">
+              DHET / SAQA / QCTO & UNESCO-UNEVOC ALIGNED
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900" data-i18n="wizHeading">
+              Tshingombe Course Module, Outcome & Career Recruitment Recall Wizard
+            </h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="resetWizardData()" class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition" data-i18n="btnReset">
+              Reset Form
+            </button>
+            <button onclick="switchModule(2)" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blueprint-900 text-sky-300 hover:bg-blueprint-800 transition flex items-center gap-1.5">
+              <span data-i18n="btnLaunchLab">Open Transfer Logic & CAD Lab</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4-Step Progress Stepper -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 pt-5">
+          <button onclick="goToStep(1)" id="step-tab-1" class="step-tab flex items-center gap-3 p-3 rounded-xl border-2 border-sky-600 bg-sky-50/70 text-left transition">
+            <span class="w-8 h-8 rounded-lg bg-sky-600 text-white font-mono font-bold text-sm flex items-center justify-center shrink-0">01</span>
+            <div>
+              <div class="text-xs font-bold text-slate-900" data-i18n="step1Title">Candidate Profile</div>
+              <div class="text-[11px] text-slate-500" data-i18n="step1Sub">NQF & WIL Audit</div>
+            </div>
+          </button>
+
+          <button onclick="goToStep(2)" id="step-tab-2" class="step-tab flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition">
+            <span class="w-8 h-8 rounded-lg bg-slate-200 text-slate-700 font-mono font-bold text-sm flex items-center justify-center shrink-0">02</span>
+            <div>
+              <div class="text-xs font-bold text-slate-900" data-i18n="step2Title">Course Modules</div>
+              <div class="text-[11px] text-slate-500" data-i18n="step2Sub">Credits & Outcomes</div>
+            </div>
+          </button>
+
+          <button onclick="goToStep(3)" id="step-tab-3" class="step-tab flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition">
+            <span class="w-8 h-8 rounded-lg bg-slate-200 text-slate-700 font-mono font-bold text-sm flex items-center justify-center shrink-0">03</span>
+            <div>
+              <div class="text-xs font-bold text-slate-900" data-i18n="step3Title">Recruitment Recall</div>
+              <div class="text-[11px] text-slate-500" data-i18n="step3Sub">Competency Trigger</div>
+            </div>
+          </button>
+
+          <button onclick="goToStep(4)" id="step-tab-4" class="step-tab flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition">
+            <span class="w-8 h-8 rounded-lg bg-slate-200 text-slate-700 font-mono font-bold text-sm flex items-center justify-center shrink-0">04</span>
+            <div>
+              <div class="text-xs font-bold text-slate-900" data-i18n="step4Title">Official Dossier</div>
+              <div class="text-[11px] text-slate-500" data-i18n="step4Sub">Certificate & Export</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Validation Banner -->
+      <div id="wizard-alert" class="hidden rounded-xl bg-amber-50 border border-amber-300 p-3.5 text-sm text-amber-900 flex items-center justify-between no-print">
+        <span id="wizard-alert-text">Please complete required fields.</span>
+        <button onclick="document.getElementById('wizard-alert').classList.add('hidden')" class="text-amber-700 font-bold px-2">✕</button>
+      </div>
+
+      <!-- STEP 1: CANDIDATE & ACADEMIC CREDENTIALS PROFILE -->
+      <div id="wizard-step-1" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900" data-i18n="s1Header">Step 1: Candidate Credentials & Framework Mapping</h3>
+            <p class="text-xs text-slate-500" data-i18n="s1Desc">Configure learner registration identity, NQF level mapping, and Work Integrated Learning (WIL) duration.</p>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-mono bg-sky-100 text-sky-800 font-semibold">HEQSF / NATED</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblFullName">Candidate Full Name *</label>
+            <input type="text" id="inp-name" value="Tshingombe Tshitadi Fiston" oninput="saveState()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-sm font-medium" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblCandId">Candidate / Examination ID *</label>
+            <input type="text" id="inp-id" value="21000202023812 / MCID-99587175" oninput="saveState()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-sm font-mono" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblEmail">Official Email Address *</label>
+            <input type="email" id="inp-email" value="tshingombe@gmail.com" oninput="saveState()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblDiscipline">Primary Engineering / Technical Discipline</label>
+            <select id="inp-discipline" onchange="saveState(); evaluateWIL()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 text-sm bg-white">
+              <option value="Electrical Engineering">Electrical Engineering (Heavy & Light Current)</option>
+              <option value="Electromechanical Systems">Electromechanical Systems & Robotics</option>
+              <option value="Industrial Automation">Industrial Automation, PLC & Drives</option>
+              <option value="Construction & Civil Infrastructure">Construction & Electrical Building Infrastructure</option>
+              <option value="Law Enforcement / Technical Security">Law Enforcement, Forensics & Technical Security</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblQualification">Qualification Level & Framework Mapping</label>
+            <select id="inp-qual" onchange="saveState(); updateCreditTally()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 text-sm bg-white">
+              <option value="N1-N6 NATED">N1–N6 NATED Engineering Studies (DHET)</option>
+              <option value="NCV Level 4">NCV Level 4 (National Certificate Vocational)</option>
+              <option value="National N-Diploma (NQF 6)" selected>National N-Diploma (NQF Level 6 — 360 Credits)</option>
+              <option value="Bachelor / Honours (NQF 7/8)">Bachelor / Honours Degree (NQF Level 7/8)</option>
+              <option value="Master's Degree (NQF 9)">Master's Degree Research/Coursework (NQF Level 9)</option>
+              <option value="Foreign Equivalence (DRC / SAQA)">Foreign Equivalence (DRC Diplôme d'État / SAQA Verified)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblInstitution">Issuing / Host Institution & Center</label>
+            <input type="text" id="inp-institution" value="St Peace College / UNEVOC Centre #3043" oninput="saveState()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 text-sm" />
+          </div>
+        </div>
+
+        <!-- Workplace Experience (WIL) Calculator Card -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1 max-w-xl">
+              <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <span data-i18n="wilTitle">Work Integrated Learning (WIL) & Practical Experience Calculator</span>
+              </h4>
+              <p class="text-xs text-slate-600" data-i18n="wilDesc">
+                DHET National N-Diploma policy requires a minimum of 18 months workplace experience for General/Business studies and 24 months for Engineering studies.
+              </p>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1" data-i18n="lblMonths">Practical Experience (Months)</label>
+                <input type="number" id="inp-months" min="0" max="120" value="26" oninput="saveState(); evaluateWIL()" class="w-28 px-3 py-2 rounded-xl border border-slate-300 font-mono font-bold text-base text-center bg-white" />
+              </div>
+              <div id="wil-status-badge" class="px-4 py-2.5 rounded-xl border text-xs font-semibold">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button onclick="goToStep(2)" class="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow transition">
+            <span data-i18n="btnNextStep2">Continue to Module Selection →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: COURSE MODULE & COMPETENCY MATRIX SELECTION -->
+      <div id="wizard-step-2" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900" data-i18n="s2Header">Step 2: Course Module & Competency Matrix Selection</h3>
+            <p class="text-xs text-slate-500" data-i18n="s2Desc">Select accredited engineering, control logic, technical drawing, and governance modules to build your academic credit profile.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="selectAllModules(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700" data-i18n="btnSelectAll">Select All</button>
+            <button onclick="selectAllModules(false)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700" data-i18n="btnClearAll">Clear</button>
+          </div>
+        </div>
+
+        <!-- Live Credit & Outcome Tally Bar -->
+        <div class="rounded-2xl bg-blueprint-900 text-white p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-6">
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-sky-300 font-mono" data-i18n="tallySelected">Selected Modules</div>
+              <div class="text-2xl font-bold font-mono"><span id="tally-count">0</span> <span class="text-xs font-normal text-slate-400">/ 12</span></div>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-sky-300 font-mono" data-i18n="tallyCredits">Accumulated Credits</div>
+              <div class="text-2xl font-bold font-mono text-emerald-400"><span id="tally-credits">0</span> <span class="text-xs font-normal text-slate-300">Credits</span></div>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-sky-300 font-mono" data-i18n="tally50Rule">50% Exit Level Rule</div>
+              <div id="tally-status" class="text-sm font-semibold text-amber-300 mt-1">Pending Minimum Credits</div>
+            </div>
+          </div>
+          <div class="w-full md:w-56">
+            <div class="flex justify-between text-[11px] font-mono mb-1">
+              <span>Credit Progress</span>
+              <span id="tally-pct">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-blueprint-950 rounded-full overflow-hidden border border-blueprint-700">
+              <div id="tally-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Track Filter Tabs -->
+        <div class="flex flex-wrap gap-2" id="track-filters">
+          <button onclick="filterTrack('ALL')" class="track-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-600 text-white" data-track="ALL">All Tracks (12)</button>
+          <button onclick="filterTrack('A')" class="track-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-track="A">Track A: Electrical & Power</button>
+          <button onclick="filterTrack('B')" class="track-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-track="B">Track B: Automation & Logic</button>
+          <button onclick="filterTrack('C')" class="track-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-track="C">Track C: CAD & Construction</button>
+          <button onclick="filterTrack('D')" class="track-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-track="D">Track D: QA & Governance</button>
+        </div>
+
+        <!-- Module Cards Grid -->
+        <div id="modules-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Rendered dynamically via JS -->
+        </div>
+
+        <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+          <button onclick="goToStep(1)" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm transition" data-i18n="btnPrev">
+            ← Previous
+          </button>
+          <button onclick="goToStep(3)" class="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow transition" data-i18n="btnNextStep3">
+            Continue to Recruitment Recall →
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3: CAREER RECRUITMENT & COMPETENCY RECALL ENGINE -->
+      <div id="wizard-step-3" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+        <div class="border-b border-slate-100 pb-4">
+          <span class="inline-block text-xs font-mono font-semibold text-indigo-600 uppercase mb-1">LINEAR & NON-LINEAR COMPETENCY TRIGGER ENGINE</span>
+          <h3 class="text-lg font-bold text-slate-900" data-i18n="s3Header">Step 3: Career Recruitment & Competency Recall Trigger</h3>
+          <p class="text-xs text-slate-500" data-i18n="s3Desc">Toggle verified technical competencies below to trigger non-linear career pathway matching and generate your recruitment recall brief.</p>
+        </div>
+
+        <!-- Competency Trigger Chips -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-700" data-i18n="lblTriggerChips">Active Competency Recall Triggers (Click to Toggle):</div>
+          <div id="competency-chips" class="flex flex-wrap gap-2.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Matched Career Pathways Grid -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-slate-900" data-i18n="lblRankedRoles">Ranked Career & Recruitment Recall Matches</h4>
+            <span class="text-xs font-mono text-slate-500">Threshold Trigger: ≥ 65% Match</span>
+          </div>
+          <div id="career-matches-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Tailored Recruitment Recall Brief Box -->
+        <div class="rounded-2xl bg-indigo-50/70 border border-indigo-200 p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-indigo-900 uppercase tracking-wider" data-i18n="lblRecallBrief">Generated Executive Recruitment Recall Brief</span>
+            <span id="top-role-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-indigo-600 text-white">Top Match</span>
+          </div>
+          <p id="recall-brief-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+        </div>
+
+        <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+          <button onclick="goToStep(2)" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm transition" data-i18n="btnPrev">
+            ← Previous
+          </button>
+          <button onclick="goToStep(4)" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow transition" data-i18n="btnNextStep4">
+            Generate Official Dossier →
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 4: GENERATED DOSSIER & VERIFICATION CERTIFICATE -->
+      <div id="wizard-step-4" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm no-print">
+          <button onclick="goToStep(3)" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-xs sm:text-sm transition" data-i18n="btnPrev">
+            ← Back to Recruitment Recall
+          </button>
+          <div class="flex items-center gap-2">
+            <button onclick="copyDossierSummary()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs sm:text-sm transition" data-i18n="btnCopyDossier">
+              Copy Verification Hash & Summary
+            </button>
+            <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              <span data-i18n="btnPrint">Print / Save Dossier (PDF)</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="copy-toast" class="hidden rounded-xl bg-emerald-600 text-white text-xs font-semibold px-4 py-2.5 text-center shadow no-print">
+          Dossier summary & verification hash copied to clipboard!
+        </div>
+
+        <!-- PRINTABLE OFFICIAL REGISTRATION DOSSIER CARD -->
+        <div id="printable-dossier" class="bg-white rounded-2xl shadow-md border-2 border-slate-300 overflow-hidden">
+          <!-- Certificate Header -->
+          <div class="bg-blueprint-900 text-white p-6 sm:p-8 border-b-4 border-sky-500">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="text-xs font-mono tracking-widest text-sky-400 uppercase mb-1">
+                  TSHINGOMBE TECHNICAL REGISTRATION & ELECTRO-MECHANICAL STUDIO
+                </div>
+                <h2 class="text-2xl font-bold tracking-tight" data-i18n="dossierHeader">
+                  Official Academic & Competency Verification Dossier
+                </h2>
+                <p class="text-xs text-slate-300 mt-1">
+                  HEQSF / NATED / SAQA / QCTO & UNESCO-UNEVOC Portfolio of Evidence (PoE) Record
+                </p>
+              </div>
+              <div class="bg-blueprint-950 border border-blueprint-700 rounded-xl p-3 text-right font-mono">
+                <div class="text-[10px] text-slate-400">VERIFICATION HASH</div>
+                <div id="dos-hash" class="text-sm font-bold text-emerald-400">TSH-2026-9958-NQF6</div>
+                <div id="dos-date" class="text-[10px] text-slate-400 mt-0.5">2026-12-01</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dossier Body -->
+          <div class="p-6 sm:p-8 space-y-6">
+            <!-- Candidate Info Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+              <div>
+                <span class="text-[11px] font-mono uppercase text-slate-500 block">Candidate Full Name</span>
+                <span id="dos-name" class="font-bold text-slate-900">—</span>
+              </div>
+              <div>
+                <span class="text-[11px] font-mono uppercase text-slate-500 block">Candidate / Exam ID</span>
+                <span id="dos-id" class="font-mono font-semibold text-slate-800">—</span>
+              </div>
+              <div>
+                <span class="text-[11px] font-mono uppercase text-slate-500 block">Contact Email</span>
+                <span id="dos-email" class="text-slate-800">—</span>
+              </div>
+              <div>
+                <span class="text-[11px] font-mono uppercase text-slate-500 block">Primary Discipline</span>
+                <span id="dos-discipline" class="font-semibold text-slate-900">—</span>
+              </div>
+              <div>
+                <span class="text-[11px] font-mono uppercase text-slate-500 block">Target Qualification Framework</span>
+                <span id="dos-qual" class="font-semibold text-sky-700">—</span>
+              </div>
+              <div>
+                <span class="text-[11px] font-mono uppercase text-slate-500 block">Host Institution / Centre</span>
+                <span id="dos-inst" class="text-slate-800">—</span>
+              </div>
+            </div>
+
+            <!-- Credit & WIL Audit Strip -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                <div class="text-xs text-slate-500 font-medium">Total Module Credits</div>
+                <div id="dos-credits" class="text-2xl font-bold font-mono text-slate-900 mt-1">0 Credits</div>
+                <div id="dos-credit-note" class="text-xs text-emerald-600 font-medium mt-1">NQF Exit Level Compliant</div>
+              </div>
+              <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                <div class="text-xs text-slate-500 font-medium">Workplace Experience (WIL)</div>
+                <div id="dos-wil" class="text-2xl font-bold font-mono text-slate-900 mt-1">0 Months</div>
+                <div id="dos-wil-note" class="text-xs text-emerald-600 font-medium mt-1">Verified Industry Logbook</div>
+              </div>
+              <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                <div class="text-xs text-slate-500 font-medium">Primary Recruitment Recall Match</div>
+                <div id="dos-career" class="text-base font-bold text-indigo-700 mt-1">—</div>
+                <div id="dos-career-score" class="text-xs font-mono text-slate-600 mt-1">Match Score: —%</div>
+              </div>
+            </div>
+
+            <!-- Selected Modules Table -->
+            <div>
+              <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-slate-600 mb-2">
+                Registered Curriculum Modules & Outcomes Transcript Supplement
+              </h4>
+              <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 font-mono">
+                      <th class="py-2.5 px-3">Code</th>
+                      <th class="py-2.5 px-3">Module Title</th>
+                      <th class="py-2.5 px-3">Track</th>
+                      <th class="py-2.5 px-3">NQF</th>
+                      <th class="py-2.5 px-3 text-right">Credits</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dos-modules-table" class="divide-y divide-slate-100">
+                    <!-- Populated via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Recruitment Recall Summary -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-mono font-bold uppercase text-slate-600 mb-1">Competency Recall & Assessor Endorsement Note</div>
+              <p id="dos-brief" class="text-xs text-slate-700 leading-relaxed"></p>
+            </div>
+
+            <!-- Official Stamp / Signature Footer -->
+            <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-500">
+              <div>
+                <p class="font-semibold text-slate-700">Statutory Compliance Notice (Higher Education Act 1997 / SAQA / QCTO)</p>
+                <p>This transcript supplement provides a descriptive record of learning outcomes, technical simulation competencies, and WIL verification.</p>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <div class="w-16 h-16 rounded-full border-2 border-dashed border-sky-600 flex items-center justify-center text-center font-mono text-[9px] font-bold text-sky-700 leading-tight p-1">
+                  VERIFIED<br/>STUDIO<br/>2026
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 2: LINEAR & NON-LINEAR TRANSFER LOGIC & 4-DOMAIN CAD STUDIO
+         ===================================================================== -->
+    <section id="module-2" class="hidden space-y-6">
+      <!-- Top Control & Transfer Function Simulation Workbench -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Panel: Transfer Function & Trigger Parameters (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+          <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-sky-600">CONTROL SYSTEMS & RELAY LOGIC</span>
+              <h2 class="text-lg font-bold text-slate-900" data-i18n="simTitle">Linear & Non-Linear Transfer Logic Simulator</h2>
+            </div>
+            <button onclick="switchModule(1)" class="text-xs font-semibold text-slate-500 hover:text-sky-600">← Wizard</button>
+          </div>
+
+          <!-- Linear vs Non-Linear Mode Selector -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-700" data-i18n="lblTransferMode">Transfer Function & Trigger Topology</label>
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
+              <button id="btn-mode-linear" onclick="setSimMode('linear')" class="py-2 px-3 rounded-lg text-xs font-bold bg-sky-600 text-white shadow transition">
+                Linear G(s) = K / (τs + 1)
+              </button>
+              <button id="btn-mode-nonlinear" onclick="setSimMode('nonlinear')" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-700 hover:text-slate-900 transition">
+                Non-Linear Schmitt / Relay
+              </button>
+            </div>
+          </div>
+
+          <!-- Mathematical Formula Display -->
+          <div class="p-3.5 rounded-xl bg-blueprint-900 text-sky-300 font-mono text-xs flex items-center justify-between border border-blueprint-700">
+            <div id="sim-equation">G(s) = Y(s)/U(s) = 1.50 / (1.20s + 1)</div>
+            <span id="relay-state-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+              CONTACTOR: CLOSED
+            </span>
+          </div>
+
+          <!-- Parameter Sliders -->
+          <div class="space-y-3.5 text-xs">
+            <div>
+              <div class="flex justify-between font-semibold mb-1">
+                <span data-i18n="lblInputStep">Input Step Amplitude U(t) [V]</span>
+                <span class="font-mono text-sky-700 font-bold" id="val-u">5.0 V</span>
+              </div>
+              <input type="range" id="sld-u" min="1" max="10" step="0.5" value="5.0" oninput="updateSimulation()" class="w-full accent-sky-600 cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="flex justify-between font-semibold mb-1">
+                <span data-i18n="lblGain">System Static Gain (K)</span>
+                <span class="font-mono text-sky-700 font-bold" id="val-k">1.50</span>
+              </div>
+              <input type="range" id="sld-k" min="0.5" max="3.0" step="0.1" value="1.5" oninput="updateSimulation()" class="w-full accent-sky-600 cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="flex justify-between font-semibold mb-1">
+                <span data-i18n="lblTau">Time Constant τ (tau) [s]</span>
+                <span class="font-mono text-sky-700 font-bold" id="val-tau">1.20 s</span>
+              </div>
+              <input type="range" id="sld-tau" min="0.2" max="3.0" step="0.1" value="1.2" oninput="updateSimulation()" class="w-full accent-sky-600 cursor-pointer" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div>
+                <div class="flex justify-between font-semibold mb-1">
+                  <span>Trigger V_th [V]</span>
+                  <span class="font-mono text-amber-600 font-bold" id="val-vth">4.5 V</span>
+                </div>
+                <input type="range" id="sld-vth" min="1.0" max="9.0" step="0.5" value="4.5" oninput="updateSimulation()" class="w-full accent-amber-500 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between font-semibold mb-1">
+                  <span>Hysteresis ΔH [V]</span>
+                  <span class="font-mono text-indigo-600 font-bold" id="val-hyst">1.0 V</span>
+                </div>
+                <input type="range" id="sld-hyst" min="0.2" max="3.0" step="0.2" value="1.0" oninput="updateSimulation()" class="w-full accent-indigo-600 cursor-pointer" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Manual Pulse / Electromechanical Coil Trigger Button -->
+          <div class="pt-2 flex items-center gap-2">
+            <button id="btn-manual-coil" onclick="toggleManualCoil()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow transition flex items-center justify-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+              <span data-i18n="btnToggleCoil">Energize / Trip Contactor Coil (KM1)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Panel: Real-Time Oscilloscope & Telemetry Readouts (7 cols) -->
+        <div class="lg:col-span-7 bg-blueprint-900 rounded-2xl shadow-md border border-blueprint-700 p-5 flex flex-col justify-between text-white">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-blueprint-800">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+              <h3 class="text-sm font-bold tracking-wide" data-i18n="scopeTitle">Real-Time Step Response & Non-Linear Switching Oscilloscope</h3>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] font-mono">
+              <span class="flex items-center gap-1 text-slate-300"><span class="w-3 h-0.5 bg-slate-400 inline-block"></span> u(t) Input</span>
+              <span class="flex items-center gap-1 text-sky-400"><span class="w-3 h-0.5 bg-sky-400 inline-block"></span> y_lin(t) Linear</span>
+              <span class="flex items-center gap-1 text-amber-400"><span class="w-3 h-0.5 bg-amber-400 inline-block"></span> y_nl(t) Trigger</span>
+            </div>
+          </div>
+
+          <!-- Canvas Container -->
+          <div class="relative w-full h-64 my-3 rounded-xl overflow-hidden border border-blueprint-700 cad-grid">
+            <canvas id="scope-canvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <!-- Live Telemetry Metrics -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1 font-mono">
+            <div class="bg-blueprint-950/90 border border-blueprint-800 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-400">STEADY STATE Y(∞)</div>
+              <div id="readout-ss" class="text-base font-bold text-sky-400">7.50 V</div>
+            </div>
+            <div class="bg-blueprint-950/90 border border-blueprint-800 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-400">SETTLING TIME (4τ)</div>
+              <div id="readout-ts" class="text-base font-bold text-emerald-400">4.80 s</div>
+            </div>
+            <div class="bg-blueprint-950/90 border border-blueprint-800 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-400">TRIGGER TIME t_trig</div>
+              <div id="readout-ttrig" class="text-base font-bold text-amber-400">1.10 s</div>
+            </div>
+            <div class="bg-blueprint-950/90 border border-blueprint-800 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-400">ACTUATOR LOGIC</div>
+              <div id="readout-logic" class="text-base font-bold text-emerald-400">HIGH (1)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================
+           4-DOMAIN INTERACTIVE TECHNICAL DRAWING VIEWPORT
+           =================================================================== -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <!-- CAD Header & 4 Drawing Tabs -->
+        <div class="bg-slate-900 text-white px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800">
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-widest text-sky-400">MULTI-DOMAIN CAD & SCHEMATIC BLUEPRINT STUDIO</span>
+            <h3 class="text-base sm:text-lg font-bold" data-i18n="cadStudioTitle">Technical Drawings: Electrical, Electromechanical, Mechanical & Construction</h3>
+          </div>
+
+          <!-- 4 Domain Tabs -->
+          <div class="flex flex-wrap gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+            <button onclick="selectDrawingTab('electrical')" id="tab-draw-electrical" class="draw-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white transition" data-i18n="tabElec">
+              1. Schéma Électrique (IEC)
+            </button>
+            <button onclick="selectDrawingTab('electromech')" id="tab-draw-electromech" class="draw-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition" data-i18n="tabElecMech">
+              2. Dessin Électromécanique
+            </button>
+            <button onclick="selectDrawingTab('mechanical')" id="tab-draw-mechanical" class="draw-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition" data-i18n="tabMech">
+              3. Dessin Mécanique (ISO 128)
+            </button>
+            <button onclick="selectDrawingTab('construction')" id="tab-draw-construction" class="draw-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition" data-i18n="tabConst">
+              4. Construction Électrique
+            </button>
+          </div>
+        </div>
+
+        <!-- CAD Toolbar: Layer Toggles & Zoom Controls -->
+        <div class="bg-slate-100 px-5 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="font-mono font-bold text-slate-600 uppercase">CAD Layers:</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-slate-700">
+              <input type="checkbox" id="layer-power" checked onchange="toggleCadLayers()" class="rounded text-sky-600" />
+              <span data-i18n="lyrPower">Power / Primary Geometry</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-slate-700">
+              <input type="checkbox" id="layer-control" checked onchange="toggleCadLayers()" class="rounded text-sky-600" />
+              <span data-i18n="lyrControl">Control / Hidden & Centerlines</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-slate-700">
+              <input type="checkbox" id="layer-dims" checked onchange="toggleCadLayers()" class="rounded text-sky-600" />
+              <span data-i18n="lyrDims">Dimensions & Annotations</span>
+            </label>
+          </div>
+
+          <div class="flex items-center gap-2 font-mono">
+            <button onclick="adjustZoom(-0.15)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 font-bold">−</button>
+            <span id="zoom-readout" class="px-2 text-slate-700 font-semibold">100%</span>
+            <button onclick="adjustZoom(0.15)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 font-bold">+</button>
+            <button onclick="resetZoom()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-[11px]">Reset</button>
+          </div>
+        </div>
+
+        <!-- CAD Viewport + Component Inspector Sidebar -->
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <!-- Blueprint Canvas Area (9 cols) -->
+          <div class="lg:col-span-9 cad-grid relative overflow-hidden min-h-[460px] flex items-center justify-center p-4">
+            <div id="svg-zoom-wrapper" class="w-full h-full flex items-center justify-center transition-transform duration-200 origin-center">
+
+              <!-- ===========================================================
+                   DRAWING 1: SCHÉMA ÉLECTRIQUE (IEC 60617 STAR-DELTA + VSD)
+                   =========================================================== -->
+              <svg id="svg-electrical" viewBox="0 0 880 440" class="w-full max-w-4xl h-auto select-none">
+                <!-- Title Block Border -->
+                <rect x="10" y="10" width="860" height="420" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.6" />
+                <rect x="610" y="370" width="260" height="60" fill="#070f1d" stroke="#38bdf8" stroke-width="1" />
+                <text x="620" y="388" fill="#38bdf8" font-family="JetBrains Mono" font-size="10" font-weight="bold">DWG-01: IEC 60617 POWER & CONTROL</text>
+                <text x="620" y="404" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">STAR-DELTA (Y-Δ) & ALTIVAR ATV12</text>
+                <text x="620" y="420" fill="#10b981" font-family="JetBrains Mono" font-size="9">DESIGN: TSHINGOMBE STUDIO | 400V 50Hz</text>
+
+                <!-- Power Layer -->
+                <g class="cad-layer-power">
+                  <!-- 3-Phase Busbars L1, L2, L3, PE -->
+                  <line x1="40" y1="45" x2="540" y2="45" stroke="#ef4444" stroke-width="2.5" />
+                  <text x="20" y="49" fill="#ef4444" font-family="JetBrains Mono" font-size="11" font-weight="bold">L1</text>
+                  <line x1="40" y1="65" x2="540" y2="65" stroke="#eab308" stroke-width="2.5" />
+                  <text x="20" y="69" fill="#eab308" font-family="JetBrains Mono" font-size="11" font-weight="bold">L2</text>
+                  <line x1="40" y1="85" x2="540" y2="85" stroke="#3b82f6" stroke-width="2.5" />
+                  <text x="20" y="89" fill="#3b82f6" font-family="JetBrains Mono" font-size="11" font-weight="bold">L3</text>
+                  <line x1="40" y1="105" x2="540" y2="105" stroke="#22c55e" stroke-width="2" stroke-dasharray="6,3" />
+                  <text x="20" y="109" fill="#22c55e" font-family="JetBrains Mono" font-size="11" font-weight="bold">PE</text>
+
+                  <!-- Feeder Vertical Lines -->
+                  <line x1="140" y1="45" x2="140" y2="330" stroke="#ef4444" stroke-width="2" />
+                  <line x1="180" y1="65" x2="180" y2="330" stroke="#eab308" stroke-width="2" />
+                  <line x1="220" y1="85" x2="220" y2="330" stroke="#3b82f6" stroke-width="2" />
+
+                  <!-- Component 1: GV2ME32 Motor Circuit Breaker -->
+                  <g class="cad-comp" onclick="inspectComponent('GV2ME32')">
+                    <rect x="120" y="125" width="120" height="52" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8" />
+                    <line x1="132" y1="138" x2="148" y2="164" stroke="#38bdf8" stroke-width="2" />
+                    <line x1="172" y1="138" x2="188" y2="164" stroke="#38bdf8" stroke-width="2" />
+                    <line x1="212" y1="138" x2="228" y2="164" stroke="#38bdf8" stroke-width="2" />
+                    <text x="248" y="147" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="bold">-Q1: GV2ME32</text>
+                    <text x="248" y="162" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">24-32A Thermal-Mag</text>
+                  </g>
+
+                  <!-- Component 2: LC1D25 Main Contactor (KM1) -->
+                  <g class="cad-comp" onclick="inspectComponent('LC1D25')">
+                    <rect x="120" y="205" width="120" height="52" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.8" />
+                    <line id="km1-c1" x1="140" y1="215" x2="140" y2="248" stroke="#10b981" stroke-width="2.5" />
+                    <line id="km1-c2" x1="180" y1="215" x2="180" y2="248" stroke="#10b981" stroke-width="2.5" />
+                    <line id="km1-c3" x1="220" y1="215" x2="220" y2="248" stroke="#10b981" stroke-width="2.5" />
+                    <text x="248" y="227" fill="#10b981" font-family="JetBrains Mono" font-size="11" font-weight="bold">-KM1: LC1D25P7</text>
+                    <text x="248" y="242" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">Main Contactor 230VAC</text>
+                  </g>
+
+                  <!-- Component 3: Altivar ATV12 VSD & 3-Phase Induction Motor -->
+                  <g class="cad-comp" onclick="inspectComponent('ATV12')">
+                    <rect x="370" y="135" width="145" height="90" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1.8" />
+                    <text x="385" y="160" fill="#f59e0b" font-family="JetBrains Mono" font-size="11" font-weight="bold">ATV12HU22M2</text>
+                    <text x="385" y="177" fill="#e2e8f0" font-family="JetBrains Mono" font-size="9">VSD 2.2kW / 3HP</text>
+                    <text x="385" y="193" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">PWM Vector Control</text>
+                    <line x1="220" y1="150" x2="370" y2="150" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3" />
+                  </g>
+
+                  <!-- 3-Phase Motor M1 -->
+                  <g class="cad-comp" onclick="inspectComponent('MOTOR3P')">
+                    <circle cx="180" cy="360" r="34" fill="#0f172a" stroke="#38bdf8" stroke-width="2.2" />
+                    <text x="166" y="357" fill="#ffffff" font-family="JetBrains Mono" font-size="14" font-weight="bold">M1</text>
+                    <text x="162" y="373" fill="#38bdf8" font-family="JetBrains Mono" font-size="10">3~ Y/Δ</text>
+                    <line x1="146" y1="360" x2="115" y2="360" stroke="#22c55e" stroke-width="2" />
+                    <line x1="115" y1="350" x2="115" y2="370" stroke="#22c55e" stroke-width="2" />
+                    <line x1="109" y1="354" x2="109" y2="366" stroke="#22c55e" stroke-width="2" />
+                  </g>
+                </g>
+
+                <!-- Control Logic Layer -->
+                <g class="cad-layer-control">
+                  <rect x="560" y="35" width="290" height="310" rx="8" fill="#0b172a" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="5,3" />
+                  <text x="575" y="56" fill="#a5b4fc" font-family="JetBrains Mono" font-size="11" font-weight="bold">CONTROL & Y-Δ TIMER LOGIC (24V DC)</text>
+
+                  <!-- Control Rails -->
+                  <line x1="590" y1="75" x2="820" y2="75" stroke="#38bdf8" stroke-width="1.8" />
+                  <text x="572" y="79" fill="#38bdf8" font-family="JetBrains Mono" font-size="10">+24V</text>
+                  <line x1="590" y1="315" x2="820" y2="315" stroke="#94a3b8" stroke-width="1.8" />
+                  <text x="574" y="319" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">0V</text>
+
+                  <!-- Start/Stop Pushbuttons & Timer Coil KT1 -->
+                  <g class="cad-comp" onclick="inspectComponent('TIMER_KT1')">
+                    <line x1="640" y1="75" x2="640" y2="120" stroke="#e2e8f0" stroke-width="1.5" />
+                    <!-- Stop NC -->
+                    <line x1="630" y1="120" x2="650" y2="120" stroke="#ef4444" stroke-width="2" />
+                    <text x="656" y="124" fill="#ef4444" font-family="JetBrains Mono" font-size="9">S0 (STOP)</text>
+                    <line x1="640" y1="120" x2="640" y2="165" stroke="#e2e8f0" stroke-width="1.5" />
+                    <!-- Start NO -->
+                    <line x1="640" y1="165" x2="628" y2="185" stroke="#10b981" stroke-width="2" />
+                    <text x="656" y="180" fill="#10b981" font-family="JetBrains Mono" font-size="9">S1 (START)</text>
+                    <line x1="640" y1="190" x2="640" y2="245" stroke="#e2e8f0" stroke-width="1.5" />
+
+                    <!-- KM1 Coil -->
+                    <rect x="622" y="245" width="36" height="24" fill="#1e3a63" stroke="#38bdf8" stroke-width="1.5" />
+                    <text x="629" y="261" fill="#ffffff" font-family="JetBrains Mono" font-size="10" font-weight="bold">KM1</text>
+                    <line x1="640" y1="269" x2="640" y2="315" stroke="#e2e8f0" stroke-width="1.5" />
+
+                    <!-- Timer KT1 Branch -->
+                    <line x1="740" y1="75" x2="740" y2="245" stroke="#f59e0b" stroke-width="1.5" />
+                    <rect x="720" y="245" width="40" height="24" fill="#451a03" stroke="#f59e0b" stroke-width="1.5" />
+                    <text x="728" y="261" fill="#fbbf24" font-family="JetBrains Mono" font-size="10" font-weight="bold">KT1</text>
+                    <text x="765" y="261" fill="#fbbf24" font-family="JetBrains Mono" font-size="9">t=4.8s</text>
+                    <line x1="740" y1="269" x2="740" y2="315" stroke="#f59e0b" stroke-width="1.5" />
+                  </g>
+                </g>
+
+                <!-- Dimensions & Annotations Layer -->
+                <g class="cad-layer-dims">
+                  <text x="45" y="28" fill="#38bdf8" font-family="JetBrains Mono" font-size="10">FEEDER BUSBAR: Cu 30x5mm | SCCR: 30kA</text>
+                  <text x="248" y="355" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">P = 2.2 kW | cos φ = 0.86 | 1440 RPM</text>
+                </g>
+              </svg>
+
+              <!-- ===========================================================
+                   DRAWING 2: DESSIN ÉLECTROMÉCANIQUE (SOLENOID ACTUATOR & RELAY)
+                   =========================================================== -->
+              <svg id="svg-electromech" viewBox="0 0 880 440" class="hidden w-full max-w-4xl h-auto select-none">
+                <rect x="10" y="10" width="860" height="420" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.6" />
+                <rect x="590" y="370" width="280" height="60" fill="#070f1d" stroke="#38bdf8" stroke-width="1" />
+                <text x="600" y="388" fill="#38bdf8" font-family="JetBrains Mono" font-size="10" font-weight="bold">DWG-02: ELECTROMECHANICAL ACTUATOR</text>
+                <text x="600" y="404" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">SOLENOID ARMATURE & AUX CONTACTS</text>
+                <text x="600" y="420" fill="#10b981" font-family="JetBrains Mono" font-size="9">LIVE LINKED TO SIMULATOR TRIGGER</text>
+
+                <!-- Power / Primary Mechanical Geometry -->
+                <g class="cad-layer-power">
+                  <!-- Fixed E-Core Laminations -->
+                  <g class="cad-comp" onclick="inspectComponent('ECORE')">
+                    <path d="M 140 110 L 320 110 L 320 155 L 200 155 L 200 195 L 300 195 L 300 235 L 200 235 L 200 275 L 320 275 L 320 320 L 140 320 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+                    <text x="150" y="100" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="bold">LAMINATED SILICON-STEEL STATOR CORE</text>
+                  </g>
+
+                  <!-- Copper Excitation Coil Windings -->
+                  <g class="cad-comp" onclick="inspectComponent('COIL_WINDING')">
+                    <rect x="210" y="160" width="82" height="30" rx="4" fill="#b45309" stroke="#f59e0b" stroke-width="1.8" />
+                    <rect x="210" y="240" width="82" height="30" rx="4" fill="#b45309" stroke="#f59e0b" stroke-width="1.8" />
+                    <text x="216" y="179" fill="#fef3c7" font-family="JetBrains Mono" font-size="9" font-weight="bold">COIL A1-A2</text>
+                    <text x="216" y="259" fill="#fef3c7" font-family="JetBrains Mono" font-size="9" font-weight="bold">N = 1200 T</text>
+                  </g>
+
+                  <!-- Moving Plunger Armature + Linkage (Animates on Trigger!) -->
+                  <g id="em-moving-assembly" class="cad-comp" onclick="inspectComponent('ARMATURE')" style="transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);">
+                    <!-- Plunger -->
+                    <rect x="345" y="130" width="55" height="170" rx="4" fill="#334155" stroke="#10b981" stroke-width="2.2" />
+                    <!-- Insulating Bridge Rod -->
+                    <rect x="400" y="205" width="160" height="20" fill="#475569" stroke="#94a3b8" stroke-width="1.5" />
+                    <!-- Moving Contact Bridges -->
+                    <rect x="520" y="145" width="18" height="45" rx="3" fill="#f59e0b" stroke="#fef08a" stroke-width="1.5" />
+                    <rect x="520" y="240" width="18" height="45" rx="3" fill="#f59e0b" stroke="#fef08a" stroke-width="1.5" />
+                    <text x="348" y="120" fill="#10b981" font-family="JetBrains Mono" font-size="10" font-weight="bold">MOVING ARMATURE</text>
+                  </g>
+
+                  <!-- Fixed Contact Terminals -->
+                  <rect x="495" y="140" width="20" height="14" fill="#0284c7" />
+                  <rect x="495" y="180" width="20" height="14" fill="#0284c7" />
+                  <rect x="495" y="236" width="20" height="14" fill="#0284c7" />
+                  <rect x="495" y="276" width="20" height="14" fill="#0284c7" />
+                  <text x="480" y="132" fill="#38bdf8" font-family="JetBrains Mono" font-size="10">NO (13-14)</text>
+                  <text x="480" y="305" fill="#38bdf8" font-family="JetBrains Mono" font-size="10">NO (23-24)</text>
+                </g>
+
+                <!-- Return Spring & Magnetic Flux Lines -->
+                <g class="cad-layer-control">
+                  <!-- Return Spring -->
+                  <path d="M 560 215 L 575 202 L 590 228 L 605 202 L 620 228 L 635 202 L 650 215 L 680 215" fill="none" stroke="#e2e8f0" stroke-width="2" />
+                  <line x1="680" y1="185" x2="680" y2="245" stroke="#94a3b8" stroke-width="4" />
+                  <text x="570" y="190" fill="#cbd5e1" font-family="JetBrains Mono" font-size="10">RETURN SPRING k=4.2 N/mm</text>
+
+                  <!-- Magnetic Flux Loop -->
+                  <rect x="165" y="132" width="205" height="166" rx="18" fill="none" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="6,4" />
+                  <text x="170" y="342" fill="#fb7185" font-family="JetBrains Mono" font-size="10">MAGNETIC FLUX Φ = B·A (Maxwell Force F = B²A / 2μ₀)</text>
+                </g>
+
+                <!-- Dimensions -->
+                <g class="cad-layer-dims">
+                  <line x1="320" y1="90" x2="345" y2="90" stroke="#fbbf24" stroke-width="1.5" />
+                  <text x="310" y="82" fill="#fbbf24" font-family="JetBrains Mono" font-size="10">AIR GAP δ = 6.5 mm</text>
+                </g>
+              </svg>
+
+              <!-- ===========================================================
+                   DRAWING 3: DESSIN MÉCANIQUE (ISO 128 ORTHOGRAPHIC PROJECTION)
+                   =========================================================== -->
+              <svg id="svg-mechanical" viewBox="0 0 880 440" class="hidden w-full max-w-4xl h-auto select-none">
+                <rect x="10" y="10" width="860" height="420" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.6" />
+                <rect x="590" y="370" width="280" height="60" fill="#070f1d" stroke="#38bdf8" stroke-width="1" />
+                <text x="600" y="388" fill="#38bdf8" font-family="JetBrains Mono" font-size="10" font-weight="bold">DWG-03: ISO 128 ORTHOGRAPHIC</text>
+                <text x="600" y="404" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">MOTOR COUPLING FLANGE & SHAFT HUB</text>
+                <text x="600" y="420" fill="#10b981" font-family="JetBrains Mono" font-size="9">MAT: C45 STEEL | TOL: ISO 2768-mK</text>
+
+                <!-- Primary Mechanical Geometry -->
+                <g class="cad-layer-power">
+                  <!-- FRONT VIEW (Circular Flange) -->
+                  <g class="cad-comp" onclick="inspectComponent('FLANGE_FRONT')">
+                    <text x="155" y="42" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="bold">FRONT VIEW (VUE DE FACE)</text>
+                    <!-- Outer Diameter Ø160 -->
+                    <circle cx="220" cy="185" r="105" fill="#0f172a" stroke="#e2e8f0" stroke-width="2.2" />
+                    <!-- Hub Diameter Ø75 -->
+                    <circle cx="220" cy="185" r="50" fill="#1e293b" stroke="#e2e8f0" stroke-width="2" />
+                    <!-- Shaft Bore Ø32 H7 + Keyway -->
+                    <circle cx="220" cy="185" r="24" fill="#091322" stroke="#38bdf8" stroke-width="2" />
+                    <rect x="214" y="154" width="12" height="8" fill="#091322" stroke="#38bdf8" stroke-width="1.8" />
+                    <!-- 6x M12 Bolt Holes on PCD 125 -->
+                    <circle cx="220" cy="105" r="8" fill="#091322" stroke="#e2e8f0" stroke-width="1.6" />
+                    <circle cx="220" cy="265" r="8" fill="#091322" stroke="#e2e8f0" stroke-width="1.6" />
+                    <circle cx="151" cy="145" r="8" fill="#091322" stroke="#e2e8f0" stroke-width="1.6" />
+                    <circle cx="289" cy="145" r="8" fill="#091322" stroke="#e2e8f0" stroke-width="1.6" />
+                    <circle cx="151" cy="225" r="8" fill="#091322" stroke="#e2e8f0" stroke-width="1.6" />
+                    <circle cx="289" cy="225" r="8" fill="#091322" stroke="#e2e8f0" stroke-width="1.6" />
+                  </g>
+
+                  <!-- SECTIONAL RIGHT VIEW (A-A) -->
+                  <g class="cad-comp" onclick="inspectComponent('FLANGE_SECTION')">
+                    <text x="470" y="42" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="bold">SECTION A-A (COUPE A-A)</text>
+                    <!-- Flange Plate -->
+                    <rect x="480" y="80" width="28" height="210" fill="#1e293b" stroke="#e2e8f0" stroke-width="2.2" />
+                    <!-- Extended Hub -->
+                    <rect x="508" y="135" width="75" height="100" fill="#1e293b" stroke="#e2e8f0" stroke-width="2.2" />
+                    <!-- Central Bore Cutout -->
+                    <rect x="480" y="161" width="103" height="48" fill="#091322" stroke="#38bdf8" stroke-width="1.8" />
+                    <!-- Keyway Slot Top -->
+                    <rect x="480" y="154" width="103" height="7" fill="#091322" stroke="#38bdf8" stroke-width="1.5" />
+                    <!-- Bolt Holes Cutout -->
+                    <rect x="480" y="97" width="28" height="16" fill="#091322" stroke="#e2e8f0" stroke-width="1.5" />
+                    <rect x="480" y="257" width="28" height="16" fill="#091322" stroke="#e2e8f0" stroke-width="1.5" />
+                  </g>
+                </g>
+
+                <!-- Centerlines & Hidden Lines Layer -->
+                <g class="cad-layer-control">
+                  <!-- Crosshairs & Pitch Circle Diameter (PCD) -->
+                  <line x1="100" y1="185" x2="340" y2="185" stroke="#f43f5e" stroke-width="1.2" stroke-dasharray="10,3,2,3" />
+                  <line x1="220" y1="65" x2="220" y2="305" stroke="#f43f5e" stroke-width="1.2" stroke-dasharray="10,3,2,3" />
+                  <circle cx="220" cy="185" r="80" fill="none" stroke="#f43f5e" stroke-width="1.2" stroke-dasharray="8,3,2,3" />
+                  <!-- Section Axis -->
+                  <line x1="455" y1="185" x2="610" y2="185" stroke="#f43f5e" stroke-width="1.2" stroke-dasharray="10,3,2,3" />
+                </g>
+
+                <!-- Dimensions & Tolerances Layer -->
+                <g class="cad-layer-dims">
+                  <line x1="480" y1="315" x2="583" y2="315" stroke="#fbbf24" stroke-width="1.5" />
+                  <line x1="480" y1="295" x2="480" y2="322" stroke="#fbbf24" stroke-width="1" />
+                  <line x1="583" y1="240" x2="583" y2="322" stroke="#fbbf24" stroke-width="1" />
+                  <text x="502" y="332" fill="#fbbf24" font-family="JetBrains Mono" font-size="11" font-weight="bold">L = 85.0 ±0.1</text>
+
+                  <text x="65" y="340" fill="#fbbf24" font-family="JetBrains Mono" font-size="10">OUTER DIA: Ø160 mm | PCD: Ø125 mm</text>
+                  <text x="65" y="358" fill="#38bdf8" font-family="JetBrains Mono" font-size="10">BORE: Ø32 H7 (+0.025/0) | KEY: 10x8 DIN 6885</text>
+                </g>
+              </svg>
+
+              <!-- ===========================================================
+                   DRAWING 4: DESSIN CONSTRUCTION ÉLECTRIQUE (BUILDING LAYOUT)
+                   =========================================================== -->
+              <svg id="svg-construction" viewBox="0 0 880 440" class="hidden w-full max-w-4xl h-auto select-none">
+                <rect x="10" y="10" width="860" height="420" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.6" />
+                <rect x="590" y="370" width="280" height="60" fill="#070f1d" stroke="#38bdf8" stroke-width="1" />
+                <text x="600" y="388" fill="#38bdf8" font-family="JetBrains Mono" font-size="10" font-weight="bold">DWG-04: ELECTRICAL CONSTRUCTION</text>
+                <text x="600" y="404" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">SUBSTATION, MDB & CABLE TRAY PLAN</text>
+                <text x="600" y="420" fill="#10b981" font-family="JetBrains Mono" font-size="9">SANS 10142-1 / NFC 15-100 COMPLIANT</text>
+
+                <!-- Architectural Walls & Structural Grid -->
+                <g class="cad-layer-power">
+                  <!-- Plant Room Perimeter Walls -->
+                  <rect x="45" y="45" width="790" height="305" fill="#0b172a" stroke="#94a3b8" stroke-width="4" />
+                  <!-- Partition Wall (Substation vs Machine Hall) -->
+                  <line x1="300" y1="45" x2="300" y2="260" stroke="#94a3b8" stroke-width="3.5" />
+                  <text x="65" y="70" fill="#cbd5e1" font-family="JetBrains Mono" font-size="11" font-weight="bold">ZONE 1: LV SUBSTATION & MDB</text>
+                  <text x="325" y="70" fill="#cbd5e1" font-family="JetBrains Mono" font-size="11" font-weight="bold">ZONE 2: INDUSTRIAL WORKSHOP BAY</text>
+
+                  <!-- Main Distribution Board (MDB-01) -->
+                  <g class="cad-comp" onclick="inspectComponent('MDB_PANEL')">
+                    <rect x="75" y="105" width="170" height="55" rx="4" fill="#1e3a63" stroke="#38bdf8" stroke-width="2" />
+                    <text x="90" y="130" fill="#ffffff" font-family="JetBrains Mono" font-size="11" font-weight="bold">MDB-01 (630A)</text>
+                    <text x="90" y="146" fill="#38bdf8" font-family="JetBrains Mono" font-size="9">Masterpact MTZ1</text>
+                  </g>
+
+                  <!-- Overhead Perforated Cable Tray Routing -->
+                  <g class="cad-comp" onclick="inspectComponent('CABLE_TRAY')">
+                    <rect x="245" y="122" width="490" height="18" fill="#f59e0b" fill-opacity="0.25" stroke="#f59e0b" stroke-width="1.8" />
+                    <line x1="245" y1="131" x2="735" y2="131" stroke="#f59e0b" stroke-width="1" stroke-dasharray="6,4" />
+                    <text x="390" y="114" fill="#fbbf24" font-family="JetBrains Mono" font-size="10" font-weight="bold">OVERHEAD CABLE TRAY 300x60mm (H = +3.20m)</text>
+                  </g>
+
+                  <!-- Machine Bay Sub-Panels & Loads -->
+                  <g class="cad-comp" onclick="inspectComponent('BAY_MACHINES')">
+                    <rect x="370" y="210" width="110" height="75" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="2" />
+                    <text x="385" y="242" fill="#10b981" font-family="JetBrains Mono" font-size="10" font-weight="bold">CNC BAY 01</text>
+                    <text x="385" y="258" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">32A 3P+N+E</text>
+                    <line x1="425" y1="140" x2="425" y2="210" stroke="#10b981" stroke-width="2" />
+
+                    <rect x="570" y="210" width="110" height="75" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="2" />
+                    <text x="585" y="242" fill="#10b981" font-family="JetBrains Mono" font-size="10" font-weight="bold">PUMP SKID 02</text>
+                    <text x="585" y="258" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">63A VSD Feed</text>
+                    <line x1="625" y1="140" x2="625" y2="210" stroke="#10b981" stroke-width="2" />
+                  </g>
+                </g>
+
+                <!-- Earthing Grid & Equipotential Bonding Layer -->
+                <g class="cad-layer-control">
+                  <rect x="60" y="295" width="760" height="40" fill="none" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="8,4" />
+                  <text x="75" y="320" fill="#4ade80" font-family="JetBrains Mono" font-size="10" font-weight="bold">PERIMETER COPPER EARTHING RING: 50mm² Bare Cu | R_earth &lt; 2.0 Ω</text>
+                </g>
+
+                <!-- Dimensions Layer -->
+                <g class="cad-layer-dims">
+                  <text x="45" y="375" fill="#fbbf24" font-family="JetBrains Mono" font-size="10">CABLE SPEC: 4C x 16mm² XLPE/SWA/PVC | VOLTAGE DROP ΔU = 1.42% (&lt; 3% MAX)</text>
+                </g>
+              </svg>
+
+            </div>
+          </div>
+
+          <!-- Right Panel: Interactive Component Inspector (3 cols) -->
+          <div class="lg:col-span-3 bg-slate-50 border-t lg:border-t-0 lg:border-l border-slate-200 p-5 flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                <span class="text-xs font-mono font-bold uppercase text-slate-600" data-i18n="inspHeader">Component Inspector</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-sky-100 text-sky-800 font-bold">CLICK CAD</span>
+              </div>
+
+              <div id="inspector-card" class="space-y-3">
+                <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-xs">
+                  <div id="insp-code" class="text-xs font-mono font-bold text-sky-600">-Q1: GV2ME32</div>
+                  <h4 id="insp-title" class="text-sm font-bold text-slate-900 mt-0.5">TeSys Deca Motor Circuit Breaker</h4>
+                  <p id="insp-desc" class="text-xs text-slate-600 mt-2 leading-relaxed">
+                    3-pole thermal-magnetic motor protection circuit breaker rated 24–32A with 30kA breaking capacity (SCCR) and push-button control.
+                  </p>
+                </div>
+
+                <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5 text-xs">
+                  <div class="font-bold text-slate-800">Technical Specifications:</div>
+                  <ul id="insp-specs" class="space-y-1 font-mono text-[11px] text-slate-600 list-disc pl-4">
+                    <li>Standard: IEC 60947-2 / 60947-4-1</li>
+                    <li>Thermal Trip: 24.0 A – 32.0 A</li>
+                    <li>Magnetic Trip: 13 × In</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200 mt-4">
+              <div class="text-[11px] text-slate-500 leading-snug">
+                <strong class="text-slate-700">Tip:</strong> Toggle the contactor coil (KM1) in the simulator above to observe live electromechanical armature actuation in Tab 2.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 no-print">
+    Tshingombe Technical Registration & Electro-Mechanical Logic Studio • HEQSF / SAQA / QCTO / IEC 60617 / ISO 128 Compliant Workbench
+  </footer>
+
+  <!-- =========================================================================
+       APPLICATION JAVASCRIPT LOGIC
+       ========================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. BILINGUAL DICTIONARY (EN / FR)
+    // -------------------------------------------------------------------------
+    let currentLang = 'EN';
+
+    const i18n = {
+      EN: {
+        appTitle: "Tshingombe Technical Registration & Electro-Mechanical Logic Studio",
+        appSubtitle: "Academic Framework Registration, Career Recruitment Recall & Multi-Domain Control Simulation",
+        navMod1: "1. Registration & Career Wizard",
+        navMod2: "2. Logic & CAD Drawing Studio",
+        wizTag: "DHET / SAQA / QCTO & UNESCO-UNEVOC ALIGNED",
+        wizHeading: "Tshingombe Course Module, Outcome & Career Recruitment Recall Wizard",
+        btnReset: "Reset Form",
+        btnLaunchLab: "Open Transfer Logic & CAD Lab",
+        step1Title: "Candidate Profile",
+        step1Sub: "NQF & WIL Audit",
+        step2Title: "Course Modules",
+        step2Sub: "Credits & Outcomes",
+        step3Title: "Recruitment Recall",
+        step3Sub: "Competency Trigger",
+        step4Title: "Official Dossier",
+        step4Sub: "Certificate & Export",
+        s1Header: "Step 1: Candidate Credentials & Framework Mapping",
+        s1Desc: "Configure learner registration identity, NQF level mapping, and Work Integrated Learning (WIL) duration.",
+        lblFullName: "Candidate Full Name *",
+        lblCandId: "Candidate / Examination ID *",
+        lblEmail: "Official Email Address *",
+        lblDiscipline: "Primary Engineering / Technical Discipline",
+        lblQualification: "Qualification Level & Framework Mapping",
+        lblInstitution: "Issuing / Host Institution & Center",
+        wilTitle: "Work Integrated Learning (WIL) & Practical Experience Calculator",
+        wilDesc: "DHET National N-Diploma policy requires a minimum of 18 months workplace experience for General/Business studies and 24 months for Engineering studies.",
+        lblMonths: "Practical Experience (Months)",
+        btnNextStep2: "Continue to Module Selection →",
+        s2Header: "Step 2: Course Module & Competency Matrix Selection",
+        s2Desc: "Select accredited engineering, control logic, technical drawing, and governance modules to build your academic credit profile.",
+        btnSelectAll: "Select All",
+        btnClearAll: "Clear",
+        tallySelected: "Selected Modules",
+        tallyCredits: "Accumulated Credits",
+        tally50Rule: "50% Exit Level Rule",
+        btnPrev: "← Previous",
+        btnNextStep3: "Continue to Recruitment Recall →",
+        s3Header: "Step 3: Career Recruitment & Competency Recall Trigger",
+        s3Desc: "Toggle verified technical competencies below to trigger non-linear career pathway matching and generate your recruitment recall brief.",
+        lblTriggerChips: "Active Competency Recall Triggers (Click to Toggle):",
+        lblRankedRoles: "Ranked Career & Recruitment Recall Matches",
+        lblRecallBrief: "Generated Executive Recruitment Recall Brief",
+        btnNextStep4: "Generate Official Dossier →",
+        btnCopyDossier: "Copy Verification Hash & Summary",
+        btnPrint: "Print / Save Dossier (PDF)",
+        dossierHeader: "Official Academic & Competency Verification Dossier",
+        simTitle: "Linear & Non-Linear Transfer Logic Simulator",
+        lblTransferMode: "Transfer Function & Trigger Topology",
+        lblInputStep: "Input Step Amplitude U(t) [V]",
+        lblGain: "System Static Gain (K)",
+        lblTau: "Time Constant τ (tau) [s]",
+        btnToggleCoil: "Energize / Trip Contactor Coil (KM1)",
+        scopeTitle: "Real-Time Step Response & Non-Linear Switching Oscilloscope",
+        cadStudioTitle: "Technical Drawings: Electrical, Electromechanical, Mechanical & Construction",
+        tabElec: "1. Electrical Schematic (IEC)",
+        tabElecMech: "2. Electromechanical Drawing",
+        tabMech: "3. Mechanical Drawing (ISO 128)",
+        tabConst: "4. Electrical Construction",
+        lyrPower: "Power / Primary Geometry",
+        lyrControl: "Control / Hidden & Centerlines",
+        lyrDims: "Dimensions & Annotations",
+        inspHeader: "Component Inspector"
+      },
+      FR: {
+        appTitle: "Studio d'Enregistrement Technique & Logique Électromécanique Tshingombe",
+        appSubtitle: "Enregistrement Académique, Rappel de Recrutement Carrière & Simulation Multi-Domaines",
+        navMod1: "1. Assistant Inscription & Carrière",
+        navMod2: "2. Studio Logique & Dessin CAO",
+        wizTag: "ALIGNÉ DHET / SAQA / QCTO & UNESCO-UNEVOC",
+        wizHeading: "Assistant Module de Cours, Résultats & Rappel de Recrutement Tshingombe",
+        btnReset: "Réinitialiser",
+        btnLaunchLab: "Ouvrir le Labo Logique & CAO",
+        step1Title: "Profil Candidat",
+        step1Sub: "Audit NQF & Stage",
+        step2Title: "Modules de Cours",
+        step2Sub: "Crédits & Acquis",
+        step3Title: "Rappel Recrutement",
+        step3Sub: "Déclencheur Compétences",
+        step4Title: "Dossier Officiel",
+        step4Sub: "Certificat & Export",
+        s1Header: "Étape 1 : Identifiants du Candidat & Cadre de Qualification",
+        s1Desc: "Configurez l'identité de l'apprenant, le niveau NQF et la durée d'apprentissage intégré au travail (WIL).",
+        lblFullName: "Nom Complet du Candidat *",
+        lblCandId: "Numéro Candidat / Examen *",
+        lblEmail: "Adresse Email Officielle *",
+        lblDiscipline: "Discipline Technique / Génie Principale",
+        lblQualification: "Niveau de Qualification & Équivalence",
+        lblInstitution: "Institution Émettrice / Centre",
+        wilTitle: "Calculateur d'Expérience Pratique & Stage Industriel (WIL)",
+        wilDesc: "La politique DHET exige un minimum de 18 mois d'expérience pratique pour les études générales et 24 mois pour le génie.",
+        lblMonths: "Expérience Pratique (Mois)",
+        btnNextStep2: "Continuer vers les Modules →",
+        s2Header: "Étape 2 : Sélection des Modules & Matrice de Compétences",
+        s2Desc: "Sélectionnez les modules accrédités en génie électrique, logique de commande, dessin technique et gouvernance.",
+        btnSelectAll: "Tout Sélectionner",
+        btnClearAll: "Effacer",
+        tallySelected: "Modules Sélectionnés",
+        tallyCredits: "Crédits Accumulés",
+        tally50Rule: "Règle 50% Niveau de Sortie",
+        btnPrev: "← Précédent",
+        btnNextStep3: "Continuer vers Rappel Carrière →",
+        s3Header: "Étape 3 : Moteur de Rappel de Recrutement & Compétences",
+        s3Desc: "Activez les compétences techniques vérifiées pour déclencher l'appariement non-linéaire des carrières.",
+        lblTriggerChips: "Déclencheurs de Compétences Actifs (Cliquer pour Basculer) :",
+        lblRankedRoles: "Postes & Opportunités de Carrière Classés",
+        lblRecallBrief: "Note de Synthèse de Rappel de Recrutement",
+        btnNextStep4: "Générer le Dossier Officiel →",
+        btnCopyDossier: "Copier le Hash & Résumé",
+        btnPrint: "Imprimer / Sauvegarder (PDF)",
+        dossierHeader: "Dossier Officiel de Vérification Académique et de Compétences",
+        simTitle: "Simulateur de Logique de Transfert Linéaire & Non-Linéaire",
+        lblTransferMode: "Topologie de Fonction de Transfert & Déclenchement",
+        lblInputStep: "Amplitude Échelon d'Entrée U(t) [V]",
+        lblGain: "Gain Statique du Système (K)",
+        lblTau: "Constante de Temps τ (tau) [s]",
+        btnToggleCoil: "Alimenter / Déclencher Bobine Contacteur (KM1)",
+        scopeTitle: "Oscilloscope Réponse Indicielle & Commutation Non-Linéaire",
+        cadStudioTitle: "Dessins Techniques : Électrique, Électromécanique, Mécanique & Construction",
+        tabElec: "1. Schéma Électrique (IEC)",
+        tabElecMech: "2. Dessin Électromécanique",
+        tabMech: "3. Dessin Mécanique (ISO 128)",
+        tabConst: "4. Construction Électrique",
+        lyrPower: "Puissance / Géométrie Principale",
+        lyrControl: "Commande / Axes & Cachés",
+        lyrDims: "Cotations & Annotations",
+        inspHeader: "Inspecteur de Composants"
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'EN' ? 'FR' : 'EN';
+      document.getElementById('lang-label').textContent = currentLang === 'EN' ? 'EN / FR' : 'FR / EN';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) {
+          el.textContent = i18n[currentLang][key];
+        }
+      });
+      evaluateWIL();
+      updateCreditTally();
+      renderCareerMatches();
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. CURRICULUM MODULES & RECRUITMENT RECALL DATA
+    // -------------------------------------------------------------------------
+    const curriculumModules = [
+      { id: 'ELEC-601', track: 'A', nqf: 6, credits: 30, title: 'Three-Phase Power & Star-Delta Protection', outcome: 'Design and commission LV/MV switchgear, GV2ME32 breakers, and Masterpact MTZ protection.' },
+      { id: 'ELEC-602', track: 'A', nqf: 6, credits: 30, title: 'Transformers, AC/DC Machines & Power Factor', outcome: 'Perform transformer ratio tests, induction motor torque profiling, and harmonic filtering.' },
+      { id: 'ELEC-603', track: 'A', nqf: 6, credits: 25, title: 'IEC 60617 Industrial Schematics & BOM', outcome: 'Draft compliant electrical wiring schematics and Schneider EcoStruxure Bills of Materials.' },
+      { id: 'AUTO-604', track: 'B', nqf: 6, credits: 35, title: 'Modicon M340 PLC & Altivar VSD Drives', outcome: 'Configure PLC rack I/O (BMXP34100), motion controllers (LMC100), and ATV12 frequency drives.' },
+      { id: 'AUTO-605', track: 'B', nqf: 7, credits: 30, title: 'Linear & Non-Linear Transfer Logic Systems', outcome: 'Model first-order G(s) transfer functions, hysteresis Schmitt triggers, and relay state machines.' },
+      { id: 'AUTO-606', track: 'B', nqf: 7, credits: 25, title: 'Azure Data Engineering & Industrial IoT', outcome: 'Integrate telemetry pipelines, Azure DevOps test plans, and endpoint cybersecurity.' },
+      { id: 'CAD-607', track: 'C', nqf: 6, credits: 30, title: 'ISO 128 Mechanical Orthographic Projection', outcome: 'Produce 3rd-angle sectional drawings, shaft tolerances (H7), and electromechanical assemblies.' },
+      { id: 'CAD-608', track: 'C', nqf: 6, credits: 30, title: 'Electrical Construction & Building Elevations', outcome: 'Design substation MDB layouts, cable tray routing, and SANS 10142-1 earthing grids.' },
+      { id: 'CAD-609', track: 'C', nqf: 6, credits: 20, title: 'Electromechanical Solenoid & Relay Kinematics', outcome: 'Analyze magnetic flux circuits, armature air-gap forces, and auxiliary contact timing.' },
+      { id: 'GOV-610', track: 'D', nqf: 6, credits: 25, title: 'DHET / SAQA / QCTO Portfolio of Evidence (PoE)', outcome: 'Compile statutory workplace logbooks, trade test readiness files, and moderator rubrics.' },
+      { id: 'GOV-611', track: 'D', nqf: 7, credits: 25, title: 'Academic Irregularity Audit & Policy Modeling', outcome: 'Execute quantitative policy assessments, transcript verification, and formal DHET appeals.' },
+      { id: 'GOV-612', track: 'D', nqf: 6, credits: 25, title: 'Forensic Policing & Technical Security Systems', outcome: 'Apply CCTV surveillance, biometric access (EcoStruxure Security), and criminalistics protocols.' }
+    ];
+
+    const competencyList = [
+      { id: 'plc', label: 'PLC & VSD Automation (Modicon / Altivar)' },
+      { id: 'hv_lv', label: 'HV/LV Protection & Star-Delta Switchgear' },
+      { id: 'cad', label: 'ISO 128 & IEC 60617 Technical CAD Drawing' },
+      { id: 'transfer', label: 'Linear / Non-Linear Control & Transfer Logic' },
+      { id: 'bom', label: 'Project BOM, Cash-Flow & Tender Costing' },
+      { id: 'cloud', label: 'Azure Data Engineering & Cybersecurity (ISC2)' },
+      { id: 'qa', label: 'SAQA / QCTO Assessor & PoE Moderation' },
+      { id: 'security', label: 'Forensic & Biometric Infrastructure Security' }
+    ];
+
+    const careerProfiles = [
+      {
+        title: 'Electromechanical & Component Engineer',
+        sector: 'Industrial Manufacturing & Power OEM',
+        required: ['hv_lv', 'cad', 'bom', 'transfer'],
+        summary: 'Ideal fit for designing electromechanical switchgear assemblies, validating BOM specifications, and executing IEC/ISO technical drawings.'
+      },
+      {
+        title: 'Field Service Engineer — UPS & Power Systems',
+        sector: 'Critical Power & Energy Infrastructure',
+        required: ['hv_lv', 'plc', 'transfer', 'bom'],
+        summary: 'Strong alignment with three-phase power commissioning, variable speed drives, fault diagnostics, and client site engineering.'
+      },
+      {
+        title: 'Industrial Automation & Control Specialist',
+        sector: 'Process Control & Smart Grid Systems',
+        required: ['plc', 'transfer', 'cloud', 'hv_lv'],
+        summary: 'Matches Modicon M340 PLC programming, non-linear relay logic modeling, and telemetry integration across industrial plants.'
+      },
+      {
+        title: 'Hospital & Construction Electrical Infrastructure Engineer',
+        sector: 'MEP Construction & Clinical Facilities',
+        required: ['cad', 'hv_lv', 'bom', 'security'],
+        summary: 'Qualified for substation MDB distribution layouts, cable tray construction plans, and critical facility power continuity.'
+      },
+      {
+        title: 'TVET Technical Assessor, Moderator & QA Officer',
+        sector: 'Higher Education & Regulatory Governance',
+        required: ['qa', 'cad', 'hv_lv', 'cloud'],
+        summary: 'Tailored for NATED/NCV curriculum moderation, Portfolio of Evidence (PoE) auditing, and DHET/SAQA compliance management.'
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 3. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+    // -------------------------------------------------------------------------
+    let appState = {
+      step: 1,
+      selectedModules: ['ELEC-601', 'ELEC-603', 'AUTO-604', 'AUTO-605', 'CAD-607', 'CAD-608', 'GOV-610'],
+      activeCompetencies: ['plc', 'hv_lv', 'cad', 'transfer', 'qa'],
+      trackFilter: 'ALL'
+    };
+
+    function saveState() {
+      const data = {
+        name: document.getElementById('inp-name').value,
+        id: document.getElementById('inp-id').value,
+        email: document.getElementById('inp-email').value,
+        discipline: document.getElementById('inp-discipline').value,
+        qual: document.getElementById('inp-qual').value,
+        institution: document.getElementById('inp-institution').value,
+        months: document.getElementById('inp-months').value,
+        selectedModules: appState.selectedModules,
+        activeCompetencies: appState.activeCompetencies
+      };
+      try {
+        localStorage.setItem('tshingombe_studio_v1', JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('tshingombe_studio_v1');
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.name) document.getElementById('inp-name').value = data.name;
+        if (data.id) document.getElementById('inp-id').value = data.id;
+        if (data.email) document.getElementById('inp-email').value = data.email;
+        if (data.discipline) document.getElementById('inp-discipline').value = data.discipline;
+        if (data.qual) document.getElementById('inp-qual').value = data.qual;
+        if (data.institution) document.getElementById('inp-institution').value = data.institution;
+        if (data.months !== undefined) document.getElementById('inp-months').value = data.months;
+        if (Array.isArray(data.selectedModules)) appState.selectedModules = data.selectedModules;
+        if (Array.isArray(data.activeCompetencies)) appState.activeCompetencies = data.activeCompetencies;
+      } catch (e) {}
+    }
+
+    function resetWizardData() {
+      localStorage.removeItem('tshingombe_studio_v1');
+      document.getElementById('inp-name').value = 'Tshingombe Tshitadi Fiston';
+      document.getElementById('inp-id').value = '21000202023812 / MCID-99587175';
+      document.getElementById('inp-email').value = 'tshingombe@gmail.com';
+      document.getElementById('inp-months').value = 24;
+      appState.selectedModules = ['ELEC-601', 'AUTO-604', 'CAD-607', 'GOV-610'];
+      appState.activeCompetencies = ['plc', 'hv_lv', 'cad', 'transfer'];
+      evaluateWIL();
+      renderModules();
+      renderCompetencyChips();
+      renderCareerMatches();
+      goToStep(1);
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. MODULE NAVIGATION & WIZARD STEP LOGIC
+    // -------------------------------------------------------------------------
+    function switchModule(modNum) {
+      const m1 = document.getElementById('module-1');
+      const m2 = document.getElementById('module-2');
+      const b1 = document.getElementById('nav-mod-1');
+      const b2 = document.getElementById('nav-mod-2');
+
+      if (modNum === 1) {
+        m1.classList.remove('hidden');
+        m2.classList.add('hidden');
+        b1.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-sky-600 text-white shadow';
+        b2.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+      } else {
+        m1.classList.add('hidden');
+        m2.classList.remove('hidden');
+        b2.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-sky-600 text-white shadow';
+        b1.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+        setTimeout(() => {
+          resizeScopeCanvas();
+          updateSimulation();
+        }, 40);
+      }
+    }
+
+    function goToStep(stepNum) {
+      // Validate Step 1 before advancing
+      if (stepNum > 1) {
+        const name = document.getElementById('inp-name').value.trim();
+        const cid = document.getElementById('inp-id').value.trim();
+        if (!name || !cid) {
+          const alertBox = document.getElementById('wizard-alert');
+          document.getElementById('wizard-alert-text').textContent =
+            currentLang === 'EN'
+              ? 'Please enter Candidate Full Name and Examination ID before proceeding.'
+              : 'Veuillez saisir le nom complet et le numéro de candidat avant de continuer.';
+          alertBox.classList.remove('hidden');
+          return;
+        }
+      }
+      document.getElementById('wizard-alert').classList.add('hidden');
+      appState.step = stepNum;
+
+      for (let i = 1; i <= 4; i++) {
+        const panel = document.getElementById(`wizard-step-${i}`);
+        const tab = document.getElementById(`step-tab-${i}`);
+        const numBadge = tab.querySelector('span');
+
+        if (i === stepNum) {
+          panel.classList.remove('hidden');
+          tab.className = 'step-tab flex items-center gap-3 p-3 rounded-xl border-2 border-sky-600 bg-sky-50/70 text-left transition';
+          numBadge.className = 'w-8 h-8 rounded-lg bg-sky-600 text-white font-mono font-bold text-sm flex items-center justify-center shrink-0';
+        } else {
+          panel.classList.add('hidden');
+          tab.className = 'step-tab flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition';
+          numBadge.className = i < stepNum
+            ? 'w-8 h-8 rounded-lg bg-emerald-600 text-white font-mono font-bold text-sm flex items-center justify-center shrink-0'
+            : 'w-8 h-8 rounded-lg bg-slate-200 text-slate-700 font-mono font-bold text-sm flex items-center justify-center shrink-0';
+        }
+      }
+
+      if (stepNum === 4) {
+        populateDossier();
+      }
+    }
+
+    function evaluateWIL() {
+      const months = parseInt(document.getElementById('inp-months').value || '0', 10);
+      const disc = document.getElementById('inp-discipline').value;
+      const isEng = disc.includes('Engineering') || disc.includes('Electromechanical') || disc.includes('Automation') || disc.includes('Construction');
+      const reqMonths = isEng ? 24 : 18;
+      const badge = document.getElementById('wil-status-badge');
+
+      if (months >= reqMonths) {
+        badge.className = 'px-4 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-semibold';
+        badge.innerHTML = `✓ ${months} / ${reqMonths} Months<br/><span class="font-normal">${currentLang === 'EN' ? 'N-Diploma WIL Compliant' : 'Stage Conforme Diplôme-N'}</span>`;
+      } else {
+        const deficit = reqMonths - months;
+        badge.className = 'px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 text-xs font-semibold';
+        badge.innerHTML = `⚠ ${months} / ${reqMonths} Months<br/><span class="font-normal">${deficit} mo. remaining for Diploma</span>`;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. STEP 2: RENDER & TOGGLE CURRICULUM MODULES
+    // -------------------------------------------------------------------------
+    function filterTrack(track) {
+      appState.trackFilter = track;
+      document.querySelectorAll('.track-btn').forEach(btn => {
+        if (btn.getAttribute('data-track') === track) {
+          btn.className = 'track-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-600 text-white';
+        } else {
+          btn.className = 'track-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
+      });
+      renderModules();
+    }
+
+    function toggleModuleSelection(modId) {
+      const idx = appState.selectedModules.indexOf(modId);
+      if (idx > -1) {
+        appState.selectedModules.splice(idx, 1);
+      } else {
+        appState.selectedModules.push(modId);
+      }
+      saveState();
+      renderModules();
+    }
+
+    function selectAllModules(selectAll) {
+      appState.selectedModules = selectAll ? curriculumModules.map(m => m.id) : [];
+      saveState();
+      renderModules();
+    }
+
+    function renderModules() {
+      const grid = document.getElementById('modules-grid');
+      const filtered = appState.trackFilter === 'ALL'
+        ? curriculumModules
+        : curriculumModules.filter(m => m.track === appState.trackFilter);
+
+      grid.innerHTML = filtered.map(mod => {
+        const isSelected = appState.selectedModules.includes(mod.id);
+        return `
+          <div onclick="toggleModuleSelection('${mod.id}')" class="cursor-pointer rounded-2xl p-4 border-2 transition-all flex flex-col justify-between ${
+            isSelected
+              ? 'border-sky-600 bg-sky-50/60 shadow-xs'
+              : 'border-slate-200 bg-white hover:border-slate-300'
+          }">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-slate-900 text-sky-300">${mod.id}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-100 text-slate-700">NQF ${mod.nqf}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800">${mod.credits} Cr</span>
+                </div>
+              </div>
+              <h4 class="text-sm font-bold text-slate-900 mb-1">${mod.title}</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">${mod.outcome}</p>
+            </div>
+            <div class="pt-3 mt-3 border-t border-slate-200/70 flex items-center justify-between text-xs font-semibold">
+              <span class="text-slate-500">Track ${mod.track}</span>
+              <span class="${isSelected ? 'text-sky-700' : 'text-slate-400'}">
+                ${isSelected ? '✓ Registered' : '+ Select Module'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateCreditTally();
+    }
+
+    function updateCreditTally() {
+      const selectedObjs = curriculumModules.filter(m => appState.selectedModules.includes(m.id));
+      const totalCredits = selectedObjs.reduce((sum, m) => sum + m.credits, 0);
+      const targetCredits = 180; // 50% exit level threshold of 360-credit Diploma
+      const pct = Math.min(100, Math.round((totalCredits / targetCredits) * 100));
+
+      document.getElementById('tally-count').textContent = selectedObjs.length;
+      document.getElementById('tally-credits').textContent = totalCredits;
+      document.getElementById('tally-pct').textContent = `${pct}%`;
+      document.getElementById('tally-bar').style.width = `${pct}%`;
+
+      const statusEl = document.getElementById('tally-status');
+      if (totalCredits >= targetCredits) {
+        statusEl.textContent = currentLang === 'EN' ? '✓ 50% Exit Credit Threshold Met' : '✓ Seuil 50% Crédits Atteint';
+        statusEl.className = 'text-sm font-semibold text-emerald-400 mt-1';
+      } else {
+        statusEl.textContent = `${totalCredits} / ${targetCredits} Cr (${currentLang === 'EN' ? 'Add more modules' : 'Ajouter modules'})`;
+        statusEl.className = 'text-sm font-semibold text-amber-300 mt-1';
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. STEP 3: RECRUITMENT RECALL TRIGGER ENGINE
+    // -------------------------------------------------------------------------
+    function toggleCompetency(compId) {
+      const idx = appState.activeCompetencies.indexOf(compId);
+      if (idx > -1) {
+        appState.activeCompetencies.splice(idx, 1);
+      } else {
+        appState.activeCompetencies.push(compId);
+      }
+      saveState();
+      renderCompetencyChips();
+      renderCareerMatches();
+    }
+
+    function renderCompetencyChips() {
+      const container = document.getElementById('competency-chips');
+      container.innerHTML = competencyList.map(comp => {
+        const active = appState.activeCompetencies.includes(comp.id);
+        return `
+          <button onclick="toggleCompetency('${comp.id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-2 ${
+            active
+              ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+              : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+          }">
+            <span class="w-2 h-2 rounded-full ${active ? 'bg-emerald-300' : 'bg-slate-300'}"></span>
+            <span>${comp.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getRankedCareers() {
+      const active = appState.activeCompetencies;
+      return careerProfiles.map(role => {
+        const matchedCount = role.required.filter(r => active.includes(r)).length;
+        // Non-linear boost when >= 3 core competencies align
+        let rawScore = Math.round((matchedCount / role.required.length) * 100);
+        if (matchedCount >= 3 && rawScore < 95) rawScore = Math.min(98, rawScore + 8);
+        return { ...role, score: rawScore, triggered: rawScore >= 65 };
+      }).sort((a, b) => b.score - a.score);
+    }
+
+    function renderCareerMatches() {
+      const ranked = getRankedCareers();
+      const grid = document.getElementById('career-matches-grid');
+
+      grid.innerHTML = ranked.map(role => `
+        <div class="rounded-2xl p-4 border ${role.triggered ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white'} space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-mono uppercase text-slate-500">${role.sector}</span>
+              <h5 class="text-sm font-bold text-slate-900">${role.title}</h5>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold ${
+              role.triggered ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'
+            }">
+              ${role.score}%
+            </span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">${role.summary}</p>
+          <div class="flex items-center justify-between pt-1 text-[11px] font-mono">
+            <span class="${role.triggered ? 'text-emerald-700 font-bold' : 'text-slate-400'}">
+              ${role.triggered ? '● RECALL TRIGGERED (HIGH)' : '○ BELOW THRESHOLD (LOW)'}
+            </span>
+          </div>
+        </div>
+      `).join('');
+
+      const top = ranked[0];
+      const name = document.getElementById('inp-name').value || 'Candidate';
+      const months = document.getElementById('inp-months').value || 0;
+      const credits = curriculumModules
+        .filter(m => appState.selectedModules.includes(m.id))
+        .reduce((s, m) => s + m.credits, 0);
+
+      document.getElementById('top-role-badge').textContent = `${top.title} (${top.score}%)`;
+      document.getElementById('recall-brief-text').textContent =
+        `RECRUITMENT RECALL BRIEF: Candidate ${name} demonstrates ${credits} accumulated NQF credits and ${months} months of verified practical workplace experience. Non-linear competency evaluation triggers primary placement readiness for "${top.title}" (${top.score}% alignment) within ${top.sector}. ${top.summary}`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. STEP 4: POPULATE OFFICIAL PRINTABLE DOSSIER
+    // -------------------------------------------------------------------------
+    function populateDossier() {
+      const name = document.getElementById('inp-name').value;
+      const cid = document.getElementById('inp-id').value;
+      const email = document.getElementById('inp-email').value;
+      const disc = document.getElementById('inp-discipline').value;
+      const qual = document.getElementById('inp-qual').value;
+      const inst = document.getElementById('inp-institution').value;
+      const months = parseInt(document.getElementById('inp-months').value || '0', 10);
+
+      const selectedObjs = curriculumModules.filter(m => appState.selectedModules.includes(m.id));
+      const totalCredits = selectedObjs.reduce((s, m) => s + m.credits, 0);
+      const topCareer = getRankedCareers()[0];
+
+      // Deterministic verification hash
+      const hashCode = Math.abs((name + cid + totalCredits).split('').reduce((a, b) => ((a << 5) - a) + b.charCodeAt(0), 0)).toString(16).toUpperCase().slice(0, 8);
+      document.getElementById('dos-hash').textContent = `TSH-2026-${hashCode}`;
+      document.getElementById('dos-date').textContent = new Date().toISOString().split('T')[0];
+
+      document.getElementById('dos-name').textContent = name;
+      document.getElementById('dos-id').textContent = cid;
+      document.getElementById('dos-email').textContent = email;
+      document.getElementById('dos-discipline').textContent = disc;
+      document.getElementById('dos-qual').textContent = qual;
+      document.getElementById('dos-inst').textContent = inst;
+
+      document.getElementById('dos-credits').textContent = `${totalCredits} Credits`;
+      document.getElementById('dos-credit-note').textContent = totalCredits >= 180 ? '✓ Meets ≥50% Exit Level Credit Rule' : 'Partial Credit Accumulation';
+      document.getElementById('dos-wil').textContent = `${months} Months`;
+      document.getElementById('dos-wil-note').textContent = months >= 24 ? '✓ Full 24-Month Engineering WIL Verified' : 'Workplace Logbook In Progress';
+
+      document.getElementById('dos-career').textContent = topCareer.title;
+      document.getElementById('dos-career-score').textContent = `Recall Match Score: ${topCareer.score}%`;
+      document.getElementById('dos-brief').textContent = document.getElementById('recall-brief-text').textContent;
+
+      const tbody = document.getElementById('dos-modules-table');
+      tbody.innerHTML = selectedObjs.length
+        ? selectedObjs.map(m => `
+            <tr>
+              <td class="py-2 px-3 font-mono font-bold text-slate-800">${m.id}</td>
+              <td class="py-2 px-3 font-medium text-slate-900">${m.title}</td>
+              <td class="py-2 px-3 text-slate-600">Track ${m.track}</td>
+              <td class="py-2 px-3 font-mono text-slate-700">NQF ${m.nqf}</td>
+              <td class="py-2 px-3 font-mono font-bold text-right text-slate-900">${m.credits}</td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="5" class="py-4 text-center text-slate-500">No modules selected.</td></tr>`;
+    }
+
+    function copyDossierSummary() {
+      const hash = document.getElementById('dos-hash').textContent;
+      const name = document.getElementById('dos-name').textContent;
+      const qual = document.getElementById('dos-qual').textContent;
+      const credits = document.getElementById('dos-credits').textContent;
+      const career = document.getElementById('dos-career').textContent;
+      const text = `VERIFICATION DOSSIER [${hash}] | Candidate: ${name} | Qualification: ${qual} | Credits: ${credits} | Top Career Match: ${career}`;
+
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+
+      const toast = document.getElementById('copy-toast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. MODULE 2: LINEAR & NON-LINEAR TRANSFER LOGIC SIMULATOR
+    // -------------------------------------------------------------------------
+    let simMode = 'linear';
+    let manualCoilOverride = null;
+
+    function setSimMode(mode) {
+      simMode = mode;
+      const btnLin = document.getElementById('btn-mode-linear');
+      const btnNl = document.getElementById('btn-mode-nonlinear');
+      if (mode === 'linear') {
+        btnLin.className = 'py-2 px-3 rounded-lg text-xs font-bold bg-sky-600 text-white shadow transition';
+        btnNl.className = 'py-2 px-3 rounded-lg text-xs font-bold text-slate-700 hover:text-slate-900 transition';
+      } else {
+        btnNl.className = 'py-2 px-3 rounded-lg text-xs font-bold bg-amber-600 text-white shadow transition';
+        btnLin.className = 'py-2 px-3 rounded-lg text-xs font-bold text-slate-700 hover:text-slate-900 transition';
+      }
+      updateSimulation();
+    }
+
+    function toggleManualCoil() {
+      manualCoilOverride = manualCoilOverride === null ? false : !manualCoilOverride;
+      updateSimulation();
+    }
+
+    function resizeScopeCanvas() {
+      const canvas = document.getElementById('scope-canvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width || 600;
+      canvas.height = rect.height || 256;
+    }
+
+    function updateSimulation() {
+      const U = parseFloat(document.getElementById('sld-u').value);
+      const K = parseFloat(document.getElementById('sld-k').value);
+      const tau = parseFloat(document.getElementById('sld-tau').value);
+      const Vth = parseFloat(document.getElementById('sld-vth').value);
+      const hyst = parseFloat(document.getElementById('sld-hyst').value);
+
+      document.getElementById('val-u').textContent = `${U.toFixed(1)} V`;
+      document.getElementById('val-k').textContent = K.toFixed(2);
+      document.getElementById('val-tau').textContent = `${tau.toFixed(2)} s`;
+      document.getElementById('val-vth').textContent = `${Vth.toFixed(1)} V`;
+      document.getElementById('val-hyst').textContent = `${hyst.toFixed(1)} V`;
+
+      const steadyState = K * U;
+      const settlingTime = 4 * tau;
+
+      // Update formula readout
+      const eqEl = document.getElementById('sim-equation');
+      if (simMode === 'linear') {
+        eqEl.textContent = `G(s) = Y(s)/U(s) = ${K.toFixed(2)} / (${tau.toFixed(2)}s + 1)`;
+      } else {
+        eqEl.textContent = `NL-TRIG: V_on=${Vth.toFixed(1)}V | V_off=${Math.max(0, Vth - hyst).toFixed(1)}V`;
+      }
+
+      // Compute time-domain arrays (0 to 10 seconds)
+      const T_MAX = 10.0;
+      const STEPS = 200;
+      const tArr = [];
+      const uArr = [];
+      const yLinArr = [];
+      const yNlArr = [];
+
+      let triggerState = 0; // 0 = LOW, 1 = HIGH
+      let triggerTime = null;
+      const vOn = Vth;
+      const vOff = Math.max(0.2, Vth - hyst);
+
+      for (let i = 0; i <= STEPS; i++) {
+        const t = (i / STEPS) * T_MAX;
+        tArr.push(t);
+        // Step input applied at t = 0.5s
+        const uVal = t >= 0.5 ? U : 0;
+        uArr.push(uVal);
+
+        // First-order step response y(t) = K*U*(1 - exp(-(t-0.5)/tau))
+        const dt = Math.max(0, t - 0.5);
+        const yLin = t >= 0.5 ? K * U * (1 - Math.exp(-dt / tau)) : 0;
+        yLinArr.push(yLin);
+
+        // Non-linear Schmitt trigger with hysteresis on yLin
+        if (triggerState === 0 && yLin >= vOn) {
+          triggerState = 1;
+          if (triggerTime === null) triggerTime = t;
+        } else if (triggerState === 1 && yLin <= vOff) {
+          triggerState = 0;
+        }
+        yNlArr.push(triggerState * 8.5); // 8.5V logic HIGH representation on scope
+      }
+
+      const finalEnergized = manualCoilOverride !== null ? manualCoilOverride : (triggerState === 1);
+
+      // Update Telemetry Readouts
+      document.getElementById('readout-ss').textContent = `${steadyState.toFixed(2)} V`;
+      document.getElementById('readout-ts').textContent = `${settlingTime.toFixed(2)} s`;
+      document.getElementById('readout-ttrig').textContent = triggerTime !== null ? `${triggerTime.toFixed(2)} s` : 'NO TRIG';
+      document.getElementById('readout-logic').textContent = finalEnergized ? 'HIGH (1)' : 'LOW (0)';
+      document.getElementById('readout-logic').className = finalEnergized ? 'text-base font-bold text-emerald-400' : 'text-base font-bold text-rose-400';
+
+      const pill = document.getElementById('relay-state-pill');
+      if (finalEnergized) {
+        pill.textContent = 'CONTACTOR KM1: ENERGIZED';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+      } else {
+        pill.textContent = 'CONTACTOR KM1: OPEN';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-400/40';
+      }
+
+      // Sync Electromechanical SVG Armature Animation
+      const armature = document.getElementById('em-moving-assembly');
+      if (armature) {
+        armature.style.transform = finalEnergized ? 'translateX(-24px)' : 'translateX(0px)';
+      }
+
+      drawScope(tArr, uArr, yLinArr, yNlArr, vOn, T_MAX);
+    }
+
+    function drawScope(tArr, uArr, yLinArr, yNlArr, vOn, T_MAX) {
+      const canvas = document.getElementById('scope-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const Y_MAX = 16.0;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const mapX = t => 36 + (t / T_MAX) * (W - 52);
+      const mapY = y => H - 24 - (Math.min(Y_MAX, Math.max(0, y)) / Y_MAX) * (H - 42);
+
+      // Axes
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(36, 14);
+      ctx.lineTo(36, H - 24);
+      ctx.lineTo(W - 16, H - 24);
+      ctx.stroke();
+
+      // Y-axis labels
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px JetBrains Mono';
+      [0, 5, 10, 15].forEach(v => {
+        const y = mapY(v);
+        ctx.fillText(`${v}V`, 8, y + 3);
+      });
+
+      // Threshold Dashed Line (V_th)
+      const yThresh = mapY(vOn);
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)';
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(36, yThresh);
+      ctx.lineTo(W - 16, yThresh);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText(`V_th (${vOn.toFixed(1)}V)`, W - 95, yThresh - 5);
+
+      // Plot Input Step u(t)
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      tArr.forEach((t, i) => {
+        const x = mapX(t), y = mapY(uArr[i]);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Plot Non-Linear Trigger Signal y_nl(t)
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = simMode === 'nonlinear' ? 2.6 : 1.5;
+      ctx.beginPath();
+      tArr.forEach((t, i) => {
+        const x = mapX(t), y = mapY(yNlArr[i]);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Plot Linear Transfer Response y_lin(t)
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = simMode === 'linear' ? 2.8 : 1.8;
+      ctx.beginPath();
+      tArr.forEach((t, i) => {
+        const x = mapX(t), y = mapY(yLinArr[i]);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. 4-DOMAIN CAD DRAWING STUDIO & COMPONENT INSPECTOR
+    // -------------------------------------------------------------------------
+    let currentZoom = 1.0;
+
+    const componentCatalog = {
+      GV2ME32: {
+        code: '-Q1: GV2ME32',
+        title: 'TeSys Deca Motor Circuit Breaker',
+        desc: '3-pole thermal-magnetic motor protection circuit breaker rated 24–32A with 30kA breaking capacity (SCCR) and push-button control.',
+        specs: ['Standard: IEC 60947-2 / 60947-4-1', 'Thermal Setting: 24.0 A – 32.0 A', 'Short-Circuit Rating: 30 kA @ 400V']
+      },
+      LC1D25: {
+        code: '-KM1: LC1D25P7',
+        title: 'TeSys Deca 3-Pole Power Contactor',
+        desc: 'Main line contactor for AC-3 inductive motor switching up to 11kW @ 400V, controlled by 230V AC / 24V DC coil.',
+        specs: ['Rated Operational Current: 25A (AC-3)', 'Auxiliary Contacts: 1 NO + 1 NC', 'Mechanical Durability: 15M cycles']
+      },
+      ATV12: {
+        code: 'ATV12HU22M2',
+        title: 'Altivar 12 Variable Speed Drive (VSD)',
+        desc: 'Compact frequency inverter for 2.2kW (3HP) three-phase asynchronous motors with integrated heatsink and Modbus RTU.',
+        specs: ['Power Rating: 2.2 kW / 3 HP', 'Output Frequency: 0.5 Hz – 400 Hz', 'Control Law: Sensorless Flux Vector']
+      },
+      MOTOR3P: {
+        code: 'M1: 3~ Y/Δ',
+        title: 'Three-Phase Squirrel-Cage Induction Motor',
+        desc: '400V 50Hz industrial induction motor configured for Star-Delta reduced-voltage starting to limit inrush current.',
+        specs: ['Efficiency Class: IE3 Premium', 'Rated Speed: 1440 RPM (4-Pole)', 'Insulation Class: F / IP55']
+      },
+      TIMER_KT1: {
+        code: 'KT1: Y-Δ Timer',
+        title: 'Star-Delta Commutation Delay Relay',
+        desc: 'Non-linear time-delay relay controlling transition from Star (Y) starting configuration to full-torque Delta (Δ) run mode.',
+        specs: ['Transition Pause: 50 ms dead-time', 'Adjustable Delay: 0.1 s – 10 s', 'Standard: IEC 61812-1']
+      },
+      ECORE: {
+        code: 'STATOR-E1',
+        title: 'Laminated Silicon-Steel Stator Core',
+        desc: '0.35mm insulated grain-oriented silicon steel laminations engineered to minimize eddy current and hysteresis core losses.',
+        specs: ['Material: M270-35A Electrical Steel', 'Shading Ring: Copper anti-chatter loop', 'Flux Density: 1.45 Tesla']
+      },
+      COIL_WINDING: {
+        code: 'COIL A1-A2',
+        title: 'Electromagnetic Excitation Solenoid Winding',
+        desc: 'Class H enameled copper winding generating magnetomotive force (MMF = N·I) to overcome return spring preload.',
+        specs: ['Turns: N = 1200', 'Insulation: Class H (180°C)', 'Pull-in Voltage: 0.85 × Us']
+      },
+      ARMATURE: {
+        code: 'ARM-PLUNGER',
+        title: 'Moving Armature & Contact Bridge Carrier',
+        desc: 'Guided ferromagnetic plunger linked to silver-nickel (AgNi) double-break contact bridges with spring-loaded contact pressure.',
+        specs: ['Air Gap Stroke: δ = 6.5 mm', 'Contact Alloy: AgNi 90/10', 'Actuation Time: 18 ms']
+      },
+      FLANGE_FRONT: {
+        code: 'ISO-128-FV',
+        title: 'Motor Coupling Flange — Front Orthographic View',
+        desc: '3rd-angle orthographic front projection showing Ø160mm outer flange, Ø125mm Pitch Circle Diameter (PCD) bolt pattern, and H7 keyway bore.',
+        specs: ['Outer Diameter: Ø160 mm', 'Bolt Circle: 6 × M12 on PCD Ø125', 'Keyway: 10×8 mm DIN 6885-1']
+      },
+      FLANGE_SECTION: {
+        code: 'ISO-128-AA',
+        title: 'Motor Coupling Flange — Full Section A-A',
+        desc: 'Cross-sectional view revealing internal shaft bore depth, hub thickness, and counterbored mounting geometry.',
+        specs: ['Total Axial Length: 85.0 ±0.1 mm', 'Material: C45 Normalized Carbon Steel', 'Surface Finish: Ra 1.6 μm']
+      },
+      MDB_PANEL: {
+        code: 'MDB-01 (630A)',
+        title: 'Main Low-Voltage Distribution Board',
+        desc: 'Form 4b compartmentalized switchgear assembly housing incoming Masterpact MTZ1 air circuit breaker and outgoing MCCB feeders.',
+        specs: ['Busbar Rating: 630A Cu (Icw 50kA/1s)', 'Ingress Protection: IP54', 'Standard: IEC 61439-1/2']
+      },
+      CABLE_TRAY: {
+        code: 'TRAY-300x60',
+        title: 'Perforated Galvanized Steel Cable Ladder/Tray',
+        desc: 'Overhead power and control cable containment suspended at +3.20m elevation with 20% spare capacity.',
+        specs: ['Dimensions: 300 mm × 60 mm', 'Finish: Hot-Dip Galvanized ISO 1461', 'Support Span: Every 1.5 m']
+      },
+      BAY_MACHINES: {
+        code: 'BAY-01 / 02',
+        title: 'Industrial Machine Bay Sub-Feeders',
+        desc: 'Armored XLPE/SWA/PVC sub-mains feeding CNC machining center and VSD-driven pumping skid with local lockable isolators.',
+        specs: ['Cable: 4C × 16mm² Cu XLPE/SWA', 'Voltage Drop: 1.42% (Max 3%)', 'Earthing: TN-S Separate PE']
+      }
+    };
+
+    function inspectComponent(key) {
+      const item = componentCatalog[key];
+      if (!item) return;
+      document.getElementById('insp-code').textContent = item.code;
+      document.getElementById('insp-title').textContent = item.title;
+      document.getElementById('insp-desc').textContent = item.desc;
+      document.getElementById('insp-specs').innerHTML = item.specs.map(s => `<li>${s}</li>`).join('');
+    }
+
+    function selectDrawingTab(tabName) {
+      const tabs = ['electrical', 'electromech', 'mechanical', 'construction'];
+      tabs.forEach(t => {
+        const svg = document.getElementById(`svg-${t}`);
+        const btn = document.getElementById(`tab-draw-${t}`);
+        if (t === tabName) {
+          svg.classList.remove('hidden');
+          btn.className = 'draw-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white transition';
+        } else {
+          svg.classList.add('hidden');
+          btn.className = 'draw-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
+        }
+      });
+
+      const defaultInspect = {
+        electrical: 'GV2ME32',
+        electromech: 'ARMATURE',
+        mechanical: 'FLANGE_FRONT',
+        construction: 'MDB_PANEL'
+      };
+      inspectComponent(defaultInspect[tabName]);
+    }
+
+    function toggleCadLayers() {
+      const showPower = document.getElementById('layer-power').checked;
+      const showControl = document.getElementById('layer-control').checked;
+      const showDims = document.getElementById('layer-dims').checked;
+
+      document.querySelectorAll('.cad-layer-power').forEach(g => g.style.display = showPower ? 'inline' : 'none');
+      document.querySelectorAll('.cad-layer-control').forEach(g => g.style.display = showControl ? 'inline' : 'none');
+      document.querySelectorAll('.cad-layer-dims').forEach(g => g.style.display = showDims ? 'inline' : 'none');
+    }
+
+    function adjustZoom(delta) {
+      currentZoom = Math.min(1.75, Math.max(0.65, currentZoom + delta));
+      applyZoom();
+    }
+
+    function resetZoom() {
+      currentZoom = 1.0;
+      applyZoom();
+    }
+
+    function applyZoom() {
+      document.getElementById('svg-zoom-wrapper').style.transform = `scale(${currentZoom})`;
+      document.getElementById('zoom-readout').textContent = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. INITIALIZATION ON WINDOW LOAD
+    // -------------------------------------------------------------------------
+    window.addEventListener('load', () => {
+      loadState();
+      evaluateWIL();
+      renderModules();
+      renderCompetencyChips();
+      renderCareerMatches();
+      resizeScopeCanvas();
+      updateSimulation();
+    });
+
+    window.addEventListener('resize', () => {
+      if (!document.getElementById('module-2').classList.contains('hidden')) {
+        resizeScopeCanvas();
+        updateSimulation();
+      }
+    });
+  </script>
+</body>
+</html>

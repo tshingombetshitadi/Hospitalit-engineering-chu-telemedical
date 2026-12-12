@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi — Integrated Engineering, Curriculum, Fiscal &amp; Audit Registration Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#06111e',
+              900: '#0c2036',
+              800: '#133254',
+              700: '#1c4775',
+            },
+            tealbrand: {
+              700: '#0f766e',
+              600: '#0d9488',
+              500: '#14b8a6',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @media print {
+      body * { visibility: hidden; }
+      #reportModal, #reportModal * { visibility: visible; }
+      #reportModal {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      #reportModal .no-print { display: none !important; }
+    }
+    .panel-surface {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 6px rgba(12, 32, 54, 0.08);
+    }
+    .active-led {
+      animation: ledPulse 2s infinite;
+    }
+    @keyframes ledPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.75); }
+      50% { box-shadow: 0 0 0 6px rgba(20, 184, 166, 0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-200 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Message Box Container (No native alert or confirm) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main Portal Shell -->
+  <div class="max-w-[1460px] w-full mx-auto my-2 sm:my-4 bg-slate-100 border-2 border-navy-800 rounded-lg shadow-2xl overflow-hidden flex flex-col flex-1">
+
+    <!-- Top Technical Status Strip -->
+    <div class="bg-navy-950 text-slate-300 px-3 sm:px-5 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2 border-b border-navy-700 font-mono">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-sm bg-tealbrand-500 inline-block"></span>
+        <span class="font-semibold text-white">TSHINGOMBE TSHITADI PORTAL</span>
+        <span class="text-slate-500 hidden sm:inline">|</span>
+        <span class="text-tealbrand-500 hidden sm:inline">MULTI-DOMAIN ENGINEERING &amp; FISCAL LEDGER</span>
+      </div>
+      <div class="flex items-center gap-3 text-[11px]">
+        <span class="text-slate-400">LEAD ENGINEER: <strong class="text-amber-300">Tshingombe Tshitadi Fiston</strong></span>
+        <span id="liveClock" class="text-sky-300 font-bold">02/12/2026 12:03:00</span>
+      </div>
+    </div>
+
+    <!-- Header & Quick KPI Summary Cards -->
+    <header class="bg-gradient-to-r from-navy-900 via-navy-800 to-navy-900 text-white px-4 sm:px-6 py-4 border-b-2 border-tealbrand-600 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-lg bg-navy-950 border border-tealbrand-500/50 flex items-center justify-center shrink-0">
+            <svg class="w-7 h-7 text-tealbrand-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-[11px] font-mono uppercase tracking-widest text-tealbrand-500 font-bold">
+              Lead Engineer &amp; Author: Tshingombe Tshitadi Fiston
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white">
+              Tshingombe Tshitadi — Integrated Engineering, Curriculum, Fiscal &amp; Audit Registration Portal
+            </h1>
+          </div>
+        </div>
+
+        <!-- System Status Indicator ('Active') -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="bg-navy-950 border border-tealbrand-600/60 rounded-md px-3.5 py-2 flex items-center gap-2.5">
+            <span class="text-xs font-semibold text-slate-300">System Status:</span>
+            <span class="text-xs font-extrabold text-tealbrand-500 uppercase tracking-wide">Active</span>
+            <span class="w-3 h-3 rounded-full bg-tealbrand-500 active-led inline-block"></span>
+          </div>
+          <div class="bg-navy-950 border border-slate-700 rounded-md px-3 py-2 font-mono text-xs text-amber-300">
+            CURRENCY: CDF
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Quick KPI Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        <div class="bg-navy-950/90 border border-sky-500/30 rounded-lg px-4 py-3">
+          <div class="text-[11px] uppercase tracking-wider text-sky-300 font-semibold">Total Registered Entries</div>
+          <div id="kpiTotalEntries" class="text-2xl font-extrabold font-mono text-white mt-0.5">0</div>
+          <div class="text-[11px] text-slate-400">Active master ledger records</div>
+        </div>
+
+        <div class="bg-navy-950/90 border border-tealbrand-500/30 rounded-lg px-4 py-3">
+          <div class="text-[11px] uppercase tracking-wider text-tealbrand-500 font-semibold">Verified / Reconciled Count</div>
+          <div id="kpiVerifiedCount" class="text-2xl font-extrabold font-mono text-tealbrand-500 mt-0.5">0</div>
+          <div class="text-[11px] text-slate-400">Verified, Fiscal Cleared &amp; Reconciled</div>
+        </div>
+
+        <div class="bg-navy-950/90 border border-amber-500/30 rounded-lg px-4 py-3">
+          <div class="text-[11px] uppercase tracking-wider text-amber-300 font-semibold">Total Valuation in CDF</div>
+          <div id="kpiTotalValuationCdf" class="text-xl sm:text-2xl font-extrabold font-mono text-amber-300 mt-0.5">0 CDF</div>
+          <div id="kpiTotalTaxCdf" class="text-[11px] text-slate-400 font-mono">Includes Tax: 0 CDF</div>
+        </div>
+
+        <div class="bg-navy-950/90 border border-indigo-400/30 rounded-lg px-4 py-3">
+          <div class="text-[11px] uppercase tracking-wider text-indigo-300 font-semibold">Audit Trail Entries</div>
+          <div id="kpiAuditTrailCount" class="text-2xl font-extrabold font-mono text-indigo-300 mt-0.5">0</div>
+          <div class="text-[11px] text-slate-400">SHA-256 sealed log events</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="p-3 sm:p-5 space-y-5 flex-1">
+
+      <!-- =================================================================== -->
+      <!-- SECTION 2: MULTI-MODULE REGISTRATION & VERIFICATION/CONTROL FORM    -->
+      <!-- =================================================================== -->
+      <section class="bg-white border border-slate-300 rounded-lg p-4 sm:p-5 panel-surface space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between border-b border-slate-200 pb-3 gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-navy-900 uppercase tracking-wide">
+              Multi-Module Registration, Verification &amp; Cryptographic Control
+            </h2>
+            <p class="text-xs text-slate-600">
+              Covers Engineering/Metering/Fiscal/ATM/PABX/Coins/Notes/Bullion, E-Commerce/Supply/Stock/Bookstore/Exchange, Security/Health/Telemedicine &amp; Courses 01–40.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="autoGenerateRecordId()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-navy-900 font-mono font-bold text-xs rounded border border-slate-300 transition">
+              Generate Record ID
+            </button>
+            <button type="button" onclick="clearFormInputs()" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs rounded border border-slate-300 transition">
+              Clear Fields
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+
+          <!-- Left Block: Domain & Operational Registration Data -->
+          <div class="lg:col-span-6 bg-slate-50 border border-slate-300 rounded-lg p-3.5 space-y-3">
+            <div class="font-bold text-navy-900 uppercase tracking-wider text-[11px] border-b border-slate-200 pb-1 flex items-center justify-between">
+              <span>A. Domain &amp; Operational Entry Data</span>
+              <span class="font-mono text-tealbrand-700">CDF VALUATION</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="domainGroup" class="block font-bold text-slate-700 mb-1">Project Domain Group</label>
+                <select id="domainGroup" onchange="populateDomainSubmodules()" class="w-full font-semibold bg-white border border-slate-300 rounded px-2.5 py-1.5 text-navy-900 focus:outline-none focus:border-tealbrand-600">
+                  <option value="Engineering, Metering & Fiscal Ledger">Engineering, Metering &amp; Fiscal Ledger</option>
+                  <option value="E-Commerce, Supply Chain, Stock, Bookstore & Exchange">E-Commerce, Supply Chain, Stock, Bookstore &amp; Exchange</option>
+                  <option value="Security/Safety, Health/Telemedicine & Training (01-40)">Security/Safety, Health/Telemedicine &amp; Training (01-40)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="moduleDomain" class="block font-bold text-slate-700 mb-1">Specific Module / Stream</label>
+                <select id="moduleDomain" onchange="syncDefaultsForModule()" class="w-full font-semibold bg-white border border-slate-300 rounded px-2.5 py-1.5 text-navy-900 focus:outline-none focus:border-tealbrand-600">
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="recordId" class="block font-bold text-slate-700 mb-1">Record / Reference ID</label>
+                <input type="text" id="recordId" value="TT-ENG-2026-0801" class="w-full font-mono font-bold text-navy-900 bg-white border border-slate-300 rounded px-2.5 py-1.5 focus:outline-none focus:border-tealbrand-600" />
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="sensitiveRef" class="font-bold text-slate-700">Account / Counter / License Ref</label>
+                  <button type="button" onclick="toggleReferenceMask()" id="btnMaskToggle" class="text-[11px] font-bold text-tealbrand-700 hover:underline">
+                    Unmask Ref
+                  </button>
+                </div>
+                <input type="password" id="sensitiveRef" value="CDF-ACC-8849-750891" oninput="updateMaskReadout()" class="w-full font-mono bg-white border border-slate-300 rounded px-2.5 py-1.5 focus:outline-none focus:border-tealbrand-600" />
+                <div class="text-[11px] font-mono text-slate-500 mt-1">
+                  Masked Output: <strong id="maskedRefDisplay" class="text-navy-900">****************0891</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Amount / Units in CDF + Tax Rate -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="unitsQty" class="block font-bold text-slate-700 mb-1">Units / Volume</label>
+                <input type="number" id="unitsQty" value="1250" min="0" step="1" oninput="recalculateCdfTotals()" class="w-full font-mono font-semibold text-right bg-white border border-slate-300 rounded px-2.5 py-1.5" />
+              </div>
+
+              <div>
+                <label for="unitRateCdf" class="block font-bold text-slate-700 mb-1">Unit Rate (CDF)</label>
+                <input type="number" id="unitRateCdf" value="12000" min="0" step="100" oninput="recalculateCdfTotals()" class="w-full font-mono font-semibold text-right bg-white border border-slate-300 rounded px-2.5 py-1.5" />
+              </div>
+
+              <div>
+                <label for="taxRatePct" class="block font-bold text-slate-700 mb-1">Fiscal / Tax Rate (%)</label>
+                <input type="number" id="taxRatePct" value="16" min="0" max="100" step="0.5" oninput="recalculateCdfTotals()" class="w-full font-mono font-semibold text-right bg-white border border-slate-300 rounded px-2.5 py-1.5" />
+              </div>
+            </div>
+
+            <!-- Calculated Amount / Units in CDF Readout -->
+            <div class="bg-white border border-slate-300 rounded-md p-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono">
+              <div>
+                <span class="text-[10px] font-sans text-slate-500 block">Subtotal (CDF)</span>
+                <strong id="calcSubtotalCdf" class="text-navy-900">15,000,000 CDF</strong>
+              </div>
+              <div>
+                <span class="text-[10px] font-sans text-slate-500 block">Fiscal Tax (CDF)</span>
+                <strong id="calcTaxCdf" class="text-amber-700">2,400,000 CDF</strong>
+              </div>
+              <div>
+                <span class="text-[10px] font-sans text-slate-500 block">Total Amount in CDF</span>
+                <strong id="calcTotalCdf" class="text-tealbrand-700 font-extrabold">17,400,000 CDF</strong>
+              </div>
+            </div>
+
+            <div>
+              <label for="auditNotes" class="block font-bold text-slate-700 mb-1">Notes / Audit Comment</label>
+              <input type="text" id="auditNotes" value="Energy fiscal register, ATM cassette & PABX link verified; course/archive cross-checked." class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 focus:outline-none focus:border-tealbrand-600" />
+            </div>
+          </div>
+
+          <!-- Right Block: Verification & Control (Fiche ID, 3 Checkboxes, Status, PIN Control, SHA-256) -->
+          <div class="lg:col-span-6 bg-slate-50 border border-slate-300 rounded-lg p-3.5 flex flex-col justify-between space-y-3">
+            <div class="space-y-3">
+              <div class="font-bold text-navy-900 uppercase tracking-wider text-[11px] border-b border-slate-200 pb-1 flex items-center justify-between">
+                <span>B. Verification, PIN Control &amp; SHA-256 Seal</span>
+                <span class="font-mono text-navy-800">3-ATTEMPT GATE</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="ficheItemId" class="block font-bold text-slate-700 mb-1">Fiche / Ledger Item ID</label>
+                  <input type="text" id="ficheItemId" value="[ LEDGER-tt:750891 ]" class="w-full font-mono font-bold text-navy-900 bg-white border border-slate-300 rounded px-2.5 py-1.5" />
+                </div>
+
+                <div>
+                  <label for="verificationStatus" class="block font-bold text-slate-700 mb-1">Verification Status</label>
+                  <select id="verificationStatus" onchange="refreshVerificationReadiness()" class="w-full font-bold bg-white border-2 border-navy-800 rounded px-2.5 py-1.5 text-navy-900 focus:outline-none">
+                    <option value="Pending">Pending</option>
+                    <option value="Editorial/Network Audit">Editorial/Network Audit</option>
+                    <option value="Verified" selected>Verified</option>
+                    <option value="Fiscal Cleared">Fiscal Cleared</option>
+                    <option value="Reconciled">Reconciled</option>
+                    <option value="Rejected">Rejected</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- 3 Verification Checkboxes -->
+              <div class="bg-white border border-slate-300 rounded-md p-2.5 space-y-1.5">
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" id="chkTechnicalVerified" checked onchange="refreshVerificationReadiness()" class="w-4 h-4 accent-tealbrand-600 rounded" />
+                  <span class="font-semibold text-slate-800">1. Technical, Metering, Stock, Network/PABX or Curriculum Check Passed</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" id="chkFiscalComplianceVerified" checked onchange="refreshVerificationReadiness()" class="w-4 h-4 accent-tealbrand-600 rounded" />
+                  <span class="font-semibold text-slate-800">2. Fiscal Register, Exchange Rate, Security/Health or Vault Compliance Verified</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" id="chkAuditTrailReady" onchange="refreshVerificationReadiness()" class="w-4 h-4 accent-tealbrand-600 rounded" />
+                  <span class="font-semibold text-slate-800">3. Archive Book Reference &amp; Audit Trail Sign-Off Confirmed</span>
+                </label>
+              </div>
+
+              <!-- PIN Control (3-attempt limit with lock/reset) -->
+              <div class="bg-white border border-slate-300 rounded-md p-2.5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-navy-900">PIN Control <span class="font-normal text-slate-500">(Test PIN: <strong class="font-mono">2026</strong>)</span></span>
+                  <span id="pinStatusBadge" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-teal-100 text-tealbrand-700">
+                    UNLOCKED (0/3)
+                  </span>
+                </div>
+                <div class="flex gap-2">
+                  <input type="password" id="pinCodeInput" maxlength="8" placeholder="Enter PIN (2026)" class="w-full font-mono font-bold tracking-widest bg-slate-50 border border-slate-400 rounded px-2.5 py-1.5 focus:outline-none focus:border-navy-800" />
+                  <button type="button" onclick="resetPinControl()" class="px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold rounded border border-amber-400 shrink-0 transition">
+                    Reset PIN Lock
+                  </button>
+                </div>
+                <div id="pinFeedbackText" class="text-[11px] text-slate-600">
+                  Failed attempts: <strong id="pinAttemptCounter" class="font-mono">0</strong> / 3. PIN values are never stored in plain text.
+                </div>
+              </div>
+
+              <!-- Live SHA-256 Digest Preview -->
+              <div class="bg-navy-950 text-slate-200 rounded-md px-3 py-2 font-mono text-[11px] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                <span class="text-tealbrand-500 font-bold shrink-0">SHA-256 SEAL PREVIEW:</span>
+                <span id="liveShaPreview" class="truncate text-slate-300">computing_digest...</span>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-200">
+              <button type="button" id="btnConfirmLog" onclick="confirmAndLogRecord()" class="sm:col-span-2 py-2.5 px-4 bg-gradient-to-b from-tealbrand-600 to-tealbrand-700 hover:from-tealbrand-500 hover:to-tealbrand-700 text-white font-extrabold text-xs tracking-wide rounded shadow-md active:translate-y-0.5 transition">
+                [ Confirm &amp; Log Record ]
+              </button>
+
+              <button type="button" onclick="openDetailedAuditReport()" class="py-2 px-3 bg-navy-800 hover:bg-navy-900 text-white font-bold text-xs rounded shadow transition">
+                Generate Detailed Audit Report
+              </button>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="exportRegistryCsv()" class="py-2 px-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded shadow transition">
+                  Export CSV
+                </button>
+                <button type="button" onclick="openDetailedAuditReport(true)" class="py-2 px-2.5 bg-slate-700 hover:bg-slate-800 text-white font-bold text-xs rounded shadow transition">
+                  Print / Save PDF
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SECTION 3: STRUCTURED ANALYTICAL & AUDIT LOG REGISTRY TABLE         -->
+      <!-- =================================================================== -->
+      <section class="bg-white border border-slate-300 rounded-lg p-4 sm:p-5 panel-surface space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-slate-200 pb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-navy-900 uppercase tracking-wide">
+              Structured Analytical &amp; Audit Log Registry
+            </h2>
+            <p class="text-xs text-slate-600">
+              Filter by module or search reference/notes, inspect any row back into the registration form, verify SHA-256 integrity, or reset sample records.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="restoreSampleRecords()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-navy-900 font-semibold text-xs rounded border border-slate-300 transition">
+              Restore Sample Records
+            </button>
+            <button type="button" onclick="clearAllStoredRecords()" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-800 font-semibold text-xs rounded border border-rose-300 transition">
+              Clear All Records
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Module/Status Filter Controls -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs">
+          <div class="md:col-span-5">
+            <label for="registrySearch" class="block font-bold text-slate-700 mb-1">Search Record ID, Fiche ID, Masked Ref, or Notes</label>
+            <input type="text" id="registrySearch" oninput="renderRegistryTable()" placeholder="Search TT-ENG, LEDGER-tt, energy, ATM, course..." class="w-full bg-white border border-slate-300 rounded px-3 py-1.5 focus:outline-none focus:border-tealbrand-600" />
+          </div>
+
+          <div class="md:col-span-4">
+            <label for="registryModuleFilter" class="block font-bold text-slate-700 mb-1">Filter by Module / Domain</label>
+            <select id="registryModuleFilter" onchange="renderRegistryTable()" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 font-semibold text-navy-900">
+              <option value="ALL">All Project Modules</option>
+              <option value="Energy Fiscality & Metering">Energy Fiscality &amp; Metering</option>
+              <option value="Mining Revenue & Bullion/Lingot">Mining Revenue &amp; Bullion/Lingot</option>
+              <option value="ATM Cash Transit & Coins/Notes">ATM Cash Transit &amp; Coins/Notes</option>
+              <option value="Network & PABX Communication">Network &amp; PABX Communication</option>
+              <option value="E-Commerce, Supply Chain & Stock">E-Commerce, Supply Chain &amp; Stock</option>
+              <option value="Bookstore & Bank Book Archive">Bookstore &amp; Bank Book Archive</option>
+              <option value="Exchange Office (FX / CDF)">Exchange Office (FX / CDF)</option>
+              <option value="Security/Safety Store">Security/Safety Store</option>
+              <option value="Health, Telemedicine & Nursing">Health, Telemedicine &amp; Nursing</option>
+              <option value="Online Training (Courses 01-40)">Online Training (Courses 01-40)</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-3">
+            <label for="registryStatusFilter" class="block font-bold text-slate-700 mb-1">Filter by Status</label>
+            <select id="registryStatusFilter" onchange="renderRegistryTable()" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 font-semibold text-navy-900">
+              <option value="ALL">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Editorial/Network Audit">Editorial/Network Audit</option>
+              <option value="Verified">Verified</option>
+              <option value="Fiscal Cleared">Fiscal Cleared</option>
+              <option value="Reconciled">Reconciled</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Live Registry Table -->
+        <div class="overflow-x-auto border border-slate-300 rounded-lg">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-navy-900 text-white font-mono text-[11px]">
+                <th class="py-2.5 px-2.5">Timestamp</th>
+                <th class="py-2.5 px-2.5">Record / Fiche ID</th>
+                <th class="py-2.5 px-2.5">Module / Domain</th>
+                <th class="py-2.5 px-2.5 text-right">Amount / Units (CDF)</th>
+                <th class="py-2.5 px-2.5">Status</th>
+                <th class="py-2.5 px-2.5">Notes / Audit Comment</th>
+                <th class="py-2.5 px-2.5">SHA-256 Hash</th>
+                <th class="py-2.5 px-2.5 text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="registryTableBody" class="divide-y divide-slate-200 font-mono text-[11px]">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-navy-900 text-slate-300 px-4 sm:px-6 py-2.5 text-[11px] font-mono flex flex-col sm:flex-row justify-between items-center gap-1 border-t border-navy-700">
+      <span>TSHINGOMBE TSHITADI FISTON • INTEGRATED ENGINEERING &amp; FISCAL AUDIT PORTAL</span>
+      <span>STORAGE: LOCALSTORAGE • CRYPTOGRAPHY: WEB CRYPTO SHA-256</span>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DETAILED AUDIT REPORT MODAL / PANEL                                   -->
+  <!-- ===================================================================== -->
+  <div id="reportModal" class="fixed inset-0 bg-slate-950/75 z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white max-w-4xl w-full rounded-lg shadow-2xl border-2 border-navy-900 overflow-hidden my-8">
+      <div class="bg-navy-900 text-white px-5 py-3 flex items-center justify-between no-print">
+        <span class="font-bold text-sm">Detailed Analytical &amp; Fiscal Audit Report</span>
+        <button type="button" onclick="closeDetailedAuditReport()" class="text-slate-300 hover:text-white font-mono text-xs px-2.5 py-1 rounded bg-navy-800">
+          ✕ Close
+        </button>
+      </div>
+      <div id="reportModalBody" class="p-6 space-y-4 text-xs text-slate-800">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="bg-slate-100 px-5 py-3 border-t border-slate-300 flex flex-wrap justify-end gap-2 no-print">
+        <button type="button" onclick="exportRegistryCsv()" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded">
+          Export CSV
+        </button>
+        <button type="button" onclick="window.print()" class="px-3.5 py-2 bg-navy-800 hover:bg-navy-900 text-white font-bold text-xs rounded">
+          Print / Save PDF
+        </button>
+        <button type="button" onclick="closeDetailedAuditReport()" class="px-3.5 py-2 bg-white border border-slate-300 text-slate-800 font-bold text-xs rounded">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PORTAL_STORAGE_KEY = 'tshingombe_tshitadi_portal_v1';
+    const AUTHORIZED_PIN = '2026';
+    const PIN_MAX_ATTEMPTS = 3;
+
+    const DOMAIN_MODULES = {
+      'Engineering, Metering & Fiscal Ledger': [
+        'Energy Fiscality & Metering',
+        'Mining Revenue & Bullion/Lingot',
+        'ATM Cash Transit & Coins/Notes',
+        'Network & PABX Communication',
+      ],
+      'E-Commerce, Supply Chain, Stock, Bookstore & Exchange': [
+        'E-Commerce, Supply Chain & Stock',
+        'Bookstore & Bank Book Archive',
+        'Exchange Office (FX / CDF)',
+      ],
+      'Security/Safety, Health/Telemedicine & Training (01-40)': [
+        'Security/Safety Store',
+        'Health, Telemedicine & Nursing',
+        'Online Training (Courses 01-40)',
+      ],
+    };
+
+    const SAMPLE_PORTAL_DATA = {
+      pinAttempts: 0,
+      pinLocked: false,
+      records: [
+        {
+          timestamp: '02/12/2026 08:20:00',
+          recordId: 'TT-ENG-2026-0798',
+          ficheId: '[ LEDGER-tt:750888 ]',
+          domainGroup: 'Engineering, Metering & Fiscal Ledger',
+          moduleDomain: 'Energy Fiscality & Metering',
+          rawRef: 'MTR-KIN-0451-CDF',
+          maskedRef: '************-CDF',
+          unitsQty: 1500,
+          unitRateCdf: 10000,
+          taxRatePct: 16,
+          subtotalCdf: 15000000,
+          taxCdf: 2400000,
+          totalCdf: 17400000,
+          status: 'Reconciled',
+          notes: 'Smart meter VWh/kWh telemetry & fiscal register reconciled.',
+          checks: { technical: true, fiscal: true, audit: true },
+          hash: '4b2f91e8c7a03d5619f4e2b80a6c91d3e7f5a2b48c0d6e1f3a9b7c5d2e4f8a10',
+        },
+        {
+          timestamp: '02/12/2026 09:45:15',
+          recordId: 'TT-ATM-2026-0799',
+          ficheId: '[ LEDGER-tt:750889 ]',
+          domainGroup: 'Engineering, Metering & Fiscal Ledger',
+          moduleDomain: 'ATM Cash Transit & Coins/Notes',
+          rawRef: 'CIT-PABX-9921-402',
+          maskedRef: '**************-402',
+          unitsQty: 80,
+          unitRateCdf: 1000000,
+          taxRatePct: 10,
+          subtotalCdf: 80000000,
+          taxCdf: 8000000,
+          totalCdf: 88000000,
+          status: 'Fiscal Cleared',
+          notes: 'ATM cash transit, note/coin counter comparator & PABX link verified.',
+          checks: { technical: true, fiscal: true, audit: true },
+          hash: '8d1c74f0a2b93e65c1f8a4d20e7b3c965f1a8d4e2b7c0f3a9e5d1b8c4f6a2e73',
+        },
+        {
+          timestamp: '02/12/2026 10:50:40',
+          recordId: 'TT-TRN-2026-0800',
+          ficheId: '[ LEDGER-tt:750890 ]',
+          domainGroup: 'Security/Safety, Health/Telemedicine & Training (01-40)',
+          moduleDomain: 'Online Training (Courses 01-40)',
+          rawRef: 'STU-CUR-0140-8812',
+          maskedRef: '**************8812',
+          unitsQty: 40,
+          unitRateCdf: 125000,
+          taxRatePct: 16,
+          subtotalCdf: 5000000,
+          taxCdf: 800000,
+          totalCdf: 5800000,
+          status: 'Verified',
+          notes: 'Courses 01-40 technical/medical/admin curriculum & archive book logged.',
+          checks: { technical: true, fiscal: true, audit: false },
+          hash: '2e9a56c1b8f40d73e2a6c9f15b8d3e740a2c6f9e1d5b8a3c7f4e2b9d6a0c5f18',
+        },
+      ],
+      auditTrail: [
+        {
+          timestamp: '02/12/2026 08:20:00',
+          recordId: 'TT-ENG-2026-0798',
+          moduleDomain: 'Energy Fiscality & Metering',
+          totalCdf: 17400000,
+          status: 'Reconciled',
+          action: 'CONFIRMED_AND_LOGGED',
+          hash: '4b2f91e8c7a03d5619f4e2b80a6c91d3e7f5a2b48c0d6e1f3a9b7c5d2e4f8a10',
+        },
+        {
+          timestamp: '02/12/2026 09:45:15',
+          recordId: 'TT-ATM-2026-0799',
+          moduleDomain: 'ATM Cash Transit & Coins/Notes',
+          totalCdf: 88000000,
+          status: 'Fiscal Cleared',
+          action: 'CONFIRMED_AND_LOGGED',
+          hash: '8d1c74f0a2b93e65c1f8a4d20e7b3c965f1a8d4e2b7c0f3a9e5d1b8c4f6a2e73',
+        },
+        {
+          timestamp: '02/12/2026 10:50:40',
+          recordId: 'TT-TRN-2026-0800',
+          moduleDomain: 'Online Training (Courses 01-40)',
+          totalCdf: 5800000,
+          status: 'Verified',
+          action: 'CONFIRMED_AND_LOGGED',
+          hash: '2e9a56c1b8f40d73e2a6c9f15b8d3e740a2c6f9e1d5b8a3c7f4e2b9d6a0c5f18',
+        },
+      ],
+    };
+
+    let portalState = null;
+    let refUnmasked = false;
+
+    function formatCdf(val) {
+      return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(Number(val) || 0)) + ' CDF';
+    }
+
+    function formatNumber(val) {
+      return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(Number(val) || 0);
+    }
+
+    function getCurrentTimestamp() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, '0');
+      return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    }
+
+    function maskText(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '****';
+      if (s.length <= 4) return '*'.repeat(s.length);
+      return '*'.repeat(s.length - 4) + s.slice(-4);
+    }
+
+    async function sha256(str) {
+      try {
+        const data = new TextEncoder().encode(str);
+        const hashBuf = await crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(hashBuf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      } catch (_) {
+        let h = 0x811c9dc5;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 0x01000193);
+        }
+        return (h >>> 0).toString(16).padStart(16, '0').repeat(4);
+      }
+    }
+
+    function showMessageBox(title, msg, tone = 'success') {
+      const container = document.getElementById('toastContainer');
+      const card = document.createElement('div');
+      const colorMap =
+        tone === 'error'
+          ? 'bg-rose-950 border-rose-500 text-rose-100'
+          : tone === 'warn'
+          ? 'bg-amber-950 border-amber-400 text-amber-100'
+          : 'bg-navy-950 border-tealbrand-500 text-white';
+      card.className = `pointer-events-auto border-l-4 ${colorMap} px-4 py-3 rounded shadow-xl max-w-sm text-xs transition-opacity duration-300`;
+      card.innerHTML = `<div class="font-bold">${title}</div><div class="text-slate-300 mt-0.5">${msg}</div>`;
+      container.appendChild(card);
+      setTimeout(() => {
+        card.style.opacity = '0';
+        setTimeout(() => card.remove(), 300);
+      }, 3600);
+    }
+
+    function loadPortalState() {
+      try {
+        const raw = localStorage.getItem(PORTAL_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.records) && Array.isArray(parsed.auditTrail)) {
+            portalState = {
+              pinAttempts: Number(parsed.pinAttempts) || 0,
+              pinLocked: Boolean(parsed.pinLocked),
+              records: parsed.records,
+              auditTrail: parsed.auditTrail,
+            };
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load portal state:', e);
+      }
+      portalState = JSON.parse(JSON.stringify(SAMPLE_PORTAL_DATA));
+      savePortalState();
+    }
+
+    function savePortalState() {
+      try {
+        localStorage.setItem(PORTAL_STORAGE_KEY, JSON.stringify(portalState));
+      } catch (e) {
+        console.error('Failed to save portal state:', e);
+      }
+    }
+
+    function populateDomainSubmodules(selectedModule = null) {
+      const group = document.getElementById('domainGroup').value;
+      const modSelect = document.getElementById('moduleDomain');
+      const items = DOMAIN_MODULES[group] || [];
+      modSelect.innerHTML = items.map((m) => `<option value="${m}">${m}</option>`).join('');
+      if (selectedModule && items.includes(selectedModule)) {
+        modSelect.value = selectedModule;
+      }
+      syncDefaultsForModule();
+    }
+
+    function syncDefaultsForModule() {
+      const mod = document.getElementById('moduleDomain').value;
+      const notesEl = document.getElementById('auditNotes');
+      if (mod === 'ATM Cash Transit & Coins/Notes') {
+        notesEl.value = 'ATM cash transit, note/coin processing & counter-comparator verified.';
+      } else if (mod === 'Network & PABX Communication') {
+        notesEl.value = 'Network telemetry, VLAN routing & PABX support dispatch logged.';
+      } else if (mod === 'Bookstore & Bank Book Archive') {
+        notesEl.value = 'Bookstore order & Bank Book archive index verified.';
+      } else if (mod === 'Online Training (Courses 01-40)') {
+        notesEl.value = 'Courses 01-40 technical, medical & administrative module logged.';
+      }
+      updateLiveShaPreview();
+    }
+
+    function toggleReferenceMask() {
+      refUnmasked = !refUnmasked;
+      const input = document.getElementById('sensitiveRef');
+      const btn = document.getElementById('btnMaskToggle');
+      input.type = refUnmasked ? 'text' : 'password';
+      btn.textContent = refUnmasked ? 'Mask Ref' : 'Unmask Ref';
+    }
+
+    function updateMaskReadout() {
+      const val = document.getElementById('sensitiveRef').value;
+      document.getElementById('maskedRefDisplay').textContent = maskText(val);
+      updateLiveShaPreview();
+    }
+
+    function computeCdfAmounts() {
+      const units = Math.max(0, parseFloat(document.getElementById('unitsQty').value) || 0);
+      const rate = Math.max(0, parseFloat(document.getElementById('unitRateCdf').value) || 0);
+      const taxPct = Math.max(0, parseFloat(document.getElementById('taxRatePct').value) || 0);
+      const subtotalCdf = Math.round(units * rate);
+      const taxCdf = Math.round(subtotalCdf * (taxPct / 100));
+      const totalCdf = subtotalCdf + taxCdf;
+      return { units, rate, taxPct, subtotalCdf, taxCdf, totalCdf };
+    }
+
+    function recalculateCdfTotals() {
+      const { subtotalCdf, taxCdf, totalCdf } = computeCdfAmounts();
+      document.getElementById('calcSubtotalCdf').textContent = formatCdf(subtotalCdf);
+      document.getElementById('calcTaxCdf').textContent = formatCdf(taxCdf);
+      document.getElementById('calcTotalCdf').textContent = formatCdf(totalCdf);
+      updateLiveShaPreview();
+    }
+
+    async function updateLiveShaPreview() {
+      const recId = document.getElementById('recordId').value.trim();
+      const ficheId = document.getElementById('ficheItemId').value.trim();
+      const mod = document.getElementById('moduleDomain').value;
+      const { totalCdf } = computeCdfAmounts();
+      const status = document.getElementById('verificationStatus').value;
+      const digest = await sha256(`${recId}|${ficheId}|${mod}|${totalCdf}|${status}`);
+      document.getElementById('liveShaPreview').textContent = digest;
+    }
+
+    function refreshVerificationReadiness() {
+      updateLiveShaPreview();
+    }
+
+    function updatePinControlUi() {
+      const badge = document.getElementById('pinStatusBadge');
+      const counter = document.getElementById('pinAttemptCounter');
+      const feedback = document.getElementById('pinFeedbackText');
+      const pinInput = document.getElementById('pinCodeInput');
+      const btnConfirm = document.getElementById('btnConfirmLog');
+
+      counter.textContent = String(portalState.pinAttempts);
+
+      if (portalState.pinLocked) {
+        badge.className = 'px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-rose-100 text-rose-800';
+        badge.textContent = `LOCKED (${portalState.pinAttempts}/${PIN_MAX_ATTEMPTS})`;
+        feedback.className = 'text-[11px] font-bold text-rose-700';
+        feedback.textContent = 'PIN locked after 3 failed attempts. Click Reset PIN Lock to continue.';
+        pinInput.disabled = true;
+        btnConfirm.disabled = true;
+        btnConfirm.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        badge.className = 'px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-teal-100 text-tealbrand-700';
+        badge.textContent = `UNLOCKED (${portalState.pinAttempts}/${PIN_MAX_ATTEMPTS})`;
+        feedback.className = 'text-[11px] text-slate-600';
+        feedback.innerHTML = `Failed attempts: <strong class="font-mono">${portalState.pinAttempts}</strong> / ${PIN_MAX_ATTEMPTS}. PIN values are never stored in plain text.`;
+        pinInput.disabled = false;
+        btnConfirm.disabled = false;
+        btnConfirm.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    async function resetPinControl() {
+      const prev = portalState.pinAttempts;
+      portalState.pinAttempts = 0;
+      portalState.pinLocked = false;
+      document.getElementById('pinCodeInput').value = '';
+      updatePinControlUi();
+
+      const ts = getCurrentTimestamp();
+      const recId = document.getElementById('recordId').value.trim() || 'PIN-RESET';
+      const mod = document.getElementById('moduleDomain').value;
+      const hash = await sha256(`${ts}|${recId}|PIN_RESET|${prev}`);
+
+      portalState.auditTrail.unshift({
+        timestamp: ts,
+        recordId: recId,
+        moduleDomain: mod,
+        totalCdf: 0,
+        status: 'Verified',
+        action: 'PIN_LOCK_RESET',
+        hash,
+      });
+
+      savePortalState();
+      renderKpisAndTable();
+      showMessageBox('PIN Control Unlocked', 'Attempt counter reset to 0/3 and logged in Audit Trail.');
+    }
+
+    function autoGenerateRecordId() {
+      let maxNum = 800;
+      const all = [...portalState.records, ...portalState.auditTrail];
+      all.forEach((r) => {
+        const m = String(r.recordId || '').match(/(\d+)$/);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (n > maxNum) maxNum = n;
+        }
+      });
+      const next = String(maxNum + 1).padStart(4, '0');
+      document.getElementById('recordId').value = `TT-REG-2026-${next}`;
+      document.getElementById('ficheItemId').value = `[ LEDGER-tt:75${next} ]`;
+      updateLiveShaPreview();
+    }
+
+    function clearFormInputs() {
+      autoGenerateRecordId();
+      document.getElementById('sensitiveRef').value = '';
+      document.getElementById('unitsQty').value = '0';
+      document.getElementById('unitRateCdf').value = '0';
+      document.getElementById('taxRatePct').value = '16';
+      document.getElementById('auditNotes').value = '';
+      document.getElementById('pinCodeInput').value = '';
+      updateMaskReadout();
+      recalculateCdfTotals();
+    }
+
+    async function confirmAndLogRecord() {
+      if (portalState.pinLocked) {
+        showMessageBox('PIN Locked', 'Maximum 3 failed PIN attempts reached. Reset PIN Lock first.', 'error');
+        return;
+      }
+
+      const recordId = document.getElementById('recordId').value.trim();
+      const ficheId = document.getElementById('ficheItemId').value.trim();
+      const rawRef = document.getElementById('sensitiveRef').value.trim();
+      const enteredPin = document.getElementById('pinCodeInput').value.trim();
+      const notes = document.getElementById('auditNotes').value.trim();
+      const domainGroup = document.getElementById('domainGroup').value;
+      const moduleDomain = document.getElementById('moduleDomain').value;
+      const selectedStatus = document.getElementById('verificationStatus').value;
+
+      if (!recordId || !ficheId) {
+        showMessageBox('Validation Error', 'Record / Reference ID and Fiche / Ledger Item ID are required.', 'error');
+        return;
+      }
+
+      const ts = getCurrentTimestamp();
+      const maskedRef = maskText(rawRef || recordId);
+      const { units, rate, taxPct, subtotalCdf, taxCdf, totalCdf } = computeCdfAmounts();
+
+      if (enteredPin !== AUTHORIZED_PIN) {
+        portalState.pinAttempts += 1;
+        if (portalState.pinAttempts >= PIN_MAX_ATTEMPTS) {
+          portalState.pinLocked = true;
+        }
+        document.getElementById('pinCodeInput').value = '';
+        updatePinControlUi();
+
+        const failHash = await sha256(`${ts}|${recordId}|PIN_FAIL|${portalState.pinAttempts}`);
+        portalState.auditTrail.unshift({
+          timestamp: ts,
+          recordId,
+          moduleDomain,
+          totalCdf,
+          status: 'Rejected',
+          action: portalState.pinLocked ? 'PIN_LOCKED_3_FAILS' : `PIN_FAILED_${portalState.pinAttempts}`,
+          hash: failHash,
+        });
+
+        savePortalState();
+        renderKpisAndTable();
+        showMessageBox(
+          portalState.pinLocked ? 'PIN Locked (3/3)' : `Invalid PIN (${portalState.pinAttempts}/${PIN_MAX_ATTEMPTS})`,
+          portalState.pinLocked
+            ? 'PIN control is now locked. Use Reset PIN Lock to continue.'
+            : 'Invalid authorization PIN logged to Audit Trail.',
+          portalState.pinLocked ? 'error' : 'warn'
+        );
+        return;
+      }
+
+      // Valid PIN
+      portalState.pinAttempts = 0;
+      portalState.pinLocked = false;
+      document.getElementById('pinCodeInput').value = '';
+      updatePinControlUi();
+
+      const checks = {
+        technical: document.getElementById('chkTechnicalVerified').checked,
+        fiscal: document.getElementById('chkFiscalComplianceVerified').checked,
+        audit: document.getElementById('chkAuditTrailReady').checked,
+      };
+
+      const sealPayload = `${ts}|${recordId}|${ficheId}|${moduleDomain}|${maskedRef}|${totalCdf}|${selectedStatus}|${notes}`;
+      const sealedHash = await sha256(sealPayload);
+
+      const entry = {
+        timestamp: ts,
+        recordId,
+        ficheId,
+        domainGroup,
+        moduleDomain,
+        rawRef,
+        maskedRef,
+        unitsQty: units,
+        unitRateCdf: rate,
+        taxRatePct: taxPct,
+        subtotalCdf,
+        taxCdf,
+        totalCdf,
+        status: selectedStatus,
+        notes: notes || 'Standard multi-domain registration logged.',
+        checks,
+        hash: sealedHash,
+      };
+
+      const idx = portalState.records.findIndex((r) => r.recordId.toLowerCase() === recordId.toLowerCase());
+      if (idx >= 0) {
+        portalState.records[idx] = entry;
+      } else {
+        portalState.records.unshift(entry);
+      }
+
+      portalState.auditTrail.unshift({
+        timestamp: ts,
+        recordId,
+        moduleDomain,
+        totalCdf,
+        status: selectedStatus,
+        action: idx >= 0 ? 'RECORD_UPDATED_AND_SEALED' : 'CONFIRMED_AND_LOGGED',
+        hash: sealedHash,
+      });
+
+      savePortalState();
+      renderKpisAndTable();
+      updateLiveShaPreview();
+      showMessageBox('Record Confirmed & Sealed', `${recordId} (${formatCdf(totalCdf)}) saved with SHA-256 hash.`);
+    }
+
+    function getFilteredRecords() {
+      const q = document.getElementById('registrySearch').value.trim().toLowerCase();
+      const modFilter = document.getElementById('registryModuleFilter').value;
+      const stFilter = document.getElementById('registryStatusFilter').value;
+
+      return portalState.records.filter((r) => {
+        const matchMod = modFilter === 'ALL' || r.moduleDomain === modFilter;
+        const matchStatus = stFilter === 'ALL' || r.status === stFilter;
+        const matchQuery =
+          !q ||
+          String(r.recordId || '').toLowerCase().includes(q) ||
+          String(r.ficheId || '').toLowerCase().includes(q) ||
+          String(r.maskedRef || '').toLowerCase().includes(q) ||
+          String(r.moduleDomain || '').toLowerCase().includes(q) ||
+          String(r.notes || '').toLowerCase().includes(q);
+        return matchMod && matchStatus && matchQuery;
+      });
+    }
+
+    function renderStatusBadge(status) {
+      if (status === 'Reconciled' || status === 'Fiscal Cleared' || status === 'Verified') {
+        return `<span class="px-2 py-0.5 rounded font-sans font-bold text-[10px] bg-teal-100 text-tealbrand-700">${status}</span>`;
+      }
+      if (status === 'Rejected') {
+        return `<span class="px-2 py-0.5 rounded font-sans font-bold text-[10px] bg-rose-100 text-rose-800">${status}</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded font-sans font-bold text-[10px] bg-amber-100 text-amber-800">${status}</span>`;
+    }
+
+    function renderKpisAndTable() {
+      const totalEntries = portalState.records.length;
+      const verifiedCount = portalState.records.filter((r) =>
+        ['Verified', 'Fiscal Cleared', 'Reconciled'].includes(r.status)
+      ).length;
+      const totalValuationCdf = portalState.records.reduce((sum, r) => sum + (Number(r.totalCdf) || 0), 0);
+      const totalTaxCdf = portalState.records.reduce((sum, r) => sum + (Number(r.taxCdf) || 0), 0);
+      const auditCount = portalState.auditTrail.length;
+
+      document.getElementById('kpiTotalEntries').textContent = String(totalEntries);
+      document.getElementById('kpiVerifiedCount').textContent = String(verifiedCount);
+      document.getElementById('kpiTotalValuationCdf').textContent = formatCdf(totalValuationCdf);
+      document.getElementById('kpiTotalTaxCdf').textContent = `Includes Tax: ${formatCdf(totalTaxCdf)}`;
+      document.getElementById('kpiAuditTrailCount').textContent = String(auditCount);
+
+      renderRegistryTable();
+    }
+
+    function renderRegistryTable() {
+      const tbody = document.getElementById('registryTableBody');
+      const rows = getFilteredRecords();
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-500 font-sans">No matching records in the registry.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map(
+          (r) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-2.5 text-slate-600 whitespace-nowrap">${r.timestamp}</td>
+          <td class="py-2 px-2.5">
+            <div class="font-bold text-navy-900">${r.recordId}</div>
+            <div class="text-[10px] text-slate-500">${r.ficheId} • ${r.maskedRef}</div>
+          </td>
+          <td class="py-2 px-2.5 font-sans font-semibold text-navy-800">${r.moduleDomain}</td>
+          <td class="py-2 px-2.5 text-right">
+            <div class="font-bold text-navy-900">${formatCdf(r.totalCdf)}</div>
+            <div class="text-[10px] text-slate-500">${formatNumber(r.unitsQty)} u × ${formatNumber(r.unitRateCdf)}</div>
+          </td>
+          <td class="py-2 px-2.5">${renderStatusBadge(r.status)}</td>
+          <td class="py-2 px-2.5 font-sans text-slate-700 max-w-xs">${r.notes}</td>
+          <td class="py-2 px-2.5 text-slate-500" title="${r.hash}">${String(r.hash || '').slice(0, 12)}...</td>
+          <td class="py-2 px-2.5 text-center whitespace-nowrap font-sans">
+            <button type="button" onclick="inspectRegistryRow('${r.recordId}')" class="px-2 py-1 bg-sky-100 hover:bg-sky-200 text-navy-900 font-bold rounded text-[11px] mr-1">
+              Inspect
+            </button>
+            <button type="button" onclick="verifySingleHash('${r.recordId}')" class="px-2 py-1 bg-teal-100 hover:bg-teal-200 text-tealbrand-700 font-bold rounded text-[11px] mr-1">
+              Verify
+            </button>
+            <button type="button" onclick="deleteRegistryRow('${r.recordId}')" class="px-2 py-1 bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold rounded text-[11px]">
+              Del
+            </button>
+          </td>
+        </tr>
+      `
+        )
+        .join('');
+    }
+
+    function inspectRegistryRow(recordId) {
+      const rec = portalState.records.find((r) => r.recordId === recordId);
+      if (!rec) return;
+
+      document.getElementById('domainGroup').value = rec.domainGroup || 'Engineering, Metering & Fiscal Ledger';
+      populateDomainSubmodules(rec.moduleDomain);
+      document.getElementById('recordId').value = rec.recordId;
+      document.getElementById('ficheItemId').value = rec.ficheId;
+      document.getElementById('sensitiveRef').value = rec.rawRef || rec.maskedRef;
+      document.getElementById('unitsQty').value = rec.unitsQty;
+      document.getElementById('unitRateCdf').value = rec.unitRateCdf;
+      document.getElementById('taxRatePct').value = rec.taxRatePct;
+      document.getElementById('verificationStatus').value = rec.status;
+      document.getElementById('auditNotes').value = rec.notes;
+      document.getElementById('chkTechnicalVerified').checked = Boolean(rec.checks && rec.checks.technical);
+      document.getElementById('chkFiscalComplianceVerified').checked = Boolean(rec.checks && rec.checks.fiscal);
+      document.getElementById('chkAuditTrailReady').checked = Boolean(rec.checks && rec.checks.audit);
+
+      updateMaskReadout();
+      recalculateCdfTotals();
+      showMessageBox('Row Loaded for Inspection', `${rec.recordId} populated into registration form.`);
+    }
+
+    async function verifySingleHash(recordId) {
+      const rec = portalState.records.find((r) => r.recordId === recordId);
+      if (!rec) return;
+      const recomputed = await sha256(
+        `${rec.timestamp}|${rec.recordId}|${rec.ficheId}|${rec.moduleDomain}|${rec.maskedRef}|${rec.totalCdf}|${rec.status}|${rec.notes}`
+      );
+      if (recomputed === rec.hash) {
+        showMessageBox('SHA-256 Hash Valid', `${rec.recordId} digest verified: ${rec.hash.slice(0, 18)}...`);
+      } else {
+        showMessageBox('Hash Mismatch Detected', `${rec.recordId} digest differs from stored seal.`, 'error');
+      }
+    }
+
+    async function deleteRegistryRow(recordId) {
+      const target = portalState.records.find((r) => r.recordId === recordId);
+      portalState.records = portalState.records.filter((r) => r.recordId !== recordId);
+      const ts = getCurrentTimestamp();
+      const hash = await sha256(`${ts}|${recordId}|DELETED`);
+      portalState.auditTrail.unshift({
+        timestamp: ts,
+        recordId,
+        moduleDomain: target ? target.moduleDomain : 'General',
+        totalCdf: target ? target.totalCdf : 0,
+        status: 'Rejected',
+        action: 'RECORD_DELETED',
+        hash,
+      });
+      savePortalState();
+      renderKpisAndTable();
+      showMessageBox('Record Deleted', `${recordId} removed and deletion logged to Audit Trail.`, 'warn');
+    }
+
+    function restoreSampleRecords() {
+      portalState = JSON.parse(JSON.stringify(SAMPLE_PORTAL_DATA));
+      document.getElementById('pinCodeInput').value = '';
+      savePortalState();
+      updatePinControlUi();
+      renderKpisAndTable();
+      showMessageBox('Sample Records Restored', 'Pre-loaded multi-domain sample entries and audit log restored.');
+    }
+
+    function clearAllStoredRecords() {
+      portalState.records = [];
+      portalState.auditTrail = [];
+      savePortalState();
+      renderKpisAndTable();
+      showMessageBox('Records Cleared', 'All registry entries and audit trail rows have been cleared.', 'warn');
+    }
+
+    function exportRegistryCsv() {
+      const rows = getFilteredRecords();
+      const headers = [
+        'Timestamp',
+        'Record_ID',
+        'Fiche_Item_ID',
+        'Domain_Group',
+        'Module_Domain',
+        'Masked_Reference',
+        'Units_Qty',
+        'Unit_Rate_CDF',
+        'Tax_Rate_Pct',
+        'Subtotal_CDF',
+        'Tax_CDF',
+        'Total_Amount_CDF',
+        'Verification_Status',
+        'Notes',
+        'SHA256_Hash',
+      ];
+      const csvLines = [
+        headers.join(','),
+        ...rows.map((r) =>
+          [
+            `"${r.timestamp || ''}"`,
+            `"${r.recordId || ''}"`,
+            `"${r.ficheId || ''}"`,
+            `"${r.domainGroup || ''}"`,
+            `"${r.moduleDomain || ''}"`,
+            `"${r.maskedRef || ''}"`,
+            Number(r.unitsQty || 0),
+            Number(r.unitRateCdf || 0),
+            Number(r.taxRatePct || 0),
+            Math.round(Number(r.subtotalCdf || 0)),
+            Math.round(Number(r.taxCdf || 0)),
+            Math.round(Number(r.totalCdf || 0)),
+            `"${r.status || ''}"`,
+            `"${String(r.notes || '').replace(/"/g, '""')}"`,
+            `"${r.hash || ''}"`,
+          ].join(',')
+        ),
+      ];
+
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Tshingombe_Tshitadi_Audit_Registry_${Date.now()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showMessageBox('CSV Exported', `Exported ${rows.length} filtered registry entries.`);
+    }
+
+    async function openDetailedAuditReport(triggerPrintAfter = false) {
+      const filtered = getFilteredRecords();
+      const sumSub = filtered.reduce((s, r) => s + (Number(r.subtotalCdf) || 0), 0);
+      const sumTax = filtered.reduce((s, r) => s + (Number(r.taxCdf) || 0), 0);
+      const sumTotal = filtered.reduce((s, r) => s + (Number(r.totalCdf) || 0), 0);
+      const digest = await sha256(
+        filtered.map((r) => `${r.recordId}:${r.totalCdf}:${r.status}:${r.hash}`).join('|') || 'EMPTY_REPORT'
+      );
+
+      const rowsHtml = filtered
+        .map(
+          (r) => `
+        <tr class="border-b border-slate-300 font-mono text-[11px]">
+          <td class="py-1.5 px-2 whitespace-nowrap">${r.timestamp}</td>
+          <td class="py-1.5 px-2 font-bold">${r.recordId}</td>
+          <td class="py-1.5 px-2 font-sans">${r.moduleDomain}</td>
+          <td class="py-1.5 px-2 text-right font-bold">${formatCdf(r.totalCdf)}</td>
+          <td class="py-1.5 px-2 font-sans font-bold">${r.status}</td>
+          <td class="py-1.5 px-2">${String(r.hash || '').slice(0, 14)}...</td>
+        </tr>
+      `
+        )
+        .join('');
+
+      document.getElementById('reportModalBody').innerHTML = `
+        <div class="border-b-2 border-navy-900 pb-3 flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-widest text-tealbrand-700">
+              Lead Engineer: Tshingombe Tshitadi Fiston
+            </div>
+            <h3 class="text-lg font-extrabold text-navy-900">
+              Detailed Analytical, Engineering &amp; Fiscal Audit Report
+            </h3>
+          </div>
+          <div class="text-left sm:text-right font-mono text-[11px] text-slate-600">
+            <div>Generated: ${getCurrentTimestamp()}</div>
+            <div>Filtered Entries: ${filtered.length}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-100 p-3 rounded border border-slate-300 font-mono">
+          <div>
+            <span class="text-[10px] text-slate-500 block font-sans">Subtotal Valuation</span>
+            <strong class="text-navy-900">${formatCdf(sumSub)}</strong>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-500 block font-sans">Total Fiscal Tax</span>
+            <strong class="text-amber-800">${formatCdf(sumTax)}</strong>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-500 block font-sans">Grand Total (CDF)</span>
+            <strong class="text-tealbrand-700 font-extrabold">${formatCdf(sumTotal)}</strong>
+          </div>
+        </div>
+
+        <table class="w-full text-left border-collapse text-[11px]">
+          <thead>
+            <tr class="bg-navy-900 text-white font-mono">
+              <th class="py-1.5 px-2">Timestamp</th>
+              <th class="py-1.5 px-2">Record ID</th>
+              <th class="py-1.5 px-2">Module / Domain</th>
+              <th class="py-1.5 px-2 text-right">Total (CDF)</th>
+              <th class="py-1.5 px-2">Status</th>
+              <th class="py-1.5 px-2">SHA-256</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml || `<tr><td colspan="6" class="py-4 text-center text-slate-500">No entries in current filter.</td></tr>`}</tbody>
+        </table>
+
+        <div class="bg-navy-950 text-slate-200 p-3 rounded font-mono text-[10px] break-all">
+          <span class="text-tealbrand-500 font-bold">REPORT SHA-256 VERIFICATION DIGEST:</span> ${digest}
+        </div>
+
+        <div class="pt-2 border-t border-slate-300 flex justify-between text-[11px] text-slate-500">
+          <span>System Status: Active • Tshingombe Tshitadi Fiston</span>
+          <span>Authorized Sign-Off: ________________________</span>
+        </div>
+      `;
+
+      const modal = document.getElementById('reportModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (triggerPrintAfter) {
+        setTimeout(() => window.print(), 200);
+      }
+    }
+
+    function closeDetailedAuditReport() {
+      const modal = document.getElementById('reportModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const tick = () => {
+        document.getElementById('liveClock').textContent = getCurrentTimestamp();
+      };
+      tick();
+      setInterval(tick, 1000);
+
+      loadPortalState();
+      populateDomainSubmodules('Energy Fiscality & Metering');
+      updateMaskReadout();
+      recalculateCdfTotals();
+      updatePinControlUi();
+      renderKpisAndTable();
+    });
+  </script>
+</body>
+</html>

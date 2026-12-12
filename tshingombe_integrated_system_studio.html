@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi — Studio Intégré PCB, Télécom, Médical, Bancaire, Pipeline &amp; Énergie</title>
+  <style>
+    :root {
+      --bg: #070d1a;
+      --panel: #0f182e;
+      --panel-2: #16223f;
+      --border: #273963;
+      --text: #e8eefb;
+      --muted: #93a6c9;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      padding: 14px 22px;
+      background: #0a1224;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    header h1 { margin: 0; font-size: 1.08rem; letter-spacing: 0.01em; }
+    header p { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    main {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+    .layout-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 16px;
+    }
+    @media (max-width: 980px) {
+      .layout-2 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 0.96rem;
+      color: var(--accent);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 720px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+    textarea { min-height: 70px; font-family: ui-monospace, monospace; font-size: 0.78rem; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    button.warn { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.5); color: #fde68a; }
+    button.ok { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.45); color: #86efac; }
+    .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+    .kpi .k { font-size: 0.73rem; color: var(--muted); }
+    .kpi .v { font-size: 0.98rem; font-weight: 700; margin-top: 2px; }
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .pill.ok { color: var(--ok); border-color: rgba(34,197,94,0.45); }
+    .pill.warn { color: var(--warn); border-color: rgba(245,158,11,0.45); }
+    .pill.err { color: var(--err); border-color: rgba(239,68,68,0.45); }
+    canvas, svg.cad {
+      width: 100%;
+      background: #091021;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: block;
+    }
+    pre {
+      margin: 0;
+      padding: 11px;
+      background: #080e1c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      overflow: auto;
+      max-height: 430px;
+    }
+    .log {
+      max-height: 165px;
+      overflow-y: auto;
+      background: #080e1c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px;
+      font-size: 0.78rem;
+    }
+    .log div { padding: 3px 0; border-bottom: 1px solid rgba(39,57,99,0.4); }
+    .log div:last-child { border-bottom: none; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+    th, td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { color: var(--accent); background: var(--panel-2); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Tshingombe Tshitadi — Assistant Déclenché PCB, Télécom, Médical, Bancaire, Pipeline &amp; Énergie</h1>
+      <p>Contrôle Linéaire / Colinéaire • Relais Combiné GSM/SIM • Central PABX • ICT/SICI • ATM/Banque • Chimie/Biochimie/Pipeline • SCADA &amp; Signal Stochastique</p>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-view="tab-wizard">1. Assistant &amp; Charge JSON</button>
+      <button class="tab-btn" data-view="tab-control">2. Contrôle &amp; Stochastique</button>
+      <button class="tab-btn" data-view="tab-cad">3. Schémas Électroméca / PCB / Télécom</button>
+      <button class="tab-btn" data-view="tab-sectors">4. Banque, Chimie/Pipeline &amp; Énergie</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: TRIGGERED WIZARD & EXTENDED JSON -->
+    <section id="tab-wizard" class="view active">
+      <div class="layout-2">
+        <div>
+          <div class="card">
+            <h2>A. Assistant d'Enregistrement Déclenché (Projet, PCB, Télécom &amp; Médical)</h2>
+            <div class="grid-2">
+              <div>
+                <label for="regId">Identifiant d'Enregistrement</label>
+                <input id="regId" type="text" value="REG-TSH-KIN-2026-01" />
+              </div>
+              <div>
+                <label for="siteCode">Site / Poste Opérationnel</label>
+                <input id="siteCode" type="text" value="KINSHASA-HUB-TSH-01" />
+              </div>
+              <div>
+                <label for="pcbBoardId">Carte PCB &amp; Symbole</label>
+                <input id="pcbBoardId" type="text" value="PCB-TSH-IF-V1 (TSH_IF_CTRL_V1 / U1)" />
+              </div>
+              <div>
+                <label for="relayComboMode">Relais Combiné Télécom / GSM / SIM</label>
+                <select id="relayComboMode">
+                  <option value="HYBRID_GSM_SIM_PABX">Combiné GSM/SIM + PABX Numérique/Analogique</option>
+                  <option value="GSM_FAILOVER_ONLY">Repli GSM/SIM Prioritaire</option>
+                  <option value="PABX_DIRECT_FXS">Ligne Directe PABX / FXS / Téléfax</option>
+                </select>
+              </div>
+              <div>
+                <label for="simIccidApn">SIM Card / APN / Central Téléphonique</label>
+                <input id="simIccidApn" type="text" value="SIM-CD-89243-01 | APN: gprs.tshingombe.cd | PABX: 10.40.20.10" />
+              </div>
+              <div>
+                <label for="ictSiciState">ICT / SICI Cyber Serveur</label>
+                <select id="ictSiciState">
+                  <option value="SICI_NOMINAL_SHA256">SICI Actif — Intégrité SHA-256 &amp; ACL OK</option>
+                  <option value="SICI_ISOLATION_ALERT">Alerte Intrusion / Isolation Segment</option>
+                  <option value="SICI_OFFLINE_SYNC">Buffer Local SICI — Reprise Différée</option>
+                </select>
+              </div>
+            </div>
+
+            <h2 style="margin-top: 14px;">B. Fiche Médicale, Réception, Banque/ATM/Caisse &amp; Comptage Énergie</h2>
+            <div class="grid-2">
+              <div>
+                <label for="medicalFileRef">Fiche Médicale &amp; Réception</label>
+                <input id="medicalFileRef" type="text" value="MED-2026-00842 | Rec: REC-ACC-019 | DICOM: 10.40.40.10" />
+              </div>
+              <div>
+                <label for="bankAccountRef">Compte Bancaire / ATM / Caisse / Magasin</label>
+                <input id="bankAccountRef" type="text" value="ACC-TSH-784012 | ATM-KIN-04 | Caisse-02 | Magasin-Stock-A" />
+              </div>
+              <div>
+                <label for="chemBioPipelineRef">Chimie / Biochimie &amp; Réseau Pipeline</label>
+                <input id="chemBioPipelineRef" type="text" value="BIO-LAB-09 (pH 7.40, Cond 14.2) | PIPE-SEG-03 (2.4 bar, 18.5 m³/h)" />
+              </div>
+              <div>
+                <label for="energyMeterRef">Comptage Énergie Centrale &amp; Android/SCADA</label>
+                <input id="energyMeterRef" type="text" value="MET-CENT-01: 412.8 kWh | PV+LiFePO4 88% | Android-SCADA VLAN 99" />
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button class="primary" id="btnFireWizard">Déclencher Enregistrement &amp; Relais</button>
+              <button class="warn" id="btnRecallWizard">Rappel Relais (NORMAL_RECALLED)</button>
+              <button id="btnSimStochasticBurst">Injecter Bruit / Pic Stochastique</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>C. Journal d'Événements Déclenchés</h2>
+            <div class="log" id="wizardLog"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>D. Charge JSON Unifiée (Tous Sous-Systèmes)</h2>
+            <pre id="jsonPayloadOut"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LINEAR / COLLINEAR CONTROL & STOCHASTIC SIGNAL -->
+    <section id="tab-control" class="view">
+      <div class="layout-2">
+        <div>
+          <div class="card">
+            <h2>A. Paramètres Linéaires, Colinéaires &amp; Signal Stochastique</h2>
+            <div class="grid-3">
+              <div>
+                <label for="ctrlX1">Signal Primaire x1 (0–100)</label>
+                <input id="ctrlX1" type="number" step="1" value="72" />
+              </div>
+              <div>
+                <label for="ctrlX2">Signal Secondaire x2 (0–100)</label>
+                <input id="ctrlX2" type="number" step="1" value="72" />
+              </div>
+              <div>
+                <label for="ctrlSlope">Pente Colinéaire m (x2 = m·x1 + c)</label>
+                <input id="ctrlSlope" type="number" step="0.1" value="1.0" />
+              </div>
+              <div>
+                <label for="ctrlOffset">Décalage c</label>
+                <input id="ctrlOffset" type="number" step="1" value="0" />
+              </div>
+              <div>
+                <label for="ctrlTol">Tolérance Colinéaire ε</label>
+                <input id="ctrlTol" type="number" step="1" value="6" />
+              </div>
+              <div>
+                <label for="ctrlSigma">Écart-Type Stochastique σ (Bruit)</label>
+                <input id="ctrlSigma" type="number" step="0.5" value="2.5" />
+              </div>
+            </div>
+            <div class="kpis">
+              <div class="kpi">
+                <div class="k">Sortie Linéaire y_lin &amp; Écart Colinéaire Δ_col</div>
+                <div class="v" id="kpiLinearCol">y=44.0 | Δ=0.0 (ALIGNÉ)</div>
+              </div>
+              <div class="kpi">
+                <div class="k">Statistiques Stochastiques (Moyenne μ / Variance σ²)</div>
+                <div class="v" id="kpiStoch">μ=72.0 | σ²=6.25</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>B. Tracé Temps Réel — Réponse Linéaire, Colinéaire &amp; Stochastique</h2>
+            <canvas id="stochCanvas" width="640" height="310"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ELECTROMECHANICAL, ELECTRONICS, PCB & TELECOM RELAY SCHEMATICS -->
+    <section id="tab-cad" class="view">
+      <div class="card">
+        <h2>Schéma Combiné Électromécanique, Électronique PCB (`PCB-TSH-IF-V1`), Relais GSM/SIM &amp; Central Téléphonique</h2>
+        <div class="btn-row" style="margin-bottom: 10px;">
+          <button class="primary" id="btnSchCombo">Schéma Combiné Relais GSM/SIM + PABX + PCB</button>
+          <button id="btnSchElectroMeca">Vue Électromécanique &amp; Vanne/Actionneur Pipeline</button>
+          <button id="btnSchCellAndroid">Vue Cellulaire GSM/GPRS + Android + SCADA</button>
+        </div>
+        <svg id="cadSvg" class="cad" viewBox="0 0 860 360"></svg>
+      </div>
+    </section>
+
+    <!-- TAB 4: BANK/ATM/CASH/STORE, CHEM/BIO/PIPELINE & CENTRAL ENERGY METERING -->
+    <section id="tab-sectors" class="view">
+      <div class="card">
+        <h2>Matrice de Supervision : Banque / ATM / Caisse / Magasin, Chimie / Biochimie / Pipeline &amp; Comptage Énergie Centrale</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Domaine</th>
+              <th>Équipements &amp; Points de Contrôle</th>
+              <th>Réseau / VLAN / Bus</th>
+              <th>Logique de Contrôle, Sécurité &amp; Intégrité</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Banque, ATM, Caisse &amp; Magasin</strong></td>
+              <td>Guichets ATM, postes de réception/caisse, fiches comptes, gestion stock magasin</td>
+              <td><code>VLAN 70</code> (<code>10.40.70.0/24</code>) + lien GSM/SIM secours</td>
+              <td>Journalisation horodatée, empreinte <strong>SHA-256</strong>, alarme ouverture/coupure via <code>PCB-TSH-IF-V1</code></td>
+            </tr>
+            <tr>
+              <td><strong>Chimie, Biochimie &amp; Pipeline</strong></td>
+              <td>Analyseurs biochimiques/chimiques, capteurs pression/débit/pH `4–20 mA`, vannes motorisées</td>
+              <td><code>VLAN 30</code> (<code>HL7/FHIR</code>) &amp; <code>J1</code> (`CH1_4_20MA_IN`, `CH2_REF_IN`)</td>
+              <td>Asservissement linéaire &amp; alignement colinéaire ($\Delta_{	ext{col}} \le arepsilon$), rappel relais `K1` sur seuil/interlock</td>
+            </tr>
+            <tr>
+              <td><strong>Comptage Énergie Centrale &amp; Android SCADA</strong></td>
+              <td>Compteur d'énergie central, onduleurs/batteries `Felicity solar`, `UPS`, relais `INT PA150`, tablettes Android</td>
+              <td><code>VLAN 99</code> (<code>10.40.99.0/24</code>) + `VLAN 50` (`10.40.50.10`)</td>
+              <td>Bilan kWh/kW/tension/courant en continu, filtrage stochastique des mesures, reprise par blocs <strong>SHA-256</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const appState = {
+      relayEnergized: false,
+      triggerCount: 0,
+      samples: [],
+      logs: []
+    };
+
+    function logMsg(txt) {
+      const ts = new Date().toLocaleTimeString();
+      appState.logs.unshift(`[${ts}] ${txt}`);
+      if (appState.logs.length > 40) appState.logs.pop();
+      $("wizardLog").innerHTML = appState.logs.map((l) => `<div>${l}</div>`).join("");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+        btn.classList.add("active");
+        $(btn.dataset.view).classList.add("active");
+        if (btn.dataset.view === "tab-control") drawStochastic();
+        if (btn.dataset.view === "tab-cad") drawSchematic("combo");
+      });
+    });
+
+    function buildPayload() {
+      const x1 = parseFloat($("ctrlX1").value) || 72;
+      const x2 = parseFloat($("ctrlX2").value) || 72;
+      const m = parseFloat($("ctrlSlope").value) || 1.0;
+      const c = parseFloat($("ctrlOffset").value) || 0.0;
+      const eps = Math.max(0, parseFloat($("ctrlTol").value) || 6);
+      const yLin = Number((1.2 * (x1 - 35)).toFixed(2));
+      const deltaCol = Number(Math.abs(x2 - (m * x1 + c)).toFixed(2));
+      const aligned = deltaCol <= eps;
+
+      return {
+        project: "Tshingombe Tshitadi — Integrated Cybernetic & Telecom System",
+        registration_id: $("regId").value,
+        site_code: $("siteCode").value,
+        trigger_count: appState.triggerCount,
+        pcb_and_relay: {
+          board_id: $("pcbBoardId").value,
+          relay_k1_state: appState.relayEnergized ? "ENERGIZED" : "NORMAL_RECALLED",
+          no_contact_closed: appState.relayEnergized,
+          nc_contact_closed: !appState.relayEnergized,
+          combined_telecom_relay_mode: $("relayComboMode").value
+        },
+        telecom_gsm_sim_pabx: {
+          sim_apn_pabx: $("simIccidApn").value,
+          gsm_relays_fleet: 10000,
+          subscribers_capacity: 1000000,
+          gprs_gateway: "10.40.50.10",
+          pabx_server: "10.40.20.10",
+          integrity: "SHA-256"
+        },
+        ict_sici_cyber_server: {
+          status: $("ictSiciState").value,
+          vlan_management: "10.40.99.0/24 (VLAN 99)"
+        },
+        medical_and_reception: {
+          fiche_medicale_reception: $("medicalFileRef").value,
+          pacs_dicom: "10.40.40.10"
+        },
+        banking_atm_cash_store: {
+          account_atm_cash_store: $("bankAccountRef").value,
+          vlan: "10.40.70.0/24 (VLAN 70)"
+        },
+        chemistry_biochemistry_pipeline: {
+          chem_bio_pipeline: $("chemBioPipelineRef").value,
+          control_logic: {
+            y_linear: yLin,
+            collinear_delta: deltaCol,
+            collinear_tolerance_eps: eps,
+            collinear_aligned: aligned
+          }
+        },
+        energy_metering_and_android_scada: {
+          central_metering_and_android: $("energyMeterRef").value,
+          stochastic_sigma: parseFloat($("ctrlSigma").value) || 2.5
+        }
+      };
+    }
+
+    function refreshAll() {
+      const payload = buildPayload();
+      $("jsonPayloadOut").textContent = JSON.stringify(payload, null, 2);
+
+      const x1 = parseFloat($("ctrlX1").value) || 72;
+      const x2 = parseFloat($("ctrlX2").value) || 72;
+      const m = parseFloat($("ctrlSlope").value) || 1.0;
+      const c = parseFloat($("ctrlOffset").value) || 0.0;
+      const eps = Math.max(0, parseFloat($("ctrlTol").value) || 6);
+      const sigma = Math.max(0, parseFloat($("ctrlSigma").value) || 2.5);
+
+      const yLin = (1.2 * (x1 - 35)).toFixed(1);
+      const deltaCol = Math.abs(x2 - (m * x1 + c));
+      const aligned = deltaCol <= eps;
+      $("kpiLinearCol").textContent = `y=${yLin} | Δ=${deltaCol.toFixed(1)} (${aligned ? "ALIGNÉ" : "DÉRIVE"})`;
+
+      // Generate synthetic stochastic window around x1
+      appState.samples = Array.from({ length: 48 }, (_, i) => {
+        const u = Math.sin(i * 1.7 + x1 * 0.1) * 0.6 + Math.cos(i * 0.73) * 0.4;
+        return Number((x1 + u * sigma).toFixed(2));
+      });
+      const mean = appState.samples.reduce((a, b) => a + b, 0) / appState.samples.length;
+      const variance = appState.samples.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / appState.samples.length;
+      $("kpiStoch").textContent = `μ=${mean.toFixed(2)} | σ²=${variance.toFixed(2)}`;
+      drawStochastic();
+    }
+
+    function drawStochastic() {
+      const canvas = $("stochCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#091021";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "#1e2d4f";
+      ctx.lineWidth = 1;
+      for (let y = 30; y < h - 20; y += 45) {
+        ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(w - 16, y); ctx.stroke();
+      }
+
+      const x1 = parseFloat($("ctrlX1").value) || 72;
+      const x2 = parseFloat($("ctrlX2").value) || 72;
+
+      // Stochastic signal series
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      appState.samples.forEach((val, idx) => {
+        const px = 40 + (idx / Math.max(1, appState.samples.length - 1)) * (w - 60);
+        const py = h - 30 - Math.max(0, Math.min(100, val)) * 2.2;
+        if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      // Secondary collinear reference x2
+      ctx.strokeStyle = "#22c55e";
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      const py2 = h - 30 - Math.max(0, Math.min(100, x2)) * 2.2;
+      ctx.moveTo(40, py2); ctx.lineTo(w - 20, py2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#93a6c9";
+      ctx.font = "11px system-ui";
+      ctx.fillText("Bleu: Signal Stochastique x1(t) | Vert pointillé: Référence Colinéaire x2", 46, 20);
+    }
+
+    function drawSchematic(mode) {
+      const svg = $("cadSvg");
+      if (!svg) return;
+      const blocks = mode === "combo"
+        ? [
+            { x: 24, y: 40, w: 185, h: 90, title: "RELAIS GSM / SIM CARD", sub: "10 000 BTS • APN GPRS • SMS/Alerte" },
+            { x: 240, y: 40, w: 195, h: 90, title: "CENTRAL & PABX", sub: "Numérique SIP/E1 + Analogique FXS/Fax" },
+            { x: 468, y: 40, w: 185, h: 90, title: "PCB-TSH-IF-V1 (U1)", sub: "4–20mA • Colinéaire • Relais K1" },
+            { x: 682, y: 40, w: 154, h: 90, title: "ICT / SICI SERVEUR", sub: "SHA-256 • ACL • VLAN 99" },
+            { x: 110, y: 205, w: 210, h: 95, title: "MÉDICAL & RÉCEPTION", sub: "Fiches • DICOM PACS • HL7/FHIR" },
+            { x: 350, y: 205, w: 220, h: 95, title: "BANQUE / ATM / CAISSE / STOCK", sub: "Comptes • Guichet • Magasin • SHA-256" },
+            { x: 600, y: 205, w: 220, h: 95, title: "CHIMIE/BIO & PIPELINE + ÉNERGIE", sub: "pH/Débit/Pression • Compteur Central" }
+          ]
+        : mode === "electromeca"
+          ? [
+              { x: 30, y: 55, w: 220, h: 100, title: "ACTIONNEUR & VANNE PIPELINE", sub: "Commande Linéaire / Colinéaire • Fin de course" },
+              { x: 295, y: 55, w: 240, h: 100, title: "RELAIS COMBINÉ K1 + DIODE D1", sub: "Bobine 24V • Contacts NO/NC • Rappel" },
+              { x: 580, y: 55, w: 240, h: 100, title: "CAPTEURS CHIMIE / BIO / DÉBIT", sub: "Boucles 4–20 mA • Seuil <3mA • Interlock" },
+              { x: 180, y: 215, w: 480, h: 85, title: "SYNCHRONISATION MÉCANIQUE & SÉCURITÉ", sub: "Écart colinéaire Δ = |x2 - (m·x1 + c)| ≤ ε • Verrouillage défaut sur alarme" }
+            ]
+          : [
+              { x: 30, y: 55, w: 230, h: 100, title: "TERMINAL ANDROID MÉDICAL/SCADA", sub: "SIM/APN • Saisie • Reprise blocs SHA-256" },
+              { x: 305, y: 55, w: 240, h: 100, title: "RÉSEAU CELLULAIRE (10 000 RELAIS)", sub: "Couverture GSM/GPRS • Passerelle 10.40.50.10" },
+              { x: 590, y: 55, w: 235, h: 100, title: "COMPTAGE ÉNERGIE CENTRALE", sub: "kWh / kW • PV + Batteries • Relais PA150" },
+              { x: 180, y: 215, w: 480, h: 85, title: "SUPERVISION CENTRALISÉE (1M ABONNÉS)", sub: "QoS EF / AF31 / AF21 • Journalisation & Audit Continu" }
+            ];
+
+      svg.innerHTML = blocks.map((b) => `
+        <g>
+          <rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="10" fill="#13203d" stroke="#38bdf8" stroke-width="1.5" />
+          <text x="${b.x + b.w / 2}" y="${b.y + 34}" text-anchor="middle" fill="#e8eefb" font-size="11.5" font-weight="bold">${b.title}</text>
+          <text x="${b.x + b.w / 2}" y="${b.y + 58}" text-anchor="middle" fill="#93a6c9" font-size="10">${b.sub}</text>
+        </g>
+      `).join("");
+    }
+
+    $("btnFireWizard").addEventListener("click", () => {
+      appState.relayEnergized = true;
+      appState.triggerCount += 1;
+      logMsg(`Déclenchement #${appState.triggerCount} sur ${$("pcbBoardId").value} (${$("siteCode").value}) -> Relais K1 ENERGIZED`);
+      refreshAll();
+    });
+
+    $("btnRecallWizard").addEventListener("click", () => {
+      appState.relayEnergized = false;
+      logMsg(`Rappel relais exécuté -> NORMAL_RECALLED (${$("regId").value})`);
+      refreshAll();
+    });
+
+    $("btnSimStochasticBurst").addEventListener("click", () => {
+      const cur = parseFloat($("ctrlSigma").value) || 2.5;
+      $("ctrlSigma").value = (cur + 3.0).toFixed(1);
+      logMsg(`Injection de fluctuation stochastique : σ porté à ${$("ctrlSigma").value}`);
+      refreshAll();
+    });
+
+    $("btnSchCombo").addEventListener("click", () => drawSchematic("combo"));
+    $("btnSchElectroMeca").addEventListener("click", () => drawSchematic("electromeca"));
+    $("btnSchCellAndroid").addEventListener("click", () => drawSchematic("android"));
+
+    document.querySelectorAll("input, select").forEach((el) => {
+      el.addEventListener("input", refreshAll);
+    });
+
+    logMsg("Studio intégré Tshingombe Tshitadi initialisé (PCB, Télécom/GSM/SIM, PABX, ICT/SICI, Banque/ATM/Caisse/Stock, Chimie/Bio/Pipeline & Comptage Énergie).");
+    refreshAll();
+    drawSchematic("combo");
+  </script>
+</body>
+</html>

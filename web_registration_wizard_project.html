@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Registration & Technical Onboarding Wizard — Project Hub</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #e2e8f0;
+      --navy: #0f2942;
+      --navy-2: #1e3a5f;
+      --teal: #0f766e;
+      --amber: #b45309;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --crit-bg: #fee2e2;
+      --crit-fg: #991b1b;
+      --warn-bg: #fef3c7;
+      --warn-fg: #92400e;
+      --ok-bg: #dcfce7;
+      --ok-fg: #166534;
+      --info-bg: #dbeafe;
+      --info-fg: #1e40af;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 1.5rem;
+    }
+
+    .container {
+      max-width: 1340px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 55%, var(--teal) 100%);
+      color: #fff;
+      padding: 1.5rem 2rem;
+      border-radius: 12px;
+      margin-bottom: 1.4rem;
+      box-shadow: 0 8px 24px rgba(15, 41, 66, 0.16);
+    }
+
+    header h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.3rem; }
+    header p { font-size: 0.9rem; opacity: 0.95; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.9rem;
+      margin-bottom: 1.4rem;
+    }
+
+    @media (max-width: 720px) {
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+    }
+
+    .kpi .k-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; }
+    .kpi .k-val { font-size: 1.5rem; font-weight: 700; color: var(--navy); margin-top: 0.2rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 1.4rem;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.3rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h2 {
+      font-size: 1.06rem;
+      color: var(--navy);
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .step-tab {
+      padding: 0.45rem 0.5rem;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-align: center;
+      background: var(--surface-alt);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .step-tab.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .step-pane { display: none; }
+    .step-pane.active { display: block; }
+
+    .field { margin-bottom: 0.76rem; }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.48rem 0.66rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--teal);
+      border-color: transparent;
+    }
+
+    .review-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      font-size: 0.82rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .review-box p { margin-bottom: 0.3rem; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.48rem;
+      margin-top: 0.8rem;
+    }
+
+    button {
+      padding: 0.5rem 0.78rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-light { background: var(--surface-alt); color: var(--navy); border: 1px solid var(--border); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 0.9rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-group { display: flex; flex-wrap: wrap; gap: 0.55rem; flex: 1; }
+    .filter-group input, .filter-group select { max-width: 210px; }
+
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 580px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--navy);
+      color: #fff;
+      text-align: left;
+      padding: 0.58rem 0.66rem;
+      font-weight: 600;
+      z-index: 1;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.54rem 0.66rem;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    tr:nth-child(even) td { background: #f8fafc; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.16rem 0.48rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-Approved, .badge-Active { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge-Pending-Review, .badge-Monitoring { background: var(--warn-bg); color: var(--warn-fg); }
+    .badge-Action-Required, .badge-Escalated { background: var(--crit-bg); color: var(--crit-fg); }
+    .badge-Draft { background: var(--info-bg); color: var(--info-fg); }
+
+    .sub { display: block; margin-top: 0.2rem; font-size: 0.74rem; color: var(--muted); }
+
+    .alert-box {
+      margin-top: 0.7rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      background: #ecfdf5;
+      color: #065f46;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Web Registration &amp; Technical Onboarding Wizard — Project Hub</h1>
+      <p>Coordinator: <strong>Tshingombe Tshitadi Fiston</strong> &bull; Multi-Step Registration, Access/Compliance Validation &amp; Live Applicant Registry</p>
+    </header>
+
+    <div class="kpis">
+      <div class="kpi"><div class="k-label">Total Registrations</div><div class="k-val" id="kpiTotal">0</div></div>
+      <div class="kpi"><div class="k-label">Approved / Active</div><div class="k-val" id="kpiApproved">0</div></div>
+      <div class="kpi"><div class="k-label">Pending / Action Req.</div><div class="k-val" id="kpiPending">0</div></div>
+      <div class="kpi"><div class="k-label">Avg Readiness Score</div><div class="k-val" id="kpiAvg">0.0</div></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Registration Wizard</h2>
+        <div class="stepper">
+          <div class="step-tab active" data-step="1">1. Identity &amp; Role</div>
+          <div class="step-tab" data-step="2">2. Scope &amp; Access</div>
+          <div class="step-tab" data-step="3">3. Review &amp; Submit</div>
+        </div>
+
+        <form id="regWizardForm">
+          <!-- Step 1 -->
+          <div class="step-pane active" id="step-1">
+            <div class="field">
+              <label for="fullName">Full Name</label>
+              <input type="text" id="fullName" placeholder="e.g., Tshingombe Tshitadi Fiston" required />
+            </div>
+            <div class="field">
+              <label for="email">Email Address</label>
+              <input type="email" id="email" placeholder="e.g., name@organization.org" required />
+            </div>
+            <div class="field">
+              <label for="organization">Organization / Facility / Unit</label>
+              <input type="text" id="organization" placeholder="e.g., Clinical ICT / Industrial SCADA / Engineering" required />
+            </div>
+            <div class="field">
+              <label for="roleTrack">Registration Track</label>
+              <select id="roleTrack">
+                <option value="Network & Zero-Trust Access">Network &amp; Zero-Trust Access (802.1X / ISE)</option>
+                <option value="Clinical & Biomedical ICT">Clinical &amp; Biomedical ICT (WebRTC / FHIR / IEC 60364-7-710)</option>
+                <option value="Industrial SCADA & Telemetry">Industrial SCADA &amp; Telemetry (Power / Gas / Modbus)</option>
+                <option value="Audit, Data & Governance">Audit, Data &amp; Governance (SQLite / ISO 27001)</option>
+              </select>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="nextToStep2" class="btn-primary">Next: Scope &amp; Access &rarr;</button>
+              <button type="button" id="sampleFillBtn" class="btn-light">Fill Sample</button>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-pane" id="step-2">
+            <div class="field">
+              <label for="accessLevel">Access / Clearance Tier</label>
+              <select id="accessLevel">
+                <option value="Operator Read/Log">Operator Read/Log</option>
+                <option value="Technical Engineer">Technical Engineer</option>
+                <option value="Auditor / Reviewer">Auditor / Reviewer</option>
+                <option value="System Administrator">System Administrator</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="standardRef">Applicable Standard / Protocol</label>
+              <input type="text" id="standardRef" value="IEC 60364-7-710 / IEEE 802.1X / ISO 27001" required />
+            </div>
+            <div class="field">
+              <label for="readinessScore">Verification / Readiness Score (1.0 – 10.0)</label>
+              <input type="number" id="readinessScore" min="1" max="10" step="0.1" value="8.5" required />
+            </div>
+            <div class="field">
+              <label for="regStatus">Registration Status</label>
+              <select id="regStatus">
+                <option value="Approved">Approved</option>
+                <option value="Pending Review">Pending Review</option>
+                <option value="Action Required">Action Required</option>
+                <option value="Draft">Draft</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="regDate">Registration Date</label>
+              <input type="date" id="regDate" value="2026-11-30" required />
+            </div>
+            <div class="field">
+              <label for="notes">Onboarding &amp; Verification Notes</label>
+              <textarea id="notes" rows="2" placeholder="Credentials, LOTO/safety clearance, VLAN/endpoint scope..."></textarea>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="backToStep1" class="btn-light">&larr; Back</button>
+              <button type="button" id="nextToStep3" class="btn-primary">Next: Review &rarr;</button>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-pane" id="step-3">
+            <div class="review-box" id="reviewSummary"></div>
+            <div class="btn-row">
+              <button type="button" id="backToStep2" class="btn-light">&larr; Back</button>
+              <button type="submit" class="btn-teal">Submit Registration</button>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top:0.95rem;padding-top:0.7rem;border-top:1px solid var(--border);">
+            <button type="button" id="exportCsvBtn" class="btn-amber">Export CSV</button>
+            <button type="button" id="resetBtn" class="btn-light">Reset Registry</button>
+          </div>
+          <div id="alertBox" class="alert-box"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Registered Participants &amp; Onboarding Log</h2>
+        <div class="toolbar">
+          <div class="filter-group">
+            <input type="text" id="searchInput" placeholder="Search name, email, org, or track..." />
+            <select id="trackFilter">
+              <option value="ALL">All Tracks</option>
+              <option value="Network & Zero-Trust Access">Network &amp; Zero-Trust Access</option>
+              <option value="Clinical & Biomedical ICT">Clinical &amp; Biomedical ICT</option>
+              <option value="Industrial SCADA & Telemetry">Industrial SCADA &amp; Telemetry</option>
+              <option value="Audit, Data & Governance">Audit, Data &amp; Governance</option>
+            </select>
+            <select id="statusFilter">
+              <option value="ALL">All Statuses</option>
+              <option value="Approved">Approved</option>
+              <option value="Pending Review">Pending Review</option>
+              <option value="Action Required">Action Required</option>
+              <option value="Draft">Draft</option>
+            </select>
+          </div>
+          <span id="rowCount" style="font-size:0.82rem;color:var(--muted);font-weight:600;"></span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>REG ID</th>
+                <th>Participant &amp; Org</th>
+                <th>Track &amp; Standard</th>
+                <th>Access &amp; Status</th>
+                <th>Score</th>
+                <th>Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="regBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SEED_REGS = [
+      {
+        id: "REG-01",
+        fullName: "Tshingombe Tshitadi Fiston",
+        email: "tshingombe.fiston@ops-hub.org",
+        organization: "Clinical & Industrial Systems Unit",
+        roleTrack: "Clinical & Biomedical ICT",
+        accessLevel: "System Administrator",
+        standardRef: "IEC 60364-7-710 / HL7 FHIR / WebRTC",
+        readinessScore: 9.2,
+        regStatus: "Approved",
+        regDate: "2026-11-30",
+        notes: "Lead technical onboarding profile for clinical ICT, telemetry, and audit workflows."
+      },
+      {
+        id: "REG-02",
+        fullName: "Nadia Kalala",
+        email: "n.kalala@netsec-ops.org",
+        organization: "Campus Zero-Trust Network Team",
+        roleTrack: "Network & Zero-Trust Access",
+        accessLevel: "Technical Engineer",
+        standardRef: "IEEE 802.1X / Cisco ISE / RADIUS CoA",
+        readinessScore: 8.4,
+        regStatus: "Approved",
+        regDate: "2026-11-30",
+        notes: "Verified EAP-TLS certificate provisioning and quarantine VLAN dACL policies."
+      },
+      {
+        id: "REG-03",
+        fullName: "Patrick Mbuyi",
+        email: "p.mbuyi@scada-power.org",
+        organization: "Power & Gas Telemetry Operations",
+        roleTrack: "Industrial SCADA & Telemetry",
+        accessLevel: "Operator Read/Log",
+        standardRef: "IEC 60364 / Modbus TCP / Gas Flow SCADA",
+        readinessScore: 7.6,
+        regStatus: "Pending Review",
+        regDate: "2026-11-30",
+        notes: "Awaiting final LOTO and backup UPS/genset transfer sign-off."
+      }
+    ];
+
+    const STORAGE_KEY = "tshingombe_web_registration_wizard_v1";
+    let records = loadRecords();
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(SEED_REGS));
+    }
+
+    function saveRecords() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (e) {}
+    }
+
+    function showAlert(msg) {
+      const el = document.getElementById("alertBox");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 3000);
+    }
+
+    function goToStep(stepNum) {
+      document.querySelectorAll(".step-tab").forEach(tab => {
+        tab.classList.toggle("active", Number(tab.dataset.step) === stepNum);
+      });
+      document.querySelectorAll(".step-pane").forEach(pane => {
+        pane.classList.remove("active");
+      });
+      document.getElementById("step-" + stepNum).classList.add("active");
+      if (stepNum === 3) renderReview();
+    }
+
+    function renderReview() {
+      const name = document.getElementById("fullName").value.trim() || "—";
+      const email = document.getElementById("email").value.trim() || "—";
+      const org = document.getElementById("organization").value.trim() || "—";
+      const track = document.getElementById("roleTrack").value;
+      const access = document.getElementById("accessLevel").value;
+      const std = document.getElementById("standardRef").value.trim() || "—";
+      const score = Number(document.getElementById("readinessScore").value || 0).toFixed(1);
+      const status = document.getElementById("regStatus").value;
+      const dt = document.getElementById("regDate").value;
+      const notes = document.getElementById("notes").value.trim() || "None";
+
+      document.getElementById("reviewSummary").innerHTML = `
+        <p><strong>Participant:</strong> ${name} (${email})</p>
+        <p><strong>Organization:</strong> ${org}</p>
+        <p><strong>Track:</strong> ${track}</p>
+        <p><strong>Access &amp; Standard:</strong> ${access} &bull; ${std}</p>
+        <p><strong>Status &amp; Readiness:</strong> ${status} &bull; Score ${score}/10.0 &bull; Date ${dt}</p>
+        <p><strong>Notes:</strong> ${notes}</p>
+      `;
+    }
+
+    document.querySelectorAll(".step-tab").forEach(tab => {
+      tab.addEventListener("click", () => goToStep(Number(tab.dataset.step)));
+    });
+
+    document.getElementById("nextToStep2").addEventListener("click", function() {
+      if (!document.getElementById("fullName").value.trim() || !document.getElementById("email").value.trim() || !document.getElementById("organization").value.trim()) {
+        showAlert("Please fill Full Name, Email, and Organization first.");
+        return;
+      }
+      goToStep(2);
+    });
+
+    document.getElementById("backToStep1").addEventListener("click", () => goToStep(1));
+    document.getElementById("nextToStep3").addEventListener("click", () => goToStep(3));
+    document.getElementById("backToStep2").addEventListener("click", () => goToStep(2));
+
+    document.getElementById("sampleFillBtn").addEventListener("click", function() {
+      document.getElementById("fullName").value = "Claire Kabeya";
+      document.getElementById("email").value = "c.kabeya@audit-gov.org";
+      document.getElementById("organization").value = "Data & Compliance Governance";
+      document.getElementById("roleTrack").value = "Audit, Data & Governance";
+      document.getElementById("accessLevel").value = "Auditor / Reviewer";
+      document.getElementById("standardRef").value = "ISO/IEC 27001 / SQLite / SHA-256";
+      document.getElementById("readinessScore").value = "8.7";
+      document.getElementById("regStatus").value = "Approved";
+      document.getElementById("notes").value = "Cleared for audit trail inspection and CSV reconciliation.";
+      showAlert("Populated sample registration data.");
+    });
+
+    function updateKpis() {
+      document.getElementById("kpiTotal").textContent = records.length;
+      document.getElementById("kpiApproved").textContent = records.filter(r => r.regStatus === "Approved").length;
+      document.getElementById("kpiPending").textContent = records.filter(r => ["Pending Review", "Action Required"].includes(r.regStatus)).length;
+      const avg = records.length
+        ? (records.reduce((acc, r) => acc + Number(r.readinessScore || 0), 0) / records.length).toFixed(1)
+        : "0.0";
+      document.getElementById("kpiAvg").textContent = avg;
+    }
+
+    function render() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const tFilter = document.getElementById("trackFilter").value;
+      const sFilter = document.getElementById("statusFilter").value;
+      const tbody = document.getElementById("regBody");
+
+      const filtered = records.filter(r => {
+        const matchT = tFilter === "ALL" || r.roleTrack === tFilter;
+        const matchS = sFilter === "ALL" || r.regStatus === sFilter;
+        const matchQ = !q || `${r.id} ${r.fullName} ${r.email} ${r.organization} ${r.roleTrack} ${r.standardRef}`.toLowerCase().includes(q);
+        return matchT && matchS && matchQ;
+      });
+
+      document.getElementById("rowCount").textContent = `Showing ${filtered.length} of ${records.length}`;
+
+      tbody.innerHTML = filtered.map(r => {
+        const stCls = "badge badge-" + r.regStatus.replace(/\s+/g, "-");
+        return `
+          <tr>
+            <td><strong>${r.id}</strong></td>
+            <td><strong>${r.fullName}</strong><span class="sub">${r.email} &bull; ${r.organization}</span></td>
+            <td>${r.roleTrack}<span class="sub">${r.standardRef}</span></td>
+            <td>${r.accessLevel}<span class="badge ${stCls}" style="margin-top:0.25rem;">${r.regStatus}</span></td>
+            <td><strong>${Number(r.readinessScore).toFixed(1)}</strong></td>
+            <td style="white-space:nowrap;">${r.regDate}</td>
+            <td><button type="button" class="btn-light" style="padding:0.28rem 0.55rem;font-size:0.75rem;" onclick="editRecord('${r.id}')">Edit</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      updateKpis();
+    }
+
+    window.editRecord = function(id) {
+      const item = records.find(r => r.id === id);
+      if (!item) return;
+      document.getElementById("fullName").value = item.fullName;
+      document.getElementById("email").value = item.email;
+      document.getElementById("organization").value = item.organization;
+      document.getElementById("roleTrack").value = item.roleTrack;
+      document.getElementById("accessLevel").value = item.accessLevel;
+      document.getElementById("standardRef").value = item.standardRef;
+      document.getElementById("readinessScore").value = item.readinessScore;
+      document.getElementById("regStatus").value = item.regStatus;
+      document.getElementById("regDate").value = item.regDate;
+      document.getElementById("notes").value = item.notes || "";
+      goToStep(1);
+      showAlert(`Loaded ${item.id} into wizard.`);
+    };
+
+    document.getElementById("regWizardForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const fullName = document.getElementById("fullName").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const organization = document.getElementById("organization").value.trim();
+      const roleTrack = document.getElementById("roleTrack").value;
+      const accessLevel = document.getElementById("accessLevel").value;
+      const standardRef = document.getElementById("standardRef").value.trim();
+      const readinessScore = parseFloat(document.getElementById("readinessScore").value) || 8.0;
+      const regStatus = document.getElementById("regStatus").value;
+      const regDate = document.getElementById("regDate").value;
+      const notes = document.getElementById("notes").value.trim();
+
+      const idx = records.findIndex(r => r.email.toLowerCase() === email.toLowerCase());
+      if (idx >= 0) {
+        records[idx] = { ...records[idx], fullName, email, organization, roleTrack, accessLevel, standardRef, readinessScore, regStatus, regDate, notes };
+        showAlert(`Updated registration ${records[idx].id}.`);
+      } else {
+        const nextId = "REG-" + String(records.length + 1).padStart(2, "0");
+        records.push({ id: nextId, fullName, email, organization, roleTrack, accessLevel, standardRef, readinessScore, regStatus, regDate, notes });
+        showAlert(`Submitted registration ${nextId}.`);
+      }
+
+      saveRecords();
+      render();
+      this.reset();
+      document.getElementById("standardRef").value = "IEC 60364-7-710 / IEEE 802.1X / ISO 27001";
+      document.getElementById("readinessScore").value = "8.5";
+      document.getElementById("regDate").value = regDate;
+      goToStep(1);
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", function() {
+      const header = "REG_ID,Full_Name,Email,Organization,Track,Access_Level,Standard_or_Protocol,Readiness_Score,Status,Registration_Date,Notes";
+      const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [header, ...records.map(r => [
+        esc(r.id), esc(r.fullName), esc(r.email), esc(r.organization),
+        esc(r.roleTrack), esc(r.accessLevel), esc(r.standardRef),
+        esc(r.readinessScore), esc(r.regStatus), esc(r.regDate), esc(r.notes)
+      ].join(","))];
+      const blob = new Blob([lines.join("
+")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "web_registration_project.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showAlert("Exported web_registration_project.csv.");
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", function() {
+      localStorage.removeItem(STORAGE_KEY);
+      records = JSON.parse(JSON.stringify(SEED_REGS));
+      saveRecords();
+      render();
+      goToStep(1);
+      showAlert("Reset registration registry to default records.");
+    });
+
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("trackFilter").addEventListener("change", render);
+    document.getElementById("statusFilter").addEventListener("change", render);
+
+    render();
+  </script>
+</body>
+</html>

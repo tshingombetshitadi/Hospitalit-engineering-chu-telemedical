@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi Engineering Studio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome for crisp engineering icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slateDark: '#0f172a',
+            slatePanel: '#1e293b',
+            blueprintCyan: '#38bdf8',
+            measureAmber: '#f59e0b',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    /* Custom scrollbar for tool panels */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .blueprint-shadow {
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.12);
+    }
+    .tool-btn.active {
+      background-color: rgba(56, 189, 248, 0.18);
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+    .mode-tab.active {
+      background-color: #1e293b;
+      border-bottom: 2px solid #38bdf8;
+      color: #38bdf8;
+    }
+    canvas {
+      touch-action: none;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== REGISTRATION WIZARD MODAL ==================== -->
+  <div id="wizardModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
+    <div class="w-full max-w-2xl bg-[#1e293b] border border-slate-700 rounded-2xl blueprint-shadow overflow-hidden flex flex-col">
+      <!-- Wizard Header -->
+      <div class="bg-[#0f172a] px-6 py-4 border-b border-slate-700 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400">
+            <i class="fa-solid fa-compass-drafting text-lg"></i>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Tshingombe Tshitadi Engineering Studio</h1>
+            <p class="text-xs text-slate-400 font-mono">IEC / SQA Multi-Discipline CAD &amp; Transfer Analysis</p>
+          </div>
+        </div>
+        <button id="skipWizardBtn" class="text-xs text-slate-400 hover:text-sky-400 transition px-3 py-1.5 rounded-lg border border-slate-700 hover:border-sky-400/50">
+          Quick Launch <i class="fa-solid fa-arrow-right ml-1"></i>
+        </button>
+      </div>
+
+      <!-- Step Progress Bar -->
+      <div class="px-6 pt-5 pb-2">
+        <div class="flex items-center justify-between text-xs font-medium mb-2">
+          <span id="stepLabel1" class="text-sky-400 font-semibold">1. Engineer Profile</span>
+          <span id="stepLabel2" class="text-slate-500">2. Specialization</span>
+          <span id="stepLabel3" class="text-slate-500">3. Workspace Launch</span>
+        </div>
+        <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+          <div id="wizardProgress" class="bg-sky-400 h-full transition-all duration-300" style="width: 33.33%"></div>
+        </div>
+      </div>
+
+      <!-- Wizard Body -->
+      <div class="p-6 flex-1 overflow-y-auto">
+        <!-- STEP 1: Personal & Academic Details -->
+        <div id="wizardStep1" class="space-y-4">
+          <div class="bg-sky-500/10 border border-sky-500/30 rounded-xl p-3.5 flex items-start gap-3">
+            <i class="fa-solid fa-id-badge text-sky-400 mt-0.5"></i>
+            <div class="text-xs text-slate-300 leading-relaxed">
+              Welcome to the <strong>Engineering CAD &amp; Signal Studio</strong>. Verify or customize your registration profile to generate your workspace title block and IEC/SQA credentials.
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Full Name</label>
+              <input id="regName" type="text" value="Tshingombe Tshitadi" class="w-full bg-[#0f172a] border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Role / Title</label>
+              <input id="regTitle" type="text" value="Senior Engineer &amp; Educator" class="w-full bg-[#0f172a] border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Sector / Institution</label>
+              <select id="regSector" class="w-full bg-[#0f172a] border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition">
+                <option value="Education &amp; Academic Research" selected>Education &amp; Academic Research</option>
+                <option value="Industrial Electrical Systems">Industrial Electrical Systems</option>
+                <option value="Structural &amp; Civil Engineering">Structural &amp; Civil Engineering</option>
+                <option value="Control &amp; Automation">Control &amp; Automation</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Standard Reference</label>
+              <select id="regStandard" class="w-full bg-[#0f172a] border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition">
+                <option value="IEC 60617 / SQA AH" selected>IEC 60617 / SQA Advanced Higher</option>
+                <option value="ISO 128 Mechanical CAD">ISO 128 Technical Drawings</option>
+                <option value="Eurocode Structural">Eurocode Structural Standards</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: Engineering Specialization Selection -->
+        <div id="wizardStep2" class="hidden space-y-4">
+          <p class="text-xs text-slate-300">Select your primary engineering workspace discipline to launch directly into its specialized toolset (all 4 modules remain accessible via top tabs):</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="specCards">
+            <div data-mode="electrical" class="spec-card cursor-pointer border-2 border-sky-400 bg-sky-500/10 rounded-xl p-4 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-9 h-9 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center"><i class="fa-solid fa-bolt"></i></span>
+                <span class="text-[11px] font-mono text-sky-400">IEC 60617</span>
+              </div>
+              <h3 class="font-semibold text-sm text-white">Electrical Schematic CAD</h3>
+              <p class="text-xs text-slate-400 mt-1">Op-Amps, Resistors, Capacitors, MOSFETs, Voltage Rails &amp; Orthogonal Wiring.</p>
+            </div>
+
+            <div data-mode="mechanical" class="spec-card cursor-pointer border border-slate-700 hover:border-slate-500 bg-[#0f172a] rounded-xl p-4 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-gears"></i></span>
+                <span class="text-[11px] font-mono text-amber-400">ISO 128</span>
+              </div>
+              <h3 class="font-semibold text-sm text-white">Mechanical &amp; Machine CAD</h3>
+              <p class="text-xs text-slate-400 mt-1">Shafts, Bearings A/B, Belt Pulleys (Ø), Force Vectors (N at θ°), &amp; Dimension Lines.</p>
+            </div>
+
+            <div data-mode="construction" class="spec-card cursor-pointer border border-slate-700 hover:border-slate-500 bg-[#0f172a] rounded-xl p-4 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-building-columns"></i></span>
+                <span class="text-[11px] font-mono text-emerald-400">STRUCTURAL</span>
+              </div>
+              <h3 class="font-semibold text-sm text-white">Construction &amp; Structural</h3>
+              <p class="text-xs text-slate-400 mt-1">Simply Supported &amp; Cantilever Beams, Pin/Roller Supports, UDLs (kN/m), &amp; Walls.</p>
+            </div>
+
+            <div data-mode="transfer" class="spec-card cursor-pointer border border-slate-700 hover:border-slate-500 bg-[#0f172a] rounded-xl p-4 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-9 h-9 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center"><i class="fa-solid fa-chart-line"></i></span>
+                <span class="text-[11px] font-mono text-purple-400">SIGNAL / MATH</span>
+              </div>
+              <h3 class="font-semibold text-sm text-white">Collinear &amp; Linear Transfer</h3>
+              <p class="text-xs text-slate-400 mt-1">Linear Transfer ($y=mx+c$), Collinear Force Equilibrium, Schmitt Trigger &amp; SFD/BMD.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: Confirmation & Workspace Launch -->
+        <div id="wizardStep3" class="hidden space-y-4">
+          <div class="bg-[#0f172a] border border-slate-700 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <span class="text-xs text-slate-400">REGISTERED ENGINEER</span>
+              <span id="confirmName" class="text-sm font-bold text-sky-400">Tshingombe Tshitadi</span>
+            </div>
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <span class="text-xs text-slate-400">DESIGNATION &amp; SECTOR</span>
+              <span id="confirmRole" class="text-xs font-medium text-white">Senior Engineer &amp; Educator • Education</span>
+            </div>
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <span class="text-xs text-slate-400">DRAFTING STANDARD</span>
+              <span id="confirmStd" class="text-xs font-mono text-amber-400">IEC 60617 / SQA AH</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-slate-400">INITIAL WORKSPACE</span>
+              <span id="confirmMode" class="text-xs font-semibold uppercase px-2.5 py-1 rounded bg-sky-500/20 text-sky-300">Electrical Schematic CAD</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3 text-xs text-emerald-200">
+            <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+            <span>Pre-loaded sample engineering blueprints are ready on your canvas so you can inspect, modify, or clear and draft from scratch.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wizard Footer -->
+      <div class="bg-[#0f172a] px-6 py-4 border-t border-slate-700 flex items-center justify-between">
+        <button id="wizardBackBtn" class="hidden px-4 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+          <i class="fa-solid fa-arrow-left mr-1.5"></i> Back
+        </button>
+        <div class="ml-auto flex items-center gap-2">
+          <button id="wizardNextBtn" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition shadow-lg shadow-sky-500/20">
+            Continue <i class="fa-solid fa-arrow-right ml-1.5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOP APPLICATION HEADER ==================== -->
+  <header class="bg-[#1e293b] border-b border-slate-700/80 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 z-20">
+    <!-- Brand & Title -->
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/40 flex items-center justify-center text-sky-400">
+        <i class="fa-solid fa-compass-drafting"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-sm sm:text-base text-white tracking-tight">Tshingombe Tshitadi Studio</span>
+          <span class="hidden md:inline-block text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 border border-sky-400/30">CAD v2.5</span>
+        </div>
+        <p class="text-[11px] text-slate-400 hidden sm:block">Multi-Discipline Technical Drawing &amp; Transfer Analysis</p>
+      </div>
+    </div>
+
+    <!-- Mode Switcher Tabs -->
+    <nav class="flex items-center bg-[#0f172a] p-1 rounded-xl border border-slate-700/80 overflow-x-auto max-w-full">
+      <button data-mode="electrical" class="mode-tab active px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition whitespace-nowrap">
+        <i class="fa-solid fa-bolt text-sky-400"></i> Electrical
+      </button>
+      <button data-mode="mechanical" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white flex items-center gap-1.5 transition whitespace-nowrap">
+        <i class="fa-solid fa-gears text-amber-400"></i> Mechanical
+      </button>
+      <button data-mode="construction" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white flex items-center gap-1.5 transition whitespace-nowrap">
+        <i class="fa-solid fa-building-columns text-emerald-400"></i> Construction
+      </button>
+      <button data-mode="transfer" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white flex items-center gap-1.5 transition whitespace-nowrap">
+        <i class="fa-solid fa-chart-line text-purple-400"></i> Collinear &amp; Transfer
+      </button>
+    </nav>
+
+    <!-- Active Engineer Badge & Re-open Wizard -->
+    <div class="flex items-center gap-2">
+      <button id="openWizardBtn" title="Edit Engineer Registration" class="flex items-center gap-2 bg-[#0f172a] hover:bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 transition">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <div class="text-left">
+          <div id="badgeName" class="text-xs font-semibold text-white leading-none">Tshingombe Tshitadi</div>
+          <div id="badgeRole" class="text-[10px] text-slate-400 font-mono mt-0.5">Engineer • IEC/SQA</div>
+        </div>
+        <i class="fa-solid fa-user-pen text-slate-400 text-xs ml-1"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== GLOBAL CAD ACTION TOOLBAR ==================== -->
+  <div class="bg-[#0f172a] border-b border-slate-800 px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+    <!-- Left Controls: Snap, Grid, Layers -->
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="snapToggleBtn" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-300 font-medium flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-magnet"></i> Snap: ON
+      </button>
+
+      <div class="flex items-center gap-1.5 bg-[#1e293b] border border-slate-700 rounded-lg px-2.5 py-1">
+        <span class="text-slate-400">Grid:</span>
+        <select id="gridSizeSelect" class="bg-transparent text-white font-mono outline-none">
+          <option value="20" selected>20 mm</option>
+          <option value="40">40 mm</option>
+          <option value="10">10 mm</option>
+        </select>
+      </div>
+
+      <button id="layerDimToggle" class="px-2.5 py-1.5 rounded-lg bg-[#1e293b] border border-amber-500/40 text-amber-300 font-medium flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-ruler-combined"></i> Annotations: ON
+      </button>
+    </div>
+
+    <!-- Right Controls: Undo, Load Sample, Clear, Export PNG -->
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="undoBtn" class="px-2.5 py-1.5 rounded-lg bg-[#1e293b] hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-rotate-left"></i> Undo
+      </button>
+      <button id="loadPresetBtn" class="px-2.5 py-1.5 rounded-lg bg-[#1e293b] hover:bg-slate-700 border border-slate-700 text-sky-300 flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Load Preset
+      </button>
+      <button id="clearCanvasBtn" class="px-2.5 py-1.5 rounded-lg bg-[#1e293b] hover:bg-rose-950/60 border border-slate-700 hover:border-rose-500/50 text-rose-300 flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-trash-can"></i> Clear
+      </button>
+      <button id="exportPngBtn" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-download"></i> Export PNG
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN STUDIO WORKSPACE ==================== -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- LEFT TOOL PALETTE (Dynamic per CAD Mode) -->
+    <aside id="leftToolPalette" class="w-full lg:w-64 bg-[#1e293b] border-b lg:border-b-0 lg:border-r border-slate-700/80 p-3 flex flex-col gap-3 overflow-y-auto shrink-0">
+      <div class="flex items-center justify-between">
+        <span id="paletteHeader" class="text-xs font-bold uppercase tracking-wider text-sky-400">Electrical Components</span>
+        <span class="text-[10px] font-mono text-slate-400">Click to Place</span>
+      </div>
+
+      <!-- Tool Buttons Container -->
+      <div id="toolButtonsGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Selected Component / Vector Inspector -->
+      <div class="mt-auto bg-[#0f172a] border border-slate-700/80 rounded-xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-amber-400"><i class="fa-solid fa-sliders mr-1"></i> Parameter &amp; Label</span>
+          <span id="activeToolTag" class="text-[10px] font-mono text-slate-400">Select</span>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Component Value / Callout</label>
+          <input id="customLabelInput" type="text" placeholder="e.g., 10 kΩ or 334.5 N" class="w-full bg-[#1e293b] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono outline-none" />
+        </div>
+
+        <div id="angleControlGroup" class="hidden">
+          <label class="block text-[11px] text-slate-400 mb-1">Angle / Orientation (°)</label>
+          <div class="flex items-center gap-2">
+            <input id="customAngleInput" type="number" value="0" step="15" class="w-full bg-[#1e293b] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1 text-xs text-white font-mono outline-none" />
+            <button id="rotate90Btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-sky-400 border border-slate-700" title="Rotate +90°">
+              <i class="fa-solid fa-rotate-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-400 leading-snug">
+          <strong class="text-slate-300">Tip:</strong> Select a tool and click/drag on the blueprint canvas. Use <span class="text-sky-400">Select/Move</span> to reposition items.
+        </p>
+      </div>
+    </aside>
+
+    <!-- CENTER INTERACTIVE CAD CANVAS OR TRANSFER CHART WORKSPACE -->
+    <section class="flex-1 relative flex flex-col bg-[#0f172a] min-h-[420px]">
+
+      <!-- CAD Drawing Canvas Container (Modes 1, 2, 3) -->
+      <div id="cadCanvasWrapper" class="flex-1 relative w-full h-full overflow-hidden">
+        <canvas id="cadCanvas" class="w-full h-full block"></canvas>
+
+        <!-- Floating Title Block Stamp (Bottom-Right of Blueprint) -->
+        <div class="hidden sm:block absolute bottom-3 right-3 bg-[#0f172a]/90 backdrop-blur border border-sky-500/40 rounded-lg px-3 py-2 text-[10px] font-mono pointer-events-none">
+          <div class="text-sky-400 font-bold">TSHINGOMBE TSHITADI ENGINEERING</div>
+          <div class="text-slate-300">DWG: <span id="stampMode">ELECTRICAL SCHEMATIC</span> • SCALE 1:1</div>
+          <div class="text-slate-400">STD: <span id="stampStd">IEC 60617 / SQA AH</span></div>
+        </div>
+      </div>
+
+      <!-- Mode 4: Collinear & Linear Transfer Chart / Signal Analysis Workspace -->
+      <div id="transferWorkspace" class="hidden flex-1 flex flex-col lg:flex-row overflow-y-auto">
+        <!-- Transfer Chart Canvas -->
+        <div class="flex-1 relative min-h-[360px] p-3 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 id="chartTitle" class="text-sm font-bold text-white">Linear Transfer Function: y = mx + c</h2>
+              <p id="chartSubtitle" class="text-xs text-slate-400 font-mono">Sensor / 10-Bit ADC Input-Output Scaling Characteristic</p>
+            </div>
+            <div id="liveEquationBadge" class="px-3 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-xs">
+              y = 2.00x + 0.00
+            </div>
+          </div>
+          <div class="flex-1 relative bg-[#0b1120] border border-slate-700/80 rounded-xl overflow-hidden">
+            <canvas id="transferCanvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+        <!-- Transfer Analysis Interactive Controls Panel -->
+        <div class="w-full lg:w-80 bg-[#1e293b] border-t lg:border-t-0 lg:border-l border-slate-700/80 p-4 space-y-4 overflow-y-auto">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-purple-400 mb-2">Analysis Model</label>
+            <select id="transferModelSelect" class="w-full bg-[#0f172a] border border-slate-700 focus:border-purple-400 rounded-xl px-3 py-2 text-xs text-white font-medium outline-none">
+              <option value="linear">1. Linear Transfer Function (y = mx + c)</option>
+              <option value="collinear">2. Collinear Force &amp; Vector Alignment</option>
+              <option value="schmitt">3. Schmitt Trigger Hysteresis Loop</option>
+              <option value="beam">4. Beam Shear Force &amp; Bending Transfer</option>
+            </select>
+          </div>
+
+          <!-- Dynamic Sliders Container -->
+          <div id="transferControls" class="space-y-3 bg-[#0f172a] border border-slate-700/80 rounded-xl p-3">
+            <!-- Populated dynamically by JS -->
+          </div>
+
+          <!-- Analytical Readout Card -->
+          <div class="bg-[#0f172a] border border-sky-500/30 rounded-xl p-3 space-y-2">
+            <div class="text-xs font-semibold text-sky-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-square-root-variable"></i> Calculated Engineering Metrics
+            </div>
+            <div id="transferMetrics" class="text-xs font-mono text-slate-200 space-y-1.5">
+              <!-- Populated dynamically by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ==================== BOTTOM STATUS BAR ==================== -->
+  <footer class="bg-[#1e293b] border-t border-slate-700/80 px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+    <div class="flex items-center gap-4">
+      <span class="text-sky-400"><i class="fa-solid fa-crosshairs mr-1"></i> <span id="cursorCoords">X: 0 mm, Y: 0 mm</span></span>
+      <span>ACTIVE TOOL: <strong id="statusToolName" class="text-white">Select / Move</strong></span>
+    </div>
+    <div class="flex items-center gap-4">
+      <span id="objectCountStatus">Objects: 0</span>
+      <span class="hidden sm:inline text-emerald-400">● READY</span>
+    </div>
+  </footer>
+
+  <!-- Custom Non-Blocking Toast Notification -->
+  <div id="toastBox" class="fixed bottom-10 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div class="bg-slate-900 border border-sky-400/60 text-white text-xs font-medium px-4 py-2 rounded-full shadow-xl flex items-center gap-2">
+      <i class="fa-solid fa-circle-info text-sky-400"></i>
+      <span id="toastText">Notification</span>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // ==================== STATE MANAGEMENT ====================
+    const state = {
+      profile: {
+        name: 'Tshingombe Tshitadi',
+        title: 'Senior Engineer & Educator',
+        sector: 'Education & Academic Research',
+        standard: 'IEC 60617 / SQA AH'
+      },
+      mode: 'electrical', // 'electrical' | 'mechanical' | 'construction' | 'transfer'
+      activeTool: 'select',
+      snapToGrid: true,
+      gridSize: 20,
+      showAnnotations: true,
+      cursor: { x: 0, y: 0 },
+      isDragging: false,
+      dragStart: null,
+      dragCurrent: null,
+      selectedItemIndex: -1,
+      dragOffset: { x: 0, y: 0 },
+      // Separate element stores per drawing mode
+      drawings: {
+        electrical: [],
+        mechanical: [],
+        construction: []
+      },
+      // Transfer chart parameters
+      transfer: {
+        model: 'linear',
+        // Linear y = mx + c
+        slope: 2.0,
+        offset: 0.5,
+        inputVal: 2.5,
+        // Collinear forces
+        f1: 334.5,
+        f2: 180.0,
+        f3: -240.0,
+        // Schmitt trigger
+        vUtp: 5.2,
+        vLtp: 2.7,
+        vSat: 7.5,
+        // Beam transfer
+        pointLoad: 20.0,
+        udl: 30.0,
+        span: 3.0
+      }
+    };
+
+    // ==================== TOOL DEFINITIONS PER MODE ====================
+    const MODE_TOOLS = {
+      electrical: [
+        { id: 'select', label: 'Select / Move', icon: 'fa-arrow-pointer', type: 'action' },
+        { id: 'wire', label: 'Orthogonal Wire', icon: 'fa-diagram-project', type: 'line' },
+        { id: 'opamp', label: 'Op-Amp (IC)', icon: 'fa-caret-right', type: 'symbol', defaultLabel: 'LM741' },
+        { id: 'resistor', label: 'Resistor (IEC)', icon: 'fa-wave-square', type: 'symbol', defaultLabel: '10 kΩ' },
+        { id: 'capacitor', label: 'Capacitor', icon: 'fa-pause', type: 'symbol', defaultLabel: '5.6 µF' },
+        { id: 'vsource', label: '+Vcc / Source', icon: 'fa-circle-plus', type: 'symbol', defaultLabel: '+15 V' },
+        { id: 'ground', label: 'Ground (0V)', icon: 'fa-arrow-down-short-wide', type: 'symbol', defaultLabel: '0 V' },
+        { id: 'switch', label: 'Switch (SPST)', icon: 'fa-toggle-on', type: 'symbol', defaultLabel: 'SW1' },
+        { id: 'mosfet', label: 'N-MOSFET', icon: 'fa-microchip', type: 'symbol', defaultLabel: 'Q1' },
+        { id: 'diode', label: 'Diode / LED', icon: 'fa-play', type: 'symbol', defaultLabel: 'D1' },
+        { id: 'text', label: 'Text Label', icon: 'fa-font', type: 'symbol', defaultLabel: 'Vout' }
+      ],
+      mechanical: [
+        { id: 'select', label: 'Select / Move', icon: 'fa-arrow-pointer', type: 'action' },
+        { id: 'shaft', label: 'Drive Shaft', icon: 'fa-minus', type: 'line', defaultLabel: 'Ø40 Steel Shaft' },
+        { id: 'bearing', label: 'Bearing (A/B)', icon: 'fa-xmark', type: 'symbol', defaultLabel: 'Bearing A' },
+        { id: 'pulley', label: 'Pulley / Gear', icon: 'fa-circle-dot', type: 'symbol', defaultLabel: 'Ø400 mm' },
+        { id: 'force', label: 'Force Vector', icon: 'fa-arrow-up-right-dots', type: 'vector', defaultLabel: '334.5 N @ 56°' },
+        { id: 'dimension', label: 'Dimension Line', icon: 'fa-arrows-left-right', type: 'line', defaultLabel: '227 mm' },
+        { id: 'text', label: 'Note / Callout', icon: 'fa-font', type: 'symbol', defaultLabel: '175 rpm' }
+      ],
+      construction: [
+        { id: 'select', label: 'Select / Move', icon: 'fa-arrow-pointer', type: 'action' },
+        { id: 'beam', label: 'Structural Beam', icon: 'fa-grip-lines', type: 'line', defaultLabel: '3.0 m Span' },
+        { id: 'wall', label: 'Concrete Wall', icon: 'fa-square', type: 'line', defaultLabel: '300 mm Wall' },
+        { id: 'pin_support', label: 'Pin Support', icon: 'fa-eject', type: 'symbol', defaultLabel: 'Support A' },
+        { id: 'roller_support', label: 'Roller Support', icon: 'fa-circle', type: 'symbol', defaultLabel: 'Support B' },
+        { id: 'point_load', label: 'Point Load (kN)', icon: 'fa-arrow-down', type: 'symbol', defaultLabel: '20.0 kN' },
+        { id: 'udl', label: 'UDL (kN/m)', icon: 'fa-bars-staggered', type: 'line', defaultLabel: '30.0 kNm⁻¹' },
+        { id: 'dimension', label: 'Span Grid Dim', icon: 'fa-arrows-left-right', type: 'line', defaultLabel: '1.20 m' }
+      ]
+    };
+
+    // ==================== DOM REFERENCES ====================
+    const wizardModal = document.getElementById('wizardModal');
+    const cadCanvas = document.getElementById('cadCanvas');
+    const ctx = cadCanvas.getContext('2d');
+    const transferCanvas = document.getElementById('transferCanvas');
+    const tCtx = transferCanvas.getContext('2d');
+
+    // ==================== HELPER: TOAST NOTIFICATION ====================
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastText').textContent = msg;
+      box.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('opacity-0'), 2400);
+    }
+
+    // ==================== WIZARD LOGIC ====================
+    let wizardStep = 1;
+    let selectedWizardMode = 'electrical';
+
+    function updateWizardUI() {
+      document.getElementById('wizardStep1').classList.toggle('hidden', wizardStep !== 1);
+      document.getElementById('wizardStep2').classList.toggle('hidden', wizardStep !== 2);
+      document.getElementById('wizardStep3').classList.toggle('hidden', wizardStep !== 3);
+
+      document.getElementById('wizardBackBtn').classList.toggle('hidden', wizardStep === 1);
+      document.getElementById('wizardProgress').style.width = `${wizardStep * 33.33}%`;
+
+      [1, 2, 3].forEach(i => {
+        const lbl = document.getElementById(`stepLabel${i}`);
+        lbl.className = i <= wizardStep ? 'text-sky-400 font-semibold' : 'text-slate-500';
+      });
+
+      const nextBtn = document.getElementById('wizardNextBtn');
+      if (wizardStep === 3) {
+        nextBtn.innerHTML = 'Launch Studio <i class="fa-solid fa-rocket ml-1.5"></i>';
+        // Populate confirmation card
+        const name = document.getElementById('regName').value.trim() || 'Tshingombe Tshitadi';
+        const title = document.getElementById('regTitle').value.trim() || 'Engineer';
+        const sector = document.getElementById('regSector').value;
+        const std = document.getElementById('regStandard').value;
+
+        document.getElementById('confirmName').textContent = name;
+        document.getElementById('confirmRole').textContent = `${title} • ${sector}`;
+        document.getElementById('confirmStd').textContent = std;
+
+        const modeNames = {
+          electrical: 'Electrical Schematic CAD',
+          mechanical: 'Mechanical & Machine CAD',
+          construction: 'Construction & Structural CAD',
+          transfer: 'Collinear & Linear Transfer Analysis'
+        };
+        document.getElementById('confirmMode').textContent = modeNames[selectedWizardMode];
+      } else {
+        nextBtn.innerHTML = 'Continue <i class="fa-solid fa-arrow-right ml-1.5"></i>';
+      }
+    }
+
+    document.querySelectorAll('.spec-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.spec-card').forEach(c => {
+          c.classList.remove('border-2', 'border-sky-400', 'bg-sky-500/10');
+          c.classList.add('border', 'border-slate-700', 'bg-[#0f172a]');
+        });
+        card.classList.remove('border', 'border-slate-700', 'bg-[#0f172a]');
+        card.classList.add('border-2', 'border-sky-400', 'bg-sky-500/10');
+        selectedWizardMode = card.dataset.mode;
+      });
+    });
+
+    document.getElementById('wizardNextBtn').addEventListener('click', () => {
+      if (wizardStep < 3) {
+        wizardStep++;
+        updateWizardUI();
+      } else {
+        completeRegistration();
+      }
+    });
+
+    document.getElementById('wizardBackBtn').addEventListener('click', () => {
+      if (wizardStep > 1) {
+        wizardStep--;
+        updateWizardUI();
+      }
+    });
+
+    document.getElementById('skipWizardBtn').addEventListener('click', completeRegistration);
+
+    document.getElementById('openWizardBtn').addEventListener('click', () => {
+      wizardStep = 1;
+      updateWizardUI();
+      wizardModal.classList.remove('hidden');
+    });
+
+    function completeRegistration() {
+      state.profile.name = document.getElementById('regName').value.trim() || 'Tshingombe Tshitadi';
+      state.profile.title = document.getElementById('regTitle').value.trim() || 'Engineer';
+      state.profile.sector = document.getElementById('regSector').value;
+      state.profile.standard = document.getElementById('regStandard').value;
+
+      document.getElementById('badgeName').textContent = state.profile.name;
+      document.getElementById('badgeRole').textContent = `${state.profile.title.split(' ')[0]} • ${state.profile.standard.split('/')[0].trim()}`;
+      document.getElementById('stampStd').textContent = state.profile.standard;
+
+      wizardModal.classList.add('hidden');
+      switchMode(selectedWizardMode);
+      showToast(`Welcome, ${state.profile.name}! Workspace initialized.`);
+    }
+
+    // ==================== PRESET ENGINEERING DRAWINGS ====================
+    function loadPresets(forceMode = null) {
+      const targetModes = forceMode ? [forceMode] : ['electrical', 'mechanical', 'construction'];
+
+      if (targetModes.includes('electrical')) {
+        // Wien Bridge / Non-Inverting Op-Amp Amplifier Preset
+        state.drawings.electrical = [
+          { tool: 'opamp', x: 360, y: 220, label: 'Op-Amp (Gain=3)', angle: 0 },
+          { tool: 'resistor', x: 220, y: 180, label: '680 Ω (1%)', angle: 0 },
+          { tool: 'capacitor', x: 140, y: 180, label: '5.6 µF', angle: 0 },
+          { tool: 'resistor', x: 360, y: 110, label: 'Rf = 20 kΩ', angle: 0 },
+          { tool: 'resistor', x: 240, y: 300, label: 'R1 = 10 kΩ', angle: 90 },
+          { tool: 'ground', x: 240, y: 360, label: '0 V', angle: 0 },
+          { tool: 'vsource', x: 360, y: 160, label: '+Vcc', angle: 0 },
+          { tool: 'wire', x1: 160, y1: 180, x2: 200, y2: 180, label: '' },
+          { tool: 'wire', x1: 240, y1: 180, x2: 320, y2: 200, label: '' },
+          { tool: 'wire', x1: 400, y1: 220, x2: 480, y2: 220, label: 'Vout' },
+          { tool: 'wire', x1: 240, y1: 240, x2: 320, y2: 240, label: '' },
+          { tool: 'wire', x1: 280, y1: 240, x2: 280, y2: 110, label: '' },
+          { tool: 'wire', x1: 280, y1: 110, x2: 340, y2: 110, label: '' },
+          { tool: 'wire', x1: 380, y1: 110, x2: 440, y2: 110, label: '' },
+          { tool: 'wire', x1: 440, y1: 110, x2: 440, y2: 220, label: '' }
+        ];
+      }
+
+      if (targetModes.includes('mechanical')) {
+        // Industrial Tumble Dryer Shaft & Belt Drive Assembly (Inspired by AH Eng Sci Q9)
+        state.drawings.mechanical = [
+          { tool: 'shaft', x1: 140, y1: 240, x2: 540, y2: 240, label: 'Drive Shaft' },
+          { tool: 'pulley', x: 160, y: 240, label: 'Ø400 Driven Pulley', angle: 0 },
+          { tool: 'bearing', x: 240, y: 240, label: 'Bearing A', angle: 0 },
+          { tool: 'bearing', x: 380, y: 240, label: 'Bearing B', angle: 0 },
+          { tool: 'force', x1: 160, y1: 240, x2: 230, y2: 130, label: '334.5 N @ 56°' },
+          { tool: 'force', x1: 160, y1: 240, x2: 260, y2: 180, label: '66.9 N @ 32°' },
+          { tool: 'force', x1: 520, y1: 240, x2: 520, y2: 340, label: '305 N (Drum)' },
+          { tool: 'dimension', x1: 240, y1: 300, x2: 380, y2: 300, label: '82 mm' },
+          { tool: 'dimension', x1: 380, y1: 300, x2: 520, y2: 300, label: '227 mm' }
+        ];
+      }
+
+      if (targetModes.includes('construction')) {
+        // Simply Supported Beam with Point Loads & UDL (Inspired by AH Eng Sci Q2)
+        state.drawings.construction = [
+          { tool: 'beam', x1: 140, y1: 240, x2: 540, y2: 240, label: 'Simply Supported Beam' },
+          { tool: 'pin_support', x: 140, y1: 260, label: 'Reaction A', angle: 0 },
+          { tool: 'roller_support', x: 540, y1: 260, label: 'Reaction B', angle: 0 },
+          { tool: 'udl', x1: 140, y1: 190, x2: 300, y2: 240, label: '30.0 kNm⁻¹ UDL' },
+          { tool: 'point_load', x: 300, y1: 160, label: '20.0 kN', angle: 0 },
+          { tool: 'point_load', x: 420, y1: 160, label: '20.0 kN', angle: 0 },
+          { tool: 'dimension', x1: 140, y1: 320, x2: 300, y2: 320, label: '1.20 m' },
+          { tool: 'dimension', x1: 300, y1: 320, x2: 420, y2: 320, label: '0.60 m' },
+          { tool: 'dimension', x1: 420, y1: 320, x2: 540, y2: 320, label: '1.20 m' }
+        ];
+      }
+    }
+
+    // ==================== MODE SWITCHING & PALETTE RENDERING ====================
+    function switchMode(newMode) {
+      state.mode = newMode;
+      state.activeTool = 'select';
+      state.selectedItemIndex = -1;
+
+      // Update Top Tabs
+      document.querySelectorAll('.mode-tab').forEach(tab => {
+        const isTarget = tab.dataset.mode === newMode;
+        tab.classList.toggle('active', isTarget);
+        tab.classList.toggle('text-slate-400', !isTarget);
+      });
+
+      const isTransfer = newMode === 'transfer';
+      document.getElementById('cadCanvasWrapper').classList.toggle('hidden', isTransfer);
+      document.getElementById('leftToolPalette').classList.toggle('hidden', isTransfer);
+      document.getElementById('transferWorkspace').classList.toggle('hidden', !isTransfer);
+
+      const stampTitles = {
+        electrical: 'ELECTRICAL SCHEMATIC (IEC)',
+        mechanical: 'MECHANICAL ASSEMBLY (ISO)',
+        construction: 'STRUCTURAL & BEAM PLAN',
+        transfer: 'COLLINEAR & LINEAR TRANSFER'
+      };
+      document.getElementById('stampMode').textContent = stampTitles[newMode];
+
+      if (isTransfer) {
+        resizeTransferCanvas();
+        setupTransferControls();
+        renderTransferChart();
+      } else {
+        renderToolPalette();
+        resizeCadCanvas();
+        renderCadCanvas();
+      }
+    }
+
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => switchMode(tab.dataset.mode));
+    });
+
+    function renderToolPalette() {
+      const tools = MODE_TOOLS[state.mode] || [];
+      const container = document.getElementById('toolButtonsGrid');
+      const headers = {
+        electrical: 'Electrical Symbols',
+        mechanical: 'Mechanical Tools',
+        construction: 'Structural Elements'
+      };
+      document.getElementById('paletteHeader').textContent = headers[state.mode];
+
+      container.innerHTML = tools.map(t => `
+        <button data-tool="${t.id}" class="tool-btn ${state.activeTool === t.id ? 'active' : ''} flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-xl bg-[#0f172a] border border-slate-700 hover:border-slate-500 text-slate-300 transition text-center">
+          <i class="fa-solid ${t.icon} text-sm"></i>
+          <span class="text-[11px] font-medium leading-tight">${t.label}</span>
+        </button>
+      `).join('');
+
+      container.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTool = btn.dataset.tool;
+          const toolObj = tools.find(x => x.id === state.activeTool);
+          document.getElementById('activeToolTag').textContent = toolObj ? toolObj.label : 'Tool';
+          document.getElementById('statusToolName').textContent = toolObj ? toolObj.label : 'Select';
+          document.getElementById('customLabelInput').value = toolObj && toolObj.defaultLabel ? toolObj.defaultLabel : '';
+
+          const showAngle = ['opamp', 'resistor', 'capacitor', 'diode', 'switch', 'mosfet'].includes(state.activeTool);
+          document.getElementById('angleControlGroup').classList.toggle('hidden', !showAngle);
+
+          renderToolPalette();
+        });
+      });
+    }
+
+    document.getElementById('rotate90Btn').addEventListener('click', () => {
+      const inp = document.getElementById('customAngleInput');
+      inp.value = (parseInt(inp.value || 0, 10) + 90) % 360;
+      if (state.selectedItemIndex >= 0 && state.drawings[state.mode][state.selectedItemIndex]) {
+        state.drawings[state.mode][state.selectedItemIndex].angle = parseInt(inp.value, 10);
+        renderCadCanvas();
+      }
+    });
+
+    document.getElementById('customLabelInput').addEventListener('input', (e) => {
+      if (state.selectedItemIndex >= 0 && state.drawings[state.mode][state.selectedItemIndex]) {
+        state.drawings[state.mode][state.selectedItemIndex].label = e.target.value;
+        renderCadCanvas();
+      }
+    });
+
+    // ==================== CAD CANVAS SIZING & COORDINATES ====================
+    function resizeCadCanvas() {
+      const rect = cadCanvas.parentElement.getBoundingClientRect();
+      cadCanvas.width = rect.width || 800;
+      cadCanvas.height = rect.height || 520;
+    }
+
+    function snapCoord(val) {
+      if (!state.snapToGrid) return Math.round(val);
+      return Math.round(val / state.gridSize) * state.gridSize;
+    }
+
+    function getCanvasPoint(evt) {
+      const rect = cadCanvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return {
+        x: snapCoord(clientX - rect.left),
+        y: snapCoord(clientY - rect.top)
+      };
+    }
+
+    // ==================== CAD DRAWING RENDERER ====================
+    function drawBlueprintGrid() {
+      const w = cadCanvas.width;
+      const h = cadCanvas.height;
+
+      // Deep Blueprint Slate Background
+      ctx.fillStyle = '#0b1120';
+      ctx.fillRect(0, 0, w, h);
+
+      const step = state.gridSize;
+      // Minor grid lines
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.07)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += step) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+      }
+      for (let y = 0; y <= h; y += step) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+      }
+      ctx.stroke();
+
+      // Major grid lines every 5 steps
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += step * 5) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+      }
+      for (let y = 0; y <= h; y += step * 5) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+      }
+      ctx.stroke();
+    }
+
+    function drawCadElement(el, isSelected = false) {
+      ctx.save();
+      const strokeColor = isSelected ? '#f59e0b' : '#38bdf8';
+      ctx.strokeStyle = strokeColor;
+      ctx.fillStyle = strokeColor;
+      ctx.lineWidth = 2;
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+
+      // LINE-BASED ELEMENTS
+      if (el.x1 !== undefined && el.x2 !== undefined) {
+        if (el.tool === 'wire') {
+          // Orthogonal L-shaped schematic routing
+          ctx.beginPath();
+          ctx.moveTo(el.x1, el.y1);
+          ctx.lineTo(el.x2, el.y1);
+          ctx.lineTo(el.x2, el.y2);
+          ctx.stroke();
+
+          // Solder nodes
+          ctx.beginPath();
+          ctx.arc(el.x1, el.y1, 3, 0, Math.PI * 2);
+          ctx.arc(el.x2, el.y2, 3, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (el.tool === 'shaft') {
+          ctx.strokeStyle = isSelected ? '#f59e0b' : '#94a3b8';
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          ctx.moveTo(el.x1, el.y1);
+          ctx.lineTo(el.x2, el.y2);
+          ctx.stroke();
+          // Centerline
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(el.x1 - 12, el.y1);
+          ctx.lineTo(el.x2 + 12, el.y2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else if (el.tool === 'force') {
+          ctx.strokeStyle = '#f59e0b';
+          ctx.fillStyle = '#f59e0b';
+          ctx.lineWidth = 2.5;
+          drawArrow(ctx, el.x1, el.y1, el.x2, el.y2);
+        } else if (el.tool === 'dimension') {
+          ctx.strokeStyle = '#f59e0b';
+          ctx.fillStyle = '#f59e0b';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(el.x1, el.y1 - 8);
+          ctx.lineTo(el.x1, el.y1 + 8);
+          ctx.moveTo(el.x2, el.y2 - 8);
+          ctx.lineTo(el.x2, el.y2 + 8);
+          ctx.moveTo(el.x1, el.y1);
+          ctx.lineTo(el.x2, el.y2);
+          ctx.stroke();
+        } else if (el.tool === 'beam') {
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.moveTo(el.x1, el.y1);
+          ctx.lineTo(el.x2, el.y2);
+          ctx.stroke();
+        } else if (el.tool === 'wall') {
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+          ctx.strokeStyle = '#cbd5e1';
+          const rx = Math.min(el.x1, el.x2);
+          const ry = Math.min(el.y1, el.y2);
+          const rw = Math.max(16, Math.abs(el.x2 - el.x1));
+          const rh = Math.max(16, Math.abs(el.y2 - el.y1));
+          ctx.fillRect(rx, ry, rw, rh);
+          ctx.strokeRect(rx, ry, rw, rh);
+        } else if (el.tool === 'udl') {
+          ctx.strokeStyle = '#a855f7';
+          ctx.fillStyle = '#a855f7';
+          const left = Math.min(el.x1, el.x2);
+          const right = Math.max(el.x1, el.x2);
+          const top = Math.min(el.y1, el.y2);
+          const bot = Math.max(el.y1, el.y2);
+          ctx.strokeRect(left, top, right - left, bot - top);
+          for (let x = left + 10; x < right; x += 20) {
+            drawArrow(ctx, x, top, x, bot);
+          }
+        }
+
+        if (state.showAnnotations && el.label) {
+          const mx = (el.x1 + el.x2) / 2;
+          const my = (el.y1 + el.y2) / 2 - 10;
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText(el.label, mx - 20, my);
+        }
+      } else {
+        // POINT-BASED SYMBOLS
+        ctx.translate(el.x, el.y);
+        if (el.angle) ctx.rotate((el.angle * Math.PI) / 180);
+
+        switch (el.tool) {
+          case 'opamp':
+            ctx.beginPath();
+            ctx.moveTo(-30, -30);
+            ctx.lineTo(30, 0);
+            ctx.lineTo(-30, 30);
+            ctx.closePath();
+            ctx.fillStyle = '#0f172a';
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText('+', -24, -10);
+            ctx.fillText('−', -24, 16);
+            break;
+
+          case 'resistor':
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(-20, -8, 40, 16);
+            ctx.strokeRect(-20, -8, 40, 16);
+            ctx.beginPath();
+            ctx.moveTo(-32, 0);
+            ctx.lineTo(-20, 0);
+            ctx.moveTo(20, 0);
+            ctx.lineTo(32, 0);
+            ctx.stroke();
+            break;
+
+          case 'capacitor':
+            ctx.beginPath();
+            ctx.moveTo(-25, 0);
+            ctx.lineTo(-5, 0);
+            ctx.moveTo(-5, -15);
+            ctx.lineTo(-5, 15);
+            ctx.moveTo(5, -15);
+            ctx.lineTo(5, 15);
+            ctx.moveTo(5, 0);
+            ctx.lineTo(25, 0);
+            ctx.stroke();
+            break;
+
+          case 'vsource':
+            ctx.beginPath();
+            ctx.arc(0, 0, 14, 0, Math.PI * 2);
+            ctx.fillStyle = '#0f172a';
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText('V', -4, 4);
+            break;
+
+          case 'ground':
+            ctx.beginPath();
+            ctx.moveTo(0, -14);
+            ctx.lineTo(0, 0);
+            ctx.moveTo(-14, 0);
+            ctx.lineTo(14, 0);
+            ctx.moveTo(-9, 5);
+            ctx.lineTo(9, 5);
+            ctx.moveTo(-4, 10);
+            ctx.lineTo(4, 10);
+            ctx.stroke();
+            break;
+
+          case 'switch':
+            ctx.beginPath();
+            ctx.moveTo(-25, 0);
+            ctx.lineTo(-10, 0);
+            ctx.lineTo(10, -12);
+            ctx.moveTo(10, 0);
+            ctx.lineTo(25, 0);
+            ctx.stroke();
+            break;
+
+          case 'mosfet':
+            ctx.beginPath();
+            ctx.arc(0, 0, 20, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(-25, 0);
+            ctx.lineTo(-8, 0);
+            ctx.moveTo(-8, -12);
+            ctx.lineTo(-8, 12);
+            ctx.moveTo(-2, -10);
+            ctx.lineTo(12, -10);
+            ctx.lineTo(12, -25);
+            ctx.moveTo(-2, 10);
+            ctx.lineTo(12, 10);
+            ctx.lineTo(12, 25);
+            ctx.stroke();
+            break;
+
+          case 'diode':
+            ctx.beginPath();
+            ctx.moveTo(-25, 0);
+            ctx.lineTo(25, 0);
+            ctx.moveTo(-10, -10);
+            ctx.lineTo(10, 0);
+            ctx.lineTo(-10, 10);
+            ctx.closePath();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(10, -10);
+            ctx.lineTo(10, 10);
+            ctx.stroke();
+            break;
+
+          case 'bearing':
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(-14, -18, 28, 36);
+            ctx.strokeRect(-14, -18, 28, 36);
+            ctx.beginPath();
+            ctx.moveTo(-14, -18);
+            ctx.lineTo(14, 18);
+            ctx.moveTo(14, -18);
+            ctx.lineTo(-14, 18);
+            ctx.stroke();
+            break;
+
+          case 'pulley':
+            ctx.beginPath();
+            ctx.arc(0, 0, 34, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, 0, 8, 0, Math.PI * 2);
+            ctx.stroke();
+            break;
+
+          case 'pin_support':
+            ctx.beginPath();
+            ctx.moveTo(0, -12);
+            ctx.lineTo(-14, 12);
+            ctx.lineTo(14, 12);
+            ctx.closePath();
+            ctx.fillStyle = '#34d399';
+            ctx.fill();
+            break;
+
+          case 'roller_support':
+            ctx.beginPath();
+            ctx.moveTo(0, -12);
+            ctx.lineTo(-12, 6);
+            ctx.lineTo(12, 6);
+            ctx.closePath();
+            ctx.strokeStyle = '#34d399';
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(-6, 11, 4, 0, Math.PI * 2);
+            ctx.arc(6, 11, 4, 0, Math.PI * 2);
+            ctx.stroke();
+            break;
+
+          case 'point_load':
+            ctx.strokeStyle = '#f59e0b';
+            ctx.fillStyle = '#f59e0b';
+            ctx.lineWidth = 2.5;
+            drawArrow(ctx, 0, 0, 0, 72);
+            break;
+
+          case 'text':
+            // Rendered below
+            break;
+        }
+
+        if (el.angle) ctx.rotate((-el.angle * Math.PI) / 180);
+
+        if (state.showAnnotations && el.label) {
+          ctx.fillStyle = isSelected ? '#fbbf24' : '#e2e8f0';
+          ctx.fillText(el.label, -24, -22);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawArrow(context, fromX, fromY, toX, toY) {
+      const headlen = 9;
+      const dx = toX - fromX;
+      const dy = toY - fromY;
+      const angle = Math.atan2(dy, dx);
+      context.beginPath();
+      context.moveTo(fromX, fromY);
+      context.lineTo(toX, toY);
+      context.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
+      context.moveTo(toX, toY);
+      context.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
+      context.stroke();
+    }
+
+    function renderCadCanvas() {
+      if (state.mode === 'transfer') return;
+      drawBlueprintGrid();
+
+      const items = state.drawings[state.mode] || [];
+      items.forEach((item, idx) => {
+        drawCadElement(item, idx === state.selectedItemIndex);
+      });
+
+      // Live rubber-band preview while dragging a line tool
+      if (state.isDragging && state.dragStart && state.dragCurrent && state.activeTool !== 'select') {
+        const previewEl = {
+          tool: state.activeTool,
+          x1: state.dragStart.x,
+          y1: state.dragStart.y,
+          x2: state.dragCurrent.x,
+          y2: state.dragCurrent.y,
+          label: document.getElementById('customLabelInput').value
+        };
+        drawCadElement(previewEl, true);
+      }
+
+      document.getElementById('objectCountStatus').textContent = `Objects: ${items.length}`;
+    }
+
+    // ==================== CANVAS MOUSE & TOUCH INTERACTIONS ====================
+    function findHitElement(pt) {
+      const items = state.drawings[state.mode];
+      for (let i = items.length - 1; i >= 0; i--) {
+        const el = items[i];
+        if (el.x !== undefined) {
+          if (Math.hypot(pt.x - el.x, pt.y - el.y) < 32) return i;
+        } else if (el.x1 !== undefined) {
+          const mx = (el.x1 + el.x2) / 2;
+          const my = (el.y1 + el.y2) / 2;
+          if (Math.hypot(pt.x - mx, pt.y - my) < 40 || Math.hypot(pt.x - el.x1, pt.y - el.y1) < 25) return i;
+        }
+      }
+      return -1;
+    }
+
+    function handlePointerDown(evt) {
+      const pt = getCanvasPoint(evt);
+      state.isDragging = true;
+      state.dragStart = pt;
+      state.dragCurrent = pt;
+
+      const tools = MODE_TOOLS[state.mode];
+      const toolDef = tools.find(t => t.id === state.activeTool);
+
+      if (state.activeTool === 'select') {
+        const hitIdx = findHitElement(pt);
+        state.selectedItemIndex = hitIdx;
+        if (hitIdx >= 0) {
+          const el = state.drawings[state.mode][hitIdx];
+          document.getElementById('customLabelInput').value = el.label || '';
+          state.dragOffset = el.x !== undefined
+            ? { x: pt.x - el.x, y: pt.y - el.y }
+            : { x: pt.x - el.x1, y: pt.y - el.y1 };
+        }
+        renderCadCanvas();
+        return;
+      }
+
+      // Single-click symbol placement
+      if (toolDef && toolDef.type === 'symbol') {
+        const label = document.getElementById('customLabelInput').value.trim() || toolDef.defaultLabel || '';
+        const angle = parseInt(document.getElementById('customAngleInput').value || 0, 10);
+        state.drawings[state.mode].push({
+          tool: state.activeTool,
+          x: pt.x,
+          y: pt.y,
+          label,
+          angle
+        });
+        state.selectedItemIndex = state.drawings[state.mode].length - 1;
+        renderCadCanvas();
+      }
+    }
+
+    function handlePointerMove(evt) {
+      const pt = getCanvasPoint(evt);
+      state.cursor = pt;
+      document.getElementById('cursorCoords').textContent = `X: ${pt.x} mm, Y: ${pt.y} mm`;
+
+      if (!state.isDragging) return;
+      state.dragCurrent = pt;
+
+      if (state.activeTool === 'select' && state.selectedItemIndex >= 0) {
+        const el = state.drawings[state.mode][state.selectedItemIndex];
+        if (el.x !== undefined) {
+          el.x = snapCoord(pt.x - state.dragOffset.x);
+          el.y = snapCoord(pt.y - state.dragOffset.y);
+        } else {
+          const dx = el.x2 - el.x1;
+          const dy = el.y2 - el.y1;
+          el.x1 = snapCoord(pt.x - state.dragOffset.x);
+          el.y1 = snapCoord(pt.y - state.dragOffset.y);
+          el.x2 = el.x1 + dx;
+          el.y2 = el.y1 + dy;
+        }
+      }
+      renderCadCanvas();
+    }
+
+    function handlePointerUp() {
+      if (!state.isDragging) return;
+      const tools = MODE_TOOLS[state.mode];
+      const toolDef = tools.find(t => t.id === state.activeTool);
+
+      if (toolDef && (toolDef.type === 'line' || toolDef.type === 'vector') && state.dragStart && state.dragCurrent) {
+        const dist = Math.hypot(state.dragCurrent.x - state.dragStart.x, state.dragCurrent.y - state.dragStart.y);
+        if (dist >= 10) {
+          const label = document.getElementById('customLabelInput').value.trim() || toolDef.defaultLabel || '';
+          state.drawings[state.mode].push({
+            tool: state.activeTool,
+            x1: state.dragStart.x,
+            y1: state.dragStart.y,
+            x2: state.dragCurrent.x,
+            y2: state.dragCurrent.y,
+            label
+          });
+          state.selectedItemIndex = state.drawings[state.mode].length - 1;
+        }
+      }
+
+      state.isDragging = false;
+      state.dragStart = null;
+      state.dragCurrent = null;
+      renderCadCanvas();
+    }
+
+    cadCanvas.addEventListener('mousedown', handlePointerDown);
+    cadCanvas.addEventListener('mousemove', handlePointerMove);
+    window.addEventListener('mouseup', handlePointerUp);
+
+    cadCanvas.addEventListener('touchstart', (e) => { e.preventDefault(); handlePointerDown(e); }, { passive: false });
+    cadCanvas.addEventListener('touchmove', (e) => { e.preventDefault(); handlePointerMove(e); }, { passive: false });
+    window.addEventListener('touchend', handlePointerUp);
+
+    // ==================== TOOLBAR BUTTONS ====================
+    document.getElementById('snapToggleBtn').addEventListener('click', (e) => {
+      state.snapToGrid = !state.snapToGrid;
+      e.currentTarget.innerHTML = `<i class="fa-solid fa-magnet"></i> Snap: ${state.snapToGrid ? 'ON' : 'OFF'}`;
+      e.currentTarget.classList.toggle('bg-sky-500/20', state.snapToGrid);
+      e.currentTarget.classList.toggle('text-sky-300', state.snapToGrid);
+    });
+
+    document.getElementById('gridSizeSelect').addEventListener('change', (e) => {
+      state.gridSize = parseInt(e.target.value, 10);
+      renderCadCanvas();
+    });
+
+    document.getElementById('layerDimToggle').addEventListener('click', (e) => {
+      state.showAnnotations = !state.showAnnotations;
+      e.currentTarget.innerHTML = `<i class="fa-solid fa-ruler-combined"></i> Annotations: ${state.showAnnotations ? 'ON' : 'OFF'}`;
+      renderCadCanvas();
+    });
+
+    document.getElementById('undoBtn').addEventListener('click', () => {
+      if (state.mode === 'transfer') return;
+      state.drawings[state.mode].pop();
+      state.selectedItemIndex = -1;
+      renderCadCanvas();
+      showToast('Last drawing action undone.');
+    });
+
+    document.getElementById('loadPresetBtn').addEventListener('click', () => {
+      if (state.mode === 'transfer') {
+        renderTransferChart();
+        showToast('Transfer chart refreshed.');
+        return;
+      }
+      loadPresets(state.mode);
+      renderCadCanvas();
+      showToast(`Loaded ${state.mode} engineering preset.`);
+    });
+
+    document.getElementById('clearCanvasBtn').addEventListener('click', () => {
+      if (state.mode === 'transfer') return;
+      state.drawings[state.mode] = [];
+      state.selectedItemIndex = -1;
+      renderCadCanvas();
+      showToast('Canvas cleared.');
+    });
+
+    document.getElementById('exportPngBtn').addEventListener('click', () => {
+      const targetCanvas = state.mode === 'transfer' ? transferCanvas : cadCanvas;
+      const link = document.createElement('a');
+      link.download = `Tshingombe_Tshitadi_${state.mode}_drawing.png`;
+      link.href = targetCanvas.toDataURL('image/png');
+      link.click();
+      showToast('Engineering sheet exported as PNG!');
+    });
+
+    // ==================== MODE 4: COLLINEAR & LINEAR TRANSFER CHARTS ====================
+    function resizeTransferCanvas() {
+      const rect = transferCanvas.parentElement.getBoundingClientRect();
+      transferCanvas.width = rect.width || 700;
+      transferCanvas.height = rect.height || 400;
+    }
+
+    document.getElementById('transferModelSelect').addEventListener('change', (e) => {
+      state.transfer.model = e.target.value;
+      setupTransferControls();
+      renderTransferChart();
+    });
+
+    function setupTransferControls() {
+      const box = document.getElementById('transferControls');
+      const m = state.transfer.model;
+
+      if (m === 'linear') {
+        document.getElementById('chartTitle').textContent = 'Linear Transfer Function: y = mx + c';
+        document.getElementById('chartSubtitle').textContent = 'Sensor & 10-Bit ADC Input-Output Scaling';
+        box.innerHTML = `
+          <div>
+            <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Gain / Slope (m)</span><span id="valSlope" class="font-mono text-sky-400">${state.transfer.slope.toFixed(2)}</span></div>
+            <input id="slSlope" type="range" min="-5" max="5" step="0.1" value="${state.transfer.slope}" class="w-full accent-sky-400" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Zero Offset (c)</span><span id="valOffset" class="font-mono text-amber-400">${state.transfer.offset.toFixed(2)} V</span></div>
+            <input id="slOffset" type="range" min="-5" max="5" step="0.25" value="${state.transfer.offset}" class="w-full accent-amber-400" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Sample Input (Vin)</span><span id="valInput" class="font-mono text-emerald-400">${state.transfer.inputVal.toFixed(2)} V</span></div>
+            <input id="slInput" type="range" min="0" max="5" step="0.05" value="${state.transfer.inputVal}" class="w-full accent-emerald-400" />
+          </div>
+        `;
+        document.getElementById('slSlope').oninput = (e) => { state.transfer.slope = parseFloat(e.target.value); setupTransferControls(); renderTransferChart(); };
+        document.getElementById('slOffset').oninput = (e) => { state.transfer.offset = parseFloat(e.target.value); setupTransferControls(); renderTransferChart(); };
+        document.getElementById('slInput').oninput = (e) => { state.transfer.inputVal = parseFloat(e.target.value); setupTransferControls(); renderTransferChart(); };
+      } else if (m === 'collinear') {
+        document.getElementById('chartTitle').textContent = 'Collinear Force & Vector Equilibrium Axis';
+        document.getElementById('chartSubtitle').textContent = 'Co-axial Force Superposition & Resultant Vector Analysis';
+        box.innerHTML = `
+          <div>
+            <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Vector F1 (N)</span><span class="font-mono text-sky-400">${state.transfer.f1.toFixed(1)} N</span></div>
+            <input id="slF1" type="range" min="-500" max="500" step="5" value="${state.transfer.f1}" class="w-full accent-sky-400" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Vector F2 (N)</span><span class="font-mono text-emerald-400">${state.transfer.f2.toFixed(1)} N</span></div>
+            <input id="slF2" type="range" min="-500" max="500" step="5" value="${state.transfer.f2}" class="w-full accent-emerald-400" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Opposing F3 (N)</span><span class="font-mono text-rose-400">${state.transfer.f3.toFixed(1)} N</span></div>
+            <input id="slF3" type="range" min="-500" max="500" step="5" value="${state.transfer.f3}" class="w-full accent-rose-400" />
+          </div>
+        `;
+        document.getElementById('slF1').oninput = (e) => { state.transfer.f1 = parseFloat(e.target.value); setupTransferControls(); renderTransferChart(); };
+        document.getElementById('slF2').oninput = (e) => { state.transfer.f2 = parseFloat(e.target.value); setupTransferControls(); renderTransferChart(); };
+        document.getElementById('slF3').oninput = (e) => { state.transfer.f3 = parseFloat(e.target.value); setupTransferControls(); renderTransferChart(); };
+      } else if (m === 'schmitt') {
+        document.getElementById('chartTitle').textContent = 'Schmitt Trigger Hysteresis Transfer Loop';
+        document.getElementById('chartSubtitle').textContent = 'Bistable Comparator Switching (SQA AH Eng Sci Q9f)';
+        box.innerHTML = `
+          <div>
+            <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Upper Threshold (V_UTP)</span><span class="font-mono text-sky-400">${state.transfer.vUtp.toFixed(1)} V</span></div>
+            <input id="slUtp" type="range" min="3.5" max="7.0" step="0.1" value="${state.transfer.vUtp}" class="w-full accent-sky-400" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Lower Threshold (V_LTP)</span><span class="font-mono text-amber-400">${state.transfer.vLtp.toFixed(1)} V</span></div>
+            <input id="slLtp" type="range" min="0.5" max="3.4" step="0.1" value="${state.transfer.vLtp}" class="w-full accent-amber-400" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Op-Amp Saturation (V_sat)</span><span class="font-mono text-emerald-400">${state.transfer.vSat.toFixed(1)} V</span></div>
+            <input id="slSat" type="range" min="5.0" max="12.0" step="0.5" value="${state.transfer.vSat}" class="w-full accent-emerald-400" />
+          </div>
+        `;
+        document.getElementById('slUtp').oninput = (e) => { state.transfer.vUtp = parseFloat(e.target.value); setupTransferControls(); renderTransferChart(); };
+        document.getElementById('slLtp').oninput = (e) => { state.transfer.vLtp = parseFloat(e.target.value); setupTransferControls(); renderTransferChart(); };
+        document.getElementById('slSat').oninput = (e) => { state.transfer.vSat = parseFloat(e.target.value); setupTransferControls(); renderTransferChart(); };
+      } else if (m === 'beam') {
+        document.getElementById('chartTitle').textContent = 'Shear Force & Bending Moment Transfer';
+        document.getElementById('chartSubtitle').textContent = 'Simply Supported Span Load Distribution Analysis';
+        box.innerHTML = `
+          <div>
+            <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Central Point Load (P)</span><span class="font-mono text-amber-400">${state.transfer.pointLoad.toFixed(1)} kN</span></div>
+            <input id="slP" type="range" min="0" max="60" step="2" value="${state.transfer.pointLoad}" class="w-full accent-amber-400" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">UDL Intensity (ω)</span><span class="font-mono text-sky-400">${state.transfer.udl.toFixed(1)} kN/m</span></div>
+            <input id="slUdl" type="range" min="0" max="50" step="2" value="${state.transfer.udl}" class="w-full accent-sky-400" />
+          </div>
+        `;
+        document.getElementById('slP').oninput = (e) => { state.transfer.pointLoad = parseFloat(e.target.value); setupTransferControls(); renderTransferChart(); };
+        document.getElementById('slUdl').oninput = (e) => { state.transfer.udl = parseFloat(e.target.value); setupTransferControls(); renderTransferChart(); };
+      }
+    }
+
+    function renderTransferChart() {
+      const w = transferCanvas.width;
+      const h = transferCanvas.height;
+      tCtx.fillStyle = '#0b1120';
+      tCtx.fillRect(0, 0, w, h);
+
+      // Grid lines
+      tCtx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+      tCtx.lineWidth = 1;
+      for (let x = 0; x < w; x += 25) {
+        tCtx.beginPath(); tCtx.moveTo(x, 0); tCtx.lineTo(x, h); tCtx.stroke();
+      }
+      for (let y = 0; y < h; y += 25) {
+        tCtx.beginPath(); tCtx.moveTo(0, y); tCtx.lineTo(w, y); tCtx.stroke();
+      }
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const m = state.transfer.model;
+      const eqBadge = document.getElementById('liveEquationBadge');
+      const metricsBox = document.getElementById('transferMetrics');
+
+      if (m === 'linear') {
+        // Draw X and Y axes
+        tCtx.strokeStyle = '#475569';
+        tCtx.lineWidth = 1.5;
+        tCtx.beginPath();
+        tCtx.moveTo(40, cy); tCtx.lineTo(w - 30, cy);
+        tCtx.moveTo(cx, 30); tCtx.lineTo(cx, h - 30);
+        tCtx.stroke();
+
+        const scaleX = (w - 100) / 10;
+        const scaleY = (h - 80) / 20;
+
+        // Plot y = mx + c
+        tCtx.strokeStyle = '#38bdf8';
+        tCtx.lineWidth = 3;
+        tCtx.beginPath();
+        for (let xVal = -5; xVal <= 5; xVal += 0.2) {
+          const yVal = state.transfer.slope * xVal + state.transfer.offset;
+          const px = cx + xVal * scaleX;
+          const py = cy - yVal * scaleY;
+          if (xVal === -5) tCtx.moveTo(px, py);
+          else tCtx.lineTo(px, py);
+        }
+        tCtx.stroke();
+
+        // Sample operating point
+        const inV = state.transfer.inputVal;
+        const outV = state.transfer.slope * inV + state.transfer.offset;
+        const ptX = cx + inV * scaleX;
+        const ptY = cy - outV * scaleY;
+
+        tCtx.setLineDash([4, 4]);
+        tCtx.strokeStyle = '#f59e0b';
+        tCtx.beginPath();
+        tCtx.moveTo(ptX, cy); tCtx.lineTo(ptX, ptY); tCtx.lineTo(cx, ptY);
+        tCtx.stroke();
+        tCtx.setLineDash([]);
+
+        tCtx.fillStyle = '#f59e0b';
+        tCtx.beginPath();
+        tCtx.arc(ptX, ptY, 6, 0, Math.PI * 2);
+        tCtx.fill();
+
+        const adc10 = Math.min(1023, Math.max(0, Math.round((inV / 5.0) * 1023)));
+        eqBadge.textContent = `y = ${state.transfer.slope.toFixed(2)}x ${state.transfer.offset >= 0 ? '+' : ''} ${state.transfer.offset.toFixed(2)}`;
+        metricsBox.innerHTML = `
+          <div>• Operating Point: (${inV.toFixed(2)} V, ${outV.toFixed(2)} V)</div>
+          <div>• 10-Bit ADC Code: <span class="text-amber-400">${adc10} / 1023</span></div>
+          <div>• Sensitivity (dY/dX): ${state.transfer.slope.toFixed(2)} V/V</div>
+        `;
+      } else if (m === 'collinear') {
+        // Collinear axis line
+        tCtx.strokeStyle = '#64748b';
+        tCtx.lineWidth = 2;
+        tCtx.setLineDash([8, 4]);
+        tCtx.beginPath();
+        tCtx.moveTo(40, cy); tCtx.lineTo(w - 40, cy);
+        tCtx.stroke();
+        tCtx.setLineDash([]);
+
+        // Origin node
+        tCtx.fillStyle = '#fff';
+        tCtx.beginPath();
+        tCtx.arc(cx, cy, 6, 0, Math.PI * 2);
+        tCtx.fill();
+
+        const fScale = (w - 140) / 1400;
+        const drawCollinearVec = (val, yOff, color, label) => {
+          const endX = cx + val * fScale;
+          tCtx.strokeStyle = color;
+          tCtx.fillStyle = color;
+          tCtx.lineWidth = 3;
+          drawArrow(tCtx, cx, cy + yOff, endX, cy + yOff);
+          tCtx.font = '600 11px "JetBrains Mono"';
+          tCtx.fillText(`${label}: ${val.toFixed(1)} N`, Math.min(cx, endX) + 8, cy + yOff - 8);
+        };
+
+        drawCollinearVec(state.transfer.f1, -55, '#38bdf8', 'F1');
+        drawCollinearVec(state.transfer.f2, -25, '#34d399', 'F2');
+        drawCollinearVec(state.transfer.f3, 25, '#fb7185', 'F3');
+
+        const resultant = state.transfer.f1 + state.transfer.f2 + state.transfer.f3;
+        drawCollinearVec(resultant, 65, '#f59e0b', 'RESULTANT ΣF');
+
+        eqBadge.textContent = `ΣF_collinear = ${resultant.toFixed(1)} N`;
+        metricsBox.innerHTML = `
+          <div>• Collinear Sum: <span class="text-amber-400">${resultant.toFixed(1)} N</span></div>
+          <div>• Equilibrant Required: ${(-resultant).toFixed(1)} N</div>
+          <div>• State: ${Math.abs(resultant) < 0.1 ? '<span class="text-emerald-400">STATIC EQUILIBRIUM</span>' : '<span class="text-rose-400">NET ACCELERATION</span>'}</div>
+        `;
+      } else if (m === 'schmitt') {
+        const leftX = 70;
+        const botY = h - 50;
+        const scaleX = (w - 130) / 9.0;
+        const scaleY = (h - 90) / 12.0;
+
+        // Axes
+        tCtx.strokeStyle = '#64748b';
+        tCtx.lineWidth = 1.5;
+        tCtx.beginPath();
+        tCtx.moveTo(leftX, 30); tCtx.lineTo(leftX, botY); tCtx.lineTo(w - 30, botY);
+        tCtx.stroke();
+
+        const xLtp = leftX + state.transfer.vLtp * scaleX;
+        const xUtp = leftX + state.transfer.vUtp * scaleX;
+        const yHigh = botY - state.transfer.vSat * scaleY;
+        const yLow = botY;
+
+        // Hysteresis Loop
+        tCtx.strokeStyle = '#38bdf8';
+        tCtx.lineWidth = 3;
+        tCtx.beginPath();
+        tCtx.moveTo(leftX, yHigh);
+        tCtx.lineTo(xUtp, yHigh);
+        tCtx.lineTo(xUtp, yLow);
+        tCtx.lineTo(leftX + 8.5 * scaleX, yLow);
+        tCtx.stroke();
+
+        tCtx.strokeStyle = '#f59e0b';
+        tCtx.setLineDash([5, 4]);
+        tCtx.beginPath();
+        tCtx.moveTo(xUtp, yLow);
+        tCtx.lineTo(xLtp, yLow);
+        tCtx.lineTo(xLtp, yHigh);
+        tCtx.stroke();
+        tCtx.setLineDash([]);
+
+        tCtx.fillStyle = '#e2e8f0';
+        tCtx.font = '11px "JetBrains Mono"';
+        tCtx.fillText(`V_LTP (${state.transfer.vLtp}V)`, xLtp - 28, botY + 18);
+        tCtx.fillText(`V_UTP (${state.transfer.vUtp}V)`, xUtp - 28, botY + 18);
+        tCtx.fillText(`V_sat (${state.transfer.vSat}V)`, 12, yHigh + 4);
+
+        const hystWidth = state.transfer.vUtp - state.transfer.vLtp;
+        eqBadge.textContent = `ΔV_Hyst = ${hystWidth.toFixed(2)} V`;
+        metricsBox.innerHTML = `
+          <div>• Upper Threshold: <span class="text-sky-400">${state.transfer.vUtp.toFixed(2)} V</span></div>
+          <div>• Lower Threshold: <span class="text-amber-400">${state.transfer.vLtp.toFixed(2)} V</span></div>
+          <div>• Hysteresis Window: ${hystWidth.toFixed(2)} V</div>
+        `;
+      } else if (m === 'beam') {
+        const L = state.transfer.span;
+        const P = state.transfer.pointLoad;
+        const udl = state.transfer.udl;
+        const R = (P + udl * L) / 2;
+        const maxMoment = (P * L) / 4 + (udl * L * L) / 8;
+
+        const leftX = 60;
+        const rightX = w - 60;
+        const midX = (leftX + rightX) / 2;
+
+        // SFD Axis
+        tCtx.strokeStyle = '#64748b';
+        tCtx.beginPath();
+        tCtx.moveTo(leftX, cy); tCtx.lineTo(rightX, cy);
+        tCtx.stroke();
+
+        // Shear Force Diagram
+        const sfScale = 1.4;
+        tCtx.strokeStyle = '#38bdf8';
+        tCtx.fillStyle = 'rgba(56, 189, 248, 0.15)';
+        tCtx.lineWidth = 2.5;
+        tCtx.beginPath();
+        tCtx.moveTo(leftX, cy);
+        tCtx.lineTo(leftX, cy - R * sfScale);
+        tCtx.lineTo(midX, cy - (P / 2) * sfScale);
+        tCtx.lineTo(midX, cy + (P / 2) * sfScale);
+        tCtx.lineTo(rightX, cy + R * sfScale);
+        tCtx.lineTo(rightX, cy);
+        tCtx.closePath();
+        tCtx.fill();
+        tCtx.stroke();
+
+        eqBadge.textContent = `R_A = R_B = ${R.toFixed(1)} kN`;
+        metricsBox.innerHTML = `
+          <div>• Support Reactions: <span class="text-sky-400">${R.toFixed(1)} kN</span></div>
+          <div>• Max Bending Moment: <span class="text-amber-400">${maxMoment.toFixed(2)} kNm</span></div>
+          <div>• Total Applied Load: ${(P + udl * L).toFixed(1)} kN</div>
+        `;
+      }
+    }
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('resize', () => {
+      if (state.mode === 'transfer') {
+        resizeTransferCanvas();
+        renderTransferChart();
+      } else {
+        resizeCadCanvas();
+        renderCadCanvas();
+      }
+    });
+
+    window.onload = () => {
+      loadPresets();
+      renderToolPalette();
+      resizeCadCanvas();
+      renderCadCanvas();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,321 @@
+{
+  "facility": "Bâtiment Énergie P50C — CHU / Hôpital du Cinquantenaire, Kinshasa",
+  "engineer": "Tshingombe Tshitadi",
+  "baselines": {
+    "installed_kva": 527.18,
+    "p01_base_kva": 421.18,
+    "p02_cooling_kva": 60,
+    "p03_biomedical_kva": 30,
+    "p04_it_security_kva": 16,
+    "active_ref_kw": 448.1,
+    "simultaneous_kva": 413.42,
+    "kf": 0.784,
+    "pfc_kvar": 130.42,
+    "cos_phi_from": 0.85,
+    "cos_phi_to": 0.95,
+    "transformer_options_kva": [
+      630,
+      800
+    ],
+    "backup_generator_kva": 500,
+    "feeder_delta_u_ref_pct": 1.53,
+    "feeder_length_m": 60,
+    "feeder_conductor_mm2_cu": 35
+  },
+  "exported_at_wat": "2026-12-07 07:27:33 WAT",
+  "data": {
+    "activeTab": "tab-modules-career",
+    "lifecycleStep": 1,
+    "electricalMode": "wiring",
+    "mechanicalView": "top",
+    "employment": [
+      {
+        "id": "EMP-001",
+        "matricule": "ADABSZVID-P50C-TT-001",
+        "name": "Tshingombe Tshitadi",
+        "role": "Lead Hospital Energy & Systems Engineer",
+        "license": "M01–M50 Full + Unity Pro-KIN-2026",
+        "project": "Bâtiment Énergie P50C — CHU Cinquantenaire",
+        "expiry": "2029-12-31",
+        "status": "COMMISSIONING-LEAD"
+      },
+      {
+        "id": "EMP-002",
+        "matricule": "ADABSZVID-P50C-OP-002",
+        "name": "Kabasele Mukendi",
+        "role": "Shift Electrical & M06 Sequencing Lead",
+        "license": "M06, M16, M32, M46 + Unity RT-P50C",
+        "project": "TGBT / 500 kVA ATS / DB-Étage & DB-Chambre",
+        "expiry": "2028-12-31",
+        "status": "ACTIVE-VERIFIED"
+      }
+    ],
+    "lifecycle": [
+      {
+        "id": "LC-001",
+        "step": 1,
+        "asset": "PFC-130.42KVAR (Cap Bank 0.85→0.95)",
+        "serial": "SN-KIN-P50C-PFC-13042",
+        "warranty": "IN-WARRANTY (36M)",
+        "notes": "Factory tested for 130.42 kvar compensation lifting cos φ from 0.85 to 0.95 on 448.10 kW active ref."
+      },
+      {
+        "id": "LC-002",
+        "step": 2,
+        "asset": "DB-Étage / DB-Chambre (60m, 35mm² Cu ΔU=1.53%)",
+        "serial": "SN-KIN-P50C-FDR-60M35",
+        "warranty": "COMMISSIONED-ACTIVE",
+        "notes": "Verified 60 m run with 35 mm² Cu at ΔU = 1.53% reference; L1/L2/L3 phase balance checked."
+      },
+      {
+        "id": "LC-003",
+        "step": 3,
+        "asset": "GEN-500-M06 (500 kVA Backup Generator)",
+        "serial": "SN-KIN-P50C-GEN-500",
+        "warranty": "IN-WARRANTY (36M)",
+        "notes": "Weekly/shift PM active; M06 sheds Tier 3 P02 (60 kVA cooling) first while protecting Tier 1 P03/P04."
+      }
+    ],
+    "calls": [
+      {
+        "id": "CALL-20261207-01",
+        "wat": "2026-12-07 07:10 WAT",
+        "priority": "P2 (<=2h Degraded)",
+        "originator": "Tshingombe Tshitadi — TGBT / M16",
+        "zone": "TGBT 130.42 kvar PFC Bank",
+        "desc": "Checked capacitor step staging as load approached 413.42 kVA simultaneous ref. (kf=0.784); cos φ stabilized at 0.95."
+      }
+    ],
+    "career": [
+      {
+        "id": "CAR-YR-2024",
+        "year": 2024,
+        "performance": 93,
+        "research": "Hospital Microgrid & Load Simultaneity Study (kf=0.784)",
+        "award": "Kinshasa Hospital Infrastructure Commendation",
+        "salary": 42000,
+        "gift": 2000
+      },
+      {
+        "id": "CAR-YR-2025",
+        "year": 2025,
+        "performance": 95.2,
+        "research": "Reactive Compensation & Feeder Voltage Drop Optimization (130.42 kvar / ΔU=1.53%)",
+        "award": "Best Applied Engineering Dossier Reward",
+        "salary": 45000,
+        "gift": 2750
+      },
+      {
+        "id": "CAR-YR-2026",
+        "year": 2026,
+        "performance": 96.5,
+        "research": "P50C 50-Module Architecture & M06 Clinical Continuity Protocol",
+        "award": "Excellence in Hospital Energy Continuity Award",
+        "salary": 48000,
+        "gift": 3500
+      }
+    ],
+    "moduleSim": {
+      "M01": {
+        "score": 94,
+        "completed": true
+      },
+      "M02": {
+        "score": 94,
+        "completed": true
+      },
+      "M03": {
+        "score": 94,
+        "completed": true
+      },
+      "M04": {
+        "score": 94,
+        "completed": true
+      },
+      "M05": {
+        "score": 94,
+        "completed": true
+      },
+      "M06": {
+        "score": 94,
+        "completed": true
+      },
+      "M07": {
+        "score": 94,
+        "completed": true
+      },
+      "M08": {
+        "score": 94,
+        "completed": true
+      },
+      "M09": {
+        "score": 94,
+        "completed": false
+      },
+      "M10": {
+        "score": 94,
+        "completed": false
+      },
+      "M11": {
+        "score": 85,
+        "completed": false
+      },
+      "M12": {
+        "score": 85,
+        "completed": false
+      },
+      "M13": {
+        "score": 85,
+        "completed": false
+      },
+      "M14": {
+        "score": 85,
+        "completed": false
+      },
+      "M15": {
+        "score": 85,
+        "completed": false
+      },
+      "M16": {
+        "score": 85,
+        "completed": false
+      },
+      "M17": {
+        "score": 85,
+        "completed": false
+      },
+      "M18": {
+        "score": 85,
+        "completed": false
+      },
+      "M19": {
+        "score": 85,
+        "completed": false
+      },
+      "M20": {
+        "score": 85,
+        "completed": false
+      },
+      "M21": {
+        "score": 85,
+        "completed": false
+      },
+      "M22": {
+        "score": 85,
+        "completed": false
+      },
+      "M23": {
+        "score": 85,
+        "completed": false
+      },
+      "M24": {
+        "score": 85,
+        "completed": false
+      },
+      "M25": {
+        "score": 85,
+        "completed": false
+      },
+      "M26": {
+        "score": 85,
+        "completed": false
+      },
+      "M27": {
+        "score": 85,
+        "completed": false
+      },
+      "M28": {
+        "score": 85,
+        "completed": false
+      },
+      "M29": {
+        "score": 85,
+        "completed": false
+      },
+      "M30": {
+        "score": 85,
+        "completed": false
+      },
+      "M31": {
+        "score": 85,
+        "completed": false
+      },
+      "M32": {
+        "score": 85,
+        "completed": false
+      },
+      "M33": {
+        "score": 85,
+        "completed": false
+      },
+      "M34": {
+        "score": 85,
+        "completed": false
+      },
+      "M35": {
+        "score": 85,
+        "completed": false
+      },
+      "M36": {
+        "score": 85,
+        "completed": false
+      },
+      "M37": {
+        "score": 85,
+        "completed": false
+      },
+      "M38": {
+        "score": 85,
+        "completed": false
+      },
+      "M39": {
+        "score": 85,
+        "completed": false
+      },
+      "M40": {
+        "score": 85,
+        "completed": false
+      },
+      "M41": {
+        "score": 85,
+        "completed": false
+      },
+      "M42": {
+        "score": 85,
+        "completed": false
+      },
+      "M43": {
+        "score": 85,
+        "completed": false
+      },
+      "M44": {
+        "score": 85,
+        "completed": false
+      },
+      "M45": {
+        "score": 85,
+        "completed": false
+      },
+      "M46": {
+        "score": 85,
+        "completed": false
+      },
+      "M47": {
+        "score": 85,
+        "completed": false
+      },
+      "M48": {
+        "score": 85,
+        "completed": false
+      },
+      "M49": {
+        "score": 85,
+        "completed": false
+      },
+      "M50": {
+        "score": 85,
+        "completed": false
+      }
+    }
+  }
+}

@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Telemedical System — Triggered Wizard &amp; Linear/Collinear Control</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b31;
+      --panel-2: #192440;
+      --border: #29385e;
+      --text: #e6ecf8;
+      --muted: #96a5c4;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: #0e1529;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header p { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
+    .badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .badge.ok { color: var(--ok); border-color: rgba(34,197,94,0.4); }
+    .badge.warn { color: var(--warn); border-color: rgba(245,158,11,0.45); }
+    .badge.err { color: var(--err); border-color: rgba(239,68,68,0.45); }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button {
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    button.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    button.warn {
+      background: rgba(245,158,11,0.16);
+      border-color: rgba(245,158,11,0.5);
+      color: #fde68a;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .metric {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .metric .k { font-size: 0.75rem; color: var(--muted); }
+    .metric .v { font-size: 1.02rem; font-weight: 700; margin-top: 2px; }
+    svg {
+      width: 100%;
+      height: auto;
+      background: #0d1427;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: block;
+    }
+    pre {
+      margin: 0;
+      padding: 12px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      overflow-x: auto;
+      max-height: 360px;
+    }
+    .log {
+      max-height: 170px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .log div { padding: 3px 0; border-bottom: 1px solid rgba(41,56,94,0.4); }
+    .log div:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Tshingombe Telemedical System — Triggered Registration &amp; Control Wizard</h1>
+      <p>Linear &amp; Collinear Relay/Call Logic • IEC 60617 Schematic • DICOM / HL7-FHIR / GPRS Queue Payload</p>
+    </div>
+    <span id="statusBadge" class="badge">STATE: RECALLED</span>
+  </header>
+
+  <main class="container">
+    <div>
+      <section class="card">
+        <h2>1. Triggered Registration Wizard</h2>
+        <div class="grid-2">
+          <div>
+            <label for="regId">Registration ID</label>
+            <input id="regId" type="text" value="REG-TSH-KIN-104" />
+          </div>
+          <div>
+            <label for="postId">Telemedical Post / Site</label>
+            <input id="postId" type="text" value="POST-TSHINGOMBE-01" />
+          </div>
+          <div>
+            <label for="modality">Clinical Modality</label>
+            <select id="modality">
+              <option value="US">Ultrasound (US)</option>
+              <option value="ES">Endoscopy (ES)</option>
+              <option value="RX">Radiography (RX)</option>
+              <option value="MG">Mammography (MG)</option>
+              <option value="CT">Computed Tomography (CT)</option>
+            </select>
+          </div>
+          <div>
+            <label for="callRoute">PABX / Central Call Target</label>
+            <input id="callRoute" type="text" value="EXT-2005 (Central)" />
+          </div>
+          <div>
+            <label for="simApn">Android SIM / APN Link</label>
+            <input id="simApn" type="text" value="gprs.tshingombe.cd (Active)" />
+          </div>
+          <div>
+            <label for="triggerMode">Trigger &amp; Control Mode</label>
+            <select id="triggerMode">
+              <option value="COLLINEAR_TRIGGER">Collinear + Linear Trigger</option>
+              <option value="LINEAR_ONLY">Linear Proportional Only</option>
+            </select>
+          </div>
+        </div>
+
+        <h2 style="margin-top: 14px;">2. Clinical &amp; GPRS Queue Metadata</h2>
+        <div class="grid-2">
+          <div>
+            <label for="studyUid">DICOM StudyInstanceUID</label>
+            <input id="studyUid" type="text" value="1.2.826.0.1.3680043.8.498.20261201.104" />
+          </div>
+          <div>
+            <label for="patientRef">Patient Reference ID</label>
+            <input id="patientRef" type="text" value="PAT-KIN-00842" />
+          </div>
+          <div>
+            <label for="fhirCode">HL7/FHIR Observation Code (LOINC / Local)</label>
+            <input id="fhirCode" type="text" value="LP19991-7 (Urgent Clinical Exam)" />
+          </div>
+          <div>
+            <label for="fhirValue">HL7/FHIR Observation Value &amp; Status</label>
+            <input id="fhirValue" type="text" value="Alert Score 82 (preliminary)" />
+          </div>
+          <div>
+            <label for="gprsQueueState">GPRS Offline Queue State</label>
+            <select id="gprsQueueState">
+              <option value="ONLINE_STREAMING">ONLINE_STREAMING (Acked)</option>
+              <option value="QUEUED_OFFLINE">QUEUED_OFFLINE (Stored Locally)</option>
+              <option value="PAUSED_GPRS">PAUSED_GPRS (Link Drop)</option>
+              <option value="RETRY_CHUNK_SHA256">RETRY_CHUNK_SHA256 (Partial Resume)</option>
+            </select>
+          </div>
+          <div>
+            <label for="chunksAcked">Acked / Total Chunks (e.g., 4/12)</label>
+            <input id="chunksAcked" type="text" value="12/12" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="primary" id="btnTrigger">Fire Trigger</button>
+          <button class="warn" id="btnRecall">Recall Relay &amp; Reset</button>
+          <button id="btnInjectMisalign">Test Collinear Misalignment</button>
+          <button id="btnToggleOffline">Toggle GPRS Offline Queue</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3. Linear &amp; Collinear Control Parameters</h2>
+        <div class="grid-3">
+          <div>
+            <label for="x1">Primary Signal x1</label>
+            <input id="x1" type="number" step="1" value="75" />
+          </div>
+          <div>
+            <label for="x2">Secondary / Ref Signal x2</label>
+            <input id="x2" type="number" step="1" value="75" />
+          </div>
+          <div>
+            <label for="threshold">Trigger Threshold</label>
+            <input id="threshold" type="number" step="1" value="60" />
+          </div>
+          <div>
+            <label for="kp">Linear Gain Kp</label>
+            <input id="kp" type="number" step="0.1" value="1.5" />
+          </div>
+          <div>
+            <label for="slopeM">Collinear Slope m (x2 = m·x1 + c)</label>
+            <input id="slopeM" type="number" step="0.1" value="1.0" />
+          </div>
+          <div>
+            <label for="tolEps">Collinear Tolerance ε</label>
+            <input id="tolEps" type="number" step="1" value="5" />
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="k">Linear Output y_lin</div>
+            <div class="v" id="mLinear">22.5</div>
+          </div>
+          <div class="metric">
+            <div class="k">Collinear Deviation Δ_col</div>
+            <div class="v" id="mDelta">0.0 (ALIGNED)</div>
+          </div>
+          <div class="metric">
+            <div class="k">Relay Coil K1 / Contacts</div>
+            <div class="v" id="mRelay">DE-ENERGIZED (NC Closed)</div>
+          </div>
+          <div class="metric">
+            <div class="k">GPRS Queue &amp; Call Dispatch</div>
+            <div class="v" id="mCall">STANDBY</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>4. Trigger &amp; Recall Event Log</h2>
+        <div class="log" id="eventLog"></div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <h2>5. Electrical Control Schematic (Live State)</h2>
+        <svg viewBox="0 0 560 290" aria-label="Electrical control schematic">
+          <line x1="65" y1="25" x2="65" y2="265" stroke="#38bdf8" stroke-width="3" />
+          <text x="45" y="18" fill="#38bdf8" font-size="12" font-weight="bold">L1/+24V</text>
+
+          <line x1="495" y1="25" x2="495" y2="265" stroke="#94a3b8" stroke-width="3" />
+          <text x="478" y="18" fill="#94a3b8" font-size="12" font-weight="bold">N/0V</text>
+
+          <line x1="65" y1="75" x2="135" y2="75" stroke="#e2e8f0" stroke-width="2" />
+          <line x1="135" y1="75" x2="175" y2="62" stroke="#e2e8f0" stroke-width="2" />
+          <circle cx="135" cy="75" r="3.5" fill="#e2e8f0" />
+          <circle cx="178" cy="75" r="3.5" fill="#e2e8f0" />
+          <text x="132" y="52" fill="#96a5c4" font-size="11">STOP (NC)</text>
+
+          <line x1="178" y1="75" x2="225" y2="75" stroke="#e2e8f0" stroke-width="2" />
+          <line x1="225" y1="75" x2="262" y2="56" id="swBlade" stroke="#f59e0b" stroke-width="2.5" />
+          <circle cx="225" cy="75" r="3.5" fill="#e2e8f0" />
+          <circle cx="265" cy="75" r="3.5" fill="#e2e8f0" />
+          <text x="208" y="45" fill="#fde68a" font-size="11">TRIG / LATCH (NO)</text>
+
+          <rect x="265" y="52" width="115" height="46" rx="6" fill="#192440" stroke="#38bdf8" stroke-width="1.5" />
+          <text x="322" y="71" text-anchor="middle" fill="#e6ecf8" font-size="10.5" font-weight="bold">LIN + COLLINEAR</text>
+          <text x="322" y="86" text-anchor="middle" fill="#96a5c4" font-size="10" id="svgLogicTag">Δ = 0.0 | READY</text>
+
+          <line x1="380" y1="75" x2="412" y2="75" stroke="#e2e8f0" stroke-width="2" />
+          <circle id="coilCircle" cx="432" cy="75" r="18" fill="#192440" stroke="#94a3b8" stroke-width="2.2" />
+          <text x="432" y="79" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="bold">K1</text>
+          <line x1="450" y1="75" x2="495" y2="75" stroke="#e2e8f0" stroke-width="2" />
+
+          <line x1="65" y1="185" x2="185" y2="185" stroke="#e2e8f0" stroke-width="2" />
+          <line x1="185" y1="185" x2="225" y2="168" id="noContactLine" stroke="#94a3b8" stroke-width="2.2" />
+          <circle cx="185" cy="185" r="3.5" fill="#e2e8f0" />
+          <circle cx="228" cy="185" r="3.5" fill="#e2e8f0" />
+          <text x="172" y="158" fill="#96a5c4" font-size="11">K1 NO Contact</text>
+
+          <line x1="432" y1="93" x2="206" y2="168" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4,4" />
+
+          <rect x="240" y="160" width="175" height="50" rx="6" id="callBox" fill="#192440" stroke="#64748b" stroke-width="1.5" />
+          <text x="327" y="181" text-anchor="middle" fill="#e6ecf8" font-size="11" font-weight="bold">CALL / TELEMED TRIGGER</text>
+          <text x="327" y="198" text-anchor="middle" fill="#96a5c4" font-size="10" id="svgCallStatus">STANDBY (RECALLED)</text>
+          <line x1="415" y1="185" x2="495" y2="185" stroke="#e2e8f0" stroke-width="2" />
+
+          <text x="65" y="252" fill="#96a5c4" font-size="10.5">
+            IEC 60617 Control View: Recall de-energizes K1, opens NO, restores NC &amp; normal call path.
+          </text>
+        </svg>
+      </section>
+
+      <section class="card">
+        <h2>6. Extended JSON Payload (DICOM + HL7/FHIR + GPRS Queue)</h2>
+        <pre id="jsonOut"></pre>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const state = {
+      relayEnergized: false,
+      fault: null,
+      manualPulse: false,
+      logs: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function addLog(msg) {
+      const time = new Date().toLocaleTimeString();
+      state.logs.unshift(`[${time}] ${msg}`);
+      if (state.logs.length > 30) state.logs.pop();
+      $("eventLog").innerHTML = state.logs.map((l) => `<div>${l}</div>`).join("");
+    }
+
+    function parseChunks(str) {
+      const parts = (str || "0/1").split("/").map((n) => parseInt(n.trim(), 10));
+      const acked = Number.isFinite(parts[0]) ? Math.max(0, parts[0]) : 0;
+      const total = Number.isFinite(parts[1]) && parts[1] > 0 ? parts[1] : Math.max(1, acked);
+      return { acked: Math.min(acked, total), total };
+    }
+
+    function evaluate() {
+      const x1 = parseFloat($("x1").value) || 0;
+      const x2 = parseFloat($("x2").value) || 0;
+      const threshold = parseFloat($("threshold").value) || 0;
+      const kp = parseFloat($("kp").value) || 0;
+      const slopeM = parseFloat($("slopeM").value) || 0;
+      const eps = Math.max(0, parseFloat($("tolEps").value) || 0);
+      const mode = $("triggerMode").value;
+      const gprsQueueState = $("gprsQueueState").value;
+      const chunks = parseChunks($("chunksAcked").value);
+      const isOfflineQueued = gprsQueueState !== "ONLINE_STREAMING";
+
+      const yLin = Math.max(0, Math.min(100, kp * (x1 - 60) + 22.5));
+      const deltaCol = Math.abs(x2 - slopeM * x1);
+      const isCollinearAligned = deltaCol <= eps;
+
+      if (!isCollinearAligned && mode === "COLLINEAR_TRIGGER") {
+        state.fault = "COLINEAR_MISALIGNMENT";
+        state.relayEnergized = false;
+      } else {
+        state.fault = null;
+        const cond =
+          mode === "COLLINEAR_TRIGGER"
+            ? (x1 >= threshold && isCollinearAligned) || state.manualPulse
+            : yLin >= threshold || state.manualPulse;
+        if (cond) state.relayEnergized = true;
+      }
+
+      const badge = $("statusBadge");
+      if (state.fault) {
+        badge.textContent = `FAULT: ${state.fault}`;
+        badge.className = "badge err";
+      } else if (isOfflineQueued) {
+        badge.textContent = `GPRS QUEUE: ${gprsQueueState}`;
+        badge.className = "badge warn";
+      } else if (state.relayEnergized) {
+        badge.textContent = "STATE: TRIGGERED (K1 ON)";
+        badge.className = "badge warn";
+      } else {
+        badge.textContent = "STATE: RECALLED (NORMAL)";
+        badge.className = "badge ok";
+      }
+
+      $("mLinear").textContent = yLin.toFixed(2);
+      $("mDelta").textContent = `${deltaCol.toFixed(2)} (${isCollinearAligned ? "ALIGNED" : "DRIFT"})`;
+      $("mRelay").textContent = state.relayEnergized
+        ? "ENERGIZED (NO Closed / NC Open)"
+        : state.fault
+          ? "LOCKOUT / RECALLED"
+          : "DE-ENERGIZED (NC Closed)";
+      $("mCall").textContent = isOfflineQueued
+        ? `${gprsQueueState} (${chunks.acked}/${chunks.total} chunks)`
+        : state.relayEnergized
+          ? `ACTIVE -> ${$("callRoute").value}`
+          : state.fault
+            ? "BLOCKED (CHECK ALIGNMENT)"
+            : "STANDBY";
+
+      $("svgLogicTag").textContent = `Δ=${deltaCol.toFixed(1)} | ${state.fault || (state.relayEnergized ? "TRIG" : "OK")}`;
+      $("swBlade").setAttribute("y2", state.relayEnergized || state.manualPulse ? "75" : "56");
+      $("coilCircle").setAttribute("stroke", state.relayEnergized ? "#f59e0b" : "#94a3b8");
+      $("coilCircle").setAttribute("fill", state.relayEnergized ? "rgba(245,158,11,0.22)" : "#192440");
+      $("noContactLine").setAttribute("y2", state.relayEnergized ? "185" : "168");
+      $("noContactLine").setAttribute("stroke", state.relayEnergized ? "#22c55e" : "#94a3b8");
+      $("callBox").setAttribute("stroke", state.relayEnergized ? "#22c55e" : "#64748b");
+      $("svgCallStatus").textContent = isOfflineQueued
+        ? `QUEUED: ${gprsQueueState}`
+        : state.relayEnergized
+          ? `CALL SENT -> ${$("callRoute").value}`
+          : state.fault || "STANDBY (RECALLED)";
+
+      const payload = {
+        project: "Tshingombe Telemedical System",
+        registration_id: $("regId").value,
+        post_id: $("postId").value,
+        modality: $("modality").value,
+        sim_apn: $("simApn").value,
+        call_target: $("callRoute").value,
+        dicom: {
+          study_instance_uid: $("studyUid").value,
+          modality: $("modality").value,
+          patient_ref: $("patientRef").value,
+          pacs_destination: "10.40.40.10"
+        },
+        hl7_fhir_observation: {
+          resourceType: "Observation",
+          status: "preliminary",
+          subject_reference: `Patient/${$("patientRef").value}`,
+          code_text: $("fhirCode").value,
+          value_summary: $("fhirValue").value,
+          linked_study_uid: $("studyUid").value
+        },
+        gprs_offline_queue: {
+          queue_state: gprsQueueState,
+          buffered_locally: isOfflineQueued,
+          chunks_acked: chunks.acked,
+          total_chunks: chunks.total,
+          integrity_algorithm: "SHA-256",
+          gateway_ip: "10.40.50.10"
+        },
+        control: {
+          mode,
+          x1,
+          x2,
+          threshold,
+          kp,
+          slope_m: slopeM,
+          tolerance_eps: eps,
+          y_linear: Number(yLin.toFixed(2)),
+          collinear_delta: Number(deltaCol.toFixed(2)),
+          collinear_aligned: isCollinearAligned
+        },
+        outputs: {
+          relay_k1_energized: state.relayEnergized,
+          no_contact_closed: state.relayEnergized,
+          nc_contact_closed: !state.relayEnergized,
+          fault: state.fault
+        }
+      };
+      $("jsonOut").textContent = JSON.stringify(payload, null, 2);
+    }
+
+    $("btnTrigger").addEventListener("click", () => {
+      state.manualPulse = true;
+      evaluate();
+      if (!state.fault) {
+        addLog(`Triggered ${$("regId").value} (${$("modality").value}, StudyUID=${$("studyUid").value}) -> K1 ON`);
+      } else {
+        addLog(`Trigger blocked by ${state.fault}`);
+      }
+      state.manualPulse = false;
+    });
+
+    $("btnRecall").addEventListener("click", () => {
+      state.relayEnergized = false;
+      state.fault = null;
+      state.manualPulse = false;
+      $("x2").value = $("x1").value;
+      evaluate();
+      addLog(`Relay recalled to NORMAL state for ${$("regId").value}`);
+    });
+
+    $("btnInjectMisalign").addEventListener("click", () => {
+      const base = parseFloat($("x1").value) || 75;
+      $("x2").value = (base + 25).toFixed(0);
+      evaluate();
+      addLog(`Injected collinear drift: x1=${base}, x2=${$("x2").value}`);
+    });
+
+    $("btnToggleOffline").addEventListener("click", () => {
+      const sel = $("gprsQueueState");
+      if (sel.value === "ONLINE_STREAMING") {
+        sel.value = "QUEUED_OFFLINE";
+        $("chunksAcked").value = "3/12";
+        addLog("GPRS link lost -> switched queue state to QUEUED_OFFLINE (3/12 chunks acked).");
+      } else {
+        sel.value = "ONLINE_STREAMING";
+        $("chunksAcked").value = "12/12";
+        addLog("GPRS link restored -> queue state set to ONLINE_STREAMING (12/12 chunks acked).");
+      }
+      evaluate();
+    });
+
+    [
+      "regId", "postId", "modality", "callRoute", "simApn", "triggerMode",
+      "studyUid", "patientRef", "fhirCode", "fhirValue", "gprsQueueState", "chunksAcked",
+      "x1", "x2", "threshold", "kp", "slopeM", "tolEps"
+    ].forEach((id) => $(id).addEventListener("input", evaluate));
+
+    addLog("Initialized Tshingombe Telemedical System wizard with DICOM, HL7/FHIR & GPRS queue fields.");
+    evaluate();
+  </script>
+</body>
+</html>

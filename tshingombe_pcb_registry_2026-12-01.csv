@@ -1,0 +1,4 @@
+ID,Name,Stream,Semester,Qualification_NQF,Triggered_Week,Notes,Created_At
+"PCB-2026-001","Tshingombe K. — 3-Phase Protection & Inverter PCB","Power Engineering","S4","National Diploma SAQA 72575 (NQF 6)","10","Harmonic & relay trip verification","2026-11-18"
+"NRF-SARAO-014","Mbeki N. — Collinear RF Signal & Nichols Compensation","Process Instrumentation","S4","NRF / SARAO Doctoral Research Applicant","6","Linear/collinear array phase margin tuning","2026-11-22"
+"UCD-EXM-009","Kabongo L. — Industrial PID & Fieldbus Control Rig","Process Instrumentation","S3","UCPD / UCD Exemption Review","8","4-20mA transmitter calibration & P&ID","2026-11-28"

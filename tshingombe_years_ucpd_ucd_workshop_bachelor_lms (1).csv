@@ -1,0 +1,9 @@
+year,code,track,unit,credits,icass,summ,progress
+"Year 1","MOD-01","UCPD","Electrical Fundamentals, Circuit Theory & SANS 10142-1 Safety","12","85","82","100"
+"Year 1","WSP-01","Workshop","LOTO/VAT Isolation, PPE, Hand Tools & Bench Safety","10","88","84","100"
+"Year 2","MOD-06","UCPD","PLC Programming, HMI Interfacing & Fieldbus Diagnostics","12","80","78","85"
+"Year 2","UCD-02","UCD","Curriculum Engineering, Analytical Rubrics & Moderation","10","82","79","80"
+"Year 3","MOD-28","UCPD","Forensic Audit, Result Backlog Remediation & SAQA Readiness","10","78","75","75"
+"Year 3","WSP-03","Workshop","PCB Fabrication, Panel Wiring & Fault Diagnostics","12","84","81","85"
+"Year 4","BCH-04","Bachelor","Capstone Research Thesis, Multi-Site Continuity & Defense","20","86","85","90"
+"Year 4","MOD-40","UCPD","Integrated Reliability, Crisis Continuity & Master UCPD Capstone","10","83","82","80"

@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tshingombe Fiston Tshitadi — Project Registration & Governance Wizard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom Range Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #059669;
+            cursor: pointer;
+            margin-top: -7px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            border: 2px solid #ffffff;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        /* Print Styles for Certificate Modal */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificatePrintArea, #certificatePrintArea * {
+                visibility: visible;
+            }
+            #certificatePrintArea {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 20px;
+                box-shadow: none !important;
+                border: 4px double #065f46 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Industrial Header -->
+    <header class="bg-slate-900 text-white border-b-4 border-emerald-600 shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-bold text-xl shadow-inner border border-emerald-400">
+                    <i class="fa-solid fa-bolt-lightning"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight" data-i18n="brandTitle">
+                        Tshingombe Fiston Tshitadi
+                    </h1>
+                    <p class="text-xs text-emerald-400 font-medium tracking-wide uppercase" data-i18n="brandSubtitle">
+                        Integrated Engineering Governance & Project Wizard
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span data-i18n="systemStatus">EcoStruxure / AIU Governance Active</span>
+                </span>
+
+                <!-- Bilingual Toggle -->
+                <div class="inline-flex rounded-lg bg-slate-800 p-1 border border-slate-700" role="group">
+                    <button type="button" id="btnLangEN" onclick="setLanguage('en')" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-emerald-600 text-white transition">
+                        EN
+                    </button>
+                    <button type="button" id="btnLangFR" onclick="setLanguage('fr')" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-300 hover:text-white transition">
+                        FR
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <!-- Toast Notification Banner -->
+        <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-5 py-3.5 rounded-xl shadow-2xl border-l-4 border-emerald-500 flex items-center gap-3 transition-all duration-300">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+            <span id="toastMessage" class="text-sm font-medium">Action completed</span>
+        </div>
+
+        <!-- Wizard Container Card -->
+        <section class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+            <!-- Stepper Progress Header -->
+            <div class="bg-slate-50 border-b border-slate-200 px-6 py-5">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="stepperNav">
+                    <button type="button" onclick="goToStep(1)" id="stepTab1" class="step-tab flex items-center gap-3 p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 text-left transition">
+                        <span class="w-8 h-8 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center text-sm shrink-0">1</span>
+                        <div>
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700" data-i18n="step1Tag">Step 01</div>
+                            <div class="text-xs sm:text-sm font-bold text-slate-900 leading-tight" data-i18n="step1Title">Identification & Profile</div>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="goToStep(2)" id="stepTab2" class="step-tab flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white text-left hover:border-slate-300 transition">
+                        <span class="w-8 h-8 rounded-lg bg-slate-200 text-slate-700 font-bold flex items-center justify-center text-sm shrink-0">2</span>
+                        <div>
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500" data-i18n="step2Tag">Step 02</div>
+                            <div class="text-xs sm:text-sm font-bold text-slate-700 leading-tight" data-i18n="step2Title">Architecture & Powertrain</div>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="goToStep(3)" id="stepTab3" class="step-tab flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white text-left hover:border-slate-300 transition">
+                        <span class="w-8 h-8 rounded-lg bg-slate-200 text-slate-700 font-bold flex items-center justify-center text-sm shrink-0">3</span>
+                        <div>
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500" data-i18n="step3Tag">Step 03</div>
+                            <div class="text-xs sm:text-sm font-bold text-slate-700 leading-tight" data-i18n="step3Title">Governance & H-Score</div>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="goToStep(4)" id="stepTab4" class="step-tab flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white text-left hover:border-slate-300 transition">
+                        <span class="w-8 h-8 rounded-lg bg-slate-200 text-slate-700 font-bold flex items-center justify-center text-sm shrink-0">4</span>
+                        <div>
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500" data-i18n="step4Tag">Step 04</div>
+                            <div class="text-xs sm:text-sm font-bold text-slate-700 leading-tight" data-i18n="step4Title">Audit & Handover</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Wizard Form Content -->
+            <div class="p-6 sm:p-8">
+
+                <!-- STEP 1: Candidate / Engineer & Cohort Registration -->
+                <div id="stepContent1" class="wizard-step space-y-6">
+                    <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900" data-i18n="s1Heading">Candidate / Engineer & Cohort Registration</h2>
+                            <p class="text-sm text-slate-500" data-i18n="s1Sub">Establish personnel credentials, technical discipline, and forensic biometric digital ID.</p>
+                        </div>
+                        <button type="button" onclick="fillDemoProfile()" class="self-start sm:self-auto px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-1 text-emerald-600"></i>
+                            <span data-i18n="btnAutoFill">Load Lead Engineer Preset</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2" data-i18n="lblFullName">Full Name *</label>
+                            <input type="text" id="fullName" placeholder="e.g., Tshingombe Fiston Tshitadi" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2" data-i18n="lblOperatorId">Candidate / Operator ID *</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="operatorId" value="OP-2026-175" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <button type="button" onclick="generateNewOperatorId()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 text-white hover:bg-slate-700 text-xs font-semibold shrink-0" title="Generate ID">
+                                    <i class="fa-solid fa-rotate"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2" data-i18n="lblRoleTrack">Role Track</label>
+                            <select id="roleTrack" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <option value="Senior Mentor / Lead Engineer">Senior Mentor / Lead Engineer</option>
+                                <option value="Junior Operator (174 National Intake)">Junior Operator (174 National Intake)</option>
+                                <option value="Learner / Trainee">Learner / Trainee</option>
+                                <option value="Contractor / EPC Partner">Contractor / EPC Partner</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2" data-i18n="lblDiscipline">Technical Discipline</label>
+                            <select id="discipline" onchange="autoAssignMentor()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <option value="Electrical Power Systems MV/LV">Electrical Power Systems MV/LV</option>
+                                <option value="Industrial Automation & PLC">Industrial Automation & PLC (Modicon M580)</option>
+                                <option value="Data Center Cooling & CFD">Data Center Cooling & CFD (EcoStruxure IT)</option>
+                                <option value="Biomedical & Clinical Infrastructure">Biomedical & Clinical Infrastructure</option>
+                                <option value="Forensic & Digital ID Systems">Forensic & Digital ID Systems</option>
+                            </select>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2" data-i18n="lblAcademic">Academic / Qualification Tier</label>
+                            <select id="academicTier" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <option value="AIU Doctoral Research Track (PhD Candidate)">AIU Doctoral Research Track (Atlantic International University)</option>
+                                <option value="UNIKIN Engineering / Technical Certificate">UNIKIN Certificate (Université de Kinshasa)</option>
+                                <option value="St Peace College Technical Diploma">St Peace College Diploma</option>
+                                <option value="SAQA NQF Level 6/7 Qualification">SAQA NQF Qualification</option>
+                                <option value="Diplôme d'État (Technical / Industrial)">Diplôme d'État</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Biometric / Digital ID Forensic Box -->
+                    <div class="bg-slate-900 text-white rounded-2xl p-5 border border-slate-700 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-fingerprint text-emerald-400 text-xl"></i>
+                                <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-400" data-i18n="bioTitle">Special Finger-Printing & Digital ID Verification</h3>
+                            </div>
+                            <p class="text-xs text-slate-400" data-i18n="bioDesc">Generates a cryptographic forensic token binding personnel identity to CoC and rubric logs.</p>
+                            <div class="pt-1">
+                                <span class="text-xs text-slate-400 mr-2">SHA-256 Token:</span>
+                                <code id="biometricHashDisplay" class="font-mono text-xs bg-slate-800 text-emerald-300 px-2.5 py-1 rounded border border-slate-700 break-all">
+                                    PENDING-VERIFICATION-HASH
+                                </code>
+                            </div>
+                        </div>
+                        <button type="button" onclick="generateBiometricHash()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-lg flex items-center gap-2 shrink-0 transition">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span data-i18n="btnGenHash">Generate Biometric & Digital ID Hash</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 2: Project Scope & Technical Specification -->
+                <div id="stepContent2" class="wizard-step hidden space-y-6">
+                    <div class="border-b border-slate-100 pb-4">
+                        <h2 class="text-xl font-bold text-slate-900" data-i18n="s2Heading">Project Scope, Standards & Powertrain Configurator</h2>
+                        <p class="text-sm text-slate-500" data-i18n="s2Sub">Define facility infrastructure, IEC/ISO compliance, and live 3-phase powertrain load metrics.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2" data-i18n="lblProjTitle">Project Title *</label>
+                            <input type="text" id="projectTitle" value="NTCSA National Launch — Powertrain & Whitespace" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2" data-i18n="lblSiteLoc">Site Location & Zone</label>
+                            <input type="text" id="siteLocation" value="Kinshasa / SADC Regional Grid — Zone A" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Technical Standards Checkboxes -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-3" data-i18n="lblStandards">Technical Standards & Regulatory Compliance</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="standardsGroup">
+                            <label class="flex items-center gap-2.5 p-2.5 bg-white rounded-lg border border-slate-200 cursor-pointer hover:border-emerald-500">
+                                <input type="checkbox" value="IEC 60617" checked class="std-checkbox w-4 h-4 accent-emerald-600 rounded">
+                                <span class="text-xs font-semibold text-slate-700">IEC 60617 (Schematics)</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 p-2.5 bg-white rounded-lg border border-slate-200 cursor-pointer hover:border-emerald-500">
+                                <input type="checkbox" value="IEC 60364-7-710" checked class="std-checkbox w-4 h-4 accent-emerald-600 rounded">
+                                <span class="text-xs font-semibold text-slate-700">IEC 60364-7-710 (Medical)</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 p-2.5 bg-white rounded-lg border border-slate-200 cursor-pointer hover:border-emerald-500">
+                                <input type="checkbox" value="IEC 60909" checked class="std-checkbox w-4 h-4 accent-emerald-600 rounded">
+                                <span class="text-xs font-semibold text-slate-700">IEC 60909 (Short-Circuit)</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 p-2.5 bg-white rounded-lg border border-slate-200 cursor-pointer hover:border-emerald-500">
+                                <input type="checkbox" value="ISO 128" checked class="std-checkbox w-4 h-4 accent-emerald-600 rounded">
+                                <span class="text-xs font-semibold text-slate-700">ISO 128 (Tech Drawings)</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 p-2.5 bg-white rounded-lg border border-slate-200 cursor-pointer hover:border-emerald-500">
+                                <input type="checkbox" value="SANS 10111" class="std-checkbox w-4 h-4 accent-emerald-600 rounded">
+                                <span class="text-xs font-semibold text-slate-700">SANS 10111 (CAD Norms)</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 p-2.5 bg-white rounded-lg border border-slate-200 cursor-pointer hover:border-emerald-500">
+                                <input type="checkbox" value="OSHA LOTO" checked class="std-checkbox w-4 h-4 accent-emerald-600 rounded">
+                                <span class="text-xs font-semibold text-slate-700">OSHA LOTO Safety</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 p-2.5 bg-emerald-50 rounded-lg border border-emerald-300 cursor-pointer sm:col-span-2">
+                                <input type="checkbox" id="cocValidated" value="CoC Validated" checked class="std-checkbox w-4 h-4 accent-emerald-600 rounded">
+                                <span class="text-xs font-bold text-emerald-900" data-i18n="lblCoC">Certificate of Compliance (CoC) Validated</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Powertrain Configurator -->
+                    <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                        <div class="bg-slate-800 text-white px-5 py-3 flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                                <i class="fa-solid fa-calculator text-emerald-400"></i>
+                                <span data-i18n="calcHeader">EcoStruxure Powertrain & Energy Balance Calculator</span>
+                            </span>
+                            <span class="text-[11px] font-mono text-slate-300">I_nom = P / (√3 · V · PF)</span>
+                        </div>
+
+                        <div class="p-5 bg-white grid grid-cols-1 lg:grid-cols-12 gap-6">
+                            <!-- Inputs -->
+                            <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="lblVoltage">System Voltage V (Volts)</label>
+                                    <select id="sysVoltage" onchange="calculatePowertrain()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm bg-white">
+                                        <option value="400">400 V (LV Distribution)</option>
+                                        <option value="415">415 V (NSX250H Industrial)</option>
+                                        <option value="690" selected>690 V (Altivar ATV930 Drive)</option>
+                                        <option value="20000">20,000 V (20 kV MV Network)</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="lblActivePower">Active Power Load P (kW)</label>
+                                    <input type="number" id="activePower" value="90" min="1" step="1" oninput="calculatePowertrain()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm">
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="lblPowerFactor">Power Factor (PF)</label>
+                                    <input type="number" id="powerFactor" value="0.92" min="0.5" max="1" step="0.01" oninput="calculatePowertrain()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm">
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="lblOpHours">Operating Cycle t (Hours)</label>
+                                    <input type="number" id="opHours" value="24" min="1" step="1" oninput="calculatePowertrain()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm">
+                                </div>
+                            </div>
+
+                            <!-- Live Computed Metrics -->
+                            <div class="lg:col-span-6 bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col justify-between space-y-4">
+                                <div class="grid grid-cols-3 gap-3 text-center">
+                                    <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+                                        <div class="text-[11px] font-bold text-slate-500 uppercase" data-i18n="outInom">Nominal Current</div>
+                                        <div id="resInom" class="text-lg sm:text-xl font-extrabold font-mono text-emerald-700 mt-1">81.86 A</div>
+                                        <div class="text-[10px] text-slate-400">I_nom (RMS)</div>
+                                    </div>
+
+                                    <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+                                        <div class="text-[11px] font-bold text-slate-500 uppercase" data-i18n="outApparent">Apparent Power</div>
+                                        <div id="resSkva" class="text-lg sm:text-xl font-extrabold font-mono text-slate-800 mt-1">97.83 kVA</div>
+                                        <div class="text-[10px] text-slate-400">S = P / PF</div>
+                                    </div>
+
+                                    <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+                                        <div class="text-[11px] font-bold text-slate-500 uppercase" data-i18n="outEnergy">Energy Bilan</div>
+                                        <div id="resEnergy" class="text-lg sm:text-xl font-extrabold font-mono text-blue-700 mt-1">2,160 kWh</div>
+                                        <div class="text-[10px] text-slate-400">E_total = P · t</div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-emerald-900/5 border border-emerald-600/30 rounded-xl px-3.5 py-2.5 flex items-center gap-3">
+                                    <i class="fa-solid fa-microchip text-emerald-700 text-base"></i>
+                                    <div class="text-xs text-slate-700">
+                                        <span class="font-bold text-emerald-900" data-i18n="recHardwareLabel">Recommended Hardware Spec:</span>
+                                        <span id="recHardwareText" class="font-mono text-slate-800 ml-1">ComPacT NSX250H (MA 220A) + TeSys LC1D150 + Altivar ATV930D90Y6</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 3: Governance, Mentor Pairing & Rubric Assessment -->
+                <div id="stepContent3" class="wizard-step hidden space-y-6">
+                    <div class="border-b border-slate-100 pb-4">
+                        <h2 class="text-xl font-bold text-slate-900" data-i18n="s3Heading">Governance, Mentor Pairing & H-Score Rubric</h2>
+                        <p class="text-sm text-slate-500" data-i18n="s3Sub">Assign senior oversight and evaluate technical competency across the 4 AIU/NTCSA rubric pillars.</p>
+                    </div>
+
+                    <!-- Senior Mentor Pairing Card -->
+                    <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                        <div class="md:col-span-7 space-y-1">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                                <i class="fa-solid fa-user-tie"></i>
+                                <span data-i18n="mentorTag">Automated VBA Pairing Logic</span>
+                            </span>
+                            <h3 class="text-base font-bold text-slate-900" data-i18n="mentorHeading">Assigned Senior Mentor / System Controller</h3>
+                            <p class="text-xs text-slate-500" data-i18n="mentorDesc">Automatically matched to candidate discipline to guarantee Day-1 operational readiness.</p>
+                        </div>
+                        <div class="md:col-span-5 flex flex-col sm:flex-row gap-2">
+                            <select id="assignedMentor" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800">
+                                <option value="Ir. Tshingombe Fiston Tshitadi (Senior Lead Engineer)">Ir. Tshingombe Fiston Tshitadi (Senior Lead)</option>
+                                <option value="System Controller — MV/LV Power Grid Division">System Controller — MV/LV Power Grid</option>
+                                <option value="Lead Automation Architect — EcoStruxure Plant">Lead Automation Architect — EcoStruxure</option>
+                                <option value="Thermal & CFD Specialist — Data Center Ops">Thermal & CFD Specialist — Data Center</option>
+                                <option value="Chief Forensic & Digital Governance Officer">Chief Forensic & Digital Governance Officer</option>
+                            </select>
+                            <button type="button" onclick="autoAssignMentor(true)" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold shrink-0">
+                                <i class="fa-solid fa-wand-sparkles mr-1"></i> Auto
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Rubric Sliders & Live H-Score Gauge -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                        <div class="lg:col-span-8 space-y-5 bg-white p-5 rounded-2xl border border-slate-200">
+                            <!-- Slider 1 -->
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1.5">
+                                    <span class="text-slate-700" data-i18n="rubric1">1. Technical Drawing & Schematics (IEC 60617 / ISO 128)</span>
+                                    <span id="valRubric1" class="font-mono text-emerald-700">92%</span>
+                                </div>
+                                <input type="range" id="rubric1" min="0" max="100" value="92" oninput="updateHScore()" class="w-full">
+                            </div>
+
+                            <!-- Slider 2 -->
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1.5">
+                                    <span class="text-slate-700" data-i18n="rubric2">2. Safety, Protection & OSHA LOTO Compliance</span>
+                                    <span id="valRubric2" class="font-mono text-emerald-700">95%</span>
+                                </div>
+                                <input type="range" id="rubric2" min="0" max="100" value="95" oninput="updateHScore()" class="w-full">
+                            </div>
+
+                            <!-- Slider 3 -->
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1.5">
+                                    <span class="text-slate-700" data-i18n="rubric3">3. Digital / SCADA, EcoStruxure & VBA Diagnostics</span>
+                                    <span id="valRubric3" class="font-mono text-emerald-700">90%</span>
+                                </div>
+                                <input type="range" id="rubric3" min="0" max="100" value="90" oninput="updateHScore()" class="w-full">
+                            </div>
+
+                            <!-- Slider 4 -->
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1.5">
+                                    <span class="text-slate-700" data-i18n="rubric4">4. Field Commissioning & Day-1 Handover Readiness</span>
+                                    <span id="valRubric4" class="font-mono text-emerald-700">94%</span>
+                                </div>
+                                <input type="range" id="rubric4" min="0" max="100" value="94" oninput="updateHScore()" class="w-full">
+                            </div>
+                        </div>
+
+                        <!-- H-Score Gauge Card -->
+                        <div class="lg:col-span-4 bg-slate-900 text-white rounded-2xl p-6 flex flex-col items-center justify-center text-center border border-slate-800 shadow-inner">
+                            <div class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2" data-i18n="hscoreTitle">Mobile H-Score Index</div>
+                            
+                            <div class="relative w-36 h-36 flex items-center justify-center my-2">
+                                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="42" stroke="#1e293b" stroke-width="10" fill="none" />
+                                    <circle id="hscoreRing" cx="50" cy="50" r="42" stroke="#10b981" stroke-width="10" fill="none"
+                                            stroke-dasharray="263.89" stroke-dashoffset="18" stroke-linecap="round" class="transition-all duration-300" />
+                                </svg>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                    <span id="hscoreValue" class="text-3xl font-extrabold font-mono text-white">92.8%</span>
+                                    <span class="text-[10px] text-slate-400 uppercase">Weighted Avg</span>
+                                </div>
+                            </div>
+
+                            <div id="hscoreBadge" class="mt-3 px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                                <i class="fa-solid fa-circle-check mr-1"></i>
+                                <span data-i18n="statusCompliant">Compliant — Ready for Handover</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-3" data-i18n="hscoreThreshold">Threshold: ≥ 80.0% + Validated CoC</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 4: Review, Audit Summary & Certificate / JSON Export -->
+                <div id="stepContent4" class="wizard-step hidden space-y-6">
+                    <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900" data-i18n="s4Heading">Audit Summary, Governance Registration & Deliverables</h2>
+                            <p class="text-sm text-slate-500" data-i18n="s4Sub">Verify all compiled parameters prior to committing to the permanent registry or issuing the handover certificate.</p>
+                        </div>
+                        <span id="auditStatusPill" class="self-start px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                            READY FOR SIGN-OFF
+                        </span>
+                    </div>
+
+                    <!-- Compiled Summary Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <!-- Card A: Personnel & Forensic ID -->
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3">
+                            <div class="flex items-center gap-2 text-slate-800 font-bold text-sm border-b border-slate-200 pb-2">
+                                <i class="fa-solid fa-id-card text-emerald-600"></i>
+                                <span data-i18n="sumCard1">Personnel & Biometric ID</span>
+                            </div>
+                            <div class="space-y-2 text-xs">
+                                <div><span class="text-slate-500 block">Full Name:</span> <strong id="sumName" class="text-slate-900 text-sm">—</strong></div>
+                                <div><span class="text-slate-500 block">Operator ID:</span> <code id="sumOpId" class="font-mono text-emerald-700 font-bold">—</code></div>
+                                <div><span class="text-slate-500 block">Role Track:</span> <span id="sumRole" class="font-medium text-slate-800">—</span></div>
+                                <div><span class="text-slate-500 block">Discipline:</span> <span id="sumDisc" class="font-medium text-slate-800">—</span></div>
+                                <div><span class="text-slate-500 block">Academic Tier:</span> <span id="sumAcad" class="font-medium text-slate-800">—</span></div>
+                                <div>
+                                    <span class="text-slate-500 block">Forensic SHA Hash:</span>
+                                    <code id="sumHash" class="font-mono text-[10px] bg-slate-200/80 px-2 py-0.5 rounded block mt-0.5 break-all text-slate-700">—</code>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card B: Project & Electrical Powertrain -->
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3">
+                            <div class="flex items-center gap-2 text-slate-800 font-bold text-sm border-b border-slate-200 pb-2">
+                                <i class="fa-solid fa-bolt text-emerald-600"></i>
+                                <span data-i18n="sumCard2">Project & Powertrain Metrics</span>
+                            </div>
+                            <div class="space-y-2 text-xs">
+                                <div><span class="text-slate-500 block">Project Title:</span> <strong id="sumProj" class="text-slate-900">—</strong></div>
+                                <div><span class="text-slate-500 block">Site Location:</span> <span id="sumLoc" class="text-slate-800">—</span></div>
+                                <div class="grid grid-cols-2 gap-2 pt-1">
+                                    <div class="bg-white p-2 rounded-lg border border-slate-200">
+                                        <span class="text-[10px] text-slate-400 block">Voltage / Power</span>
+                                        <strong id="sumVP" class="font-mono text-slate-800">—</strong>
+                                    </div>
+                                    <div class="bg-white p-2 rounded-lg border border-slate-200">
+                                        <span class="text-[10px] text-slate-400 block">Nominal Current</span>
+                                        <strong id="sumInom" class="font-mono text-emerald-700">—</strong>
+                                    </div>
+                                    <div class="bg-white p-2 rounded-lg border border-slate-200">
+                                        <span class="text-[10px] text-slate-400 block">Apparent Power</span>
+                                        <strong id="sumSkva" class="font-mono text-slate-800">—</strong>
+                                    </div>
+                                    <div class="bg-white p-2 rounded-lg border border-slate-200">
+                                        <span class="text-[10px] text-slate-400 block">Energy Total</span>
+                                        <strong id="sumEnergy" class="font-mono text-blue-700">—</strong>
+                                    </div>
+                                </div>
+                                <div><span class="text-slate-500 block">Validated Norms:</span> <span id="sumNorms" class="font-medium text-slate-700">—</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Card C: Governance & Rubric Evaluation -->
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3">
+                            <div class="flex items-center gap-2 text-slate-800 font-bold text-sm border-b border-slate-200 pb-2">
+                                <i class="fa-solid fa-award text-emerald-600"></i>
+                                <span data-i18n="sumCard3">Governance & H-Score Audit</span>
+                            </div>
+                            <div class="space-y-2 text-xs">
+                                <div><span class="text-slate-500 block">Assigned Senior Mentor:</span> <strong id="sumMentor" class="text-slate-900">—</strong></div>
+                                <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between">
+                                    <span class="font-semibold text-slate-600">Composite H-Score:</span>
+                                    <span id="sumHscore" class="text-lg font-extrabold font-mono text-emerald-700">—</span>
+                                </div>
+                                <div class="space-y-1 pt-1 text-[11px] text-slate-600">
+                                    <div class="flex justify-between"><span>Drawings & Schematics:</span> <span id="sumR1" class="font-mono font-bold">—</span></div>
+                                    <div class="flex justify-between"><span>Safety & LOTO:</span> <span id="sumR2" class="font-mono font-bold">—</span></div>
+                                    <div class="flex justify-between"><span>Digital / SCADA / VBA:</span> <span id="sumR3" class="font-mono font-bold">—</span></div>
+                                    <div class="flex justify-between"><span>Commissioning Readiness:</span> <span id="sumR4" class="font-mono font-bold">—</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Primary Action Buttons -->
+                    <div class="bg-slate-900 p-5 rounded-2xl flex flex-wrap items-center justify-between gap-4">
+                        <button type="button" onclick="registerProjectEntry()" class="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-database"></i>
+                            <span data-i18n="btnRegisterSave">Register & Save to Project Registry</span>
+                        </button>
+
+                        <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                            <button type="button" onclick="openCertificateModal()" class="flex-1 sm:flex-none px-4 py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs shadow flex items-center justify-center gap-2 transition">
+                                <i class="fa-solid fa-certificate text-emerald-600 text-sm"></i>
+                                <span data-i18n="btnPrintCert">Print / Export Handover Certificate</span>
+                            </button>
+
+                            <button type="button" onclick="exportRegistryCSV()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 flex items-center gap-2 transition">
+                                <i class="fa-solid fa-file-csv text-emerald-400"></i> CSV
+                            </button>
+
+                            <button type="button" onclick="exportRegistryJSON()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 flex items-center gap-2 transition">
+                                <i class="fa-solid fa-file-code text-blue-400"></i> JSON
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wizard Navigation Footer -->
+                <div class="mt-8 pt-5 border-t border-slate-200 flex items-center justify-between">
+                    <button type="button" id="btnPrev" onclick="changeStep(-1)" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span data-i18n="btnPrev">Previous Step</span>
+                    </button>
+
+                    <div class="text-xs font-semibold text-slate-400">
+                        <span id="stepIndicatorText">Step 1 of 4</span>
+                    </div>
+
+                    <button type="button" id="btnNext" onclick="changeStep(1)" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm flex items-center gap-2 transition">
+                        <span data-i18n="btnNext">Next Step</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Live Registered Projects & Operators Table -->
+        <section class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+            <div class="p-6 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-lg font-extrabold text-slate-900" data-i18n="regTableTitle">Registered Projects & Cohort Governance Registry</h2>
+                        <span id="registryCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white">0</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5" data-i18n="regTableSub">Persistent local database for NTCSA National Launch operators, powertrain audits, and AIU research tracking.</p>
+                </div>
+
+                <!-- Search & Filter Controls -->
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                        <input type="text" id="searchRegistry" oninput="renderRegistryTable()" placeholder="Search name, ID, project..." class="pl-9 pr-4 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-emerald-500 outline-none w-full sm:w-56">
+                    </div>
+
+                    <select id="filterStatus" onchange="renderRegistryTable()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs bg-white font-medium text-slate-700 outline-none">
+                        <option value="ALL" data-i18n="optAllStatus">All Statuses</option>
+                        <option value="Compliant" data-i18n="optCompliant">Compliant Only</option>
+                        <option value="Action Required" data-i18n="optAction">Action Required</option>
+                    </select>
+
+                    <button type="button" onclick="resetDemoRegistry()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold" title="Restore Default Sample Records">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-900 text-slate-200 text-[11px] uppercase tracking-wider">
+                            <th class="py-3.5 px-4 font-bold">Operator / ID</th>
+                            <th class="py-3.5 px-4 font-bold">Role & Discipline</th>
+                            <th class="py-3.5 px-4 font-bold">Project & Powertrain</th>
+                            <th class="py-3.5 px-4 font-bold">Senior Mentor</th>
+                            <th class="py-3.5 px-4 font-bold text-center">H-Score</th>
+                            <th class="py-3.5 px-4 font-bold">Status</th>
+                            <th class="py-3.5 px-4 font-bold text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="registryTableBody" class="divide-y divide-slate-200 text-xs">
+                        <!-- Dynamically Populated -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <div>
+                <strong class="text-white">Tshingombe Fiston Tshitadi</strong> — Senior Lead Engineer & PhD Candidate (Atlantic International University)
+            </div>
+            <div class="font-mono text-slate-500">
+                IEC 60617 • IEC 60909 • ISO 128 • EcoStruxure Governance v2026.4
+            </div>
+        </div>
+    </footer>
+
+    <!-- Printable Commemorative Handover Certificate Modal -->
+    <div id="certificateModal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl overflow-hidden my-8">
+            <!-- Modal Toolbar (Hidden when printing) -->
+            <div class="no-print bg-slate-800 text-white px-6 py-3.5 flex items-center justify-between">
+                <span class="text-sm font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-award text-emerald-400"></i>
+                    Commemorative Handover & Governance Certificate Preview
+                </span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="window.print()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-print"></i> Print / Save PDF
+                    </button>
+                    <button type="button" onclick="closeCertificateModal()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Printable Certificate Content -->
+            <div id="certificatePrintArea" class="p-8 sm:p-12 bg-white relative">
+                <div class="border-4 border-double border-emerald-800 p-6 sm:p-10 rounded-xl relative">
+                    <!-- Corner Accents -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between border-b-2 border-slate-200 pb-6 gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-14 h-14 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center text-2xl font-extrabold border-2 border-emerald-600">
+                                TFT
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold uppercase tracking-widest text-emerald-700">Integrated Engineering Governance</div>
+                                <div class="text-lg font-extrabold text-slate-900">TSHINGOMBE FISTON TSHITADI</div>
+                                <div class="text-xs text-slate-500">NTCSA National Launch & AIU Doctoral Research Framework</div>
+                            </div>
+                        </div>
+                        <div class="text-center sm:text-right font-mono text-xs">
+                            <div class="text-slate-500">CERTIFICATE ID</div>
+                            <div id="certIdDisplay" class="font-bold text-slate-900 text-sm">OP-2026-175</div>
+                            <div id="certDateDisplay" class="text-emerald-700 font-semibold mt-0.5">2026-04-30</div>
+                        </div>
+                    </div>
+
+                    <div class="text-center my-8 space-y-3">
+                        <div class="inline-block px-4 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold uppercase tracking-widest">
+                            Commemorative Performance & Commissioning Certificate
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                            CERTIFICATE OF TECHNICAL MASTERY & HANDOVER
+                        </h2>
+                        <p class="text-sm text-slate-600 max-w-2xl mx-auto">
+                            This certifies that the candidate identified below has satisfied the curriculum oversight rubrics, forensic digital ID authentication, and IEC/ISO engineering compliance standards for operational deployment:
+                        </p>
+                        <div class="py-3">
+                            <div id="certRecipientName" class="text-2xl sm:text-3xl font-extrabold text-emerald-800 border-b-2 border-slate-800 inline-block px-8 pb-1">
+                                Tshingombe Fiston Tshitadi
+                            </div>
+                            <div id="certRoleTrack" class="text-xs font-bold uppercase tracking-wider text-slate-600 mt-2">
+                                Senior Mentor / Lead Engineer — Electrical Power Systems MV/LV
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Technical Verification Box inside Certificate -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs mb-8">
+                        <div>
+                            <span class="text-slate-500 block uppercase text-[10px] font-bold">Commissioned Project</span>
+                            <strong id="certProjectName" class="text-slate-900">NTCSA National Launch</strong>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block uppercase text-[10px] font-bold">Powertrain Baseline</span>
+                            <strong id="certPowerSpecs" class="font-mono text-slate-900">690V • 90kW • 81.86A</strong>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block uppercase text-[10px] font-bold">H-Score & Compliance</span>
+                            <strong id="certHScore" class="font-mono text-emerald-700">92.8% (COMPLIANT)</strong>
+                        </div>
+                        <div class="sm:col-span-3 border-t border-slate-200 pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                            <span class="text-[10px] text-slate-500 font-mono">FORENSIC SHA-256 ID: <span id="certHashValue" class="text-slate-800 font-bold">SHA256-VERIFIED</span></span>
+                            <span class="text-[10px] text-slate-500 font-mono">NORMS: <span id="certNormsValue" class="text-slate-800">IEC 60617, IEC 60909, CoC</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Signatures -->
+                    <div class="grid grid-cols-2 gap-8 pt-4 text-center text-xs">
+                        <div>
+                            <div class="font-mono text-emerald-800 font-bold italic text-sm mb-1">T. F. Tshitadi</div>
+                            <div class="border-t border-slate-400 pt-1.5 font-bold text-slate-800">Tshingombe Fiston Tshitadi</div>
+                            <div class="text-slate-500 text-[11px]">Senior Lead Engineer & PhD Candidate (AIU)</div>
+                        </div>
+                        <div>
+                            <div id="certMentorSig" class="font-mono text-slate-700 font-bold italic text-sm mb-1">System Controller</div>
+                            <div class="border-t border-slate-400 pt-1.5 font-bold text-slate-800" id="certMentorName">Assigned Senior Mentor</div>
+                            <div class="text-slate-500 text-[11px]">NTCSA Commissioning & Governance Board</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. BILINGUAL DICTIONARY (ENGLISH / FRANÇAIS)
+        // =========================================================================
+        const i18n = {
+            en: {
+                brandTitle: "Tshingombe Fiston Tshitadi",
+                brandSubtitle: "Integrated Engineering Governance & Project Wizard",
+                systemStatus: "EcoStruxure / AIU Governance Active",
+                step1Tag: "Step 01",
+                step1Title: "Identification & Profile",
+                step2Tag: "Step 02",
+                step2Title: "Architecture & Powertrain",
+                step3Tag: "Step 03",
+                step3Title: "Governance & H-Score",
+                step4Tag: "Step 04",
+                step4Title: "Audit & Handover",
+                s1Heading: "Candidate / Engineer & Cohort Registration",
+                s1Sub: "Establish personnel credentials, technical discipline, and forensic biometric digital ID.",
+                btnAutoFill: "Load Lead Engineer Preset",
+                lblFullName: "Full Name *",
+                lblOperatorId: "Candidate / Operator ID *",
+                lblRoleTrack: "Role Track",
+                lblDiscipline: "Technical Discipline",
+                lblAcademic: "Academic / Qualification Tier",
+                bioTitle: "Special Finger-Printing & Digital ID Verification",
+                bioDesc: "Generates a cryptographic forensic token binding personnel identity to CoC and rubric logs.",
+                btnGenHash: "Generate Biometric & Digital ID Hash",
+                s2Heading: "Project Scope, Standards & Powertrain Configurator",
+                s2Sub: "Define facility infrastructure, IEC/ISO compliance, and live 3-phase powertrain load metrics.",
+                lblProjTitle: "Project Title *",
+                lblSiteLoc: "Site Location & Zone",
+                lblStandards: "Technical Standards & Regulatory Compliance",
+                lblCoC: "Certificate of Compliance (CoC) Validated",
+                calcHeader: "EcoStruxure Powertrain & Energy Balance Calculator",
+                lblVoltage: "System Voltage V (Volts)",
+                lblActivePower: "Active Power Load P (kW)",
+                lblPowerFactor: "Power Factor (PF)",
+                lblOpHours: "Operating Cycle t (Hours)",
+                outInom: "Nominal Current",
+                outApparent: "Apparent Power",
+                outEnergy: "Energy Bilan",
+                recHardwareLabel: "Recommended Hardware Spec:",
+                s3Heading: "Governance, Mentor Pairing & H-Score Rubric",
+                s3Sub: "Assign senior oversight and evaluate technical competency across the 4 AIU/NTCSA rubric pillars.",
+                mentorTag: "Automated VBA Pairing Logic",
+                mentorHeading: "Assigned Senior Mentor / System Controller",
+                mentorDesc: "Automatically matched to candidate discipline to guarantee Day-1 operational readiness.",
+                rubric1: "1. Technical Drawing & Schematics (IEC 60617 / ISO 128)",
+                rubric2: "2. Safety, Protection & OSHA LOTO Compliance",
+                rubric3: "3. Digital / SCADA, EcoStruxure & VBA Diagnostics",
+                rubric4: "4. Field Commissioning & Day-1 Handover Readiness",
+                hscoreTitle: "Mobile H-Score Index",
+                statusCompliant: "Compliant — Ready for Handover",
+                statusAction: "Action Required — Below Threshold",
+                hscoreThreshold: "Threshold: ≥ 80.0% + Validated CoC",
+                s4Heading: "Audit Summary, Governance Registration & Deliverables",
+                s4Sub: "Verify all compiled parameters prior to committing to the permanent registry or issuing the handover certificate.",
+                sumCard1: "Personnel & Biometric ID",
+                sumCard2: "Project & Powertrain Metrics",
+                sumCard3: "Governance & H-Score Audit",
+                btnRegisterSave: "Register & Save to Project Registry",
+                btnPrintCert: "Print / Export Handover Certificate",
+                btnPrev: "Previous Step",
+                btnNext: "Next Step",
+                regTableTitle: "Registered Projects & Cohort Governance Registry",
+                regTableSub: "Persistent local database for NTCSA National Launch operators, powertrain audits, and AIU research tracking.",
+                optAllStatus: "All Statuses",
+                optCompliant: "Compliant Only",
+                optAction: "Action Required"
+            },
+            fr: {
+                brandTitle: "Tshingombe Fiston Tshitadi",
+                brandSubtitle: "Gouvernance d'Ingénierie Intégrée & Assistant Projet",
+                systemStatus: "Gouvernance EcoStruxure / AIU Active",
+                step1Tag: "Étape 01",
+                step1Title: "Identification & Profil",
+                step2Tag: "Étape 02",
+                step2Title: "Architecture & Puissance",
+                step3Tag: "Étape 03",
+                step3Title: "Gouvernance & Score-H",
+                step4Tag: "Étape 04",
+                step4Title: "Audit & Livrables",
+                s1Heading: "Enregistrement Candidat / Ingénieur & Cohorte",
+                s1Sub: "Établir les références du personnel, la discipline technique et l'ID numérique biométrique.",
+                btnAutoFill: "Charger Profil Ingénieur Principal",
+                lblFullName: "Nom Complet *",
+                lblOperatorId: "ID Candidat / Opérateur *",
+                lblRoleTrack: "Parcours / Rôle",
+                lblDiscipline: "Discipline Technique",
+                lblAcademic: "Niveau Académique / Qualification",
+                bioTitle: "Empreinte Spéciale & Vérification ID Numérique",
+                bioDesc: "Génère un jeton cryptographique liant l'identité aux certificats CoC et aux grilles d'évaluation.",
+                btnGenHash: "Générer le Hash Biométrique & ID",
+                s2Heading: "Portée du Projet, Normes & Configurateur Puissance",
+                s2Sub: "Définir l'infrastructure, la conformité IEC/ISO et les calculs triphasés en temps réel.",
+                lblProjTitle: "Titre du Projet *",
+                lblSiteLoc: "Localisation du Site & Zone",
+                lblStandards: "Normes Techniques & Conformité Réglementaire",
+                lblCoC: "Certificat de Conformité (CoC) Validé",
+                calcHeader: "Calculateur EcoStruxure Chaîne de Puissance & Bilan Énergétique",
+                lblVoltage: "Tension Système V (Volts)",
+                lblActivePower: "Charge Active P (kW)",
+                lblPowerFactor: "Facteur de Puissance (PF)",
+                lblOpHours: "Cycle de Fonctionnement t (Heures)",
+                outInom: "Courant Nominal",
+                outApparent: "Puissance Apparente",
+                outEnergy: "Bilan Énergétique",
+                recHardwareLabel: "Équipement Recommandé :",
+                s3Heading: "Gouvernance, Jumelage Mentor & Grille Score-H",
+                s3Sub: "Attribuer la supervision senior et évaluer les compétences sur les 4 piliers AIU/NTCSA.",
+                mentorTag: "Logique Automatisée VBA",
+                mentorHeading: "Mentor Senior / Contrôleur Système Assigné",
+                mentorDesc: "Associé automatiquement à la discipline pour garantir la disponibilité opérationnelle Jour-1.",
+                rubric1: "1. Dessin Technique & Schémas (IEC 60617 / ISO 128)",
+                rubric2: "2. Sécurité, Protection & Conformité OSHA LOTO",
+                rubric3: "3. Diagnostics Numériques / SCADA, EcoStruxure & VBA",
+                rubric4: "4. Mise en Service Terrain & Préparation Jour-1",
+                hscoreTitle: "Indice Mobile Score-H",
+                statusCompliant: "Conforme — Prêt pour Remise",
+                statusAction: "Action Requise — Sous le Seuil",
+                hscoreThreshold: "Seuil : ≥ 80.0% + CoC Validé",
+                s4Heading: "Résumé d'Audit, Enregistrement & Livrables",
+                s4Sub: "Vérifiez tous les paramètres avant l'enregistrement permanent ou l'émission du certificat.",
+                sumCard1: "Personnel & ID Biométrique",
+                sumCard2: "Projet & Métriques Puissance",
+                sumCard3: "Gouvernance & Audit Score-H",
+                btnRegisterSave: "Enregistrer dans le Registre Projet",
+                btnPrintCert: "Imprimer / Exporter Certificat de Remise",
+                btnPrev: "Étape Précédente",
+                btnNext: "Étape Suivante",
+                regTableTitle: "Registre des Projets & Opérateurs Enregistrés",
+                regTableSub: "Base de données locale persistante pour la cohorte NTCSA, audits EcoStruxure et recherche AIU.",
+                optAllStatus: "Tous les Statuts",
+                optCompliant: "Conformes Uniquement",
+                optAction: "Action Requise"
+            }
+        };
+
+        let currentLang = 'en';
+        let currentStep = 1;
+        const STORAGE_KEY = 'tft_governance_registry_v1';
+
+        // Default Pre-Loaded Sample Records
+        const defaultRegistryRecords = [
+            {
+                id: "OP-2026-001",
+                fullName: "Tshingombe Fiston Tshitadi",
+                roleTrack: "Senior Mentor / Lead Engineer",
+                discipline: "Electrical Power Systems MV/LV",
+                academicTier: "AIU Doctoral Research Track (PhD Candidate)",
+                biometricHash: "SHA256-9F84C2E1-AIU-NTCSA-2026",
+                projectTitle: "NTCSA National Launch — 174 Cohort Commissioning",
+                siteLocation: "Kinshasa / SADC Regional Grid — Zone A",
+                standards: ["IEC 60617", "IEC 60909", "ISO 128", "OSHA LOTO", "CoC Validated"],
+                cocValidated: true,
+                voltage: 690,
+                powerKw: 90,
+                pf: 0.92,
+                hours: 24,
+                inom: "81.86 A",
+                skva: "97.83 kVA",
+                energyKwh: "2,160 kWh",
+                mentor: "Ir. Tshingombe Fiston Tshitadi (Senior Lead Engineer)",
+                rubric: { r1: 98, r2: 99, r3: 97, r4: 98 },
+                hscore: 98.0,
+                status: "Compliant",
+                date: "2026-04-30"
+            },
+            {
+                id: "OP-2026-042",
+                fullName: "Kabila Mutombo Jean-Luc",
+                roleTrack: "Junior Operator (174 National Intake)",
+                discipline: "Data Center Cooling & CFD",
+                academicTier: "UNIKIN Engineering / Technical Certificate",
+                biometricHash: "SHA256-3B71A09D-CFD-392KW-2026",
+                projectTitle: "EcoStruxure IT CFD Whitespace (85 Racks / 392kW)",
+                siteLocation: "Complex Room Shape — Whitespace B",
+                standards: ["IEC 60617", "ISO 128", "OSHA LOTO", "CoC Validated"],
+                cocValidated: true,
+                voltage: 400,
+                powerKw: 392,
+                pf: 0.97,
+                hours: 24,
+                inom: "583.31 A",
+                skva: "404.12 kVA",
+                energyKwh: "9,408 kWh",
+                mentor: "Thermal & CFD Specialist — Data Center Ops",
+                rubric: { r1: 88, r2: 91, r3: 86, r4: 90 },
+                hscore: 88.8,
+                status: "Compliant",
+                date: "2026-04-30"
+            },
+            {
+                id: "OP-2026-118",
+                fullName: "Mbuyi Ngalula Clarisse",
+                roleTrack: "Contractor / EPC Partner",
+                discipline: "Industrial Automation & PLC",
+                academicTier: "St Peace College Technical Diploma",
+                biometricHash: "SHA256-7E12D44F-PLC-M580-2026",
+                projectTitle: "Modicon M580 & Altivar Process Drive Integration",
+                siteLocation: "Industrial Substation — Zone C",
+                standards: ["IEC 60617", "IEC 60909"],
+                cocValidated: false,
+                voltage: 415,
+                powerKw: 150,
+                pf: 0.85,
+                hours: 12,
+                inom: "245.51 A",
+                skva: "176.47 kVA",
+                energyKwh: "1,800 kWh",
+                mentor: "Lead Automation Architect — EcoStruxure Plant",
+                rubric: { r1: 78, r2: 74, r3: 80, r4: 75 },
+                hscore: 76.8,
+                status: "Action Required",
+                date: "2026-04-29"
+            }
+        ];
+
+        // =========================================================================
+        // 2. INITIALIZATION & LANGUAGE TOGGLE
+        // =========================================================================
+        window.onload = function () {
+            if (!localStorage.getItem(STORAGE_KEY)) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultRegistryRecords));
+            }
+            generateBiometricHash(false);
+            calculatePowertrain();
+            updateHScore();
+            renderRegistryTable();
+            updateStepUI();
+        };
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.getElementById('btnLangEN').className = lang === 'en'
+                ? 'px-3 py-1.5 text-xs font-semibold rounded-md bg-emerald-600 text-white transition'
+                : 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-300 hover:text-white transition';
+            document.getElementById('btnLangFR').className = lang === 'fr'
+                ? 'px-3 py-1.5 text-xs font-semibold rounded-md bg-emerald-600 text-white transition'
+                : 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-300 hover:text-white transition';
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[lang][key]) {
+                    el.textContent = i18n[lang][key];
+                }
+            });
+
+            updateHScore();
+            updateStepUI();
+        }
+
+        // =========================================================================
+        // 3. MULTI-STEP WIZARD NAVIGATION
+        // =========================================================================
+        function goToStep(step) {
+            if (step === 4) {
+                populateAuditSummary();
+            }
+            currentStep = step;
+            updateStepUI();
+        }
+
+        function changeStep(delta) {
+            const target = currentStep + delta;
+            if (target >= 1 && target <= 4) {
+                if (currentStep === 1 && delta > 0) {
+                    const nameVal = document.getElementById('fullName').value.trim();
+                    if (!nameVal) {
+                        document.getElementById('fullName').value = "Tshingombe Fiston Tshitadi";
+                    }
+                }
+                goToStep(target);
+            }
+        }
+
+        function updateStepUI() {
+            for (let i = 1; i <= 4; i++) {
+                const content = document.getElementById(`stepContent${i}`);
+                const tab = document.getElementById(`stepTab${i}`);
+                const badge = tab.querySelector('span');
+
+                if (i === currentStep) {
+                    content.classList.remove('hidden');
+                    tab.className = 'step-tab flex items-center gap-3 p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 text-left transition';
+                    badge.className = 'w-8 h-8 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center text-sm shrink-0';
+                } else {
+                    content.classList.add('hidden');
+                    tab.className = 'step-tab flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white text-left hover:border-slate-300 transition';
+                    badge.className = i < currentStep
+                        ? 'w-8 h-8 rounded-lg bg-slate-800 text-emerald-400 font-bold flex items-center justify-center text-sm shrink-0'
+                        : 'w-8 h-8 rounded-lg bg-slate-200 text-slate-700 font-bold flex items-center justify-center text-sm shrink-0';
+                }
+            }
+
+            document.getElementById('btnPrev').disabled = (currentStep === 1);
+            const btnNext = document.getElementById('btnNext');
+            if (currentStep === 4) {
+                btnNext.classList.add('hidden');
+            } else {
+                btnNext.classList.remove('hidden');
+            }
+
+            document.getElementById('stepIndicatorText').textContent = currentLang === 'en'
+                ? `Step ${currentStep} of 4`
+                : `Étape ${currentStep} sur 4`;
+        }
+
+        // =========================================================================
+        // 4. STEP 1 HELPERS (PRESETS, OPERATOR ID & FORENSIC BIOMETRIC HASH)
+        // =========================================================================
+        function fillDemoProfile() {
+            document.getElementById('fullName').value = "Tshingombe Fiston Tshitadi";
+            document.getElementById('operatorId').value = "OP-2026-001";
+            document.getElementById('roleTrack').value = "Senior Mentor / Lead Engineer";
+            document.getElementById('discipline').value = "Electrical Power Systems MV/LV";
+            document.getElementById('academicTier').value = "AIU Doctoral Research Track (PhD Candidate)";
+            generateBiometricHash(true);
+            autoAssignMentor(false);
+        }
+
+        function generateNewOperatorId() {
+            const randNum = Math.floor(175 + Math.random() * 820);
+            document.getElementById('operatorId').value = `OP-2026-${String(randNum).padStart(3, '0')}`;
+        }
+
+        function generateBiometricHash(showNotification = true) {
+            const name = document.getElementById('fullName').value || "TFT-2026";
+            const opId = document.getElementById('operatorId').value || "OP-001";
+            const raw = `${name}|${opId}|${Date.now()}|${Math.random()}`;
+            let hash = 0;
+            for (let i = 0; i < raw.length; i++) {
+                hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+                hash |= 0;
+            }
+            const hex1 = Math.abs(hash).toString(16).toUpperCase().padStart(8, '0');
+            const hex2 = Math.floor(Math.random() * 0xFFFFFFFF).toString(16).toUpperCase().padStart(8, '0');
+            const token = `SHA256-${hex1}-${hex2}-BIO`;
+            document.getElementById('biometricHashDisplay').textContent = token;
+
+            if (showNotification) {
+                showToast(currentLang === 'en'
+                    ? "Biometric & Digital ID Forensic Token Generated"
+                    : "Jeton Biométrique & ID Numérique Généré");
+            }
+        }
+
+        // =========================================================================
+        // 5. STEP 2 POWERTRAIN & ENERGY BALANCE CALCULATIONS
+        // =========================================================================
+        function calculatePowertrain() {
+            const V = parseFloat(document.getElementById('sysVoltage').value) || 400;
+            const P_kw = parseFloat(document.getElementById('activePower').value) || 0;
+            const PF = Math.min(1, Math.max(0.1, parseFloat(document.getElementById('powerFactor').value) || 0.9));
+            const hours = parseFloat(document.getElementById('opHours').value) || 0;
+
+            // Three-phase nominal current: I_nom = (P_kw * 1000) / (sqrt(3) * V * PF)
+            const Inom = (P_kw * 1000) / (Math.sqrt(3) * V * PF);
+            // Apparent power: S = P / PF
+            const Skva = P_kw / PF;
+            // Accumulated Energy: E = P * t
+            const EnergyKwh = P_kw * hours;
+
+            document.getElementById('resInom').textContent = `${Inom.toFixed(2)} A`;
+            document.getElementById('resSkva').textContent = `${Skva.toFixed(2)} kVA`;
+            document.getElementById('resEnergy').textContent = `${EnergyKwh.toLocaleString('en-US', { maximumFractionDigits: 0 })} kWh`;
+
+            // Hardware recommendation logic based on load & voltage
+            let hwSpec = "";
+            if (V >= 20000) {
+                hwSpec = "TRIHAL Cast Resin Transformer (800–1000 kVA, Dyn5) + SM6 MV Switchgear";
+            } else if (P_kw >= 250) {
+                hwSpec = "MasterPact MTZ1/MTZ2 + Galaxy VX UPS (500–750 kVA) + Okken LV Switchboard";
+            } else if (V === 690 || P_kw >= 75) {
+                hwSpec = "ComPacT NSX250H (MA 220A) + TeSys LC1D150 + Altivar Process ATV930D90Y6";
+            } else {
+                hwSpec = "ComPacT NSX100B + TeSys Deca Contactor + Modicon M580 Telemetry";
+            }
+            document.getElementById('recHardwareText').textContent = hwSpec;
+        }
+
+        // =========================================================================
+        // 6. STEP 3 MENTOR PAIRING & H-SCORE RUBRIC
+        // =========================================================================
+        function autoAssignMentor(notify = false) {
+            const disc = document.getElementById('discipline').value;
+            const mentorSelect = document.getElementById('assignedMentor');
+
+            if (disc.includes("Electrical")) {
+                mentorSelect.value = "Ir. Tshingombe Fiston Tshitadi (Senior Lead Engineer)";
+            } else if (disc.includes("Automation")) {
+                mentorSelect.value = "Lead Automation Architect — EcoStruxure Plant";
+            } else if (disc.includes("Cooling")) {
+                mentorSelect.value = "Thermal & CFD Specialist — Data Center Ops";
+            } else if (disc.includes("Forensic")) {
+                mentorSelect.value = "Chief Forensic & Digital Governance Officer";
+            } else {
+                mentorSelect.value = "System Controller — MV/LV Power Grid Division";
+            }
+
+            if (notify) {
+                showToast(currentLang === 'en'
+                    ? "Senior Mentor Auto-Paired via Discipline Matrix"
+                    : "Mentor Senior Associé Automatiquement");
+            }
+        }
+
+        function updateHScore() {
+            const r1 = parseFloat(document.getElementById('rubric1').value);
+            const r2 = parseFloat(document.getElementById('rubric2').value);
+            const r3 = parseFloat(document.getElementById('rubric3').value);
+            const r4 = parseFloat(document.getElementById('rubric4').value);
+
+            document.getElementById('valRubric1').textContent = `${r1}%`;
+            document.getElementById('valRubric2').textContent = `${r2}%`;
+            document.getElementById('valRubric3').textContent = `${r3}%`;
+            document.getElementById('valRubric4').textContent = `${r4}%`;
+
+            // Weighted H-Score (25% each pillar)
+            const avg = (r1 * 0.25) + (r2 * 0.25) + (r3 * 0.25) + (r4 * 0.25);
+            const cocOk = document.getElementById('cocValidated').checked;
+            const isCompliant = (avg >= 80.0 && cocOk);
+
+            document.getElementById('hscoreValue').textContent = `${avg.toFixed(1)}%`;
+
+            // Update SVG circle progress (circumference = 263.89)
+            const ring = document.getElementById('hscoreRing');
+            const offset = 263.89 - (avg / 100) * 263.89;
+            ring.style.strokeDashoffset = offset;
+            ring.style.stroke = isCompliant ? '#10b981' : '#f59e0b';
+
+            const badge = document.getElementById('hscoreBadge');
+            if (isCompliant) {
+                badge.className = "mt-3 px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+                badge.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> <span>${i18n[currentLang].statusCompliant}</span>`;
+            } else {
+                badge.className = "mt-3 px-4 py-1.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40";
+                badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> <span>${i18n[currentLang].statusAction}</span>`;
+            }
+
+            return { r1, r2, r3, r4, avg: parseFloat(avg.toFixed(1)), isCompliant };
+        }
+
+        // =========================================================================
+        // 7. STEP 4 AUDIT SUMMARY, REGISTRY PERSISTENCE & CERTIFICATE
+        // =========================================================================
+        function gatherCurrentFormData() {
+            const hData = updateHScore();
+            const checkedNorms = Array.from(document.querySelectorAll('.std-checkbox:checked')).map(cb => cb.value);
+
+            return {
+                id: document.getElementById('operatorId').value.trim() || "OP-2026-999",
+                fullName: document.getElementById('fullName').value.trim() || "Tshingombe Fiston Tshitadi",
+                roleTrack: document.getElementById('roleTrack').value,
+                discipline: document.getElementById('discipline').value,
+                academicTier: document.getElementById('academicTier').value,
+                biometricHash: document.getElementById('biometricHashDisplay').textContent.trim(),
+                projectTitle: document.getElementById('projectTitle').value.trim() || "NTCSA National Launch",
+                siteLocation: document.getElementById('siteLocation').value.trim() || "Kinshasa Zone A",
+                standards: checkedNorms,
+                cocValidated: document.getElementById('cocValidated').checked,
+                voltage: parseFloat(document.getElementById('sysVoltage').value),
+                powerKw: parseFloat(document.getElementById('activePower').value),
+                pf: parseFloat(document.getElementById('powerFactor').value),
+                hours: parseFloat(document.getElementById('opHours').value),
+                inom: document.getElementById('resInom').textContent,
+                skva: document.getElementById('resSkva').textContent,
+                energyKwh: document.getElementById('resEnergy').textContent,
+                mentor: document.getElementById('assignedMentor').value,
+                rubric: { r1: hData.r1, r2: hData.r2, r3: hData.r3, r4: hData.r4 },
+                hscore: hData.avg,
+                status: hData.isCompliant ? "Compliant" : "Action Required",
+                date: new Date().toISOString().split('T')[0]
+            };
+        }
+
+        function populateAuditSummary() {
+            const data = gatherCurrentFormData();
+
+            document.getElementById('sumName').textContent = data.fullName;
+            document.getElementById('sumOpId').textContent = data.id;
+            document.getElementById('sumRole').textContent = data.roleTrack;
+            document.getElementById('sumDisc').textContent = data.discipline;
+            document.getElementById('sumAcad').textContent = data.academicTier;
+            document.getElementById('sumHash').textContent = data.biometricHash;
+
+            document.getElementById('sumProj').textContent = data.projectTitle;
+            document.getElementById('sumLoc').textContent = data.siteLocation;
+            document.getElementById('sumVP').textContent = `${data.voltage} V / ${data.powerKw} kW`;
+            document.getElementById('sumInom').textContent = data.inom;
+            document.getElementById('sumSkva').textContent = data.skva;
+            document.getElementById('sumEnergy').textContent = data.energyKwh;
+            document.getElementById('sumNorms').textContent = data.standards.join(', ') || "None selected";
+
+            document.getElementById('sumMentor').textContent = data.mentor;
+            document.getElementById('sumHscore').textContent = `${data.hscore.toFixed(1)}%`;
+            document.getElementById('sumR1').textContent = `${data.rubric.r1}%`;
+            document.getElementById('sumR2').textContent = `${data.rubric.r2}%`;
+            document.getElementById('sumR3').textContent = `${data.rubric.r3}%`;
+            document.getElementById('sumR4').textContent = `${data.rubric.r4}%`;
+
+            const pill = document.getElementById('auditStatusPill');
+            if (data.status === "Compliant") {
+                pill.className = "self-start px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300";
+                pill.textContent = "COMPLIANT — READY FOR SIGN-OFF";
+            } else {
+                pill.className = "self-start px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300";
+                pill.textContent = "ACTION REQUIRED — CHECK COC / H-SCORE";
+            }
+        }
+
+        function getRegistry() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function registerProjectEntry() {
+            const entry = gatherCurrentFormData();
+            const registry = getRegistry();
+
+            // Replace if same ID exists, otherwise prepend
+            const existingIdx = registry.findIndex(item => item.id === entry.id);
+            if (existingIdx > -1) {
+                registry[existingIdx] = entry;
+            } else {
+                registry.unshift(entry);
+            }
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(registry));
+            renderRegistryTable();
+            showToast(currentLang === 'en'
+                ? `Record ${entry.id} Saved to Governance Registry`
+                : `Enregistrement ${entry.id} Sauvegardé dans le Registre`);
+        }
+
+        function renderRegistryTable() {
+            const registry = getRegistry();
+            const query = document.getElementById('searchRegistry').value.toLowerCase();
+            const statusFilter = document.getElementById('filterStatus').value;
+
+            const filtered = registry.filter(item => {
+                const matchesQuery =
+                    item.fullName.toLowerCase().includes(query) ||
+                    item.id.toLowerCase().includes(query) ||
+                    item.projectTitle.toLowerCase().includes(query) ||
+                    item.discipline.toLowerCase().includes(query);
+                const matchesStatus = (statusFilter === "ALL") || (item.status === statusFilter);
+                return matchesQuery && matchesStatus;
+            });
+
+            document.getElementById('registryCountBadge').textContent = registry.length;
+            const tbody = document.getElementById('registryTableBody');
+            tbody.innerHTML = "";
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">No matching governance records found.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const statusBadge = item.status === "Compliant"
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800"><i class="fa-solid fa-circle-check"></i> Compliant</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800"><i class="fa-solid fa-triangle-exclamation"></i> Action Req.</span>`;
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition";
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4">
+                        <div class="font-bold text-slate-900">${item.fullName}</div>
+                        <div class="font-mono text-[11px] text-emerald-700 font-semibold">${item.id}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-medium text-slate-800">${item.roleTrack}</div>
+                        <div class="text-[11px] text-slate-500">${item.discipline}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-semibold text-slate-800">${item.projectTitle}</div>
+                        <div class="font-mono text-[11px] text-slate-500">${item.voltage}V • ${item.powerKw}kW • ${item.inom}</div>
+                    </td>
+                    <td class="py-3.5 px-4 text-slate-700">${item.mentor}</td>
+                    <td class="py-3.5 px-4 text-center font-mono font-extrabold text-slate-900">${Number(item.hscore).toFixed(1)}%</td>
+                    <td class="py-3.5 px-4">${statusBadge}</td>
+                    <td class="py-3.5 px-4 text-right space-x-1 whitespace-nowrap">
+                        <button type="button" onclick="openCertificateForRecord('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold text-[11px]" title="Certificate">
+                            <i class="fa-solid fa-certificate"></i> Cert
+                        </button>
+                        <button type="button" onclick="deleteRecord('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-[11px]" title="Remove">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function deleteRecord(id) {
+            const updated = getRegistry().filter(item => item.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+            renderRegistryTable();
+            showToast(`Record ${id} removed`);
+        }
+
+        function resetDemoRegistry() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultRegistryRecords));
+            renderRegistryTable();
+            showToast("Default NTCSA & EcoStruxure Sample Records Restored");
+        }
+
+        // =========================================================================
+        // 8. CERTIFICATE MODAL & CSV/JSON EXPORTS
+        // =========================================================================
+        function openCertificateModal(record = null) {
+            const data = record || gatherCurrentFormData();
+            document.getElementById('certIdDisplay').textContent = data.id;
+            document.getElementById('certDateDisplay').textContent = data.date;
+            document.getElementById('certRecipientName').textContent = data.fullName;
+            document.getElementById('certRoleTrack').textContent = `${data.roleTrack} — ${data.discipline}`;
+            document.getElementById('certProjectName').textContent = data.projectTitle;
+            document.getElementById('certPowerSpecs').textContent = `${data.voltage}V • ${data.powerKw}kW • ${data.inom}`;
+            document.getElementById('certHScore').textContent = `${Number(data.hscore).toFixed(1)}% (${data.status.toUpperCase()})`;
+            document.getElementById('certHashValue').textContent = data.biometricHash;
+            document.getElementById('certNormsValue').textContent = data.standards.join(', ');
+            document.getElementById('certMentorName').textContent = data.mentor;
+            document.getElementById('certMentorSig').textContent = data.mentor.split('(')[0].trim();
+
+            document.getElementById('certificateModal').classList.remove('hidden');
+        }
+
+        function openCertificateForRecord(id) {
+            const rec = getRegistry().find(item => item.id === id);
+            if (rec) openCertificateModal(rec);
+        }
+
+        function closeCertificateModal() {
+            document.getElementById('certificateModal').classList.add('hidden');
+        }
+
+        function exportRegistryCSV() {
+            const registry = getRegistry();
+            const headers = ["ID", "FullName", "RoleTrack", "Discipline", "AcademicTier", "BiometricHash", "ProjectTitle", "Voltage_V", "Power_kW", "NominalCurrent", "Energy_kWh", "SeniorMentor", "HScore", "Status", "Date"];
+            const rows = registry.map(r => [
+                r.id, `"${r.fullName}"`, `"${r.roleTrack}"`, `"${r.discipline}"`, `"${r.academicTier}"`,
+                r.biometricHash, `"${r.projectTitle}"`, r.voltage, r.powerKw, `"${r.inom}"`, `"${r.energyKwh}"`,
+                `"${r.mentor}"`, r.hscore, r.status, r.date
+            ].join(","));
+
+            const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows].join("\n");
+            triggerDownload(encodeURI(csvContent), "Tshingombe_Governance_Registry_2026.csv");
+            showToast("Registry Exported to CSV for Excel/VBA");
+        }
+
+        function exportRegistryJSON() {
+            const registry = getRegistry();
+            const jsonStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(registry, null, 2));
+            triggerDownload(jsonStr, "Tshingombe_Governance_Registry_2026.json");
+            showToast("Registry Exported to JSON");
+        }
+
+        function triggerDownload(uri, filename) {
+            const link = document.createElement("a");
+            link.setAttribute("href", uri);
+            link.setAttribute("download", filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function showToast(msg) {
+            const banner = document.getElementById('toastBanner');
+            document.getElementById('toastMessage').textContent = msg;
+            banner.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                banner.classList.add('hidden');
+            }, 3200);
+        }
+    </script>
+</body>
+</html>

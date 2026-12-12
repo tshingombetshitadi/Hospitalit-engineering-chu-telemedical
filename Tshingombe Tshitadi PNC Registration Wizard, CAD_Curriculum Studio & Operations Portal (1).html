@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi — PNC Registration Wizard, CAD/Curriculum Studio &amp; Operations Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .cad-grid {
+      background-color: #091322;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900">
+  <!-- Top Command Header -->
+  <header class="bg-slate-950 text-white border-b-4 border-amber-500 shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+            <span>RDC • Funa / Kinshasa</span>
+            <span>•</span>
+            <span>Loi organique n° 11/013</span>
+            <span>•</span>
+            <span>Candidat : TSHINGOMBE TSHITADI</span>
+          </div>
+          <h1 id="mainTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight text-white mt-1">
+            Assistant d'Enregistrement PNC, Studio CAD/Curriculum &amp; Portail Opérationnel
+          </h1>
+          <p id="mainSubtitle" class="text-xs sm:text-sm text-slate-300 mt-0.5">
+            Intégration complète : Identité &amp; Brevets/Licences, Schémas Électriques/MIL-STD/Radar, 20 Modules / 60 pts, Sécurité/OPJ/PTS/CIT &amp; Audit RC-01..RC-06
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span id="hashBadgeLabel" class="font-semibold text-emerald-300">SHA-256 &amp; localStorage</span>
+            </div>
+            <div id="activeCandidateHeader" class="text-slate-400 mono text-[11px] mt-0.5">
+              PNC-DPST-2026-00412 • TSHINGOMBE TSHITADI
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onclick="toggleLanguage()"
+            class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm transition cursor-pointer shadow"
+          >
+            FR / EN
+          </button>
+
+          <button
+            type="button"
+            onclick="resetPortalState()"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-xs transition cursor-pointer"
+          >
+            <span id="resetLabel">Réinitialiser</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+        <div class="bg-slate-900/95 border border-slate-800 rounded-xl p-3">
+          <div id="kpi1Label" class="text-[11px] text-slate-400 font-medium">Dossiers &amp; Brevets/Licences</div>
+          <div id="kpi1Val" class="text-xl sm:text-2xl font-extrabold text-white mono mt-0.5">0 / 0</div>
+          <div id="kpi1Sub" class="text-[11px] text-emerald-400 mt-0.5">Agents • Brevets / Licences PST</div>
+        </div>
+
+        <div class="bg-slate-900/95 border border-slate-800 rounded-xl p-3">
+          <div id="kpi2Label" class="text-[11px] text-slate-400 font-medium">Services, Rôles &amp; Dossiers</div>
+          <div id="kpi2Val" class="text-xl sm:text-2xl font-extrabold text-sky-300 mono mt-0.5">0 / 0</div>
+          <div id="kpi2Sub" class="text-[11px] text-slate-300 mt-0.5">Affectations • Fiches / Dockets</div>
+        </div>
+
+        <div class="bg-slate-900/95 border border-slate-800 rounded-xl p-3">
+          <div id="kpi3Label" class="text-[11px] text-slate-400 font-medium">Audit RC-01..RC-06 (Bloq / Alerte)</div>
+          <div id="kpi3Val" class="text-xl sm:text-2xl font-extrabold text-amber-300 mono mt-0.5">0 / 0</div>
+          <div id="kpi3Sub" class="text-[11px] text-slate-300 mt-0.5">Contrôle de cohérence temps réel</div>
+        </div>
+
+        <div class="bg-slate-900/95 border border-slate-800 rounded-xl p-3">
+          <div id="kpi4Label" class="text-[11px] text-slate-400 font-medium">Évaluation &amp; Qualification</div>
+          <div id="kpi4Val" class="text-xl sm:text-2xl font-extrabold text-emerald-300 mono mt-0.5">54.0 / 60</div>
+          <div id="kpi4Sub" class="text-[11px] text-slate-300 mt-0.5">20 Modules • SQA/SAQA/QCTO/LMD</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification Banner -->
+  <div id="alertBanner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 no-print">
+    <div id="alertInner" class="rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3 shadow-sm">
+      <span id="alertMessage"></span>
+      <button type="button" onclick="hideAlert()" class="text-xs font-extrabold px-2 py-1 rounded hover:bg-black/10 cursor-pointer">✕</button>
+    </div>
+  </div>
+
+  <!-- Primary Navigation Tabs -->
+  <nav class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 no-print">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
+      <button
+        type="button"
+        id="nav-wizard"
+        onclick="selectSection('wizard')"
+        class="px-4 py-3 rounded-xl text-left text-sm font-bold transition cursor-pointer bg-slate-900 text-white shadow"
+      >
+        <div id="nav1Title">1. Assistant d'Enregistrement</div>
+        <div id="nav1Sub" class="text-[11px] opacity-80 font-normal mt-0.5">Wizard 4 étapes, Brevets, Rôles &amp; Dossiers</div>
+      </button>
+
+      <button
+        type="button"
+        id="nav-studio"
+        onclick="selectSection('studio')"
+        class="px-4 py-3 rounded-xl text-left text-sm font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100"
+      >
+        <div id="nav2Title">2. Studio CAD &amp; Curriculum</div>
+        <div id="nav2Sub" class="text-[11px] opacity-75 font-normal mt-0.5">Électrique, MIL-STD/Radar &amp; 20 Modules/60 pts</div>
+      </button>
+
+      <button
+        type="button"
+        id="nav-ops"
+        onclick="selectSection('ops')"
+        class="px-4 py-3 rounded-xl text-left text-sm font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100"
+      >
+        <div id="nav3Title">3. Modules Spécialisés &amp; Tactique</div>
+        <div id="nav3Sub" class="text-[11px] opacity-75 font-normal mt-0.5">OPJ/Parquet, PST, CIT, Armes, OTAN &amp; Privé/Public</div>
+      </button>
+
+      <button
+        type="button"
+        id="nav-audit"
+        onclick="selectSection('audit')"
+        class="px-4 py-3 rounded-xl text-left text-sm font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100"
+      >
+        <div id="nav4Title">4. Registres, Audit RC &amp; Exports</div>
+        <div id="nav4Sub" class="text-[11px] opacity-75 font-normal mt-0.5">Audit de masse, CSV (;), JSON &amp; Relevé</div>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- SECTION 1: MULTI-STEP REGISTRATION WIZARD -->
+    <section id="section-wizard" class="space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+          <div>
+            <h2 id="wizardHeading" class="text-xl font-extrabold text-slate-900">
+              Assistant Interactif d'Enregistrement &amp; Dossier Administratif
+            </h2>
+            <p id="wizardDesc" class="text-xs sm:text-sm text-slate-500">
+              Candidat par défaut : <strong>TSHINGOMBE TSHITADI</strong> • Identité, Brevets/Licences (PST), Affectation/Service, Poste/Rôle/Présence/Relevé/Dossier &amp; Empreinte SHA-256
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 no-print">
+            <button type="button" onclick="goWizardStep(1)" id="stepBtn1" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white cursor-pointer">1. Identité</button>
+            <button type="button" onclick="goWizardStep(2)" id="stepBtn2" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">2. Brevets/Licences</button>
+            <button type="button" onclick="goWizardStep(3)" id="stepBtn3" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">3. Service/Unité/PTS</button>
+            <button type="button" onclick="goWizardStep(4)" id="stepBtn4" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">4. Rôle/Présence/Dossier</button>
+          </div>
+        </div>
+
+        <!-- Step 1: Identity & Statutory Profile -->
+        <div id="wizard-step-1" class="wizard-step space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label for="wizAgentId" class="block text-xs font-bold text-slate-700 mb-1">Agent_ID / Matricule *</label>
+              <input type="text" id="wizAgentId" value="PNC-DPST-2026-00412" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm mono" />
+            </div>
+            <div>
+              <label for="wizFullName" class="block text-xs font-bold text-slate-700 mb-1">Nom, Postnom et Prénom *</label>
+              <input type="text" id="wizFullName" value="TSHINGOMBE TSHITADI" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold" />
+            </div>
+            <div>
+              <label for="wizCategory" class="block text-xs font-bold text-slate-700 mb-1">Catégorie (A1–E) *</label>
+              <select id="wizCategory" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
+                <option value="A1" selected>A1 — Cadre Supérieur</option>
+                <option value="A2">A2 — Cadre / Officier</option>
+                <option value="B">B — Sous-Officier Supérieur</option>
+                <option value="C">C — Sous-Officier Subalterne</option>
+                <option value="D">D — Agent de Police</option>
+                <option value="E">E — Personnel Auxiliaire / Appui</option>
+              </select>
+            </div>
+            <div>
+              <label for="wizGrade" class="block text-xs font-bold text-slate-700 mb-1">Grade statutaire *</label>
+              <input type="text" id="wizGrade" value="Commissaire Supérieur Principal" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="wizStatus" class="block text-xs font-bold text-slate-700 mb-1">Statut administratif *</label>
+              <select id="wizStatus" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
+                <option value="ACTIF" selected>ACTIF</option>
+                <option value="DETACHE">DETACHE</option>
+                <option value="RETRAITE">RETRAITE</option>
+                <option value="REVOQUE">REVOQUE</option>
+                <option value="SUSPENDU">SUSPENDU</option>
+              </select>
+            </div>
+            <div>
+              <label for="wizSpeciality" class="block text-xs font-bold text-slate-700 mb-1">Spécialité / Filière</label>
+              <input type="text" id="wizSpeciality" value="Police Scientifique et Technique (PTS)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button type="button" onclick="saveAgentFromWizard()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold cursor-pointer">
+              Enregistrer / Mettre à jour l'Agent
+            </button>
+            <button type="button" onclick="goWizardStep(2)" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold cursor-pointer">
+              Étape suivante : Brevets &amp; Licences →
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Brevets, Licences & Habilitations -->
+        <div id="wizard-step-2" class="wizard-step hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label for="wizLicenceId" class="block text-xs font-bold text-slate-700 mb-1">Licence_ID / N° Brevet *</label>
+              <input type="text" id="wizLicenceId" value="BRV-PTS-2026-089" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm mono" />
+            </div>
+            <div>
+              <label for="wizTitleType" class="block text-xs font-bold text-slate-700 mb-1">Type de titre *</label>
+              <select id="wizTitleType" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
+                <option value="BREVET" selected>Brevet de service / spécialité</option>
+                <option value="LICENCE">Licence technique / port / spécialité</option>
+                <option value="HABILITATION">Habilitation PST / Sécurité / Escorte</option>
+                <option value="DIPLOME_STAGE">Diplôme / Brevet d'études / Stage</option>
+              </select>
+            </div>
+            <div>
+              <label for="wizDomain" class="block text-xs font-bold text-slate-700 mb-1">Domaine PST / Technique / Sécurité *</label>
+              <select id="wizDomain" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
+                <option value="PTS / Police Scientifique et Technique" selected>PTS / Police Scientifique et Technique</option>
+                <option value="Génie Électrique &amp; MIL-STD / Signal">Génie Électrique &amp; MIL-STD / Signal</option>
+                <option value="Police Judiciaire / OPJ &amp; Parquet">Police Judiciaire / OPJ &amp; Parquet</option>
+                <option value="Intervention Rapide / CIT / Escorte VIP">Intervention Rapide / CIT / Escorte VIP</option>
+                <option value="Administration / Audit / Sûreté">Administration / Audit / Sûreté</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <label for="wizLicenceName" class="block text-xs font-bold text-slate-700 mb-1">Intitulé du brevet / licence / attestation *</label>
+              <input type="text" id="wizLicenceName" value="Brevet &amp; Habilitation Supérieure en Police Scientifique et Technique (PTS)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="wizPieceStatus" class="block text-xs font-bold text-slate-700 mb-1">Statut de la pièce *</label>
+              <select id="wizPieceStatus" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
+                <option value="VALIDE" selected>VALIDE</option>
+                <option value="VERIFIE">VERIFIE</option>
+                <option value="A_VERIFIER">A_VERIFIER</option>
+                <option value="EXPIRE">EXPIRE</option>
+              </select>
+            </div>
+            <div>
+              <label for="wizIssueDate" class="block text-xs font-bold text-slate-700 mb-1">Date de délivrance *</label>
+              <input type="date" id="wizIssueDate" value="2026-01-15" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="wizExpiryDate" class="block text-xs font-bold text-slate-700 mb-1">Date d'expiration</label>
+              <input type="date" id="wizExpiryDate" value="2030-01-14" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button type="button" onclick="saveBrevetFromWizard()" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-bold cursor-pointer">
+              Enregistrer le Brevet / Licence
+            </button>
+            <div class="flex gap-2">
+              <button type="button" onclick="goWizardStep(1)" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer">← Précédent</button>
+              <button type="button" onclick="goWizardStep(3)" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold cursor-pointer">Étape suivante : Service / Unité / PTS →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Service, Unit & PTS Assignment -->
+        <div id="wizard-step-3" class="wizard-step hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label for="wizServiceId" class="block text-xs font-bold text-slate-700 mb-1">Service_ID *</label>
+              <input type="text" id="wizServiceId" value="SRV-PTS-2026-042" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm mono" />
+            </div>
+            <div>
+              <label for="wizPosteId" class="block text-xs font-bold text-slate-700 mb-1">Poste_ID (Postes_Unites) *</label>
+              <select id="wizPosteId" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white mono"></select>
+            </div>
+            <div>
+              <label for="wizServiceType" class="block text-xs font-bold text-slate-700 mb-1">Type de service / unité *</label>
+              <select id="wizServiceType" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
+                <option value="PTS / Constatation &amp; Expertise Technique" selected>PTS / Constatation &amp; Expertise Technique</option>
+                <option value="Unité Territoriale / Commissariat">Unité Territoriale / Commissariat</option>
+                <option value="Intervention Rapide / Ordre Public">Intervention Rapide / Ordre Public</option>
+                <option value="Police Judiciaire / OPJ &amp; Parquet">Police Judiciaire / OPJ &amp; Parquet</option>
+                <option value="Escorte CIT / VIP &amp; Contrôle d'Accès">Escorte CIT / VIP &amp; Contrôle d'Accès</option>
+              </select>
+            </div>
+            <div>
+              <label for="wizStartDate" class="block text-xs font-bold text-slate-700 mb-1">Date de début *</label>
+              <input type="date" id="wizStartDate" value="2026-12-01" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="wizEndDate" class="block text-xs font-bold text-slate-700 mb-1">Date de fin</label>
+              <input type="date" id="wizEndDate" value="2026-12-31" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="wizActeRef" class="block text-xs font-bold text-slate-700 mb-1">Référence d'acte / Ordre / Réquisition</label>
+              <input type="text" id="wizActeRef" value="OS-DPST-2026-412" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button type="button" onclick="saveServiceFromWizard()" class="px-5 py-2.5 rounded-xl bg-sky-800 hover:bg-sky-700 text-white text-sm font-bold cursor-pointer">
+              Évaluer (RC-01..06) &amp; Enregistrer le Service
+            </button>
+            <div class="flex gap-2">
+              <button type="button" onclick="goWizardStep(2)" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer">← Précédent</button>
+              <button type="button" onclick="goWizardStep(4)" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold cursor-pointer">Étape suivante : Rôle / Présence / Dossier →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Job Description, Duty Roster, Attendance/Access Control, Record Transcript & Docket -->
+        <div id="wizard-step-4" class="wizard-step hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label for="wizDocketId" class="block text-xs font-bold text-slate-700 mb-1">N° Dossier / Docket_ID *</label>
+              <input type="text" id="wizDocketId" value="DCK-PNC-2026-091" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm mono" />
+            </div>
+            <div>
+              <label for="wizJobRole" class="block text-xs font-bold text-slate-700 mb-1">Description de poste (Job Description)</label>
+              <input type="text" id="wizJobRole" value="Chef d'Unité Technique PTS &amp; Contrôle Documentaire" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="wizRosterShift" class="block text-xs font-bold text-slate-700 mb-1">Tableau de service (Duty Roster / Shift)</label>
+              <select id="wizRosterShift" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
+                <option value="SHIFT-A-JOUR (06h00-14h00)" selected>SHIFT-A-JOUR (06h00–14h00)</option>
+                <option value="SHIFT-B-APRES-MIDI (14h00-22h00)">SHIFT-B-APRES-MIDI (14h00–22h00)</option>
+                <option value="SHIFT-C-NUIT (22h00-06h00)">SHIFT-C-NUIT (22h00–06h00)</option>
+              </select>
+            </div>
+            <div>
+              <label for="wizAttendance" class="block text-xs font-bold text-slate-700 mb-1">Présence &amp; Contrôle d'accès (Access / Attendance)</label>
+              <select id="wizAttendance" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
+                <option value="PRESENT — BADGE/ACCES AUTORISE" selected>PRESENT — BADGE / ACCÈS AUTORISÉ</option>
+                <option value="EN_MISSION_EXTERIEURE — ACCES VERIFIE">EN_MISSION_EXTERIEURE — ACCÈS VÉRIFIÉ</option>
+                <option value="ABSENT_A_JUSTIFIER — ALERTE">ABSENT_A_JUSTIFIER — ALERTE</option>
+              </select>
+            </div>
+            <div>
+              <label for="wizTranscriptScore" class="block text-xs font-bold text-slate-700 mb-1">Relevé / Transcription (Score /60 &amp; Mention)</label>
+              <input type="text" id="wizTranscriptScore" value="54.0 / 60 (90.0%) — Très Bien (ME)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="wizDocketStatus" class="block text-xs font-bold text-slate-700 mb-1">Statut dossier documentaire</label>
+              <select id="wizDocketStatus" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
+                <option value="COMPLET_ARCHIVE" selected>COMPLET &amp; ARCHIVÉ</option>
+                <option value="EN_INSTRUCTION_OPJ_PTS">EN INSTRUCTION OPJ / PTS</option>
+                <option value="A_COMPLETER">À COMPLÉTER</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Live SHA-256 / Integrity Hash Preview -->
+          <div class="rounded-xl bg-slate-900 text-slate-100 p-4 border border-slate-800">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Empreinte d'intégrité déterministe (SHA-256 / Hash)</span>
+              <span id="liveWizardHash" class="mono text-xs text-emerald-300 break-all">Calcul en cours...</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">
+              Calcule une empreinte cryptographique SHA-256 (Web Crypto API) avec repli déterministe si l'environnement est non sécurisé.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button type="button" onclick="saveDocketFromWizard()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-bold cursor-pointer">
+              Enregistrer Rôle, Présence, Relevé &amp; Dossier
+            </button>
+            <button type="button" onclick="goWizardStep(3)" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer">← Précédent</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE CAD, ELECTRICAL/RADAR/MIL-STD & CURRICULUM STUDIO -->
+    <section id="section-studio" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-100 pb-4 mb-5">
+          <div>
+            <h2 id="studioHeading" class="text-xl font-extrabold text-slate-900">
+              Studio CAD Électrique / MIL-STD / Radar &amp; Diagramme Curriculum / Qualification
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Vues orthogonales 2D/3D (Face, Dessus, Profil), schéma électrique &amp; intégrateur stochastique/linéaire/colinéaire radar, et matrice des 20 modules / 60 points
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2 no-print">
+            <button type="button" onclick="switchCadMode('electrical')" id="cadBtn-electrical" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white cursor-pointer">
+              1. Électrique &amp; Intégrateur Radar
+            </button>
+            <button type="button" onclick="switchCadMode('milstd')" id="cadBtn-milstd" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+              2. MIL-STD / Mécanique / Jauge
+            </button>
+            <button type="button" onclick="switchCadMode('curriculum')" id="cadBtn-curriculum" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+              3. Curriculum &amp; Qualification /60
+            </button>
+          </div>
+        </div>
+
+        <!-- Orthographic Projection Controls -->
+        <div id="projectionBar" class="flex flex-wrap items-center justify-between gap-3 mb-4 bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-700">Projection / Vue :</span>
+            <button type="button" onclick="setProjection('ALL')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-800 text-white cursor-pointer">Ortho 3 Vues</button>
+            <button type="button" onclick="setProjection('FRONT')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 cursor-pointer">Face (Front)</button>
+            <button type="button" onclick="setProjection('TOP')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 cursor-pointer">Dessus (Top)</button>
+            <button type="button" onclick="setProjection('SIDE')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 cursor-pointer">Profil (Side / 3D)</button>
+          </div>
+          <div id="cadCaption" class="text-xs mono text-sky-900 font-semibold">
+            MIL-STD-12 / IEC-60617 • Schéma Électrique &amp; Intégrateur Linéaire/Colinéaire/Stochastique Radar
+          </div>
+        </div>
+
+        <!-- SVG CAD Canvas -->
+        <div class="cad-grid rounded-2xl border-2 border-slate-800 p-3 sm:p-4 overflow-x-auto">
+          <svg id="cadSvgCanvas" viewBox="0 0 1000 440" class="w-full h-auto min-w-[680px] select-none"></svg>
+        </div>
+
+        <!-- Qualification & Scoring Alignment Matrix -->
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+            <div class="font-extrabold text-slate-900">Loi organique n° 11/013 (20 Modules)</div>
+            <p class="text-slate-600 mt-1">M01–M08 (Fondements, Éthique, Force, Territoire, OPJ/FARDC) + M09–M20 (RH, PTS, Données, RC-01..06, Audit).</p>
+          </div>
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+            <div class="font-extrabold text-slate-900">Évaluation sur 60 Points</div>
+            <p class="text-slate-600 mt-1">QCM (20 pts) + Questions ouvertes QO1..QO6 (24 pts) + Étude de cas intégrée (16 pts). Seuil validation : 40,0 / 60.</p>
+          </div>
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+            <div class="font-extrabold text-slate-900">Cadres de Qualification (SQA/SAQA/QCTO)</div>
+            <p class="text-slate-600 mt-1">Alignement des brevets, licences et compétences techniques/scientifiques sur des niveaux vérifiables et preuves de pratique.</p>
+          </div>
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+            <div class="font-extrabold text-slate-900">Architecture LMD &amp; Parcours PIR</div>
+            <p class="text-slate-600 mt-1">Crédits/modules cumulables, mentions (ME, A, ECA, NA) et rattrapage ciblé (24,0–39,5 / 60) ou reprise (&lt; 24,0 / 60).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: SPECIALIZED POLICING, SECURITY, LOGISTICS & TACTICAL MODULES -->
+    <section id="section-ops" class="hidden space-y-6">
+      <!-- Domain Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="text-xs font-extrabold uppercase text-sky-800">Cadre Régulateur, OPJ &amp; Sûreté</div>
+          <h3 class="text-base font-extrabold text-slate-900 mt-1">Loi 11/013, Commissariat, Parquet/OPJ &amp; Détectives</h3>
+          <ul class="text-xs text-slate-600 mt-2.5 space-y-1.5 list-disc pl-4">
+            <li><strong>Mandat régulateur &amp; application des lois</strong> : subordination à l'autorité civile, neutralité, continuité du service et exécution régulière des lois et règlements.</li>
+            <li><strong>Commissariat &amp; tâches policières</strong> : accueil, main courante, patrouilles, ordre public, police de la circulation routière et procédure parajuridique.</li>
+            <li><strong>Parquet/OPJ, Renseignement &amp; Inspection</strong> : direction/surveillance judiciaire, recrutement des détectives/renseignement, inspecteur de sécurité et police communautaire.</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="text-xs font-extrabold uppercase text-amber-800">Intervention, Militaire, Logistique &amp; Privé/Public</div>
+          <h3 class="text-base font-extrabold text-slate-900 mt-1">Intervention Rapide, Police Militaire, Génie &amp; Sécurité</h3>
+          <ul class="text-xs text-slate-600 mt-2.5 space-y-1.5 list-disc pl-4">
+            <li><strong>Intervention rapide &amp; coordination militaire</strong> : frontière légale PNC vs FARDC, police militaire opérationnelle, génie militaire (infrastructures/déminage) et secours/SST.</li>
+            <li><strong>Logistique &amp; marchés/négociation</strong> : traçabilité des dotations, inventaires, pièces justificatives et règles de passation/négociation logistique.</li>
+            <li><strong>Sécurité privée vs police privée/publique</strong> : distinction stricte entre sociétés de sécurité privée, dispositifs encadrés et prérogatives exclusives de la force publique.</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="text-xs font-extrabold uppercase text-emerald-800">Technique, Comms, Armes, CIT &amp; VIP</div>
+          <h3 class="text-base font-extrabold text-slate-900 mt-1">CCTV, Radio/OTAN, Port d'Armes, CIT &amp; Garde Rapprochée</h3>
+          <ul class="text-xs text-slate-600 mt-2.5 space-y-1.5 list-disc pl-4">
+            <li><strong>CCTV, Radio &amp; Alphabet OTAN</strong> : vidéosurveillance, procédures radio (dont Motorola/réseaux tactiques) et épellation claire (Alpha, Bravo, Charlie...).</li>
+            <li><strong>Armes à feu &amp; recours</strong> : contrôle des licences/autorisations d'armes, règles de sécurité et procédures de recours/appel administratifs ou judiciaires.</li>
+            <li><strong>Transport de fonds (CIT), Escorte &amp; VIP</strong> : sécurisation des transferts de valeurs, escortes encadrées et protection rapprochée (bodyguard / garde police).</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Interactive NATO Phonetic Alphabet & Radio Drill Tool -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-3 mb-4">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Simulateur d'Épellation Radio OTAN (Alpha, Bravo, Charlie...) &amp; Code Signal</h3>
+            <p class="text-xs text-slate-500">Saisissez un matricule, un indicatif radio, un numéro de scellé PTS ou un code d'intervention pour générer l'épellation claire</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input
+              type="text"
+              id="natoInput"
+              value="PNC-PST-0412"
+              oninput="renderNatoEncoder()"
+              class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm mono font-bold w-48 sm:w-60"
+            />
+            <button type="button" onclick="setNatoSample('BRAVO-CHARLIE-09')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold cursor-pointer">
+              Exemple Radio
+            </button>
+          </div>
+        </div>
+        <div id="natoOutputGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: BULK AUDIT ENGINE (RC-01..RC-06), TRANSCRIPT & CSV/JSON EXPORTS -->
+    <section id="section-audit" class="hidden space-y-6">
+      <!-- Audit Controls & Export Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-100 pb-4 mb-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Moteur d'Audit de Masse (RC-01..RC-06), Relevé &amp; Exports</h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Vérifie l'intégrité relationnelle (<span class="mono">RC-01</span>), les dates (<span class="mono">RC-02</span>), les chevauchements (<span class="mono">RC-03</span>), le statut/catégorie (<span class="mono">RC-04</span>), les pièces (<span class="mono">RC-05</span>) et les brevets/PTS/dotations (<span class="mono">RC-06</span>)
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2 no-print">
+            <button type="button" onclick="runMassAudit()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold cursor-pointer">
+              Lancer l'Audit de Masse
+            </button>
+            <button type="button" onclick="exportServicesCsvSemicolon()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold cursor-pointer">
+              Export CSV (;)
+            </button>
+            <button type="button" onclick="exportFullJson()" class="px-4 py-2.5 rounded-xl bg-sky-800 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold cursor-pointer">
+              Export JSON
+            </button>
+            <label class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-bold cursor-pointer">
+              Import JSON
+              <input type="file" accept=".json,application/json" onchange="importFullJson(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Audit Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2.5 px-3 font-bold">Service_ID</th>
+                <th class="py-2.5 px-3 font-bold">Agent_ID</th>
+                <th class="py-2.5 px-3 font-bold">Poste_ID</th>
+                <th class="py-2.5 px-3 font-bold">Type</th>
+                <th class="py-2.5 px-3 font-bold">Période</th>
+                <th class="py-2.5 px-3 font-bold">Statut RC</th>
+                <th class="py-2.5 px-3 font-bold">Codes</th>
+                <th class="py-2.5 px-3 font-bold">Diagnostic</th>
+                <th class="py-2.5 px-3 font-bold">Empreinte</th>
+                <th class="py-2.5 px-3 font-bold no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="auditRowsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Dockets, Rosters, Attendance & Transcript Records -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <h3 class="text-base font-extrabold text-slate-900 mb-3">Registre des Dossiers, Fiches de Poste, Rôles, Présences &amp; Relevés</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2.5 px-3 font-bold">Docket_ID</th>
+                <th class="py-2.5 px-3 font-bold">Agent_ID</th>
+                <th class="py-2.5 px-3 font-bold">Description de Poste</th>
+                <th class="py-2.5 px-3 font-bold">Rôle / Shift</th>
+                <th class="py-2.5 px-3 font-bold">Présence / Accès</th>
+                <th class="py-2.5 px-3 font-bold">Relevé / Score</th>
+                <th class="py-2.5 px-3 font-bold">Empreinte</th>
+              </tr>
+            </thead>
+            <tbody id="docketsRowsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Audit Event Log -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <h3 class="text-base font-extrabold text-slate-900 mb-3">Journal d'Audit &amp; Événements</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2 px-3 font-bold">Horodatage</th>
+                <th class="py-2 px-3 font-bold">Action</th>
+                <th class="py-2 px-3 font-bold">Cible</th>
+                <th class="py-2 px-3 font-bold">Règle</th>
+                <th class="py-2 px-3 font-bold">Niveau</th>
+                <th class="py-2 px-3 font-bold">Détail</th>
+              </tr>
+            </thead>
+            <tbody id="eventLogBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 text-xs text-slate-500 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>Tshingombe Tshitadi • PNC Loi organique n° 11/013 • Wizard, Studio CAD &amp; Audit RC-01..RC-06</span>
+      <span>Sauvegarde automatique dans localStorage</span>
+    </div>
+  </footer>
+
+  <script>
+    const PORTAL_STORAGE_KEY = 'TSHINGOMBE_PNC_PORTAL_V1';
+
+    const POSTES_CATALOG = [
+      { id: 'PST-DPST-LAB-01', title: 'Expert Criminalistique & Scellés PTS', unit: 'Direction Police Scientifique & Technique (DPST)', reqCat: 'A1', ptsRequired: true },
+      { id: 'PST-DPST-TER-02', title: 'Technicien Relevé de Scène PTS', unit: 'Brigade Technique & Scientifique', reqCat: 'B', ptsRequired: true },
+      { id: 'TER-COMM-LOC-03', title: 'Chef d\'Unité Territoriale / Commissariat', unit: 'Unité Territoriale / Police Locale', reqCat: 'B', ptsRequired: false },
+      { id: 'INT-RAP-ORD-04', title: 'Commandant Équipe Intervention Rapide', unit: 'Intervention Rapide & Ordre Public', reqCat: 'B', ptsRequired: false },
+      { id: 'PJ-OPJ-PARQ-05', title: 'Officier de Police Judiciaire (OPJ)', unit: 'Parquet / Police Judiciaire & Enquête', reqCat: 'A2', ptsRequired: false },
+      { id: 'SEC-CIT-VIP-06', title: 'Chef Escorte CIT / VIP & Accès', unit: 'Sécurité, Transport de Fonds & Protection', reqCat: 'A2', ptsRequired: false }
+    ];
+
+    const NATO_MAP = {
+      A: 'Alpha', B: 'Bravo', C: 'Charlie', D: 'Delta', E: 'Echo', F: 'Foxtrot',
+      G: 'Golf', H: 'Hotel', I: 'India', J: 'Juliet', K: 'Kilo', L: 'Lima',
+      M: 'Mike', N: 'November', O: 'Oscar', P: 'Papa', Q: 'Quebec', R: 'Romeo',
+      S: 'Sierra', T: 'Tango', U: 'Uniform', V: 'Victor', W: 'Whiskey', X: 'X-ray',
+      Y: 'Yankee', Z: 'Zulu',
+      '0': 'Zero (Nadazero)', '1': 'One (Unaone)', '2': 'Two (Bissotwo)',
+      '3': 'Three (Terrathree)', '4': 'Four (Kartefour)', '5': 'Five (Pantafive)',
+      '6': 'Six (Soxisix)', '7': 'Seven (Setteseven)', '8': 'Eight (Oktoeight)',
+      '9': 'Nine (Novenine)'
+    };
+
+    const INITIAL_PORTAL_STATE = {
+      lang: 'fr',
+      section: 'wizard',
+      wizardStep: 1,
+      cadMode: 'electrical',
+      cadProjection: 'ALL',
+      agents: [
+        {
+          agentId: 'PNC-DPST-2026-00412',
+          name: 'TSHINGOMBE TSHITADI',
+          category: 'A1',
+          grade: 'Commissaire Supérieur Principal',
+          status: 'ACTIF',
+          speciality: 'Police Scientifique et Technique (PTS)'
+        },
+        {
+          agentId: 'PNC-OPJ-2026-00518',
+          name: 'KALALA MUKENDI Sarah',
+          category: 'A2',
+          grade: 'Commissaire Principal OPJ',
+          status: 'ACTIF',
+          speciality: 'Police Judiciaire & Parquet'
+        },
+        {
+          agentId: 'PNC-TER-2025-00209',
+          name: 'ILUNGA TSHIBANGU Marc',
+          category: 'C',
+          grade: 'Brigadier Chef',
+          status: 'RETRAITE',
+          speciality: 'Unité Territoriale & Circulation'
+        }
+      ],
+      brevets: [
+        {
+          licenceId: 'BRV-PTS-2026-089',
+          agentId: 'PNC-DPST-2026-00412',
+          type: 'BREVET',
+          domain: 'PTS / Police Scientifique et Technique',
+          title: 'Brevet & Habilitation Supérieure en Police Scientifique et Technique (PTS)',
+          issueDate: '2026-01-15',
+          expiryDate: '2030-01-14',
+          pieceStatus: 'VALIDE'
+        },
+        {
+          licenceId: 'LIC-OPJ-2025-112',
+          agentId: 'PNC-OPJ-2026-00518',
+          type: 'LICENCE',
+          domain: 'Police Judiciaire / OPJ & Parquet',
+          title: 'Habilitation Officier de Police Judiciaire & Chaîne de Scellés',
+          issueDate: '2025-05-10',
+          expiryDate: '2028-05-09',
+          pieceStatus: 'VERIFIE'
+        }
+      ],
+      services: [
+        {
+          serviceId: 'SRV-PTS-2026-042',
+          agentId: 'PNC-DPST-2026-00412',
+          posteId: 'PST-DPST-LAB-01',
+          type: 'PTS / Constatation & Expertise Technique',
+          startDate: '2026-12-01',
+          endDate: '2026-12-31',
+          acteRef: 'OS-DPST-2026-412'
+        },
+        {
+          serviceId: 'SRV-OPJ-2026-043',
+          agentId: 'PNC-OPJ-2026-00518',
+          posteId: 'PJ-OPJ-PARQ-05',
+          type: 'Police Judiciaire / OPJ & Parquet',
+          startDate: '2026-12-05',
+          endDate: '2026-12-02',
+          acteRef: ''
+        },
+        {
+          serviceId: 'SRV-RET-2026-044',
+          agentId: 'PNC-TER-2025-00209',
+          posteId: 'TER-COMM-LOC-03',
+          type: 'Unité Territoriale / Commissariat',
+          startDate: '2026-12-01',
+          endDate: '2026-12-15',
+          acteRef: 'OS-TER-2026-088'
+        }
+      ],
+      dockets: [
+        {
+          docketId: 'DCK-PNC-2026-091',
+          agentId: 'PNC-DPST-2026-00412',
+          jobDescription: 'Chef d\'Unité Technique PTS & Contrôle Documentaire',
+          shift: 'SHIFT-A-JOUR (06h00–14h00)',
+          attendance: 'PRESENT — BADGE / ACCÈS AUTORISÉ',
+          transcript: '54.0 / 60 (90.0%) — Très Bien (ME)',
+          status: 'COMPLET_ARCHIVE'
+        }
+      ],
+      logs: []
+    };
+
+    let portalState = loadPortalState();
+
+    function loadPortalState() {
+      try {
+        const raw = localStorage.getItem(PORTAL_STORAGE_KEY);
+        if (!raw) return structuredClone(INITIAL_PORTAL_STATE);
+        const p = JSON.parse(raw);
+        return {
+          lang: p.lang === 'en' ? 'en' : 'fr',
+          section: p.section || 'wizard',
+          wizardStep: Number(p.wizardStep) || 1,
+          cadMode: p.cadMode || 'electrical',
+          cadProjection: p.cadProjection || 'ALL',
+          agents: Array.isArray(p.agents) ? p.agents : structuredClone(INITIAL_PORTAL_STATE.agents),
+          brevets: Array.isArray(p.brevets) ? p.brevets : structuredClone(INITIAL_PORTAL_STATE.brevets),
+          services: Array.isArray(p.services) ? p.services : structuredClone(INITIAL_PORTAL_STATE.services),
+          dockets: Array.isArray(p.dockets) ? p.dockets : structuredClone(INITIAL_PORTAL_STATE.dockets),
+          logs: Array.isArray(p.logs) ? p.logs : []
+        };
+      } catch (e) {
+        return structuredClone(INITIAL_PORTAL_STATE);
+      }
+    }
+
+    function persistPortalState() {
+      try {
+        localStorage.setItem(PORTAL_STORAGE_KEY, JSON.stringify(portalState));
+      } catch (e) {
+        showAlert('Erreur d\'écriture localStorage / Storage write error', 'error');
+      }
+    }
+
+    function fallbackHash(str) {
+      let h1 = 0xdeadbeef;
+      let h2 = 0x41c6ce57;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761) >>> 0;
+        h2 = Math.imul(h2 ^ ch, 1597334677) >>> 0;
+      }
+      return 'SHA256-FALLBACK-' + h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+    }
+
+    async function computeSha256Hex(text) {
+      const payload = String(text || '');
+      if (window.crypto && window.crypto.subtle && window.isSecureContext) {
+        try {
+          const enc = new TextEncoder().encode(payload);
+          const buf = await window.crypto.subtle.digest('SHA-256', enc);
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        } catch (err) {
+          return fallbackHash(payload);
+        }
+      }
+      return fallbackHash(payload);
+    }
+
+    function shortHash(text) {
+      const h = fallbackHash(String(text || ''));
+      return h.replace('SHA256-FALLBACK-', 'H-').slice(0, 14).toUpperCase();
+    }
+
+    function pushLog(action, target, rule, level, detail) {
+      portalState.logs.unshift({
+        time: new Date().toISOString().replace('T', ' ').slice(0, 19),
+        action,
+        target,
+        rule,
+        level,
+        detail
+      });
+      if (portalState.logs.length > 150) portalState.logs.length = 150;
+    }
+
+    function showAlert(msg, kind = 'info') {
+      const banner = document.getElementById('alertBanner');
+      const inner = document.getElementById('alertInner');
+      const text = document.getElementById('alertMessage');
+      text.textContent = msg;
+      inner.className = 'rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3 shadow-sm ';
+      if (kind === 'error') inner.className += 'bg-rose-50 border-rose-300 text-rose-950';
+      else if (kind === 'warning') inner.className += 'bg-amber-50 border-amber-300 text-amber-950';
+      else inner.className += 'bg-emerald-50 border-emerald-300 text-emerald-950';
+      banner.classList.remove('hidden');
+    }
+
+    function hideAlert() {
+      document.getElementById('alertBanner').classList.add('hidden');
+    }
+
+    function findAgentById(id) {
+      const n = String(id || '').trim().toUpperCase();
+      return portalState.agents.find(a => a.agentId.toUpperCase() === n) || null;
+    }
+
+    function findPosteById(id) {
+      const n = String(id || '').trim().toUpperCase();
+      return POSTES_CATALOG.find(p => p.id.toUpperCase() === n) || null;
+    }
+
+    function hasValidCredential(agentId, requiresPts) {
+      const n = String(agentId || '').trim().toUpperCase();
+      const list = portalState.brevets.filter(b => b.agentId.toUpperCase() === n);
+      if (list.length === 0) return { ok: false, reason: 'Aucun brevet/licence enregistré' };
+      const valid = list.find(b => {
+        const st = String(b.pieceStatus || '').toUpperCase();
+        const expOk = !b.expiryDate || b.expiryDate >= new Date().toISOString().slice(0, 10);
+        const ptsOk = !requiresPts || /PTS|SCIENTIFIQUE|TECHNIQUE/i.test(`${b.domain} ${b.title}`);
+        return (st === 'VALIDE' || st === 'VERIFIE') && expOk && ptsOk;
+      });
+      if (valid) return { ok: true, reason: valid.licenceId };
+      return { ok: false, reason: requiresPts ? 'Brevet/Licence PTS non vérifié ou expiré' : 'Titre à vérifier ou expiré' };
+    }
+
+    function hasServiceOverlap(item, all) {
+      if (!item.startDate) return false;
+      const sA = item.startDate;
+      const eA = item.endDate || '9999-12-31';
+      return all.some(other => {
+        if (other.serviceId === item.serviceId) return false;
+        if (other.agentId.toUpperCase() !== item.agentId.toUpperCase()) return false;
+        if (!other.startDate) return false;
+        const sB = other.startDate;
+        const eB = other.endDate || '9999-12-31';
+        return sA <= eB && eA >= sB;
+      });
+    }
+
+    function evaluateService(rec, all = portalState.services) {
+      const blockers = [];
+      const alerts = [];
+      const codes = [];
+
+      const agent = findAgentById(rec.agentId);
+      const poste = findPosteById(rec.posteId);
+
+      // RC-01
+      if (!agent || !poste) {
+        blockers.push(`RC-01: Référence manquante (${!agent ? 'Agent_ID ' + rec.agentId : ''} ${!poste ? 'Poste_ID ' + rec.posteId : ''})`.trim());
+        codes.push('RC-01');
+      }
+
+      // RC-02
+      if (!rec.startDate) {
+        blockers.push('RC-02: Date de début manquante');
+        codes.push('RC-02');
+      } else if (rec.endDate && rec.endDate < rec.startDate) {
+        blockers.push(`RC-02: Date de fin (${rec.endDate}) < Date de début (${rec.startDate})`);
+        codes.push('RC-02');
+      }
+
+      // RC-03
+      if (rec.startDate && hasServiceOverlap(rec, all)) {
+        alerts.push('RC-03: Chevauchement de période à vérifier');
+        codes.push('RC-03');
+      }
+
+      // RC-04
+      if (agent) {
+        if (String(agent.status).toUpperCase() !== 'ACTIF') {
+          blockers.push(`RC-04: Statut agent non actif (${agent.status})`);
+          codes.push('RC-04');
+        } else if (poste && poste.reqCat && agent.category.toUpperCase() !== poste.reqCat.toUpperCase()) {
+          alerts.push(`RC-04: Catégorie agent ${agent.category} vs requis ${poste.reqCat}`);
+          codes.push('RC-04');
+        }
+      }
+
+      // RC-05
+      if (!String(rec.acteRef || '').trim()) {
+        alerts.push('RC-05: Acte / ordre / réquisition manquant');
+        codes.push('RC-05');
+      }
+
+      // RC-06
+      const needsPts = Boolean(poste && poste.ptsRequired) || /PTS|SCIENTIFIQUE|TECHNIQUE/i.test(rec.type);
+      if (agent) {
+        const cred = hasValidCredential(rec.agentId, needsPts);
+        if (!cred.ok) {
+          alerts.push(`RC-06: ${cred.reason}`);
+          codes.push('RC-06');
+        }
+      }
+
+      const uniqueCodes = [...new Set(codes)];
+      let status = 'CONFORME';
+      if (blockers.length > 0) status = 'ERREUR_BLOQUANTE';
+      else if (alerts.length > 0) status = 'ALERTE_A_VERIFIER';
+
+      const allMsgs = [...blockers, ...alerts];
+      const diagnosis = allMsgs.length > 0 ? allMsgs.join(' • ') : 'RC-01 à RC-06 conformes';
+      const hash = shortHash(`${rec.serviceId}|${rec.agentId}|${rec.posteId}|${rec.startDate}|${rec.endDate}|${status}|${uniqueCodes.join(',')}`);
+
+      return { status, codes: uniqueCodes, blockers, alerts, diagnosis, hash };
+    }
+
+    function goWizardStep(step) {
+      portalState.wizardStep = step;
+      persistPortalState();
+      document.querySelectorAll('.wizard-step').forEach((el, idx) => {
+        el.classList.toggle('hidden', idx + 1 !== step);
+      });
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById(`stepBtn${i}`);
+        if (!btn) continue;
+        btn.className = i === step
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+      }
+      updateLiveWizardHash();
+    }
+
+    async function updateLiveWizardHash() {
+      const combo = [
+        document.getElementById('wizAgentId')?.value || '',
+        document.getElementById('wizFullName')?.value || '',
+        document.getElementById('wizCategory')?.value || '',
+        document.getElementById('wizLicenceId')?.value || '',
+        document.getElementById('wizServiceId')?.value || '',
+        document.getElementById('wizDocketId')?.value || '',
+        document.getElementById('wizTranscriptScore')?.value || ''
+      ].join('||');
+      const digest = await computeSha256Hex(combo);
+      const el = document.getElementById('liveWizardHash');
+      if (el) el.textContent = digest;
+    }
+
+    function saveAgentFromWizard() {
+      const agentId = document.getElementById('wizAgentId').value.trim().toUpperCase();
+      const name = document.getElementById('wizFullName').value.trim();
+      const category = document.getElementById('wizCategory').value;
+      const grade = document.getElementById('wizGrade').value.trim();
+      const status = document.getElementById('wizStatus').value;
+      const speciality = document.getElementById('wizSpeciality').value.trim();
+
+      if (!agentId || !name || !grade) {
+        showAlert('Veuillez renseigner Agent_ID, Nom et Grade.', 'error');
+        return;
+      }
+
+      const idx = portalState.agents.findIndex(a => a.agentId.toUpperCase() === agentId);
+      const obj = { agentId, name, category, grade, status, speciality };
+      if (idx >= 0) portalState.agents[idx] = obj;
+      else portalState.agents.push(obj);
+
+      pushLog('WIZARD_SAVE_AGENT', agentId, 'RC-01/RC-04', 'INFO', `${name} (${category}, ${status})`);
+      persistPortalState();
+      renderPortal();
+      showAlert(`Agent ${agentId} (${name}) enregistré avec succès.`, 'success');
+    }
+
+    function saveBrevetFromWizard() {
+      const licenceId = document.getElementById('wizLicenceId').value.trim().toUpperCase();
+      const agentId = document.getElementById('wizAgentId').value.trim().toUpperCase();
+      const type = document.getElementById('wizTitleType').value;
+      const domain = document.getElementById('wizDomain').value;
+      const title = document.getElementById('wizLicenceName').value.trim();
+      const pieceStatus = document.getElementById('wizPieceStatus').value;
+      const issueDate = document.getElementById('wizIssueDate').value;
+      const expiryDate = document.getElementById('wizExpiryDate').value;
+
+      if (!findAgentById(agentId)) {
+        pushLog('WIZARD_BLOCK_BREVET', licenceId, 'RC-01', 'ERREUR_BLOQUANTE', `Agent_ID ${agentId} inexistant`);
+        persistPortalState();
+        renderPortal();
+        showAlert(`Erreur bloquante RC-01 : enregistrez d'abord l'agent ${agentId}.`, 'error');
+        return;
+      }
+
+      if (expiryDate && issueDate && expiryDate < issueDate) {
+        pushLog('WIZARD_BLOCK_BREVET', licenceId, 'RC-02', 'ERREUR_BLOQUANTE', `Expiration ${expiryDate} < Délivrance ${issueDate}`);
+        persistPortalState();
+        renderPortal();
+        showAlert('Erreur bloquante RC-02 : date d\'expiration antérieure à la délivrance.', 'error');
+        return;
+      }
+
+      const item = { licenceId, agentId, type, domain, title, issueDate, expiryDate, pieceStatus };
+      const idx = portalState.brevets.findIndex(b => b.licenceId.toUpperCase() === licenceId);
+      if (idx >= 0) portalState.brevets[idx] = item;
+      else portalState.brevets.push(item);
+
+      pushLog('WIZARD_SAVE_BREVET', licenceId, 'RC-05/RC-06', pieceStatus === 'VALIDE' ? 'INFO' : 'ALERTE_A_VERIFIER', `${type} (${domain})`);
+      persistPortalState();
+      renderPortal();
+      showAlert(`Titre ${licenceId} enregistré pour ${agentId}.`, 'success');
+    }
+
+    function saveServiceFromWizard() {
+      const rec = {
+        serviceId: document.getElementById('wizServiceId').value.trim().toUpperCase(),
+        agentId: document.getElementById('wizAgentId').value.trim().toUpperCase(),
+        posteId: document.getElementById('wizPosteId').value.trim().toUpperCase(),
+        type: document.getElementById('wizServiceType').value,
+        startDate: document.getElementById('wizStartDate').value,
+        endDate: document.getElementById('wizEndDate').value,
+        acteRef: document.getElementById('wizActeRef').value.trim()
+      };
+
+      const res = evaluateService(rec, portalState.services);
+      if (res.status === 'ERREUR_BLOQUANTE') {
+        pushLog('WIZARD_BLOCK_SERVICE', rec.serviceId, res.codes.join(','), 'ERREUR_BLOQUANTE', res.diagnosis);
+        persistPortalState();
+        renderPortal();
+        showAlert(`Enregistrement bloqué : ${res.diagnosis}`, 'error');
+        return;
+      }
+
+      const idx = portalState.services.findIndex(s => s.serviceId.toUpperCase() === rec.serviceId);
+      if (idx >= 0) portalState.services[idx] = rec;
+      else portalState.services.push(rec);
+
+      pushLog('WIZARD_SAVE_SERVICE', rec.serviceId, res.codes.join(',') || 'OK', res.status, res.diagnosis);
+      persistPortalState();
+      renderPortal();
+      showAlert(
+        `Service ${rec.serviceId} enregistré [${res.status}] : ${res.diagnosis}`,
+        res.status === 'ALERTE_A_VERIFIER' ? 'warning' : 'success'
+      );
+    }
+
+    function saveDocketFromWizard() {
+      const d = {
+        docketId: document.getElementById('wizDocketId').value.trim().toUpperCase(),
+        agentId: document.getElementById('wizAgentId').value.trim().toUpperCase(),
+        jobDescription: document.getElementById('wizJobRole').value.trim(),
+        shift: document.getElementById('wizRosterShift').value,
+        attendance: document.getElementById('wizAttendance').value,
+        transcript: document.getElementById('wizTranscriptScore').value.trim(),
+        status: document.getElementById('wizDocketStatus').value
+      };
+
+      if (!d.docketId || !d.agentId) {
+        showAlert('Docket_ID et Agent_ID sont requis.', 'error');
+        return;
+      }
+
+      const idx = portalState.dockets.findIndex(x => x.docketId.toUpperCase() === d.docketId);
+      if (idx >= 0) portalState.dockets[idx] = d;
+      else portalState.dockets.push(d);
+
+      pushLog('WIZARD_SAVE_DOCKET', d.docketId, 'DOC/ROSTER/TRANSCRIPT', 'INFO', `${d.agentId} • ${d.transcript}`);
+      persistPortalState();
+      renderPortal();
+      showAlert(`Dossier ${d.docketId} (poste, rôle, présence et relevé) enregistré.`, 'success');
+    }
+
+    function runMassAudit() {
+      let ok = 0, al = 0, bl = 0;
+      portalState.services.forEach(s => {
+        const r = evaluateService(s, portalState.services);
+        if (r.status === 'CONFORME') ok++;
+        else if (r.status === 'ALERTE_A_VERIFIER') al++;
+        else bl++;
+        pushLog('MASS_AUDIT', s.serviceId, r.codes.join(',') || 'OK', r.status, r.diagnosis);
+      });
+      persistPortalState();
+      renderPortal();
+      showAlert(`Audit de masse (${portalState.services.length} lignes) : ${ok} conformes, ${al} alertes, ${bl} bloquants.`, bl > 0 ? 'error' : (al > 0 ? 'warning' : 'success'));
+    }
+
+    function deleteServiceRow(serviceId) {
+      portalState.services = portalState.services.filter(s => s.serviceId !== serviceId);
+      pushLog('DELETE_SERVICE', serviceId, 'AUDIT', 'WARNING', `Ligne ${serviceId} retirée`);
+      persistPortalState();
+      renderPortal();
+    }
+
+    function exportServicesCsvSemicolon() {
+      const headers = [
+        'Service_ID', 'Agent_ID', 'Poste_ID', 'Type_Service', 'Date_Debut', 'Date_Fin',
+        'Reference_Acte', 'Statut_RC', 'Codes_RC', 'Diagnostic', 'Empreinte'
+      ];
+      const rows = portalState.services.map(s => {
+        const r = evaluateService(s, portalState.services);
+        return [
+          s.serviceId, s.agentId, s.posteId, s.type, s.startDate, s.endDate || '',
+          s.acteRef || '', r.status, r.codes.join('|') || 'OK', r.diagnosis, r.hash
+        ];
+      });
+      const csv = [headers, ...rows]
+        .map(cols => cols.map(c => `"${String(c ?? '').replaceAll('"', '""')}"`).join(';'))
+        .join('\r\n');
+      downloadFile('\uFEFF' + csv, `tshingombe_pnc_audit_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+      pushLog('EXPORT_CSV', 'Formulaire_Service', 'EXPORT', 'INFO', `${rows.length} lignes exportées en CSV (;)`);
+      persistPortalState();
+      renderEventLog();
+      showAlert('Export CSV (;) généré.', 'success');
+    }
+
+    function exportFullJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        candidateFocus: 'TSHINGOMBE TSHITADI',
+        lawReference: 'Loi organique n° 11/013 du 11 août 2011',
+        state: portalState
+      };
+      downloadFile(JSON.stringify(payload, null, 2), `tshingombe_pnc_snapshot_${new Date().toISOString().slice(0, 10)}.json`, 'application/json;charset=utf-8;');
+      pushLog('EXPORT_JSON', 'PORTAL_STATE', 'EXPORT', 'INFO', 'Export JSON complet');
+      persistPortalState();
+      renderEventLog();
+      showAlert('Export JSON généré.', 'success');
+    }
+
+    function importFullJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          const incoming = parsed.state || parsed;
+          if (incoming && Array.isArray(incoming.agents)) {
+            portalState = {
+              ...structuredClone(INITIAL_PORTAL_STATE),
+              ...incoming,
+              agents: incoming.agents,
+              brevets: Array.isArray(incoming.brevets) ? incoming.brevets : [],
+              services: Array.isArray(incoming.services) ? incoming.services : [],
+              dockets: Array.isArray(incoming.dockets) ? incoming.dockets : [],
+              logs: Array.isArray(incoming.logs) ? incoming.logs : []
+            };
+            pushLog('IMPORT_JSON', file.name, 'IMPORT', 'INFO', 'Import JSON réussi');
+            persistPortalState();
+            renderPortal();
+            showAlert(`Fichier JSON "${file.name}" importé avec succès.`, 'success');
+          } else {
+            showAlert('Format JSON non reconnu pour le portail PNC.', 'error');
+          }
+        } catch (err) {
+          showAlert('Impossible de lire le fichier JSON.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function resetPortalState() {
+      portalState = structuredClone(INITIAL_PORTAL_STATE);
+      pushLog('RESET_PORTAL', 'TSHINGOMBE_PNC_PORTAL', 'INIT', 'INFO', 'Réinitialisation aux valeurs par défaut');
+      persistPortalState();
+      renderPortal();
+      showAlert('Portail réinitialisé avec Tshingombe Tshitadi et les jeux de contrôle RC-01..RC-06.', 'info');
+    }
+
+    function selectSection(sec) {
+      portalState.section = sec;
+      persistPortalState();
+      ['wizard', 'studio', 'ops', 'audit'].forEach(k => {
+        document.getElementById(`section-${k}`)?.classList.toggle('hidden', k !== sec);
+        const btn = document.getElementById(`nav-${k}`);
+        if (btn) {
+          btn.className = k === sec
+            ? 'px-4 py-3 rounded-xl text-left text-sm font-bold transition cursor-pointer bg-slate-900 text-white shadow'
+            : 'px-4 py-3 rounded-xl text-left text-sm font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100';
+        }
+      });
+      if (sec === 'studio') drawCadDiagram();
+      if (sec === 'ops') renderNatoEncoder();
+    }
+
+    function toggleLanguage() {
+      portalState.lang = portalState.lang === 'fr' ? 'en' : 'fr';
+      document.documentElement.lang = portalState.lang;
+      persistPortalState();
+      applyPortalLabels();
+      drawCadDiagram();
+    }
+
+    function applyPortalLabels() {
+      const en = portalState.lang === 'en';
+      document.getElementById('mainTitle').textContent = en
+        ? 'PNC Registration Wizard, CAD/Curriculum Studio & Operations Portal'
+        : 'Assistant d\'Enregistrement PNC, Studio CAD/Curriculum & Portail Opérationnel';
+      document.getElementById('mainSubtitle').textContent = en
+        ? 'Complete suite: Identity & Brevets/Licences, Electrical/MIL-STD/Radar Schematics, 20 Modules / 60 pts, Security/OPJ/PTS/CIT & RC-01..RC-06 Audit'
+        : 'Intégration complète : Identité & Brevets/Licences, Schémas Électriques/MIL-STD/Radar, 20 Modules / 60 pts, Sécurité/OPJ/PTS/CIT & Audit RC-01..RC-06';
+      document.getElementById('resetLabel').textContent = en ? 'Reset' : 'Réinitialiser';
+    }
+
+    function switchCadMode(mode) {
+      portalState.cadMode = mode;
+      persistPortalState();
+      ['electrical', 'milstd', 'curriculum'].forEach(m => {
+        const b = document.getElementById(`cadBtn-${m}`);
+        if (b) {
+          b.className = m === mode
+            ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white cursor-pointer'
+            : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+        }
+      });
+      drawCadDiagram();
+    }
+
+    function setProjection(proj) {
+      portalState.cadProjection = proj;
+      persistPortalState();
+      drawCadDiagram();
+    }
+
+    function drawCadDiagram() {
+      const svg = document.getElementById('cadSvgCanvas');
+      const cap = document.getElementById('cadCaption');
+      if (!svg) return;
+
+      const mode = portalState.cadMode;
+      const proj = portalState.cadProjection;
+
+      if (mode === 'electrical') {
+        cap.textContent = `SCHÉMA ÉLECTRIQUE & INTÉGRATEUR RADAR (LINÉAIRE / COLINÉAIRE / STOCHASTIQUE) • VUE: ${proj}`;
+        svg.innerHTML = `
+          <defs>
+            <marker id="arrowSky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+            </marker>
+          </defs>
+          <text x="20" y="26" fill="#38bdf8" font-size="13" font-weight="bold" font-family="JetBrains Mono, monospace">
+            [ELECTRICAL TRADE &amp; RADAR SIGNAL INTEGRATOR — PROJECTION: ${proj}]
+          </text>
+          <!-- Power & Breaker Bus -->
+          <rect x="20" y="45" width="210" height="170" rx="8" fill="#0f233c" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="32" y="68" fill="#fbbf24" font-size="12" font-weight="bold">1. ALIMENTATION &amp; SÉCURITÉ ÉLEC.</text>
+          <line x1="35" y1="95" x2="115" y2="95" stroke="#34d399" stroke-width="2.5"/>
+          <circle cx="122" cy="95" r="5" fill="none" stroke="#34d399" stroke-width="2"/>
+          <line x1="127" y1="92" x2="160" y2="78" stroke="#fbbf24" stroke-width="2.5"/>
+          <circle cx="166" cy="95" r="5" fill="none" stroke="#34d399" stroke-width="2"/>
+          <line x1="171" y1="95" x2="215" y2="95" stroke="#34d399" stroke-width="2.5"/>
+          <text x="35" y="122" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono, monospace">Disjoncteur Différentiel 30mA</text>
+          <text x="35" y="142" fill="#94a3b8" font-size="11" font-family="JetBrains Mono, monospace">UPS / Bus 24V DC &amp; Terre PE</text>
+          <text x="35" y="175" fill="#38bdf8" font-size="11" font-family="JetBrains Mono, monospace">Capteur CCTV / Radar RF Front-End</text>
+
+          <!-- Linear, Colinear & Stochastic Integrator -->
+          <rect x="260" y="45" width="440" height="170" rx="8" fill="#0f233c" stroke="#fbbf24" stroke-width="1.5"/>
+          <text x="275" y="68" fill="#fbbf24" font-size="12" font-weight="bold">2. INTÉGRATEUR DE SIGNAL RADAR (LINÉAIRE / COLINÉAIRE / STOCHASTIQUE)</text>
+
+          <rect x="278" y="85" width="122" height="46" rx="6" fill="#173459" stroke="#38bdf8"/>
+          <text x="288" y="105" fill="#ffffff" font-size="11" font-weight="bold">Intégrateur Linéaire</text>
+          <text x="288" y="120" fill="#bae6fd" font-size="10" font-family="JetBrains Mono, monospace">y(t) = K ∫ x(τ) dτ</text>
+
+          <rect x="278" y="142" width="122" height="52" rx="6" fill="#173459" stroke="#a78bfa"/>
+          <text x="288" y="162" fill="#ffffff" font-size="11" font-weight="bold">Filtre Colinéaire</text>
+          <text x="288" y="177" fill="#ddd6fe" font-size="10" font-family="JetBrains Mono, monospace">Alignement phase / vecteur</text>
+
+          <rect x="425" y="85" width="135" height="109" rx="6" fill="#173459" stroke="#34d399"/>
+          <text x="436" y="106" fill="#34d399" font-size="11" font-weight="bold">Intégrateur Stochastique</text>
+          <text x="436" y="124" fill="#e2e8f0" font-size="10" font-family="JetBrains Mono, monospace">Estimation bruit / clutter</text>
+          <text x="436" y="142" fill="#e2e8f0" font-size="10" font-family="JetBrains Mono, monospace">Seuil CFAR adaptatif</text>
+          <text x="436" y="162" fill="#fde68a" font-size="10" font-family="JetBrains Mono, monospace">Corrélation multi-balayage</text>
+
+          <rect x="582" y="102" width="104" height="72" rx="6" fill="#064e3b" stroke="#34d399"/>
+          <text x="593" y="126" fill="#ffffff" font-size="11" font-weight="bold">Sortie Radar</text>
+          <text x="593" y="144" fill="#a7f3d0" font-size="10" font-family="JetBrains Mono, monospace">&amp; Alerte Poste</text>
+
+          <line x1="230" y1="110" x2="275" y2="110" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowSky)"/>
+          <line x1="400" y1="108" x2="422" y2="122" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowSky)"/>
+          <line x1="400" y1="168" x2="422" y2="152" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowSky)"/>
+          <line x1="560" y1="138" x2="579" y2="138" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowSky)"/>
+
+          <!-- PTS / OPJ / Audit Link -->
+          <rect x="730" y="45" width="250" height="170" rx="8" fill="#0f233c" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="744" y="68" fill="#38bdf8" font-size="12" font-weight="bold">3. TRAÇABILITÉ PTS &amp; AUDIT</text>
+          <text x="744" y="96" fill="#e2e8f0" font-size="11">• Horodatage &amp; intégrité scellés PTS</text>
+          <text x="744" y="118" fill="#e2e8f0" font-size="11">• Liaison Agent_ID / Poste_ID</text>
+          <text x="744" y="140" fill="#e2e8f0" font-size="11">• Contrôles RC-01 à RC-06</text>
+          <text x="744" y="168" fill="#fbbf24" font-size="11" font-family="JetBrains Mono, monospace">Candidat: TSHINGOMBE TSHITADI</text>
+
+          <!-- Orthographic Views Strip Below -->
+          <rect x="20" y="235" width="960" height="185" rx="8" fill="#0b192d" stroke="#334155"/>
+          <text x="36" y="258" fill="#94a3b8" font-size="11" font-weight="bold" font-family="JetBrains Mono, monospace">
+            PROJECTIONS ORTHOGONALES BOÎTIER TECHNIQUE / RADAR (FACE • DESSUS • PROFIL)
+          </text>
+          ${proj === 'ALL' || proj === 'FRONT' ? `
+            <rect x="45" y="275" width="270" height="125" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+            <circle cx="120" cy="335" r="26" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <rect x="175" y="295" width="115" height="82" fill="none" stroke="#34d399" stroke-width="1.5"/>
+            <text x="55" y="293" fill="#38bdf8" font-size="11" font-weight="bold">VUE DE FACE (FRONT)</text>
+          ` : ''}
+          ${proj === 'ALL' || proj === 'TOP' ? `
+            <rect x="355" y="275" width="270" height="125" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+            <line x1="355" y1="337" x2="625" y2="337" stroke="#64748b" stroke-dasharray="6 4"/>
+            <rect x="390" y="298" width="200" height="78" fill="none" stroke="#fbbf24" stroke-width="1.5"/>
+            <text x="365" y="293" fill="#38bdf8" font-size="11" font-weight="bold">VUE DE DESSUS (TOP)</text>
+          ` : ''}
+          ${proj === 'ALL' || proj === 'SIDE' ? `
+            <rect x="665" y="275" width="290" height="125" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+            <polygon points="710,380 710,305 840,290 840,365" fill="none" stroke="#34d399" stroke-width="1.5"/>
+            <text x="675" y="293" fill="#38bdf8" font-size="11" font-weight="bold">VUE DE PROFIL / 3D ISOMÉTRIQUE</text>
+          ` : ''}
+        `;
+      } else if (mode === 'milstd') {
+        cap.textContent = `MIL-STD / DESSIN MÉCANIQUE & JAUGE (MIL GAGE) • VUE: ${proj}`;
+        svg.innerHTML = `
+          <text x="20" y="26" fill="#38bdf8" font-size="13" font-weight="bold" font-family="JetBrains Mono, monospace">
+            [MIL-STD MECHANICAL &amp; MIL-GAGE ORTHOGRAPHIC CAD — PROJECTION: ${proj}]
+          </text>
+          <rect x="25" y="45" width="950" height="370" rx="8" fill="#0b192d" stroke="#38bdf8" stroke-width="1.5"/>
+          <!-- Gauge / Caliper / Bracket Drawing -->
+          <line x1="70" y1="220" x2="430" y2="220" stroke="#f59e0b" stroke-dasharray="10 4 2 4"/>
+          <line x1="250" y1="75" x2="250" y2="375" stroke="#f59e0b" stroke-dasharray="10 4 2 4"/>
+          <rect x="120" y="110" width="260" height="220" rx="6" fill="none" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="250" cy="220" r="68" fill="none" stroke="#34d399" stroke-width="2"/>
+          <circle cx="250" cy="220" r="32" fill="none" stroke="#fbbf24" stroke-width="1.5"/>
+          <!-- Scale ticks -->
+          <line x1="130" y1="352" x2="370" y2="352" stroke="#e2e8f0" stroke-width="1.5"/>
+          <line x1="130" y1="345" x2="130" y2="359" stroke="#34d399" stroke-width="2"/>
+          <line x1="250" y1="345" x2="250" y2="359" stroke="#34d399" stroke-width="2"/>
+          <line x1="370" y1="345" x2="370" y2="359" stroke="#34d399" stroke-width="2"/>
+          <text x="125" y="375" fill="#cbd5e1" font-size="11" font-family="JetBrains Mono, monospace">0.00 MIL-GAGE</text>
+          <text x="325" y="375" fill="#cbd5e1" font-size="11" font-family="JetBrains Mono, monospace">TOL. ±0.02mm</text>
+
+          <!-- Specs Block -->
+          <rect x="480" y="75" width="465" height="295" rx="8" fill="#0f233c" stroke="#475569"/>
+          <text x="500" y="105" fill="#fbbf24" font-size="13" font-weight="bold">SPÉCIFICATIONS TECHNIQUES MIL-STD &amp; CONTRÔLE QUALITÉ</text>
+          <text x="500" y="138" fill="#e2e8f0" font-size="12">• Tolérances géométriques et axes de symétrie normalisés</text>
+          <text x="500" y="166" fill="#e2e8f0" font-size="12">• Calibration de jauge (Mil Gage) et traçabilité d'inventaire</text>
+          <text x="500" y="194" fill="#e2e8f0" font-size="12">• Sécurité matérielle, génie technique et maintien en condition</text>
+          <text x="500" y="222" fill="#e2e8f0" font-size="12">• Application aux équipements PTS, armes/dotations et postes</text>
+          <text x="500" y="265" fill="#34d399" font-size="12" font-family="JetBrains Mono, monospace">Dossier : PNC-DPST-2026-00412 (TSHINGOMBE TSHITADI)</text>
+          <text x="500" y="292" fill="#94a3b8" font-size="11" font-family="JetBrains Mono, monospace">Règles associées : RC-01 (Référentiel) • RC-05 (Pièces) • RC-06 (Dotations/PST)</text>
+        `;
+      } else {
+        cap.textContent = `DIAGRAMME CURRICULUM (20 MODULES LOI 11/013) • BARÈME /60 & QUALIFICATION (SQA/SAQA/QCTO/LMD)`;
+        svg.innerHTML = `
+          <text x="20" y="26" fill="#38bdf8" font-size="13" font-weight="bold" font-family="JetBrains Mono, monospace">
+            [CURRICULUM 20 MODULES • ÉVALUATION 60 PTS • QUALIFICATION SQA/SAQA/QCTO/LMD]
+          </text>
+          <rect x="25" y="45" width="300" height="370" rx="8" fill="#0f233c" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="40" y="72" fill="#fbbf24" font-size="12" font-weight="bold">BLOCS M01–M20 (LOI 11/013 &amp; AUDIT)</text>
+          <text x="40" y="102" fill="#e2e8f0" font-size="11">M01–M02 : Statut civil, neutralité, missions</text>
+          <text x="40" y="128" fill="#e2e8f0" font-size="11">M03–M04 : Éthique, droits humains, force graduée</text>
+          <text x="40" y="154" fill="#e2e8f0" font-size="11">M05–M08 : Commandement, IG, territoire, OPJ/FARDC</text>
+          <text x="40" y="180" fill="#e2e8f0" font-size="11">M09–M12 : Cat. A1–E, formation/PST, discipline, logistique</text>
+          <text x="40" y="206" fill="#e2e8f0" font-size="11">M13–M17 : Conformité, fiche PNC, tables Agent_ID/Poste_ID</text>
+          <text x="40" y="232" fill="#e2e8f0" font-size="11">M18–M20 : RC-01..06, inventaire, découvertes, reddition</text>
+
+          <rect x="350" y="45" width="300" height="370" rx="8" fill="#0f233c" stroke="#34d399" stroke-width="1.5"/>
+          <text x="365" y="72" fill="#34d399" font-size="12" font-weight="bold">STRUCTURE D'ÉVALUATION (60 PTS)</text>
+          <rect x="368" y="92" width="264" height="54" rx="6" fill="#173459"/>
+          <text x="380" y="115" fill="#ffffff" font-size="12" font-weight="bold">Section A — QCM : 20 points</text>
+          <text x="380" y="133" fill="#bae6fd" font-size="10">20 questions couvrant M01 à M20 (1 pt/q)</text>
+
+          <rect x="368" y="160" width="264" height="54" rx="6" fill="#173459"/>
+          <text x="380" y="183" fill="#ffffff" font-size="12" font-weight="bold">Section B — Questions ouvertes : 24 points</text>
+          <text x="380" y="201" fill="#bae6fd" font-size="10">QO1 à QO6 d'analyse juridique &amp; technique (4 pts/q)</text>
+
+          <rect x="368" y="228" width="264" height="54" rx="6" fill="#173459"/>
+          <text x="380" y="251" fill="#ffffff" font-size="12" font-weight="bold">Section C — Étude de cas intégrée : 16 points</text>
+          <text x="380" y="269" fill="#bae6fd" font-size="10">Opérations, RC-01..06, inventaire &amp; reddition</text>
+
+          <rect x="368" y="298" width="264" height="96" rx="6" fill="#064e3b"/>
+          <text x="380" y="320" fill="#a7f3d0" font-size="11" font-weight="bold">Seuils de Décision (/60)</text>
+          <text x="380" y="340" fill="#ffffff" font-size="10">• 52,0–60,0 : Élevé (ME) / 40,0–51,5 : Satisfaisant (A)</text>
+          <text x="380" y="358" fill="#fde68a" font-size="10">• 24,0–39,5 : Intermédiaire (ECA) → PIR ciblé</text>
+          <text x="380" y="376" fill="#fecaca" font-size="10">• &lt; 24,0 : Insuffisant (NA) → Reprise du parcours</text>
+
+          <rect x="675" y="45" width="300" height="370" rx="8" fill="#0f233c" stroke="#fbbf24" stroke-width="1.5"/>
+          <text x="690" y="72" fill="#fbbf24" font-size="12" font-weight="bold">QUALIFICATION (SQA/SAQA/QCTO/LMD)</text>
+          <text x="690" y="106" fill="#e2e8f0" font-size="11">• Standards de compétence &amp; preuves pratiques</text>
+          <text x="690" y="134" fill="#e2e8f0" font-size="11">• Correspondance des brevets, licences et stages</text>
+          <text x="690" y="162" fill="#e2e8f0" font-size="11">• Architecture LMD : modules, évaluations, mentions</text>
+          <text x="690" y="190" fill="#e2e8f0" font-size="11">• Traçabilité des relevés et attestations</text>
+          <text x="690" y="235" fill="#38bdf8" font-size="11" font-weight="bold">Référence Active :</text>
+          <text x="690" y="256" fill="#ffffff" font-size="11" font-family="JetBrains Mono, monospace">TSHINGOMBE TSHITADI</text>
+          <text x="690" y="276" fill="#34d399" font-size="11" font-family="JetBrains Mono, monospace">Score : 54.0 / 60 (90.0% — ME)</text>
+        `;
+      }
+    }
+
+    function setNatoSample(val) {
+      document.getElementById('natoInput').value = val;
+      renderNatoEncoder();
+    }
+
+    function renderNatoEncoder() {
+      const raw = String(document.getElementById('natoInput')?.value || '').toUpperCase();
+      const grid = document.getElementById('natoOutputGrid');
+      if (!grid) return;
+
+      const chars = [...raw];
+      if (chars.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-xs text-slate-400">Saisissez un caractère pour épeler en alphabet radio OTAN.</div>`;
+        return;
+      }
+
+      grid.innerHTML = chars.map(ch => {
+        if (ch === ' ' || ch === '-') {
+          return `<div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center">
+            <div class="text-sm font-extrabold mono text-slate-500">${ch === ' ' ? 'SPACE' : '-'}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${ch === ' ' ? 'Pause' : 'Trait d\'union'}</div>
+          </div>`;
+        }
+        const word = NATO_MAP[ch] || ch;
+        return `<div class="rounded-xl border border-sky-200 bg-sky-50/70 p-2.5 text-center">
+          <div class="text-base font-extrabold mono text-sky-950">${ch}</div>
+          <div class="text-xs font-bold text-slate-800 mt-0.5">${word}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function populatePosteDropdowns() {
+      const sel = document.getElementById('wizPosteId');
+      if (!sel) return;
+      const cur = sel.value;
+      sel.innerHTML = POSTES_CATALOG.map(p =>
+        `<option value="${p.id}">${p.id} — ${p.title} (${p.reqCat})</option>`
+      ).join('');
+      if (cur && POSTES_CATALOG.some(p => p.id === cur)) sel.value = cur;
+    }
+
+    function renderKpis() {
+      document.getElementById('kpi1Val').textContent = `${portalState.agents.length} / ${portalState.brevets.length}`;
+      document.getElementById('kpi2Val').textContent = `${portalState.services.length} / ${portalState.dockets.length}`;
+
+      let blockers = 0, alerts = 0;
+      portalState.services.forEach(s => {
+        const r = evaluateService(s, portalState.services);
+        if (r.status === 'ERREUR_BLOQUANTE') blockers++;
+        else if (r.status === 'ALERTE_A_VERIFIER') alerts++;
+      });
+      document.getElementById('kpi3Val').textContent = `${blockers} / ${alerts}`;
+
+      const tshitadiDocket = portalState.dockets.find(d => d.agentId.includes('00412'));
+      document.getElementById('kpi4Val').textContent = tshitadiDocket ? tshitadiDocket.transcript.split(' ')[0] + ' / 60' : '54.0 / 60';
+    }
+
+    function renderAuditTable() {
+      const tbody = document.getElementById('auditRowsBody');
+      if (!tbody) return;
+
+      if (portalState.services.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-slate-400">Aucune fiche de service enregistrée.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = portalState.services.map(s => {
+        const r = evaluateService(s, portalState.services);
+        let badge = 'bg-emerald-100 text-emerald-800';
+        if (r.status === 'ERREUR_BLOQUANTE') badge = 'bg-rose-100 text-rose-800';
+        else if (r.status === 'ALERTE_A_VERIFIER') badge = 'bg-amber-100 text-amber-900';
+
+        return `<tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-bold mono">${s.serviceId}</td>
+          <td class="py-2.5 px-3 mono">${s.agentId}</td>
+          <td class="py-2.5 px-3 mono">${s.posteId}</td>
+          <td class="py-2.5 px-3 text-xs font-medium">${s.type}</td>
+          <td class="py-2.5 px-3 mono text-xs whitespace-nowrap">${s.startDate || '-'} → ${s.endDate || '-'}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${badge}">${r.status}</span></td>
+          <td class="py-2.5 px-3 mono text-xs font-bold">${r.codes.join(', ') || 'OK'}</td>
+          <td class="py-2.5 px-3 text-xs text-slate-700">${r.diagnosis}</td>
+          <td class="py-2.5 px-3 mono text-[11px] text-slate-500">${r.hash}</td>
+          <td class="py-2.5 px-3 no-print">
+            <button type="button" onclick="deleteServiceRow('${s.serviceId}')" class="text-xs font-bold text-rose-700 hover:underline cursor-pointer">Suppr.</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderDocketsTable() {
+      const tbody = document.getElementById('docketsRowsBody');
+      if (!tbody) return;
+
+      if (portalState.dockets.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-5 text-center text-slate-400">Aucun dossier enregistré.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = portalState.dockets.map(d => {
+        const h = shortHash(`${d.docketId}|${d.agentId}|${d.jobDescription}|${d.shift}|${d.attendance}|${d.transcript}`);
+        return `<tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-bold mono">${d.docketId}</td>
+          <td class="py-2.5 px-3 mono text-sky-900 font-semibold">${d.agentId}</td>
+          <td class="py-2.5 px-3">${d.jobDescription}</td>
+          <td class="py-2.5 px-3 mono text-xs">${d.shift}</td>
+          <td class="py-2.5 px-3 text-xs font-semibold">${d.attendance}</td>
+          <td class="py-2.5 px-3 text-xs font-bold text-emerald-800">${d.transcript}</td>
+          <td class="py-2.5 px-3 mono text-[11px] text-slate-500">${h}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderEventLog() {
+      const tbody = document.getElementById('eventLogBody');
+      if (!tbody) return;
+      if (portalState.logs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-400">Journal vide pour le moment.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = portalState.logs.slice(0, 25).map(l => `<tr class="hover:bg-slate-50">
+        <td class="py-2 px-3 mono text-slate-500 whitespace-nowrap">${l.time}</td>
+        <td class="py-2 px-3 font-bold">${l.action}</td>
+        <td class="py-2 px-3 mono">${l.target}</td>
+        <td class="py-2 px-3 mono font-semibold">${l.rule}</td>
+        <td class="py-2 px-3 font-bold text-xs">${l.level}</td>
+        <td class="py-2 px-3 text-slate-700">${l.detail}</td>
+      </tr>`).join('');
+    }
+
+    function renderPortal() {
+      applyPortalLabels();
+      populatePosteDropdowns();
+      renderKpis();
+      renderAuditTable();
+      renderDocketsTable();
+      renderEventLog();
+      renderNatoEncoder();
+      goWizardStep(portalState.wizardStep);
+      selectSection(portalState.section);
+      drawCadDiagram();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      ['wizAgentId', 'wizFullName', 'wizCategory', 'wizLicenceId', 'wizServiceId', 'wizDocketId', 'wizTranscriptScore']
+        .forEach(id => {
+          document.getElementById(id)?.addEventListener('input', updateLiveWizardHash);
+        });
+      renderPortal();
+    });
+  </script>
+</body>
+</html>

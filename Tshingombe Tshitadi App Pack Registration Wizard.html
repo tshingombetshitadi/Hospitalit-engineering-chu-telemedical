@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi App Pack Registration Wizard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Smooth tab transitions */
+    .tab-panel {
+      animation: fadeIn 0.2s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-inner shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight">Tshingombe Tshitadi App Pack Wizard</h1>
+            <p class="text-xs text-slate-400">South African TVET • NATED (N1–N6) &amp; NCV Qualification Verification • VBA v2.0.26 Engine</p>
+          </div>
+        </div>
+
+        <!-- Global Status Pill -->
+        <div class="flex items-center gap-3 self-start md:self-auto">
+          <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Current Status:</span>
+          <span id="header-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">
+            PENDING AUDIT
+          </span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex flex-wrap gap-2 mt-5 border-t border-slate-800 pt-3" aria-label="Wizard Tabs">
+        <button onclick="switchTab('input')" id="tab-btn-input" class="tab-btn px-4 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-indigo-600 text-white shadow-sm">
+          <span class="w-5 h-5 rounded-full bg-white/20 text-xs flex items-center justify-center">1</span>
+          Input &amp; Registration
+        </button>
+        <button onclick="switchTab('logigram')" id="tab-btn-logigram" class="tab-btn px-4 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:bg-slate-800 hover:text-white">
+          <span class="w-5 h-5 rounded-full bg-slate-700 text-xs flex items-center justify-center">2</span>
+          Logigram Status Gates
+        </button>
+        <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn px-4 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:bg-slate-800 hover:text-white">
+          <span class="w-5 h-5 rounded-full bg-slate-700 text-xs flex items-center justify-center">3</span>
+          Compliance Dashboard
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: INPUT & REGISTRATION ==================== -->
+    <section id="tab-input" class="tab-panel space-y-6">
+      <!-- Preset & Action Bar -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Applicant Data Capture</h2>
+          <p class="text-xs text-slate-500">Enter NATED/NCV records or load a sample preset to test the QualificationOptimizer.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="loadPreset('complete')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
+            Load Complete Applicant
+          </button>
+          <button type="button" onclick="loadPreset('incomplete')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+            Load Incomplete Applicant
+          </button>
+          <button type="button" onclick="resetForm()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition">
+            Clear Form
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left Column: Identity & Prior Credits -->
+        <div class="lg:col-span-1 space-y-6">
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-2">
+              1. Identity &amp; Campus
+            </h3>
+            <div>
+              <label for="student-id" class="block text-xs font-semibold text-slate-700 mb-1">Student ID / SAQA Reg No. *</label>
+              <input type="text" id="student-id" placeholder="e.g., TVET-2026-0842" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label for="full-name" class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+              <input type="text" id="full-name" placeholder="e.g., Thabo Mokoena" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label for="campus" class="block text-xs font-semibold text-slate-700 mb-1">Institution / Campus *</label>
+              <select id="campus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                <option value="">-- Select TVET Campus --</option>
+                <option value="Urban TVET - Johannesburg Central">Urban TVET - Johannesburg Central</option>
+                <option value="Urban TVET - Tshwane North">Urban TVET - Tshwane North</option>
+                <option value="Rural TVET - Limpopo Sekhukhune">Rural TVET - Limpopo Sekhukhune</option>
+                <option value="Rural TVET - Eastern Cape King Sabata">Rural TVET - Eastern Cape King Sabata</option>
+              </select>
+            </div>
+            <div>
+              <label for="prior-credits" class="block text-xs font-semibold text-slate-700 mb-1">Diplôme d'État / Prior NQF Credits</label>
+              <input type="number" id="prior-credits" min="0" max="360" value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+              <p class="text-[11px] text-slate-400 mt-1">Recognized prior learning or foreign equivalence credits.</p>
+            </div>
+          </div>
+
+          <!-- Supporting Documents -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-2">
+              2. Supporting Documents
+            </h3>
+            <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 cursor-pointer border border-transparent hover:border-slate-200 transition">
+              <input type="checkbox" id="doc-id" class="mt-0.5 w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500" />
+              <div>
+                <span class="block text-sm font-medium text-slate-800">Certified ID / Passport Copy</span>
+                <span class="block text-xs text-slate-500">Required for Gate 1 &amp; 2</span>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 cursor-pointer border border-transparent hover:border-slate-200 transition">
+              <input type="checkbox" id="doc-transcript" class="mt-0.5 w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500" />
+              <div>
+                <span class="block text-sm font-medium text-slate-800">Official Academic Transcript</span>
+                <span class="block text-xs text-slate-500">DHET / Umalusi verified statement</span>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 cursor-pointer border border-transparent hover:border-slate-200 transition">
+              <input type="checkbox" id="doc-logbook" class="mt-0.5 w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500" />
+              <div>
+                <span class="block text-sm font-medium text-slate-800">Workplace-Based Learning Logbook</span>
+                <span class="block text-xs text-slate-500">18-month WIL / Eskom / Industry sign-off</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Right Column: NATED N1-N6 & NCV Modules -->
+        <div class="lg:col-span-2 flex flex-col gap-6">
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex-1 flex flex-col">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3 mb-4">
+              <div>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500">
+                  3. NATED (N1–N6) &amp; NCV Module Results
+                </h3>
+                <p class="text-xs text-slate-500">Minimum 180 total NQF credits (including prior credits) required for SAQA readiness.</p>
+              </div>
+              <button type="button" onclick="addModuleRow()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition self-start">
+                + Add Module
+              </button>
+            </div>
+
+            <!-- Modules Table -->
+            <div class="overflow-x-auto flex-1">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                    <th class="py-2 pr-3">Stream</th>
+                    <th class="py-2 pr-3">Module Name</th>
+                    <th class="py-2 pr-3 w-24">Mark (%)</th>
+                    <th class="py-2 pr-3 w-24">Credits</th>
+                    <th class="py-2 w-10 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="modules-tbody" class="divide-y divide-slate-100 text-sm">
+                  <!-- Dynamic rows injected here -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Live Credit Summary & Run DataCheck -->
+            <div class="mt-6 pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div class="bg-slate-100 px-4 py-2 rounded-xl">
+                  <span class="block text-[11px] uppercase font-semibold text-slate-500">Total Credits</span>
+                  <span id="live-total-credits" class="text-lg font-bold text-slate-900 font-mono">0</span>
+                  <span class="text-xs text-slate-500">/ 180 min</span>
+                </div>
+              </div>
+              <button type="button" onclick="runDataCheck()" class="px-6 py-3 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                </svg>
+                Run DataCheck (QualificationOptimizer)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: LOGIGRAM STATUS GATES ==================== -->
+    <section id="tab-logigram" class="tab-panel hidden space-y-6">
+      <!-- Final Status Banner -->
+      <div id="logigram-banner" class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Logigram Sequential Verification Gates</h2>
+          <p class="text-sm text-slate-500">Automated audit of identity, documentation, NQF credits, and SAQA/QCTO compliance.</p>
+        </div>
+        <div id="final-gate-badge" class="px-5 py-2.5 rounded-xl text-sm font-extrabold tracking-wide bg-slate-100 text-slate-600 border border-slate-300 text-center">
+          AWAITING DATACHECK
+        </div>
+      </div>
+
+      <!-- Sequential Flowchart Gates -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 relative">
+        <!-- Gate 1 -->
+        <div id="gate-1-card" class="bg-white rounded-2xl p-5 border-2 border-slate-200 shadow-sm flex flex-col justify-between transition-all">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Gate 01</span>
+              <span id="gate-1-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">PENDING</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 mb-1">Identity &amp; Registration</h3>
+            <p class="text-xs text-slate-500 mb-4">Validates Student ID, Full Name, and TVET Campus assignment.</p>
+          </div>
+          <div id="gate-1-reason" class="text-xs p-3 rounded-xl bg-slate-50 text-slate-600 border border-slate-100">
+            Run DataCheck to evaluate this gate.
+          </div>
+        </div>
+
+        <!-- Gate 2 -->
+        <div id="gate-2-card" class="bg-white rounded-2xl p-5 border-2 border-slate-200 shadow-sm flex flex-col justify-between transition-all">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Gate 02</span>
+              <span id="gate-2-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">PENDING</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 mb-1">Document Completeness</h3>
+            <p class="text-xs text-slate-500 mb-4">Verifies ID Copy, Official Transcript, and Workplace Logbook.</p>
+          </div>
+          <div id="gate-2-reason" class="text-xs p-3 rounded-xl bg-slate-50 text-slate-600 border border-slate-100">
+            Run DataCheck to evaluate this gate.
+          </div>
+        </div>
+
+        <!-- Gate 3 -->
+        <div id="gate-3-card" class="bg-white rounded-2xl p-5 border-2 border-slate-200 shadow-sm flex flex-col justify-between transition-all">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Gate 03</span>
+              <span id="gate-3-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">PENDING</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 mb-1">NQF Credit Audit (&ge;180)</h3>
+            <p class="text-xs text-slate-500 mb-4">Sums passing NATED/NCV modules (&ge;40%) plus prior credits.</p>
+          </div>
+          <div id="gate-3-reason" class="text-xs p-3 rounded-xl bg-slate-50 text-slate-600 border border-slate-100">
+            Run DataCheck to evaluate this gate.
+          </div>
+        </div>
+
+        <!-- Gate 4 -->
+        <div id="gate-4-card" class="bg-white rounded-2xl p-5 border-2 border-slate-200 shadow-sm flex flex-col justify-between transition-all">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Gate 04</span>
+              <span id="gate-4-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">PENDING</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 mb-1">SAQA / QCTO Readiness</h3>
+            <p class="text-xs text-slate-500 mb-4">Final clearance for National Diploma / NCV certification.</p>
+          </div>
+          <div id="gate-4-reason" class="text-xs p-3 rounded-xl bg-slate-50 text-slate-600 border border-slate-100">
+            Run DataCheck to evaluate this gate.
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="button" onclick="switchTab('dashboard')" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">
+          Proceed to Compliance Dashboard &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: COMPLIANCE DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-panel hidden space-y-6">
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Audited Applicants</span>
+          <p id="kpi-total" class="text-3xl font-extrabold text-slate-900 mt-1 font-mono">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Ready for SAQA</span>
+          <p id="kpi-passed" class="text-3xl font-extrabold text-emerald-600 mt-1 font-mono">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold uppercase tracking-wider text-rose-600">Action Required</span>
+          <p id="kpi-failed" class="text-3xl font-extrabold text-rose-600 mt-1 font-mono">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Latest Credit Total</span>
+          <p id="kpi-credits" class="text-3xl font-extrabold text-indigo-600 mt-1 font-mono">0</p>
+        </div>
+      </div>
+
+      <!-- Export & VBA Engine Controls -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Verified App Pack Export</h3>
+          <p class="text-xs text-slate-500">Export timestamped qualification records generated by the VBA v2.0.26 anti-tamper engine.</p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" onclick="exportPack('json')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm">
+            Export Verified App Pack (JSON)
+          </button>
+          <button type="button" onclick="exportPack('csv')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-white hover:bg-slate-900 transition shadow-sm">
+            Export Verified App Pack (CSV)
+          </button>
+          <button type="button" onclick="copyAuditSummary()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition">
+            Copy Audit Summary
+          </button>
+        </div>
+      </div>
+
+      <!-- Timestamped Audit Trail Log -->
+      <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 sm:p-6 shadow-md border border-slate-800">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-200">VBA v2.0.26 Tamper-Evident Audit Trail</h3>
+          </div>
+          <span class="text-xs font-mono text-slate-400">ENGINE: ACTIVE</span>
+        </div>
+        <div id="audit-log-container" class="space-y-2 max-h-72 overflow-y-auto font-mono text-xs">
+          <p class="text-slate-500 italic">No audit events recorded yet. Run DataCheck on Tab 1 to generate a timestamped entry.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==================== APPLICATION STATE ====================
+    let modules = [
+      { stream: 'NATED N4', name: 'Electrotechnics N4', mark: 68, credits: 30 },
+      { stream: 'NATED N5', name: 'Power Machines N5', mark: 72, credits: 30 },
+      { stream: 'NCV L4', name: 'Electrical Systems & Construction', mark: 75, credits: 40 }
+    ];
+
+    let auditedApplicants = [];
+    let latestAudit = null;
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderModules();
+      updateLiveCredits();
+    });
+
+    // ==================== TAB NAVIGATION ====================
+    function switchTab(tabName) {
+      const tabs = ['input', 'logigram', 'dashboard'];
+      tabs.forEach(t => {
+        const panel = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-300', 'hover:bg-slate-800');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-300', 'hover:bg-slate-800');
+        }
+      });
+    }
+
+    // ==================== TOAST NOTIFICATIONS ====================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center justify-between gap-3 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.remove();
+      }, 3500);
+    }
+
+    // ==================== MODULE MANAGEMENT ====================
+    function renderModules() {
+      const tbody = document.getElementById('modules-tbody');
+      tbody.innerHTML = '';
+      modules.forEach((mod, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2 pr-3">
+            <select onchange="updateModule(${idx}, 'stream', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+              <option value="NATED N1-N3" ${mod.stream === 'NATED N1-N3' ? 'selected' : ''}>NATED N1-N3</option>
+              <option value="NATED N4" ${mod.stream === 'NATED N4' ? 'selected' : ''}>NATED N4</option>
+              <option value="NATED N5" ${mod.stream === 'NATED N5' ? 'selected' : ''}>NATED N5</option>
+              <option value="NATED N6" ${mod.stream === 'NATED N6' ? 'selected' : ''}>NATED N6</option>
+              <option value="NCV L2-L4" ${mod.stream === 'NCV L2-L4' || mod.stream === 'NCV L4' ? 'selected' : ''}>NCV L2-L4</option>
+            </select>
+          </td>
+          <td class="py-2 pr-3">
+            <input type="text" value="${mod.name}" onchange="updateModule(${idx}, 'name', this.value)" placeholder="Module Name" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+          </td>
+          <td class="py-2 pr-3">
+            <input type="number" min="0" max="100" value="${mod.mark}" onchange="updateModule(${idx}, 'mark', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono" />
+          </td>
+          <td class="py-2 pr-3">
+            <input type="number" min="0" max="120" value="${mod.credits}" onchange="updateModule(${idx}, 'credits', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono" />
+          </td>
+          <td class="py-2 text-right">
+            <button type="button" onclick="removeModule(${idx})" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-2 py-1">✕</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+      updateLiveCredits();
+    }
+
+    function addModuleRow() {
+      modules.push({ stream: 'NATED N6', name: 'Industrial Electronics N6', mark: 60, credits: 30 });
+      renderModules();
+    }
+
+    function removeModule(idx) {
+      modules.splice(idx, 1);
+      renderModules();
+    }
+
+    function updateModule(idx, field, value) {
+      modules[idx][field] = value;
+      updateLiveCredits();
+    }
+
+    function getCalculatedCredits() {
+      const prior = Number(document.getElementById('prior-credits').value) || 0;
+      const modCredits = modules.reduce((sum, m) => sum + (m.mark >= 40 ? Number(m.credits || 0) : 0), 0);
+      return prior + modCredits;
+    }
+
+    function updateLiveCredits() {
+      document.getElementById('live-total-credits').textContent = getCalculatedCredits();
+    }
+
+    document.getElementById('prior-credits').addEventListener('input', updateLiveCredits);
+
+    // ==================== PRESETS ====================
+    function loadPreset(type) {
+      if (type === 'complete') {
+        document.getElementById('student-id').value = 'TVET-2026-0842';
+        document.getElementById('full-name').value = 'Thabo Mokoena';
+        document.getElementById('campus').value = 'Rural TVET - Limpopo Sekhukhune';
+        document.getElementById('prior-credits').value = 60;
+        document.getElementById('doc-id').checked = true;
+        document.getElementById('doc-transcript').checked = true;
+        document.getElementById('doc-logbook').checked = true;
+        modules = [
+          { stream: 'NATED N4', name: 'Electrotechnics N4', mark: 72, credits: 30 },
+          { stream: 'NATED N5', name: 'Power Machines N5', mark: 68, credits: 30 },
+          { stream: 'NATED N6', name: 'Industrial Electronics N6', mark: 74, credits: 30 },
+          { stream: 'NCV L4', name: 'Electrical Systems & Construction', mark: 80, credits: 40 }
+        ];
+        showToast('Loaded Complete Applicant preset (190 credits).', 'success');
+      } else {
+        document.getElementById('student-id').value = 'TVET-2026-0915';
+        document.getElementById('full-name').value = 'Nomsa Dlamini';
+        document.getElementById('campus').value = 'Urban TVET - Johannesburg Central';
+        document.getElementById('prior-credits').value = 20;
+        document.getElementById('doc-id').checked = true;
+        document.getElementById('doc-transcript').checked = false;
+        document.getElementById('doc-logbook').checked = false;
+        modules = [
+          { stream: 'NATED N4', name: 'Electrotechnics N4', mark: 55, credits: 30 },
+          { stream: 'NATED N5', name: 'Power Machines N5', mark: 32, credits: 30 } // Failed mark
+        ];
+        showToast('Loaded Incomplete Applicant preset (missing docs & credits).', 'info');
+      }
+      renderModules();
+    }
+
+    function resetForm() {
+      document.getElementById('student-id').value = '';
+      document.getElementById('full-name').value = '';
+      document.getElementById('campus').value = '';
+      document.getElementById('prior-credits').value = 0;
+      document.getElementById('doc-id').checked = false;
+      document.getElementById('doc-transcript').checked = false;
+      document.getElementById('doc-logbook').checked = false;
+      modules = [];
+      renderModules();
+      showToast('Form cleared.', 'info');
+    }
+
+    // ==================== QUALIFICATION OPTIMIZER (DATACHECK) ====================
+    function runDataCheck() {
+      const studentId = document.getElementById('student-id').value.trim();
+      const fullName = document.getElementById('full-name').value.trim();
+      const campus = document.getElementById('campus').value;
+      const priorCredits = Number(document.getElementById('prior-credits').value) || 0;
+
+      const hasId = document.getElementById('doc-id').checked;
+      const hasTranscript = document.getElementById('doc-transcript').checked;
+      const hasLogbook = document.getElementById('doc-logbook').checked;
+
+      // Gate 1: Identity & Registration
+      const g1Pass = Boolean(studentId && fullName && campus);
+      const g1Reason = g1Pass
+        ? `Verified: ${fullName} (${studentId}) at ${campus}.`
+        : 'Missing required Student ID, Full Name, or Campus selection.';
+
+      // Gate 2: Document Completeness
+      const missingDocs = [];
+      if (!hasId) missingDocs.push('ID Copy');
+      if (!hasTranscript) missingDocs.push('Academic Transcript');
+      if (!hasLogbook) missingDocs.push('Workplace Logbook');
+      const g2Pass = missingDocs.length === 0;
+      const g2Reason = g2Pass
+        ? 'All 3 mandatory supporting documents verified.'
+        : `Missing documents: ${missingDocs.join(', ')}.`;
+
+      // Gate 3: NQF Credit Audit >= 180
+      const totalCredits = getCalculatedCredits();
+      const g3Pass = totalCredits >= 180;
+      const g3Reason = g3Pass
+        ? `Passed: ${totalCredits} NQF credits verified (Meets ≥180 threshold).`
+        : `Insufficient credits: ${totalCredits} / 180 required (Note: modules <40% excluded).`;
+
+      // Gate 4: SAQA / QCTO Readiness
+      const g4Pass = g1Pass && g2Pass && g3Pass;
+      const g4Reason = g4Pass
+        ? 'All sequential gates passed. Cleared for SAQA/QCTO submission.'
+        : 'Blocked: Resolve RED status in preceding gates before submission.';
+
+      // Update Logigram UI
+      updateGateUI(1, g1Pass, g1Reason);
+      updateGateUI(2, g2Pass, g2Reason);
+      updateGateUI(3, g3Pass, g3Reason);
+      updateGateUI(4, g4Pass, g4Reason);
+
+      const finalStatus = g4Pass ? 'READY_FOR_SAQA' : 'ACTION_REQUIRED';
+
+      // Update Badges
+      const headerBadge = document.getElementById('header-status-badge');
+      const finalBadge = document.getElementById('final-gate-badge');
+
+      if (g4Pass) {
+        headerBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        finalBadge.className = 'px-5 py-2.5 rounded-xl text-sm font-extrabold tracking-wide bg-emerald-600 text-white shadow-sm text-center';
+      } else {
+        headerBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        finalBadge.className = 'px-5 py-2.5 rounded-xl text-sm font-extrabold tracking-wide bg-rose-600 text-white shadow-sm text-center';
+      }
+      headerBadge.textContent = finalStatus;
+      finalBadge.textContent = finalStatus;
+
+      // Record in Compliance Dashboard & Audit Trail
+      const timestamp = new Date().toISOString();
+      const hash = btoa(`${studentId || 'UNKNOWN'}|${totalCredits}|${finalStatus}|${timestamp}`).slice(0, 16);
+
+      latestAudit = {
+        studentId: studentId || 'UNREGISTERED',
+        fullName: fullName || 'Unnamed Applicant',
+        campus: campus || 'Unassigned',
+        priorCredits,
+        totalCredits,
+        status: finalStatus,
+        timestamp,
+        vbaEngineHash: `VBA-v2.0.26-${hash}`
+      };
+
+      auditedApplicants.unshift(latestAudit);
+      updateDashboard();
+
+      showToast(`DataCheck complete: ${finalStatus}`, g4Pass ? 'success' : 'error');
+      switchTab('logigram');
+    }
+
+    function updateGateUI(gateNum, passed, reason) {
+      const card = document.getElementById(`gate-${gateNum}-card`);
+      const pill = document.getElementById(`gate-${gateNum}-pill`);
+      const reasonBox = document.getElementById(`gate-${gateNum}-reason`);
+
+      if (passed) {
+        card.className = 'bg-white rounded-2xl p-5 border-2 border-emerald-500 shadow-sm flex flex-col justify-between transition-all';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
+        pill.textContent = 'GREEN • VERIFIED';
+        reasonBox.className = 'text-xs p-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200';
+      } else {
+        card.className = 'bg-white rounded-2xl p-5 border-2 border-rose-500 shadow-sm flex flex-col justify-between transition-all';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700';
+        pill.textContent = 'RED • FAILED';
+        reasonBox.className = 'text-xs p-3 rounded-xl bg-rose-50 text-rose-800 border border-rose-200';
+      }
+      reasonBox.textContent = reason;
+    }
+
+    // ==================== COMPLIANCE DASHBOARD ====================
+    function updateDashboard() {
+      const total = auditedApplicants.length;
+      const passed = auditedApplicants.filter(a => a.status === 'READY_FOR_SAQA').length;
+      const failed = total - passed;
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-passed').textContent = passed;
+      document.getElementById('kpi-failed').textContent = failed;
+      document.getElementById('kpi-credits').textContent = latestAudit ? latestAudit.totalCredits : 0;
+
+      const logContainer = document.getElementById('audit-log-container');
+      logContainer.innerHTML = '';
+      auditedApplicants.forEach(entry => {
+        const row = document.createElement('div');
+        const statusColor = entry.status === 'READY_FOR_SAQA' ? 'text-emerald-400' : 'text-rose-400';
+        row.className = 'p-2.5 rounded-lg bg-slate-800/70 border border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+        row.innerHTML = `
+          <div>
+            <span class="text-slate-400">[${entry.timestamp}]</span>
+            <span class="font-bold text-white ml-1">${entry.studentId}</span>
+            <span class="text-slate-300">(${entry.fullName})</span>
+            <span class="ml-2 ${statusColor} font-bold">${entry.status}</span>
+          </div>
+          <div class="text-slate-400 text-[11px]">
+            Credits: ${entry.totalCredits} | Sig: <span class="text-indigo-400">${entry.vbaEngineHash}</span>
+          </div>
+        `;
+        logContainer.appendChild(row);
+      });
+    }
+
+    // ==================== EXPORT & CLIPBOARD ====================
+    function exportPack(format) {
+      if (!latestAudit) {
+        showToast('Run DataCheck first before exporting a Verified App Pack.', 'error');
+        return;
+      }
+
+      let content = '';
+      let mime = '';
+      let ext = '';
+
+      if (format === 'json') {
+        content = JSON.stringify({ engine: 'VBA v2.0.26', exportedAt: new Date().toISOString(), applicants: auditedApplicants }, null, 2);
+        mime = 'application/json';
+        ext = 'json';
+      } else {
+        const headers = ['StudentID', 'FullName', 'Campus', 'TotalCredits', 'Status', 'Timestamp', 'VBAHash'];
+        const rows = auditedApplicants.map(a =>
+          `"${a.studentId}","${a.fullName}","${a.campus}",${a.totalCredits},"${a.status}","${a.timestamp}","${a.vbaEngineHash}"`
+        );
+        content = [headers.join(','), ...rows].join('\n');
+        mime = 'text/csv';
+        ext = 'csv';
+      }
+
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Verified_App_Pack_${latestAudit.studentId}.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast(`Exported Verified App Pack as ${ext.toUpperCase()}.`, 'success');
+    }
+
+    function copyAuditSummary() {
+      if (!latestAudit) {
+        showToast('No audit data to copy.', 'error');
+        return;
+      }
+      const text = `Tshingombe Tshitadi Audit | ID: ${latestAudit.studentId} | Name: ${latestAudit.fullName} | Credits: ${latestAudit.totalCredits} | Status: ${latestAudit.status} | Sig: ${latestAudit.vbaEngineHash}`;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Audit summary copied to clipboard.', 'success');
+      } catch (err) {
+        showToast('Unable to copy to clipboard.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+  </script>
+</body>
+</html>

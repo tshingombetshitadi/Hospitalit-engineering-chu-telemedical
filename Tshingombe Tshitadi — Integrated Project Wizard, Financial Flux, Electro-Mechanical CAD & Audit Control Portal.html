@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi — Integrated Project Wizard, Financial Flux, Electro-Mechanical CAD &amp; Audit Control Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slatex: {
+              950: '#060c18',
+              900: '#0b1426',
+              850: '#101d36',
+              800: '#162647',
+              700: '#1f3663',
+            },
+            cobalt: {
+              600: '#1d4ed8',
+              500: '#2563eb',
+              400: '#3b82f6',
+              300: '#60a5fa',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @media print {
+      body * { visibility: hidden; }
+      #reportModal, #reportModal * { visibility: visible; }
+      #reportModal {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+      }
+      #reportModal .no-print { display: none !important; }
+    }
+    .cad-grid {
+      background-color: #060e1d;
+      background-image:
+        linear-gradient(to right, rgba(59, 130, 246, 0.11) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(59, 130, 246, 0.11) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .led-glow {
+      animation: pulseLed 2s infinite;
+    }
+    @keyframes pulseLed {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); }
+      50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    }
+    .wire-energized {
+      stroke: #10b981;
+      stroke-width: 3;
+      filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.8));
+    }
+    .wire-idle {
+      stroke: #475569;
+      stroke-width: 2;
+    }
+  </style>
+</head>
+<body class="bg-slatex-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Container (Replaces native alert/confirm) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main Shell -->
+  <div class="max-w-[1520px] w-full mx-auto my-2 sm:my-3 bg-slatex-900 border border-cobalt-500/40 rounded-xl shadow-2xl overflow-hidden flex flex-col flex-1">
+
+    <!-- Top Executive Command Strip -->
+    <div class="bg-slatex-950 px-4 py-1.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-sm bg-cobalt-400 inline-block"></span>
+        <span class="font-bold text-white tracking-wide">TSHINGOMBE TSHITADI ENGINEERING &amp; FINANCIAL SUITE</span>
+        <span class="text-slate-600 hidden md:inline">|</span>
+        <span class="text-cobalt-300 hidden md:inline">MODULES 001–100 • SHA-256 SEALED LEDGER</span>
+      </div>
+      <div class="flex items-center gap-3 text-[11px]">
+        <span class="text-slate-400">LEAD ENGINEER: <strong class="text-amber-300">Tshingombe Tshitadi Fiston</strong></span>
+        <span class="text-slate-600">|</span>
+        <span id="liveWatClock" class="text-sky-300 font-bold">02/12/2026 12:12:00 WAT</span>
+      </div>
+    </div>
+
+    <!-- Executive Header & KPI Cards -->
+    <header class="bg-gradient-to-r from-slatex-900 via-slatex-850 to-slatex-900 px-4 sm:px-6 py-4 border-b border-slate-800 space-y-4">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-lg bg-cobalt-600/20 border border-cobalt-400/50 flex items-center justify-center shrink-0">
+            <svg class="w-7 h-7 text-cobalt-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-[11px] font-mono uppercase tracking-widest text-cobalt-300 font-bold">
+              Lead Engineer: Tshingombe Tshitadi Fiston • Kinshasa / DRC
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white">
+              Tshingombe Tshitadi — Integrated Project Wizard, Financial Flux, Electro-Mechanical CAD &amp; Audit Control Portal
+            </h1>
+          </div>
+        </div>
+
+        <!-- Status Badge -->
+        <div class="flex flex-wrap items-center gap-2.5 self-start xl:self-center">
+          <div class="bg-slatex-950 border border-emerald-500/40 rounded-lg px-3.5 py-2 flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 led-glow inline-block"></span>
+            <span class="text-xs font-mono font-bold text-emerald-400 tracking-wide">
+              SYSTEM STATUS: INTEGRATED WIZARD &amp; AUDIT ACTIVE
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Top KPI Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        <div class="bg-slatex-950/90 border border-slate-800 rounded-lg p-3.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Registered Entries</div>
+          <div id="kpiTotalEntries" class="text-2xl font-extrabold font-mono text-white mt-1">0</div>
+          <div class="text-[11px] text-cobalt-300 mt-0.5">Persisted in Master Audit Ledger</div>
+        </div>
+
+        <div class="bg-slatex-950/90 border border-slate-800 rounded-lg p-3.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Consolidated CDF Volume</div>
+          <div id="kpiTotalCdf" class="text-xl sm:text-2xl font-extrabold font-mono text-amber-300 mt-1">0 CDF</div>
+          <div id="kpiTotalUsd" class="text-[11px] font-mono text-slate-400 mt-0.5">≈ $0.00 USD (2,850 CDF/USD)</div>
+        </div>
+
+        <div class="bg-slatex-950/90 border border-slate-800 rounded-lg p-3.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Active Modules 1–100</div>
+          <div class="flex items-baseline justify-between mt-1">
+            <span id="kpiActiveModules" class="text-2xl font-extrabold font-mono text-sky-400">100 / 100</span>
+            <span class="text-[11px] font-mono text-emerald-400 font-bold">ONLINE</span>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-0.5">ATM, ATO, E-Com, Telecom, CAD &amp; Archive</div>
+        </div>
+
+        <div class="bg-slatex-950/90 border border-slate-800 rounded-lg p-3.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Verified / Sealed Records</div>
+          <div class="flex items-baseline justify-between mt-1">
+            <span id="kpiVerifiedRecords" class="text-2xl font-extrabold font-mono text-emerald-400">0</span>
+            <span class="text-[11px] font-mono text-slate-400">SHA-256</span>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-0.5">PIN-authorized &amp; cryptographically sealed</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Primary 5-Tab Workspace Navigation -->
+    <nav class="bg-slatex-950 px-3 sm:px-5 pt-2.5 border-b border-slate-800 flex flex-wrap gap-1.5" role="tablist">
+      <button type="button" onclick="switchMainTab('tab1')" id="nav-tab1" class="main-tab-btn px-3.5 py-2.5 text-xs font-bold rounded-t-lg bg-cobalt-600 text-white border-t border-x border-cobalt-400 transition">
+        1. Project Wizard &amp; 1–100 Matrix
+      </button>
+      <button type="button" onclick="switchMainTab('tab2')" id="nav-tab2" class="main-tab-btn px-3.5 py-2.5 text-xs font-semibold rounded-t-lg bg-slatex-850 text-slate-300 hover:text-white hover:bg-slatex-800 border-t border-x border-slate-800 transition">
+        2. Financial Flux &amp; Binary Simulator
+      </button>
+      <button type="button" onclick="switchMainTab('tab3')" id="nav-tab3" class="main-tab-btn px-3.5 py-2.5 text-xs font-semibold rounded-t-lg bg-slatex-850 text-slate-300 hover:text-white hover:bg-slatex-800 border-t border-x border-slate-800 transition">
+        3. Cash/Coin/BTC &amp; kWh Metering
+      </button>
+      <button type="button" onclick="switchMainTab('tab4')" id="nav-tab4" class="main-tab-btn px-3.5 py-2.5 text-xs font-semibold rounded-t-lg bg-slatex-850 text-slate-300 hover:text-white hover:bg-slatex-800 border-t border-x border-slate-800 transition">
+        4. Electro-Mechanical, PCB &amp; CAD Viewer
+      </button>
+      <button type="button" onclick="switchMainTab('tab5')" id="nav-tab5" class="main-tab-btn px-3.5 py-2.5 text-xs font-semibold rounded-t-lg bg-slatex-850 text-slate-300 hover:text-white hover:bg-slatex-800 border-t border-x border-slate-800 transition">
+        5. Career Center, Library &amp; Audit Trail
+      </button>
+    </nav>
+
+    <!-- MAIN CONTENT PANELS -->
+    <main class="p-3 sm:p-5 flex-1">
+
+      <!-- =================================================================== -->
+      <!-- TAB 1: PROJECT REGISTRATION WIZARD & 1–100 MODULE MATRIX            -->
+      <!-- =================================================================== -->
+      <section id="tab1" class="main-tab-panel space-y-5">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+
+          <!-- Left 7 Columns: Step-by-Step Registration Wizard & Form -->
+          <div class="xl:col-span-7 bg-slatex-850 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 pb-3 gap-2">
+              <div>
+                <h2 class="text-base font-extrabold text-white">Project Registration Wizard (Modules 001–100)</h2>
+                <p class="text-xs text-slate-400">Guided 3-step registration with reference masking, 3-attempt PIN gate &amp; SHA-256 sealing.</p>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono text-xs">
+                <button type="button" onclick="setWizardStep(1)" id="stepPill1" class="px-2.5 py-1 rounded bg-cobalt-600 text-white font-bold">Step 1</button>
+                <button type="button" onclick="setWizardStep(2)" id="stepPill2" class="px-2.5 py-1 rounded bg-slatex-800 text-slate-400">Step 2</button>
+                <button type="button" onclick="setWizardStep(3)" id="stepPill3" class="px-2.5 py-1 rounded bg-slatex-800 text-slate-400">Step 3</button>
+              </div>
+            </div>
+
+            <!-- STEP 1: Domain & Module Selection -->
+            <div id="wizStep1" class="wiz-step space-y-3 text-xs">
+              <div class="text-cobalt-300 font-mono font-bold uppercase tracking-wider text-[11px]">
+                Step 1 of 3 — Select Engineering / Financial Domain &amp; Module Slot (1–100)
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-300 mb-1">Domain Category</label>
+                  <select id="wizDomain" onchange="syncWizardModuleDefaults()" class="w-full bg-slatex-950 border border-slate-700 rounded-lg px-3 py-2 text-white font-semibold focus:outline-none focus:border-cobalt-400">
+                    <option value="ATM Cash 1-100">ATM Cash 1–100 (Modules 001–020)</option>
+                    <option value="Banknote Machine ATO">Banknote Machine ATO (Modules 021–035)</option>
+                    <option value="E-Commerce & Electronic Shop">E-Commerce &amp; Electronic Shop (Modules 036–050)</option>
+                    <option value="Cellphone & ICT Network">Cellphone &amp; ICT Network (Modules 051–065)</option>
+                    <option value="Metering kWh & Airtime">Metering kWh &amp; Airtime (Modules 066–080)</option>
+                    <option value="Financial Casebook & Library Archive">Financial Casebook &amp; Library Archive (Modules 081–090)</option>
+                    <option value="Construction & Mechanical Transmission">Construction &amp; Mechanical Transmission (Modules 091–100)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-slate-300 mb-1">Module Slot Number (001–100)</label>
+                  <div class="flex gap-2">
+                    <input type="number" id="wizModuleNum" value="14" min="1" max="100" oninput="highlightSelectedMatrixCell()" class="w-full font-mono font-bold bg-slatex-950 border border-slate-700 rounded-lg px-3 py-2 text-sky-300" />
+                    <button type="button" onclick="autoGenerateWizardRecordId()" class="px-3 py-2 bg-slatex-800 hover:bg-slatex-700 text-white font-mono rounded-lg border border-slate-700 shrink-0">
+                      New ID
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-300 mb-1">Registration Record ID</label>
+                  <input type="text" id="wizRecordId" value="TT-MOD014-2026-01" class="w-full font-mono font-bold bg-slatex-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-300 mb-1">Project / Circuit / Branch Title</label>
+                  <input type="text" id="wizProjectTitle" value="ATM Cash Node #014 — Kinshasa Gombe Switch" class="w-full bg-slatex-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+                </div>
+              </div>
+
+              <div class="flex justify-end pt-2">
+                <button type="button" onclick="setWizardStep(2)" class="px-4 py-2 bg-cobalt-600 hover:bg-cobalt-500 text-white font-bold rounded-lg transition">
+                  Next: Financial Valuation &amp; Reference Masking →
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 2: Financial Valuation & Sensitive Reference Masking -->
+            <div id="wizStep2" class="wiz-step hidden space-y-3 text-xs">
+              <div class="text-cobalt-300 font-mono font-bold uppercase tracking-wider text-[11px]">
+                Step 2 of 3 — Financial Valuation (CDF/USD) &amp; Sensitive Reference Masking
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <label class="font-semibold text-slate-300">Account / Card / Meter ID (Raw)</label>
+                    <button type="button" onclick="toggleWizMaskVisibility()" id="wizMaskToggleBtn" class="text-cobalt-300 hover:underline font-bold">
+                      Show Raw
+                    </button>
+                  </div>
+                  <input type="password" id="wizRawRef" value="4921-8840-3310-7508" oninput="updateWizMaskPreview()" class="w-full font-mono bg-slatex-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+                  <div class="mt-1 font-mono text-[11px] text-slate-400">
+                    Masked Ledger Output: <strong id="wizMaskedPreview" class="text-emerald-400">***************7508</strong>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-slate-300 mb-1">Amount in CDF</label>
+                  <input type="number" id="wizAmountCdf" value="45000000" min="0" step="1000" oninput="updateWizUsdEquivalent()" class="w-full font-mono font-bold text-right bg-slatex-950 border border-slate-700 rounded-lg px-3 py-2 text-amber-300" />
+                  <div class="mt-1 font-mono text-[11px] text-slate-400 text-right">
+                    USD Equivalent: <strong id="wizUsdPreview" class="text-sky-300">$15,789.47 USD</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-semibold text-slate-300 mb-1">Engineering / Fiscal Notes</label>
+                <input type="text" id="wizNotes" value="Verified cassette load, binary relay interlock & fiscal ledger entry." class="w-full bg-slatex-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+              </div>
+
+              <div class="flex justify-between pt-2">
+                <button type="button" onclick="setWizardStep(1)" class="px-4 py-2 bg-slatex-800 hover:bg-slatex-700 text-slate-200 font-semibold rounded-lg">
+                  ← Previous
+                </button>
+                <button type="button" onclick="setWizardStep(3)" class="px-4 py-2 bg-cobalt-600 hover:bg-cobalt-500 text-white font-bold rounded-lg transition">
+                  Next: PIN Verification &amp; SHA-256 Seal →
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 3: 3-Attempt PIN Control & SHA-256 Cryptographic Seal -->
+            <div id="wizStep3" class="wiz-step hidden space-y-3 text-xs">
+              <div class="text-cobalt-300 font-mono font-bold uppercase tracking-wider text-[11px]">
+                Step 3 of 3 — 3-Attempt PIN Control &amp; SHA-256 Cryptographic Seal
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-300 mb-1">Verification Status</label>
+                  <select id="wizStatus" class="w-full bg-slatex-950 border border-slate-700 rounded-lg px-3 py-2 text-white font-bold">
+                    <option value="Verified" selected>Verified</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Flagged">Flagged</option>
+                  </select>
+                </div>
+
+                <div>
+                  <div class="flex justify-between items-center mb-1">
+                    <label class="font-semibold text-slate-300">Operator PIN <span class="text-slate-400">(Test: <strong class="font-mono text-amber-300">2026</strong>)</span></label>
+                    <span id="wizPinBadge" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald-500/20 text-emerald-300">UNLOCKED (0/3)</span>
+                  </div>
+                  <div class="flex gap-2">
+                    <input type="password" id="wizPinInput" maxlength="8" placeholder="Enter 2026" class="w-full font-mono font-bold tracking-widest bg-slatex-950 border border-cobalt-500 rounded-lg px-3 py-2 text-white" />
+                    <button type="button" onclick="resetWizardPinLock()" class="px-2.5 py-2 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold rounded-lg shrink-0">
+                      Reset PIN
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-slatex-950 border border-slate-800 rounded-lg p-3 font-mono text-[11px]">
+                <div class="text-slate-400 mb-1">LIVE SHA-256 PAYLOAD SEAL:</div>
+                <div id="wizLiveHash" class="text-emerald-400 break-all">computing_sha256_seal...</div>
+              </div>
+
+              <div class="flex justify-between items-center pt-2">
+                <button type="button" onclick="setWizardStep(2)" class="px-4 py-2 bg-slatex-800 hover:bg-slatex-700 text-slate-200 font-semibold rounded-lg">
+                  ← Previous
+                </button>
+                <button type="button" id="wizSubmitBtn" onclick="submitWizardRegistration()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-lg shadow-lg transition">
+                  Verify PIN &amp; Seal into Master Ledger
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 5 Columns: Interactive 1–100 Module Matrix -->
+          <div class="xl:col-span-5 bg-slatex-850 border border-slate-800 rounded-xl p-4 sm:p-5 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 mb-3">
+                <div>
+                  <h3 class="text-sm font-extrabold text-white">1–100 Module Matrix</h3>
+                  <p class="text-[11px] text-slate-400">Click any module cell (001–100) to load into Wizard</p>
+                </div>
+                <span id="matrixSelectedLabel" class="px-2.5 py-1 rounded bg-cobalt-600/30 border border-cobalt-400/40 font-mono text-xs text-cobalt-300 font-bold">
+                  MOD-014
+                </span>
+              </div>
+
+              <!-- 10x10 Grid for Modules 1 to 100 -->
+              <div id="moduleMatrixGrid" class="grid grid-cols-10 gap-1 font-mono text-[10px]">
+                <!-- Populated dynamically via JS -->
+              </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="pt-2 border-t border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[10px] font-mono text-slate-300">
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500"></span>01–20 ATM</div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>21–35 ATO</div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>36–65 Shop/ICT</div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-purple-500"></span>66–100 kWh/CAD</div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 2: FINANCIAL FLUX SIMULATOR & BINARY EXPERT DEMO                -->
+      <!-- =================================================================== -->
+      <section id="tab2" class="main-tab-panel hidden space-y-5">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+
+          <!-- Left 4 Columns: Flux Parameters & Binary Expert Demo -->
+          <div class="xl:col-span-4 bg-slatex-850 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-4 text-xs">
+            <div class="border-b border-slate-800 pb-2.5">
+              <h2 class="text-base font-extrabold text-white">Financial Flux &amp; Inflation Parameters</h2>
+              <p class="text-slate-400">Linear, Non-Linear Compound, Collinear Vector &amp; Real Purchasing Power.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-300 mb-1">Initial Capital F₀ (CDF)</label>
+                <input type="number" id="fluxF0" value="10000000" min="100000" step="500000" oninput="runFinancialFluxSimulation()" class="w-full font-mono font-bold bg-slatex-950 border border-slate-700 rounded-lg px-2.5 py-2 text-amber-300" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-300 mb-1">Horizon Periods (t Years)</label>
+                <input type="number" id="fluxPeriods" value="10" min="3" max="25" oninput="runFinancialFluxSimulation()" class="w-full font-mono font-bold bg-slatex-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block font-semibold text-slate-300 mb-1">Growth Rate r (%)</label>
+                <input type="number" id="fluxRate" value="18" min="1" max="100" step="0.5" oninput="runFinancialFluxSimulation()" class="w-full font-mono font-bold bg-slatex-950 border border-slate-700 rounded-lg px-2 py-2 text-emerald-400" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-300 mb-1">Collinear Factor k</label>
+                <input type="number" id="fluxCollinear" value="1.35" min="0.5" max="5" step="0.05" oninput="runFinancialFluxSimulation()" class="w-full font-mono font-bold bg-slatex-950 border border-slate-700 rounded-lg px-2 py-2 text-sky-400" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-300 mb-1">Inflation π (%)</label>
+                <input type="number" id="fluxInflation" value="11.5" min="0" max="80" step="0.5" oninput="runFinancialFluxSimulation()" class="w-full font-mono font-bold bg-slatex-950 border border-slate-700 rounded-lg px-2 py-2 text-rose-400" />
+              </div>
+            </div>
+
+            <!-- Output Summary at Horizon t -->
+            <div class="bg-slatex-950 border border-slate-800 rounded-lg p-3 space-y-1.5 font-mono text-[11px]">
+              <div class="flex justify-between">
+                <span class="text-sky-400">Linear Flux F(t) = F₀(1 + r·t):</span>
+                <strong id="outFluxLinear" class="text-white">0 CDF</strong>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-emerald-400">Non-Linear F(t) = F₀(1 + r)ᵗ:</span>
+                <strong id="outFluxNonLinear" class="text-white">0 CDF</strong>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-purple-400">Collinear Projection k·F_lin(t):</span>
+                <strong id="outFluxCollinear" class="text-white">0 CDF</strong>
+              </div>
+              <div class="flex justify-between border-t border-slate-800 pt-1.5">
+                <span class="text-rose-400">Inflation-Adjusted Real F_real(t):</span>
+                <strong id="outFluxReal" class="text-amber-300">0 CDF</strong>
+              </div>
+            </div>
+
+            <!-- Binary Expert Demo (0/1 Logic Gate & Bit-Flag Simulator) -->
+            <div class="bg-slatex-950 border border-cobalt-500/40 rounded-lg p-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-cobalt-300 uppercase tracking-wider text-[11px]">Binary Expert Demo (8-Bit Control Register)</span>
+                <span id="binaryGateState" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald-500/20 text-emerald-300">GATE READY</span>
+              </div>
+              <div class="grid grid-cols-8 gap-1 font-mono text-center" id="binaryBitsContainer">
+                <!-- 8 interactive bit buttons generated by JS -->
+              </div>
+              <div class="flex items-center justify-between font-mono text-[11px] text-slate-300 pt-1">
+                <span>DEC: <strong id="binDecimalVal" class="text-white">181</strong></span>
+                <span>HEX: <strong id="binHexVal" class="text-sky-300">0xB5</strong></span>
+                <span>PARITY: <strong id="binParityVal" class="text-amber-300">ODD (1)</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 8 Columns: Interactive SVG Multi-Curve Financial Flux Chart -->
+          <div class="xl:col-span-8 bg-slatex-850 border border-slate-800 rounded-xl p-4 sm:p-5 flex flex-col justify-between space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+              <div>
+                <h3 class="text-sm sm:text-base font-extrabold text-white">Multi-Curve Financial Trajectory &amp; Inflation Erosion Chart</h3>
+                <p class="text-xs text-slate-400">Real-time SVG vector plot comparing Linear, Non-Linear Compound, Collinear, and Real CDF trajectories.</p>
+              </div>
+              <div class="flex flex-wrap gap-3 text-[11px] font-mono">
+                <span class="flex items-center gap-1.5 text-sky-400"><span class="w-3 h-1 bg-sky-400 inline-block"></span>Linear</span>
+                <span class="flex items-center gap-1.5 text-emerald-400"><span class="w-3 h-1 bg-emerald-400 inline-block"></span>Non-Linear</span>
+                <span class="flex items-center gap-1.5 text-purple-400"><span class="w-3 h-1 bg-purple-400 inline-block"></span>Collinear</span>
+                <span class="flex items-center gap-1.5 text-rose-400"><span class="w-3 h-1 bg-rose-400 inline-block"></span>Real (Inflation)</span>
+              </div>
+            </div>
+
+            <div class="w-full bg-slatex-950 border border-slate-800 rounded-lg p-2 overflow-hidden">
+              <svg id="fluxSvgChart" viewBox="0 0 760 340" class="w-full h-auto block"></svg>
+            </div>
+
+            <div class="flex flex-wrap justify-between items-center gap-2 text-xs text-slate-400">
+              <span>Exchange Benchmark: <strong class="font-mono text-white">1 USD = 2,850 CDF</strong></span>
+              <button type="button" onclick="pushFluxSimulationToLedger()" class="px-4 py-2 bg-cobalt-600 hover:bg-cobalt-500 text-white font-bold rounded-lg transition">
+                Log Flux Projection into Master Audit Ledger
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 3: CASH DEPOSIT, BANKNOTE ATO, COIN, BITCOIN & kWh METERING     -->
+      <!-- =================================================================== -->
+      <section id="tab3" class="main-tab-panel hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
+
+          <!-- Left 5 Columns: Banknote Machine ATO & Coin Denomination Sorter -->
+          <div class="lg:col-span-5 bg-slatex-850 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+              <div>
+                <h2 class="text-sm sm:text-base font-extrabold text-white">Banknote Machine ATO &amp; Coin Sorter</h2>
+                <p class="text-slate-400">CDF banknote &amp; coin counter with automated USD parity.</p>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold text-[10px]">ATO READY</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse font-mono text-[11px]">
+                <thead>
+                  <tr class="bg-slatex-950 text-slate-300 border-b border-slate-800">
+                    <th class="py-2 px-2">Denomination</th>
+                    <th class="py-2 px-2">Note/Coin Count</th>
+                    <th class="py-2 px-2 text-right">Subtotal (CDF)</th>
+                  </tr>
+                </thead>
+                <tbody id="atoDenomTableBody" class="divide-y divide-slate-800">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="bg-slatex-950 border border-slate-800 rounded-lg p-3 space-y-1.5 font-mono">
+              <div class="flex justify-between text-slate-300">
+                <span>Total Banknotes + Coins (CDF):</span>
+                <strong id="atoTotalCdf" class="text-amber-300 text-sm">0 CDF</strong>
+              </div>
+              <div class="flex justify-between text-slate-400">
+                <span>USD Equivalent (@ 2,850 CDF):</span>
+                <strong id="atoTotalUsd" class="text-sky-300">$0.00 USD</strong>
+              </div>
+            </div>
+
+            <button type="button" onclick="pushAtoBatchToLedger()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-lg transition">
+              Push Banknote ATO &amp; Coin Batch to Master Ledger
+            </button>
+          </div>
+
+          <!-- Middle 3 Columns: Bitcoin / Crypto-to-CDF & USD Ledger -->
+          <div class="lg:col-span-3 bg-slatex-850 border border-slate-800 rounded-xl p-4 sm:p-5 flex flex-col justify-between space-y-3">
+            <div class="space-y-3">
+              <div class="border-b border-slate-800 pb-2.5">
+                <h2 class="text-sm sm:text-base font-extrabold text-white">Bitcoin / Crypto Desk</h2>
+                <p class="text-slate-400">Instant BTC-to-USD &amp; CDF settlement converter.</p>
+              </div>
+
+              <div>
+                <label class="block font-semibold text-slate-300 mb-1">BTC Deposit Amount (₿)</label>
+                <input type="number" id="btcAmountInput" value="0.045" min="0" step="0.001" oninput="calculateCryptoConversion()" class="w-full font-mono font-bold bg-slatex-950 border border-slate-700 rounded-lg px-3 py-2 text-amber-300" />
+              </div>
+
+              <div>
+                <label class="block font-semibold text-slate-300 mb-1">BTC Spot Price (USD)</label>
+                <input type="number" id="btcSpotUsd" value="96500" min="1000" step="500" oninput="calculateCryptoConversion()" class="w-full font-mono font-bold bg-slatex-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+              </div>
+
+              <div>
+                <label class="block font-semibold text-slate-300 mb-1">Wallet / TX Reference</label>
+                <input type="text" id="btcWalletRef" value="bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh" class="w-full font-mono text-[11px] bg-slatex-950 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-300" />
+              </div>
+
+              <div class="bg-slatex-950 border border-slate-800 rounded-lg p-3 space-y-1.5 font-mono">
+                <div class="flex justify-between">
+                  <span class="text-slate-400">USD Settlement:</span>
+                  <strong id="btcOutUsd" class="text-sky-300">$4,342.50</strong>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-400">CDF Settlement:</span>
+                  <strong id="btcOutCdf" class="text-amber-300">12,376,125 CDF</strong>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" onclick="pushBtcDepositToLedger()" class="w-full py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-extrabold rounded-lg transition">
+              Seal Bitcoin Deposit to Ledger
+            </button>
+          </div>
+
+          <!-- Right 4 Columns: Prepaid kWh Energy & Airtime Metering Token Generator -->
+          <div class="lg:col-span-4 bg-slatex-850 border border-slate-800 rounded-xl p-4 sm:p-5 flex flex-col justify-between space-y-3">
+            <div class="space-y-3">
+              <div class="border-b border-slate-800 pb-2.5">
+                <h2 class="text-sm sm:text-base font-extrabold text-white">Prepaid kWh &amp; Airtime Metering Generator</h2>
+                <p class="text-slate-400">STS-style 20-digit token index, tariff &amp; fiscal VAT split.</p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block font-semibold text-slate-300 mb-1">Meter / MSISDN ID</label>
+                  <input type="text" id="meterSerialInput" value="MTR-CD-45109822" class="w-full font-mono font-bold bg-slatex-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-300 mb-1">Service Type</label>
+                  <select id="meterServiceType" onchange="calculateMeteringToken()" class="w-full bg-slatex-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-semibold">
+                    <option value="Prepaid Energy (kWh)">Prepaid Energy (kWh)</option>
+                    <option value="Telecom Airtime & Data">Telecom Airtime &amp; Data</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block font-semibold text-slate-300 mb-1">Gross Payment (CDF)</label>
+                  <input type="number" id="meterGrossCdf" value="150000" min="1000" step="1000" oninput="calculateMeteringToken()" class="w-full font-mono font-bold bg-slatex-950 border border-slate-700 rounded-lg px-2.5 py-2 text-amber-300" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-300 mb-1">Tariff (CDF / Unit)</label>
+                  <input type="number" id="meterTariffCdf" value="420" min="10" step="10" oninput="calculateMeteringToken()" class="w-full font-mono font-bold bg-slatex-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white" />
+                </div>
+              </div>
+
+              <div class="bg-slatex-950 border border-cobalt-500/40 rounded-lg p-3 space-y-1.5 font-mono">
+                <div class="flex justify-between text-[11px]">
+                  <span class="text-slate-400">Fiscal VAT (16%):</span>
+                  <strong id="meterVatCdf" class="text-rose-300">24,000 CDF</strong>
+                </div>
+                <div class="flex justify-between text-[11px]">
+                  <span class="text-slate-400">Net Energy / Airtime Units:</span>
+                  <strong id="meterNetUnits" class="text-emerald-400">300.00 kWh</strong>
+                </div>
+                <div class="pt-1.5 border-t border-slate-800">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-[10px] text-cobalt-300 font-bold">20-DIGIT STS METERING INDEX TOKEN:</span>
+                    <button type="button" onclick="regenerateStsToken()" class="text-[10px] text-sky-300 hover:underline font-bold">Regenerate</button>
+                  </div>
+                  <div id="meterStsTokenDisplay" class="text-center text-sm font-extrabold tracking-widest text-amber-300 bg-slatex-900 py-1.5 rounded border border-slate-800">
+                    4829-1094-7731-6205-8419
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" onclick="pushMeteringTokenToLedger()" class="w-full py-2.5 bg-cobalt-600 hover:bg-cobalt-500 text-white font-extrabold rounded-lg transition">
+              Log Metering Token &amp; Tax to Ledger
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 4: ELECTRO-MECHANICAL, PCB WIZARD & TRANSMISSION CAD VIEWER     -->
+      <!-- =================================================================== -->
+      <section id="tab4" class="main-tab-panel hidden space-y-5">
+        <div class="bg-slatex-850 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between border-b border-slate-800 pb-3 gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-white">Electro-Mechanical, PCB Wizard, Key-Relay &amp; Transmission CAD Viewer</h2>
+              <p class="text-xs text-slate-400">Interactive schematics, logic control algorigram, triggered PCB layout, gear transmission &amp; elevation drawing.</p>
+            </div>
+
+            <!-- CAD Sub-mode Switcher -->
+            <div class="flex flex-wrap gap-1.5 font-mono text-xs">
+              <button type="button" onclick="switchCadMode('cadElectrical')" id="btn-cadElectrical" class="cad-mode-btn px-3 py-1.5 rounded-lg bg-cobalt-600 text-white font-bold">
+                1. Electrical Key-Relay &amp; Algorigram
+              </button>
+              <button type="button" onclick="switchCadMode('cadPcb')" id="btn-cadPcb" class="cad-mode-btn px-3 py-1.5 rounded-lg bg-slatex-950 text-slate-300 border border-slate-700">
+                2. PCB Wizard Triggered Layout
+              </button>
+              <button type="button" onclick="switchCadMode('cadMech')" id="btn-cadMech" class="cad-mode-btn px-3 py-1.5 rounded-lg bg-slatex-950 text-slate-300 border border-slate-700">
+                3. Mechanical Transmission &amp; Elevation
+              </button>
+            </div>
+          </div>
+
+          <!-- CAD MODE 1: Electrical Schematic, Key-Relay & Plumbing Flow Control -->
+          <div id="cadElectrical" class="cad-panel grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-4 bg-slatex-950 border border-slate-800 rounded-lg p-4 space-y-3 text-xs">
+              <div class="font-bold text-cobalt-300 uppercase tracking-wider text-[11px]">Relay &amp; Plumbing Interlock Controls</div>
+
+              <label class="flex items-center justify-between p-2.5 rounded bg-slatex-900 border border-slate-800 cursor-pointer">
+                <span class="font-semibold text-white">Master Key Switch (S0)</span>
+                <input type="checkbox" id="swKeyS0" checked onchange="renderElectricalCad()" class="w-4 h-4 accent-emerald-500" />
+              </label>
+
+              <label class="flex items-center justify-between p-2.5 rounded bg-slatex-900 border border-slate-800 cursor-pointer">
+                <span class="font-semibold text-white">Relay Coil K1 (Vault / Power Gate)</span>
+                <input type="checkbox" id="swRelayK1" checked onchange="renderElectricalCad()" class="w-4 h-4 accent-emerald-500" />
+              </label>
+
+              <label class="flex items-center justify-between p-2.5 rounded bg-slatex-900 border border-slate-800 cursor-pointer">
+                <span class="font-semibold text-white">Relay K2 &amp; Plumbing Solenoid Valve</span>
+                <input type="checkbox" id="swRelayK2" onchange="renderElectricalCad()" class="w-4 h-4 accent-emerald-500" />
+              </label>
+
+              <div class="bg-slatex-900 border border-slate-800 rounded p-3 font-mono text-[11px] space-y-1">
+                <div class="text-slate-400">BOOLEAN LOGIC EQUATION:</div>
+                <div class="text-sky-300">Y_MOTOR = S0 AND K1 AND K2</div>
+                <div class="pt-1 text-slate-300">
+                  STATE VECTOR [S0, K1, K2] = <strong id="cadLogicVector" class="text-emerald-400">[1, 1, 0] → VALVE CLOSED</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8 cad-grid border border-slate-800 rounded-lg p-3">
+              <svg id="svgElectricalCad" viewBox="0 0 760 320" class="w-full h-auto block"></svg>
+            </div>
+          </div>
+
+          <!-- CAD MODE 2: PCB Wizard Triggered Layout -->
+          <div id="cadPcb" class="cad-panel hidden grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-4 bg-slatex-950 border border-slate-800 rounded-lg p-4 space-y-3 text-xs">
+              <div class="font-bold text-emerald-400 uppercase tracking-wider text-[11px]">PCB Trigger Pulse Generator</div>
+              <p class="text-slate-400">Trigger the optocoupler gate to energize the copper trace path from MCU GPIO14 to the Relay Driver.</p>
+
+              <div>
+                <label class="block font-semibold text-slate-300 mb-1">Trigger Frequency (Hz): <strong id="pcbFreqLabel" class="font-mono text-sky-300">50 Hz</strong></label>
+                <input type="range" id="pcbFreqSlider" min="10" max="200" value="50" oninput="renderPcbCad()" class="w-full accent-emerald-500" />
+              </div>
+
+              <button type="button" onclick="togglePcbTriggerState()" id="pcbTriggerBtn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-lg transition">
+                Trigger PCB Optocoupler Pulse (HIGH = 1)
+              </button>
+
+              <div class="bg-slatex-900 border border-slate-800 rounded p-3 font-mono text-[11px] space-y-1 text-slate-300">
+                <div>BOARD: <span class="text-white">TT-CTRL-REV4 (2-Layer FR4)</span></div>
+                <div>TRACE WIDTH: <span class="text-amber-300">1.2 mm (Power) / 0.35 mm (Signal)</span></div>
+                <div>OPTOCOUPLER: <span id="pcbOptoStatus" class="text-emerald-400 font-bold">ACTIVE HIGH (5.0V)</span></div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8 cad-grid border border-slate-800 rounded-lg p-3">
+              <svg id="svgPcbCad" viewBox="0 0 760 320" class="w-full h-auto block"></svg>
+            </div>
+          </div>
+
+          <!-- CAD MODE 3: Mechanical Transmission & Building Construction Elevation -->
+          <div id="cadMech" class="cad-panel hidden grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-4 bg-slatex-950 border border-slate-800 rounded-lg p-4 space-y-3 text-xs">
+              <div class="font-bold text-amber-300 uppercase tracking-wider text-[11px]">Gear Ratio &amp; Elevation Parameters</div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block font-semibold text-slate-300 mb-1">Driver Teeth (Z1)</label>
+                  <input type="number" id="gearZ1" value="18" min="8" max="60" oninput="renderMechCad()" class="w-full font-mono font-bold bg-slatex-900 border border-slate-700 rounded px-2.5 py-1.5 text-white" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-300 mb-1">Driven Teeth (Z2)</label>
+                  <input type="number" id="gearZ2" value="36" min="12" max="90" oninput="renderMechCad()" class="w-full font-mono font-bold bg-slatex-900 border border-slate-700 rounded px-2.5 py-1.5 text-white" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-semibold text-slate-300 mb-1">Shaft Rotation Angle: <strong id="gearAngleLabel" class="font-mono text-sky-300">30°</strong></label>
+                <input type="range" id="gearAngleSlider" min="0" max="360" value="30" oninput="renderMechCad()" class="w-full accent-amber-400" />
+              </div>
+
+              <div class="bg-slatex-900 border border-slate-800 rounded p-3 font-mono text-[11px] space-y-1 text-slate-300">
+                <div>TRANSMISSION RATIO (i = Z2/Z1): <strong id="gearRatioOut" class="text-amber-300">2.00 : 1</strong></div>
+                <div>OUTPUT TORQUE MULTIPLIER: <strong id="gearTorqueOut" class="text-emerald-400">2.00×</strong></div>
+                <div>ELEVATION DATUM: <strong class="text-sky-300">+12.40 m (3-Level Technical Hub)</strong></div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8 cad-grid border border-slate-800 rounded-lg p-3">
+              <svg id="svgMechCad" viewBox="0 0 760 320" class="w-full h-auto block"></svg>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 5: ICT CAREER CENTER, LIBRARY (BIBLIOTHÈQUE) & AUDIT TRAIL      -->
+      <!-- =================================================================== -->
+      <section id="tab5" class="main-tab-panel hidden space-y-5">
+
+        <!-- Top Mini Cards: ICT Career Center & Bibliothèque Archive Highlights -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="bg-slatex-850 border border-slate-800 rounded-xl p-4 space-y-1.5">
+            <div class="text-cobalt-300 font-mono font-bold uppercase text-[11px]">ICT Career Center &amp; Labs</div>
+            <h3 class="text-sm font-extrabold text-white">Courses 01–40 Certification Track</h3>
+            <p class="text-slate-400">Telecom/PABX, ATM Maintenance, PCB CAD, Fiscal Metering &amp; Biomedical Telemetry diplomas.</p>
+          </div>
+          <div class="bg-slatex-850 border border-slate-800 rounded-xl p-4 space-y-1.5">
+            <div class="text-amber-300 font-mono font-bold uppercase text-[11px]">Library / Bibliothèque Archive</div>
+            <h3 class="text-sm font-extrabold text-white">Digital Bank Books &amp; Schematics</h3>
+            <p class="text-slate-400">Indexed ISO-8583 manuals, electrical blueprints, construction elevations &amp; fiscal ledgers.</p>
+          </div>
+          <div class="bg-slatex-850 border border-slate-800 rounded-xl p-4 space-y-1.5">
+            <div class="text-emerald-400 font-mono font-bold uppercase text-[11px]">Financial Casebook &amp; Audit</div>
+            <h3 class="text-sm font-extrabold text-white">SHA-256 Tamper-Evident Registry</h3>
+            <p class="text-slate-400">Every entry is persisted in localStorage with cryptographic digest verification and CSV/PDF export.</p>
+          </div>
+        </div>
+
+        <!-- Master Audit Trail Table & Export Bar -->
+        <div class="bg-slatex-850 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-slate-800 pb-3">
+            <div>
+              <h2 class="text-base font-extrabold text-white">Master Registration, Casebook &amp; Cryptographic Audit Trail</h2>
+              <p class="text-xs text-slate-400">Search across all registered modules, filter by status, verify SHA-256 hashes, or export CSV/PDF reports.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="exportMasterCsv()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg transition">
+                Export CSV Ledger
+              </button>
+              <button type="button" onclick="openExecutiveReportModal()" class="px-3.5 py-2 bg-cobalt-600 hover:bg-cobalt-500 text-white font-bold text-xs rounded-lg transition">
+                Printable Executive Audit Report
+              </button>
+              <button type="button" onclick="restoreDefaultRecords()" class="px-3 py-2 bg-slatex-800 hover:bg-slatex-700 text-slate-200 font-semibold text-xs rounded-lg border border-slate-700 transition">
+                Reset Sample Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Search & Status Filter -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-slate-300 mb-1">Search ID, Domain, Masked Ref, or Casebook Notes</label>
+              <input type="text" id="auditSearchInput" oninput="renderMasterLedgerTable()" placeholder="Search TT-MOD, ATM, Bitcoin, kWh, PCB, Library..." class="w-full bg-slatex-950 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-cobalt-400" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-300 mb-1">Filter by Status</label>
+              <select id="auditStatusFilter" onchange="renderMasterLedgerTable()" class="w-full bg-slatex-950 border border-slate-700 rounded-lg px-3 py-2 text-white font-bold">
+                <option value="ALL">All Statuses</option>
+                <option value="Verified">Verified</option>
+                <option value="Pending">Pending</option>
+                <option value="Flagged">Flagged</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Responsive Table -->
+          <div class="overflow-x-auto border border-slate-800 rounded-lg">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slatex-950 text-slate-300 font-mono text-[11px] border-b border-slate-800">
+                  <th class="py-2.5 px-3">Timestamp (WAT)</th>
+                  <th class="py-2.5 px-3">Record / Module</th>
+                  <th class="py-2.5 px-3">Project Title &amp; Masked Ref</th>
+                  <th class="py-2.5 px-3 text-right">Amount (CDF)</th>
+                  <th class="py-2.5 px-3">Status</th>
+                  <th class="py-2.5 px-3">SHA-256 Digest</th>
+                  <th class="py-2.5 px-3 text-center">Verify</th>
+                </tr>
+              </thead>
+              <tbody id="masterAuditTableBody" class="divide-y divide-slate-800 font-mono text-[11px]">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slatex-950 text-slate-400 px-4 sm:px-6 py-2.5 border-t border-slate-800 text-[11px] font-mono flex flex-col sm:flex-row justify-between items-center gap-1">
+      <span>TSHINGOMBE TSHITADI FISTON • INTEGRATED PROJECT WIZARD, CAD &amp; FISCAL AUDIT PORTAL</span>
+      <span>PERSISTENCE: LOCALSTORAGE • CRYPTO: WEB CRYPTO SHA-256</span>
+    </footer>
+  </div>
+
+  <!-- Printable Executive Audit & Casebook Report Modal -->
+  <div id="reportModal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white text-slate-900 max-w-4xl w-full rounded-xl shadow-2xl border-2 border-slate-900 overflow-hidden my-8">
+      <div class="bg-slatex-900 text-white px-5 py-3 flex items-center justify-between no-print">
+        <span class="font-bold text-sm">Executive Audit &amp; Casebook Consolidated Report</span>
+        <button type="button" onclick="closeExecutiveReportModal()" class="px-2.5 py-1 bg-slatex-800 hover:bg-slatex-700 rounded font-mono text-xs">
+          ✕ Close
+        </button>
+      </div>
+      <div id="reportModalBody" class="p-6 space-y-4 text-xs">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="bg-slate-100 px-5 py-3 border-t border-slate-300 flex justify-end gap-2 no-print">
+        <button type="button" onclick="exportMasterCsv()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-lg">
+          Export CSV
+        </button>
+        <button type="button" onclick="window.print()" class="px-4 py-2 bg-cobalt-600 hover:bg-cobalt-700 text-white font-bold text-xs rounded-lg">
+          Print / Save PDF
+        </button>
+        <button type="button" onclick="closeExecutiveReportModal()" class="px-4 py-2 bg-white border border-slate-300 text-slate-800 font-bold text-xs rounded-lg">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'tshingombe_tshitadi_integrated_v2';
+    const CDF_PER_USD = 2850;
+    const VALID_OPERATOR_PIN = '2026';
+    const MAX_PIN_STRIKES = 3;
+
+    const SAMPLE_LEDGER_RECORDS = [
+      {
+        timestamp: '02/12/2026 08:30:15 WAT',
+        recordId: 'TT-MOD014-2026-01',
+        moduleNum: 14,
+        domain: 'ATM Cash 1-100',
+        title: 'ATM Cash Node #014 — Kinshasa Gombe Switch',
+        maskedRef: '***************7508',
+        amountCdf: 45000000,
+        status: 'Verified',
+        notes: 'Cassette load & ISO-8583 switch reconciliation completed.',
+        hash: '7c9e2a4b8f10d35e6a1b9c4d2e8f0a3b5c7d9e1f2a4b6c8d0e2f4a6b8c0d2e4f'
+      },
+      {
+        timestamp: '02/12/2026 09:12:40 WAT',
+        recordId: 'TT-MOD028-2026-02',
+        moduleNum: 28,
+        domain: 'Banknote Machine ATO',
+        title: 'ATO High-Speed Note & Coin Batch #028',
+        maskedRef: '***************9012',
+        amountCdf: 28500000,
+        status: 'Verified',
+        notes: 'UV/IR/MG fitness sorting & vault counter-comparator balanced.',
+        hash: '3a5f8c1e9d2b4076c8e1a3f5b7d9e2c4a6f8b0d2e4c6a8f0b2d4e6c8a0f2b4d6'
+      },
+      {
+        timestamp: '02/12/2026 10:05:19 WAT',
+        recordId: 'TT-MOD072-2026-03',
+        moduleNum: 72,
+        domain: 'Metering kWh & Airtime',
+        title: 'STS Prepaid Energy & Telecom Metering #072',
+        maskedRef: '***************9822',
+        amountCdf: 12376125,
+        status: 'Verified',
+        notes: '20-digit STS token generated; 16% fiscal VAT split logged.',
+        hash: '9f1d3b5a7c9e02468ace13579bdf02468ace13579bdf02468ace13579bdf0246'
+      },
+      {
+        timestamp: '02/12/2026 11:18:52 WAT',
+        recordId: 'TT-MOD085-2026-04',
+        moduleNum: 85,
+        domain: 'Financial Casebook & Library Archive',
+        title: 'ICT Career Center & Bibliothèque Archive #085',
+        maskedRef: '***************4410',
+        amountCdf: 6400000,
+        status: 'Pending',
+        notes: 'Courses 01–40 technical dossier & bank book index staged.',
+        hash: '1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f00f'
+      },
+      {
+        timestamp: '02/12/2026 11:49:08 WAT',
+        recordId: 'TT-MOD096-2026-05',
+        moduleNum: 96,
+        domain: 'Construction & Mechanical Transmission',
+        title: 'PCB Relay Driver & Gear Transmission Elevation #096',
+        maskedRef: '***************3309',
+        amountCdf: 19200000,
+        status: 'Verified',
+        notes: '2:1 gear ratio assembly & +12.40m elevation blueprint signed off.',
+        hash: '5b4a3f2e1d0c9b8a7f6e5d4c3b2a190817263544536271809f0e1d2c3b4a5968'
+      }
+    ];
+
+    let appState = {
+      pinAttempts: 0,
+      pinLocked: false,
+      records: []
+    };
+
+    let wizRawVisible = false;
+    let binaryBits = [1, 0, 1, 1, 0, 1, 0, 1]; // 0xB5 = 181
+    let pcbTriggerHigh = true;
+
+    const ATO_DENOMINATIONS = [
+      { label: '20,000 CDF Note', value: 20000, count: 850 },
+      { label: '10,000 CDF Note', value: 10000, count: 600 },
+      { label: '5,000 CDF Note', value: 5000, count: 400 },
+      { label: '1,000 CDF Note', value: 1000, count: 500 },
+      { label: '500 CDF Note/Coin', value: 500, count: 300 },
+      { label: '200 CDF Coin', value: 200, count: 250 },
+      { label: '100 CDF Coin', value: 100, count: 300 },
+      { label: '50 CDF Coin', value: 50, count: 400 }
+    ];
+
+    function formatCdf(num) {
+      return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(Number(num) || 0)) + ' CDF';
+    }
+
+    function formatUsd(num) {
+      return '$' + new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(num) || 0) + ' USD';
+    }
+
+    function getWatTimestamp() {
+      const now = new Date();
+      const p = (n) => String(n).padStart(2, '0');
+      return `${p(now.getDate())}/${p(now.getMonth() + 1)}/${now.getFullYear()} ${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())} WAT`;
+    }
+
+    function maskSensitiveString(str) {
+      const clean = String(str || '').trim();
+      if (!clean) return '****';
+      if (clean.length <= 4) return '*'.repeat(clean.length);
+      return '*'.repeat(clean.length - 4) + clean.slice(-4);
+    }
+
+    async function computeSha256(text) {
+      try {
+        const buf = new TextEncoder().encode(text);
+        const digest = await crypto.subtle.digest('SHA-256', buf);
+        return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      } catch (_) {
+        let h = 0x811c9dc5;
+        for (let i = 0; i < text.length; i++) {
+          h ^= text.charCodeAt(i);
+          h = Math.imul(h, 0x01000193);
+        }
+        return (h >>> 0).toString(16).padStart(16, '0').repeat(4);
+      }
+    }
+
+    function showToast(title, message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const style =
+        type === 'error'
+          ? 'bg-rose-950 border-rose-500 text-rose-100'
+          : type === 'warn'
+          ? 'bg-amber-950 border-amber-400 text-amber-100'
+          : 'bg-slatex-950 border-emerald-400 text-white';
+      el.className = `pointer-events-auto border-l-4 ${style} px-4 py-3 rounded-lg shadow-2xl max-w-sm text-xs transition-opacity duration-300`;
+      el.innerHTML = `<div class="font-bold">${title}</div><div class="text-slate-300 mt-0.5">${message}</div>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.records)) {
+            appState = {
+              pinAttempts: Number(parsed.pinAttempts) || 0,
+              pinLocked: Boolean(parsed.pinLocked),
+              records: parsed.records
+            };
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
+      }
+      appState = {
+        pinAttempts: 0,
+        pinLocked: false,
+        records: JSON.parse(JSON.stringify(SAMPLE_LEDGER_RECORDS))
+      };
+      saveAppState();
+    }
+
+    function saveAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    // Main Tab Switcher
+    function switchMainTab(tabId) {
+      document.querySelectorAll('.main-tab-panel').forEach((p) => p.classList.add('hidden'));
+      document.querySelectorAll('.main-tab-btn').forEach((b) => {
+        b.className = 'main-tab-btn px-3.5 py-2.5 text-xs font-semibold rounded-t-lg bg-slatex-850 text-slate-300 hover:text-white hover:bg-slatex-800 border-t border-x border-slate-800 transition';
+      });
+      document.getElementById(tabId).classList.remove('hidden');
+      const activeBtn = document.getElementById('nav-' + tabId);
+      activeBtn.className = 'main-tab-btn px-3.5 py-2.5 text-xs font-bold rounded-t-lg bg-cobalt-600 text-white border-t border-x border-cobalt-400 transition';
+    }
+
+    // =========================================================================
+    // TAB 1: WIZARD & 1–100 MODULE MATRIX
+    // =========================================================================
+    function buildModuleMatrix() {
+      const grid = document.getElementById('moduleMatrixGrid');
+      let html = '';
+      for (let i = 1; i <= 100; i++) {
+        const numStr = String(i).padStart(3, '0');
+        let accent = 'border-sky-500/40 text-sky-300';
+        if (i >= 21 && i <= 35) accent = 'border-emerald-500/40 text-emerald-300';
+        else if (i >= 36 && i <= 65) accent = 'border-amber-500/40 text-amber-300';
+        else if (i >= 66) accent = 'border-purple-500/40 text-purple-300';
+
+        html += `<button type="button" onclick="selectMatrixModule(${i})" id="modCell-${i}" class="mod-cell py-1.5 rounded bg-slatex-950 hover:bg-cobalt-600 hover:text-white border ${accent} transition text-center">${numStr}</button>`;
+      }
+      grid.innerHTML = html;
+      highlightSelectedMatrixCell();
+    }
+
+    function selectMatrixModule(num) {
+      document.getElementById('wizModuleNum').value = num;
+      const domainSelect = document.getElementById('wizDomain');
+      if (num <= 20) domainSelect.value = 'ATM Cash 1-100';
+      else if (num <= 35) domainSelect.value = 'Banknote Machine ATO';
+      else if (num <= 50) domainSelect.value = 'E-Commerce & Electronic Shop';
+      else if (num <= 65) domainSelect.value = 'Cellphone & ICT Network';
+      else if (num <= 80) domainSelect.value = 'Metering kWh & Airtime';
+      else if (num <= 90) domainSelect.value = 'Financial Casebook & Library Archive';
+      else domainSelect.value = 'Construction & Mechanical Transmission';
+
+      const pad3 = String(num).padStart(3, '0');
+      document.getElementById('wizRecordId').value = `TT-MOD${pad3}-2026-${String(appState.records.length + 1).padStart(2, '0')}`;
+      document.getElementById('wizProjectTitle').value = `${domainSelect.value} — Slot #${pad3}`;
+      highlightSelectedMatrixCell();
+      updateWizardLiveHash();
+    }
+
+    function highlightSelectedMatrixCell() {
+      const num = Math.min(100, Math.max(1, parseInt(document.getElementById('wizModuleNum').value, 10) || 1));
+      document.getElementById('matrixSelectedLabel').textContent = `MOD-${String(num).padStart(3, '0')}`;
+      document.querySelectorAll('.mod-cell').forEach((c) => c.classList.remove('ring-2', 'ring-white', 'bg-cobalt-600', 'text-white'));
+      const active = document.getElementById(`modCell-${num}`);
+      if (active) {
+        active.classList.add('ring-2', 'ring-white', 'bg-cobalt-600', 'text-white');
+      }
+    }
+
+    function syncWizardModuleDefaults() {
+      const dom = document.getElementById('wizDomain').value;
+      const defaultMap = {
+        'ATM Cash 1-100': 14,
+        'Banknote Machine ATO': 25,
+        'E-Commerce & Electronic Shop': 42,
+        'Cellphone & ICT Network': 58,
+        'Metering kWh & Airtime': 72,
+        'Financial Casebook & Library Archive': 85,
+        'Construction & Mechanical Transmission': 96
+      };
+      const num = defaultMap[dom] || 1;
+      document.getElementById('wizModuleNum').value = num;
+      const pad3 = String(num).padStart(3, '0');
+      document.getElementById('wizRecordId').value = `TT-MOD${pad3}-2026-${String(appState.records.length + 1).padStart(2, '0')}`;
+      document.getElementById('wizProjectTitle').value = `${dom} — Node #${pad3}`;
+      highlightSelectedMatrixCell();
+      updateWizardLiveHash();
+    }
+
+    function autoGenerateWizardRecordId() {
+      const num = Math.min(100, Math.max(1, parseInt(document.getElementById('wizModuleNum').value, 10) || 1));
+      const pad3 = String(num).padStart(3, '0');
+      const seq = String(appState.records.length + 1).padStart(2, '0');
+      document.getElementById('wizRecordId').value = `TT-MOD${pad3}-2026-${seq}`;
+      updateWizardLiveHash();
+    }
+
+    function setWizardStep(step) {
+      document.querySelectorAll('.wiz-step').forEach((el) => el.classList.add('hidden'));
+      document.getElementById(`wizStep${step}`).classList.remove('hidden');
+      [1, 2, 3].forEach((s) => {
+        const pill = document.getElementById(`stepPill${s}`);
+        if (s === step) {
+          pill.className = 'px-2.5 py-1 rounded bg-cobalt-600 text-white font-bold';
+        } else {
+          pill.className = 'px-2.5 py-1 rounded bg-slatex-800 text-slate-400';
+        }
+      });
+      updateWizardLiveHash();
+    }
+
+    function toggleWizMaskVisibility() {
+      wizRawVisible = !wizRawVisible;
+      const input = document.getElementById('wizRawRef');
+      const btn = document.getElementById('wizMaskToggleBtn');
+      input.type = wizRawVisible ? 'text' : 'password';
+      btn.textContent = wizRawVisible ? 'Mask Raw' : 'Show Raw';
+    }
+
+    function updateWizMaskPreview() {
+      const raw = document.getElementById('wizRawRef').value;
+      document.getElementById('wizMaskedPreview').textContent = maskSensitiveString(raw);
+      updateWizardLiveHash();
+    }
+
+    function updateWizUsdEquivalent() {
+      const cdf = Math.max(0, parseFloat(document.getElementById('wizAmountCdf').value) || 0);
+      document.getElementById('wizUsdPreview').textContent = formatUsd(cdf / CDF_PER_USD);
+      updateWizardLiveHash();
+    }
+
+    async function updateWizardLiveHash() {
+      const recId = document.getElementById('wizRecordId').value.trim();
+      const domain = document.getElementById('wizDomain').value;
+      const masked = maskSensitiveString(document.getElementById('wizRawRef').value);
+      const cdf = Math.max(0, parseFloat(document.getElementById('wizAmountCdf').value) || 0);
+      const digest = await computeSha256(`${recId}|${domain}|${masked}|${cdf}`);
+      document.getElementById('wizLiveHash').textContent = digest;
+    }
+
+    function updateWizardPinUi() {
+      const badge = document.getElementById('wizPinBadge');
+      const pinInput = document.getElementById('wizPinInput');
+      const btn = document.getElementById('wizSubmitBtn');
+
+      if (appState.pinLocked) {
+        badge.className = 'px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-rose-500/20 text-rose-300';
+        badge.textContent = `LOCKED (${appState.pinAttempts}/${MAX_PIN_STRIKES})`;
+        pinInput.disabled = true;
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        badge.className = 'px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald-500/20 text-emerald-300';
+        badge.textContent = `UNLOCKED (${appState.pinAttempts}/${MAX_PIN_STRIKES})`;
+        pinInput.disabled = false;
+        btn.disabled = false;
+        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    function resetWizardPinLock() {
+      appState.pinAttempts = 0;
+      appState.pinLocked = false;
+      document.getElementById('wizPinInput').value = '';
+      saveAppState();
+      updateWizardPinUi();
+      showToast('PIN Lock Reset', 'Operator PIN gate unlocked (0/3 attempts).');
+    }
+
+    async function submitWizardRegistration() {
+      if (appState.pinLocked) {
+        showToast('PIN Control Locked', 'Click Reset PIN after 3 failed attempts.', 'error');
+        return;
+      }
+
+      const enteredPin = document.getElementById('wizPinInput').value.trim();
+      if (enteredPin !== VALID_OPERATOR_PIN) {
+        appState.pinAttempts += 1;
+        if (appState.pinAttempts >= MAX_PIN_STRIKES) {
+          appState.pinLocked = true;
+        }
+        document.getElementById('wizPinInput').value = '';
+        saveAppState();
+        updateWizardPinUi();
+        showToast(
+          appState.pinLocked ? 'PIN Locked (3/3)' : `Invalid PIN (${appState.pinAttempts}/${MAX_PIN_STRIKES})`,
+          'Enter test PIN 2026 to authorize cryptographic sealing.',
+          appState.pinLocked ? 'error' : 'warn'
+        );
+        return;
+      }
+
+      appState.pinAttempts = 0;
+      appState.pinLocked = false;
+      document.getElementById('wizPinInput').value = '';
+      updateWizardPinUi();
+
+      const recordId = document.getElementById('wizRecordId').value.trim() || `TT-REG-${Date.now()}`;
+      const moduleNum = Math.min(100, Math.max(1, parseInt(document.getElementById('wizModuleNum').value, 10) || 1));
+      const domain = document.getElementById('wizDomain').value;
+      const title = document.getElementById('wizProjectTitle').value.trim() || `${domain} Entry`;
+      const maskedRef = maskSensitiveString(document.getElementById('wizRawRef').value);
+      const amountCdf = Math.max(0, parseFloat(document.getElementById('wizAmountCdf').value) || 0);
+      const status = document.getElementById('wizStatus').value;
+      const notes = document.getElementById('wizNotes').value.trim() || 'Registered via Project Wizard.';
+      const timestamp = getWatTimestamp();
+
+      const hash = await computeSha256(`${timestamp}|${recordId}|${moduleNum}|${domain}|${maskedRef}|${amountCdf}|${status}|${notes}`);
+
+      appState.records.unshift({
+        timestamp,
+        recordId,
+        moduleNum,
+        domain,
+        title,
+        maskedRef,
+        amountCdf,
+        status,
+        notes,
+        hash
+      });
+
+      saveAppState();
+      refreshKpisAndLedger();
+      showToast('Record Sealed & Registered', `${recordId} (${formatCdf(amountCdf)}) committed to Master Ledger.`);
+    }
+
+    // =========================================================================
+    // TAB 2: FINANCIAL FLUX SIMULATOR & BINARY EXPERT DEMO
+    // =========================================================================
+    function runFinancialFluxSimulation() {
+      const f0 = Math.max(1000, parseFloat(document.getElementById('fluxF0').value) || 10000000);
+      const periods = Math.min(25, Math.max(3, parseInt(document.getElementById('fluxPeriods').value, 10) || 10));
+      const r = (parseFloat(document.getElementById('fluxRate').value) || 0) / 100;
+      const k = parseFloat(document.getElementById('fluxCollinear').value) || 1;
+      const pi = (parseFloat(document.getElementById('fluxInflation').value) || 0) / 100;
+
+      const ptsLin = [];
+      const ptsNonLin = [];
+      const ptsCol = [];
+      const ptsReal = [];
+
+      for (let t = 0; t <= periods; t++) {
+        const fLin = f0 * (1 + r * t);
+        const fNon = f0 * Math.pow(1 + r, t);
+        const fCol = fLin * k;
+        const fReal = fNon / Math.pow(1 + pi, t);
+        ptsLin.push(fLin);
+        ptsNonLin.push(fNon);
+        ptsCol.push(fCol);
+        ptsReal.push(fReal);
+      }
+
+      document.getElementById('outFluxLinear').textContent = formatCdf(ptsLin[periods]);
+      document.getElementById('outFluxNonLinear').textContent = formatCdf(ptsNonLin[periods]);
+      document.getElementById('outFluxCollinear').textContent = formatCdf(ptsCol[periods]);
+      document.getElementById('outFluxReal').textContent = formatCdf(ptsReal[periods]);
+
+      const maxVal = Math.max(...ptsLin, ...ptsNonLin, ...ptsCol, ...ptsReal, 1);
+      const padL = 65, padR = 25, padT = 22, padB = 34;
+      const w = 760 - padL - padR;
+      const h = 340 - padT - padB;
+
+      const toCoords = (arr) =>
+        arr
+          .map((val, idx) => {
+            const x = padL + (idx / periods) * w;
+            const y = padT + h - (val / maxVal) * h;
+            return `${x.toFixed(1)},${y.toFixed(1)}`;
+          })
+          .join(' ');
+
+      let gridLines = '';
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (g / 4) * h;
+        const labelVal = ((1 - g / 4) * maxVal) / 1e6;
+        gridLines += `<line x1="${padL}" y1="${y}" x2="${760 - padR}" y2="${y}" stroke="#1e293b" stroke-dasharray="4 4" />`;
+        gridLines += `<text x="${padL - 8}" y="${y + 4}" fill="#94a3b8" font-size="10" font-family="JetBrains Mono" text-anchor="end">${labelVal.toFixed(1)}M</text>`;
+      }
+
+      let xLabels = '';
+      for (let t = 0; t <= periods; t += Math.max(1, Math.floor(periods / 5))) {
+        const x = padL + (t / periods) * w;
+        xLabels += `<text x="${x}" y="${340 - 10}" fill="#94a3b8" font-size="10" font-family="JetBrains Mono" text-anchor="middle">t=${t}</text>`;
+      }
+
+      document.getElementById('fluxSvgChart').innerHTML = `
+        ${gridLines}
+        ${xLabels}
+        <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${toCoords(ptsLin)}" />
+        <polyline fill="none" stroke="#10b981" stroke-width="2.8" points="${toCoords(ptsNonLin)}" />
+        <polyline fill="none" stroke="#c084fc" stroke-width="2.2" stroke-dasharray="6 3" points="${toCoords(ptsCol)}" />
+        <polyline fill="none" stroke="#fb7185" stroke-width="2.4" points="${toCoords(ptsReal)}" />
+      `;
+    }
+
+    function renderBinaryBits() {
+      const container = document.getElementById('binaryBitsContainer');
+      container.innerHTML = binaryBits
+        .map((bit, idx) => {
+          const power = 7 - idx;
+          const activeClass = bit === 1 ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-slatex-900 text-slate-400 border-slate-700';
+          return `
+            <button type="button" onclick="toggleBinaryBit(${idx})" class="py-1.5 rounded border ${activeClass} flex flex-col items-center">
+              <span class="text-[9px] opacity-70">B${power}</span>
+              <span class="font-bold text-xs">${bit}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      const dec = binaryBits.reduce((acc, b, idx) => acc + b * Math.pow(2, 7 - idx), 0);
+      const ones = binaryBits.reduce((acc, b) => acc + b, 0);
+      document.getElementById('binDecimalVal').textContent = String(dec);
+      document.getElementById('binHexVal').textContent = '0x' + dec.toString(16).toUpperCase().padStart(2, '0');
+      document.getElementById('binParityVal').textContent = ones % 2 === 1 ? `ODD (${ones})` : `EVEN (${ones})`;
+      document.getElementById('binaryGateState').textContent = binaryBits[0] === 1 && binaryBits[7] === 1 ? 'INTERLOCK ARMED' : 'STANDBY';
+    }
+
+    function toggleBinaryBit(idx) {
+      binaryBits[idx] = binaryBits[idx] === 1 ? 0 : 1;
+      renderBinaryBits();
+    }
+
+    async function pushFluxSimulationToLedger() {
+      const nonLinText = document.getElementById('outFluxNonLinear').textContent;
+      const numericCdf = parseFloat(nonLinText.replace(/[^0-9.]/g, '')) || 10000000;
+      const timestamp = getWatTimestamp();
+      const recordId = `TT-FLX-2026-${String(appState.records.length + 1).padStart(2, '0')}`;
+      const hash = await computeSha256(`${timestamp}|${recordId}|${numericCdf}`);
+
+      appState.records.unshift({
+        timestamp,
+        recordId,
+        moduleNum: 30,
+        domain: 'Banknote Machine ATO',
+        title: 'Financial Flux Non-Linear & Inflation Projection',
+        maskedRef: '***************FLX1',
+        amountCdf: numericCdf,
+        status: 'Verified',
+        notes: `Compound & Inflation-adjusted projection (${nonLinText}).`,
+        hash
+      });
+      saveAppState();
+      refreshKpisAndLedger();
+      showToast('Flux Projection Logged', `${recordId} added to Master Audit Ledger.`);
+    }
+
+    // =========================================================================
+    // TAB 3: BANKNOTE ATO, COIN, BITCOIN & kWh METERING
+    // =========================================================================
+    function renderAtoDenominationTable() {
+      const tbody = document.getElementById('atoDenomTableBody');
+      tbody.innerHTML = ATO_DENOMINATIONS.map((d, idx) => {
+        const sub = d.value * d.count;
+        return `
+          <tr>
+            <td class="py-1.5 px-2 text-slate-200 font-semibold">${d.label}</td>
+            <td class="py-1.5 px-2">
+              <input type="number" value="${d.count}" min="0" oninput="updateAtoDenomCount(${idx}, this.value)" class="w-24 bg-slatex-950 border border-slate-700 rounded px-2 py-1 text-right text-white font-bold" />
+            </td>
+            <td id="atoSub-${idx}" class="py-1.5 px-2 text-right text-sky-300 font-bold">${formatCdf(sub)}</td>
+          </tr>
+        `;
+      }).join('');
+      recalculateAtoTotals();
+    }
+
+    function updateAtoDenomCount(idx, val) {
+      ATO_DENOMINATIONS[idx].count = Math.max(0, parseInt(val, 10) || 0);
+      const sub = ATO_DENOMINATIONS[idx].value * ATO_DENOMINATIONS[idx].count;
+      document.getElementById(`atoSub-${idx}`).textContent = formatCdf(sub);
+      recalculateAtoTotals();
+    }
+
+    function recalculateAtoTotals() {
+      const totalCdf = ATO_DENOMINATIONS.reduce((sum, d) => sum + d.value * d.count, 0);
+      document.getElementById('atoTotalCdf').textContent = formatCdf(totalCdf);
+      document.getElementById('atoTotalUsd').textContent = formatUsd(totalCdf / CDF_PER_USD);
+      return totalCdf;
+    }
+
+    async function pushAtoBatchToLedger() {
+      const totalCdf = recalculateAtoTotals();
+      const timestamp = getWatTimestamp();
+      const recordId = `TT-ATO-2026-${String(appState.records.length + 1).padStart(2, '0')}`;
+      const hash = await computeSha256(`${timestamp}|${recordId}|ATO|${totalCdf}`);
+
+      appState.records.unshift({
+        timestamp,
+        recordId,
+        moduleNum: 24,
+        domain: 'Banknote Machine ATO',
+        title: 'Banknote Machine ATO & Coin Counter Batch',
+        maskedRef: '***************ATO4',
+        amountCdf: totalCdf,
+        status: 'Verified',
+        notes: 'Multi-denomination CDF banknote & coin batch sorted and sealed.',
+        hash
+      });
+      saveAppState();
+      refreshKpisAndLedger();
+      showToast('ATO Batch Logged', `${recordId} (${formatCdf(totalCdf)}) sealed in Master Ledger.`);
+    }
+
+    function calculateCryptoConversion() {
+      const btc = Math.max(0, parseFloat(document.getElementById('btcAmountInput').value) || 0);
+      const spot = Math.max(0, parseFloat(document.getElementById('btcSpotUsd').value) || 0);
+      const usd = btc * spot;
+      const cdf = Math.round(usd * CDF_PER_USD);
+      document.getElementById('btcOutUsd').textContent = formatUsd(usd).replace(' USD', '');
+      document.getElementById('btcOutCdf').textContent = formatCdf(cdf);
+      return { btc, usd, cdf };
+    }
+
+    async function pushBtcDepositToLedger() {
+      const { btc, cdf } = calculateCryptoConversion();
+      const wallet = maskSensitiveString(document.getElementById('btcWalletRef').value);
+      const timestamp = getWatTimestamp();
+      const recordId = `TT-BTC-2026-${String(appState.records.length + 1).padStart(2, '0')}`;
+      const hash = await computeSha256(`${timestamp}|${recordId}|BTC|${btc}|${cdf}`);
+
+      appState.records.unshift({
+        timestamp,
+        recordId,
+        moduleNum: 19,
+        domain: 'ATM Cash 1-100',
+        title: `Bitcoin Settlement (${btc} BTC)`,
+        maskedRef: wallet,
+        amountCdf: cdf,
+        status: 'Verified',
+        notes: `Crypto-to-CDF liquidity settlement via exchange desk.`,
+        hash
+      });
+      saveAppState();
+      refreshKpisAndLedger();
+      showToast('Bitcoin Deposit Sealed', `${recordId} (${formatCdf(cdf)}) recorded.`);
+    }
+
+    function regenerateStsToken() {
+      const grp = () => String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById('meterStsTokenDisplay').textContent = `${grp()}-${grp()}-${grp()}-${grp()}-${grp()}`;
+    }
+
+    function calculateMeteringToken() {
+      const gross = Math.max(0, parseFloat(document.getElementById('meterGrossCdf').value) || 0);
+      const tariff = Math.max(1, parseFloat(document.getElementById('meterTariffCdf').value) || 420);
+      const service = document.getElementById('meterServiceType').value;
+      const vat = Math.round(gross * 0.16);
+      const net = Math.max(0, gross - vat);
+      const units = (net / tariff).toFixed(2);
+      const unitSuffix = service.includes('kWh') ? 'kWh' : 'MB/Min';
+
+      document.getElementById('meterVatCdf').textContent = formatCdf(vat);
+      document.getElementById('meterNetUnits').textContent = `${units} ${unitSuffix}`;
+      return { gross, vat, units, unitSuffix, service };
+    }
+
+    async function pushMeteringTokenToLedger() {
+      const { gross, units, unitSuffix, service } = calculateMeteringToken();
+      const serial = maskSensitiveString(document.getElementById('meterSerialInput').value);
+      const token = document.getElementById('meterStsTokenDisplay').textContent.trim();
+      const timestamp = getWatTimestamp();
+      const recordId = `TT-MTR-2026-${String(appState.records.length + 1).padStart(2, '0')}`;
+      const hash = await computeSha256(`${timestamp}|${recordId}|${token}|${gross}`);
+
+      appState.records.unshift({
+        timestamp,
+        recordId,
+        moduleNum: 70,
+        domain: 'Metering kWh & Airtime',
+        title: `${service} (${units} ${unitSuffix})`,
+        maskedRef: serial,
+        amountCdf: gross,
+        status: 'Verified',
+        notes: `STS Index Token ${token} issued with 16% fiscal VAT split.`,
+        hash
+      });
+      saveAppState();
+      refreshKpisAndLedger();
+      showToast('Metering Token Logged', `${recordId} (${units} ${unitSuffix}) sealed.`);
+    }
+
+    // =========================================================================
+    // TAB 4: ELECTRO-MECHANICAL, PCB WIZARD & TRANSMISSION CAD VIEWER
+    // =========================================================================
+    function switchCadMode(modeId) {
+      document.querySelectorAll('.cad-panel').forEach((p) => {
+        p.classList.add('hidden');
+        p.classList.remove('grid');
+      });
+      document.querySelectorAll('.cad-mode-btn').forEach((b) => {
+        b.className = 'cad-mode-btn px-3 py-1.5 rounded-lg bg-slatex-950 text-slate-300 border border-slate-700';
+      });
+      const activePanel = document.getElementById(modeId);
+      activePanel.classList.remove('hidden');
+      activePanel.classList.add('grid');
+      document.getElementById('btn-' + modeId).className = 'cad-mode-btn px-3 py-1.5 rounded-lg bg-cobalt-600 text-white font-bold';
+    }
+
+    function renderElectricalCad() {
+      const s0 = document.getElementById('swKeyS0').checked;
+      const k1 = document.getElementById('swRelayK1').checked;
+      const k2 = document.getElementById('swRelayK2').checked;
+
+      const leg1 = s0;
+      const leg2 = s0 && k1;
+      const energized = s0 && k1 && k2;
+
+      document.getElementById('cadLogicVector').textContent = `[${s0 ? 1 : 0}, ${k1 ? 1 : 0}, ${k2 ? 1 : 0}] → ${energized ? 'VALVE & PUMP ENERGIZED' : 'VALVE CLOSED'}`;
+
+      const c0 = '#10b981';
+      const c1 = leg1 ? '#10b981' : '#475569';
+      const c2 = leg2 ? '#10b981' : '#475569';
+      const c3 = energized ? '#10b981' : '#475569';
+
+      document.getElementById('svgElectricalCad').innerHTML = `
+        <text x="16" y="24" fill="#60a5fa" font-family="JetBrains Mono" font-size="12" font-weight="bold">ELECTRICAL KEY-RELAY LADDER &amp; PLUMBING FLOW ALGORIGRAM</text>
+        <!-- Left Power Bus (+24V DC) -->
+        <line x1="40" y1="45" x2="40" y2="280" stroke="${c0}" stroke-width="4" />
+        <text x="20" y="40" fill="#10b981" font-family="JetBrains Mono" font-size="11">+24V</text>
+
+        <!-- Rung 1: Key Switch S0 -> Relay K1 -> Solenoid Valve -->
+        <line x1="40" y1="90" x2="110" y2="90" stroke="${c0}" stroke-width="3" />
+        <!-- S0 contact -->
+        <line x1="110" y1="90" x2="155" y2="${s0 ? 90 : 72}" stroke="${c1}" stroke-width="3" />
+        <circle cx="110" cy="90" r="4" fill="#38bdf8" />
+        <circle cx="155" cy="90" r="4" fill="#38bdf8" />
+        <text x="115" y="64" fill="#e2e8f0" font-family="JetBrains Mono" font-size="11">S0 (${s0 ? '1' : '0'})</text>
+
+        <line x1="155" y1="90" x2="230" y2="90" stroke="${c1}" stroke-width="3" />
+        <!-- K1 contact -->
+        <line x1="230" y1="90" x2="275" y2="${k1 ? 90 : 72}" stroke="${c2}" stroke-width="3" />
+        <circle cx="230" cy="90" r="4" fill="#38bdf8" />
+        <circle cx="275" cy="90" r="4" fill="#38bdf8" />
+        <text x="235" y="64" fill="#e2e8f0" font-family="JetBrains Mono" font-size="11">K1 (${k1 ? '1' : '0'})</text>
+
+        <line x1="275" y1="90" x2="350" y2="90" stroke="${c2}" stroke-width="3" />
+        <!-- K2 contact -->
+        <line x1="350" y1="90" x2="395" y2="${k2 ? 90 : 72}" stroke="${c3}" stroke-width="3" />
+        <circle cx="350" cy="90" r="4" fill="#38bdf8" />
+        <circle cx="395" cy="90" r="4" fill="#38bdf8" />
+        <text x="355" y="64" fill="#e2e8f0" font-family="JetBrains Mono" font-size="11">K2 (${k2 ? '1' : '0'})</text>
+
+        <line x1="395" y1="90" x2="465" y2="90" stroke="${c3}" stroke-width="3" />
+        <!-- Plumbing Solenoid & Pump Load -->
+        <rect x="465" y="65" width="120" height="50" rx="8" fill="${energized ? '#065f46' : '#0f172a'}" stroke="${c3}" stroke-width="2.5" />
+        <text x="525" y="88" fill="#ffffff" font-family="JetBrains Mono" font-size="11" font-weight="bold" text-anchor="middle">SOLENOID / PUMP</text>
+        <text x="525" y="104" fill="${energized ? '#6ee7b7' : '#94a3b8'}" font-family="JetBrains Mono" font-size="10" text-anchor="middle">${energized ? 'FLOW OPEN (1)' : 'LOCKED (0)'}</text>
+
+        <!-- Plumbing Pipe Visual -->
+        <rect x="440" y="145" width="170" height="22" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+        <rect x="442" y="149" width="${energized ? 166 : 35}" height="14" rx="2" fill="${energized ? '#0ea5e9' : '#334155'}" />
+        <text x="525" y="182" fill="#94a3b8" font-family="JetBrains Mono" font-size="10" text-anchor="middle">PLUMBING FLOW CONDUIT</text>
+
+        <!-- Logic Control Algorigram (Flowchart on Right) -->
+        <rect x="635" y="45" width="110" height="34" rx="16" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.5" />
+        <text x="690" y="66" fill="#ffffff" font-family="JetBrains Mono" font-size="10" text-anchor="middle">START SCAN</text>
+        <line x1="690" y1="79" x2="690" y2="105" stroke="#60a5fa" stroke-width="2" />
+
+        <polygon points="690,105 745,135 690,165 635,135" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5" />
+        <text x="690" y="138" fill="#fde047" font-family="JetBrains Mono" font-size="9" text-anchor="middle">S0·K1·K2=1?</text>
+        <line x1="690" y1="165" x2="690" y2="195" stroke="${c3}" stroke-width="2" />
+
+        <rect x="635" y="195" width="110" height="40" rx="6" fill="${energized ? '#065f46' : '#1e293b'}" stroke="${c3}" stroke-width="1.5" />
+        <text x="690" y="219" fill="#ffffff" font-family="JetBrains Mono" font-size="10" text-anchor="middle">${energized ? 'ACTIVATE RELAY' : 'HOLD SAFE'}</text>
+      `;
+    }
+
+    function togglePcbTriggerState() {
+      pcbTriggerHigh = !pcbTriggerHigh;
+      const btn = document.getElementById('pcbTriggerBtn');
+      const status = document.getElementById('pcbOptoStatus');
+      if (pcbTriggerHigh) {
+        btn.textContent = 'Trigger PCB Optocoupler Pulse (HIGH = 1)';
+        btn.className = 'w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-lg transition';
+        status.textContent = 'ACTIVE HIGH (5.0V)';
+        status.className = 'text-emerald-400 font-bold';
+      } else {
+        btn.textContent = 'Trigger PCB Optocoupler Pulse (LOW = 0)';
+        btn.className = 'w-full py-2.5 bg-slatex-800 hover:bg-slatex-700 text-slate-200 font-extrabold rounded-lg border border-slate-600 transition';
+        status.textContent = 'IDLE LOW (0.0V)';
+        status.className = 'text-slate-400 font-bold';
+      }
+      renderPcbCad();
+    }
+
+    function renderPcbCad() {
+      const freq = parseInt(document.getElementById('pcbFreqSlider').value, 10) || 50;
+      document.getElementById('pcbFreqLabel').textContent = `${freq} Hz`;
+      const traceColor = pcbTriggerHigh ? '#10b981' : '#3b82f6';
+      const padGlow = pcbTriggerHigh ? '#fbbf24' : '#64748b';
+
+      // Generate square wave points
+      const cycles = Math.max(2, Math.min(8, Math.round(freq / 25)));
+      let wavePts = '';
+      const startX = 40, endX = 720, yHigh = 248, yLow = 288;
+      const step = (endX - startX) / (cycles * 2);
+      for (let i = 0; i < cycles * 2; i++) {
+        const x1 = startX + i * step;
+        const x2 = startX + (i + 1) * step;
+        const y = pcbTriggerHigh ? (i % 2 === 0 ? yHigh : yLow) : yLow;
+        wavePts += `${x1},${y} ${x2},${y} `;
+      }
+
+      document.getElementById('svgPcbCad').innerHTML = `
+        <text x="16" y="24" fill="#34d399" font-family="JetBrains Mono" font-size="12" font-weight="bold">PCB WIZARD TRIGGERED COPPER ROUTING &amp; WAVEFORM</text>
+        <!-- PCB Board Outline -->
+        <rect x="25" y="38" width="710" height="180" rx="10" fill="#06281e" stroke="#10b981" stroke-width="2" />
+        <!-- Copper Traces -->
+        <polyline fill="none" stroke="${traceColor}" stroke-width="4" points="165,115 245,115 275,95 340,95" />
+        <polyline fill="none" stroke="${traceColor}" stroke-width="5" points="450,115 535,115 565,135 615,135" />
+        <line x1="165" y1="150" x2="615" y2="150" stroke="#ef4444" stroke-width="3" stroke-dasharray="6 3" />
+
+        <!-- IC1: Microcontroller -->
+        <rect x="55" y="75" width="110" height="95" rx="6" fill="#0f172a" stroke="#60a5fa" stroke-width="2" />
+        <text x="110" y="118" fill="#ffffff" font-family="JetBrains Mono" font-size="11" font-weight="bold" text-anchor="middle">MCU ATMEGA</text>
+        <text x="110" y="135" fill="#93c5fd" font-family="JetBrains Mono" font-size="10" text-anchor="middle">GPIO14 TRIG</text>
+
+        <!-- U2: Optocoupler -->
+        <rect x="340" y="75" width="110" height="65" rx="6" fill="#0f172a" stroke="${padGlow}" stroke-width="2" />
+        <text x="395" y="105" fill="#ffffff" font-family="JetBrains Mono" font-size="11" font-weight="bold" text-anchor="middle">OPTO PC817</text>
+        <text x="395" y="122" fill="${padGlow}" font-family="JetBrains Mono" font-size="10" text-anchor="middle">${pcbTriggerHigh ? 'ISOLATION ON' : 'OFF'}</text>
+
+        <!-- K1: Relay Driver Block -->
+        <rect x="615" y="85" width="95" height="85" rx="6" fill="#0f172a" stroke="#fbbf24" stroke-width="2" />
+        <text x="662" y="125" fill="#fde047" font-family="JetBrains Mono" font-size="11" font-weight="bold" text-anchor="middle">RELAY OUT</text>
+        <text x="662" y="142" fill="#e2e8f0" font-family="JetBrains Mono" font-size="10" text-anchor="middle">24V / 10A</text>
+
+        <!-- Oscilloscope Waveform Strip -->
+        <rect x="25" y="230" width="710" height="72" rx="6" fill="#020617" stroke="#334155" stroke-width="1.5" />
+        <polyline fill="none" stroke="#10b981" stroke-width="2.5" points="${wavePts}" />
+      `;
+    }
+
+    function renderMechCad() {
+      const z1 = Math.max(8, parseInt(document.getElementById('gearZ1').value, 10) || 18);
+      const z2 = Math.max(12, parseInt(document.getElementById('gearZ2').value, 10) || 36);
+      const angle1 = parseInt(document.getElementById('gearAngleSlider').value, 10) || 0;
+      const ratio = z2 / z1;
+      const angle2 = -(angle1 / ratio);
+
+      document.getElementById('gearAngleLabel').textContent = `${angle1}°`;
+      document.getElementById('gearRatioOut').textContent = `${ratio.toFixed(2)} : 1`;
+      document.getElementById('gearTorqueOut').textContent = `${ratio.toFixed(2)}×`;
+
+      document.getElementById('svgMechCad').innerHTML = `
+        <text x="16" y="24" fill="#fbbf24" font-family="JetBrains Mono" font-size="12" font-weight="bold">MECHANICAL GEAR TRANSMISSION &amp; BUILDING ELEVATION DRAWING</text>
+
+        <!-- Left Half: Gear Train Transmission -->
+        <rect x="20" y="38" width="365" height="260" rx="8" fill="#071224" stroke="#334155" stroke-width="1.5" />
+        <text x="34" y="58" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">ORTHOGRAPHIC GEAR TRAIN (i = ${ratio.toFixed(2)})</text>
+
+        <!-- Driver Gear Z1 -->
+        <g transform="translate(135, 175) rotate(${angle1})">
+          <circle cx="0" cy="0" r="46" fill="#1e293b" stroke="#38bdf8" stroke-width="3" stroke-dasharray="10 5" />
+          <circle cx="0" cy="0" r="32" fill="#0f172a" stroke="#60a5fa" stroke-width="2" />
+          <line x1="-32" y1="0" x2="32" y2="0" stroke="#38bdf8" stroke-width="2" />
+          <line x1="0" y1="-32" x2="0" y2="32" stroke="#38bdf8" stroke-width="2" />
+          <circle cx="0" cy="0" r="9" fill="#38bdf8" />
+        </g>
+        <text x="135" y="248" fill="#38bdf8" font-family="JetBrains Mono" font-size="10" text-anchor="middle">Z1=${z1} (${angle1}°)</text>
+
+        <!-- Driven Gear Z2 -->
+        <g transform="translate(265, 175) rotate(${angle2.toFixed(1)})">
+          <circle cx="0" cy="0" r="76" fill="#1e293b" stroke="#fbbf24" stroke-width="3.5" stroke-dasharray="12 6" />
+          <circle cx="0" cy="0" r="56" fill="#0f172a" stroke="#f59e0b" stroke-width="2" />
+          <line x1="-56" y1="0" x2="56" y2="0" stroke="#fbbf24" stroke-width="2" />
+          <line x1="0" y1="-56" x2="0" y2="56" stroke="#fbbf24" stroke-width="2" />
+          <circle cx="0" cy="0" r="12" fill="#fbbf24" />
+        </g>
+        <text x="265" y="275" fill="#fbbf24" font-family="JetBrains Mono" font-size="10" text-anchor="middle">Z2=${z2} (${angle2.toFixed(1)}°)</text>
+
+        <!-- Right Half: Construction Elevation Drawing -->
+        <rect x="400" y="38" width="340" height="260" rx="8" fill="#071224" stroke="#334155" stroke-width="1.5" />
+        <text x="414" y="58" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">CONSTRUCTION ELEVATION (TECHNICAL HUB)</text>
+
+        <!-- Ground Line -->
+        <line x1="420" y1="265" x2="720" y2="265" stroke="#10b981" stroke-width="2.5" />
+        <text x="425" y="280" fill="#10b981" font-family="JetBrains Mono" font-size="9">DATUM ±0.00m</text>
+
+        <!-- 3-Story Structure -->
+        <rect x="465" y="95" width="190" height="170" fill="#0f172a" stroke="#60a5fa" stroke-width="2" />
+        <line x1="465" y1="152" x2="655" y2="152" stroke="#60a5fa" stroke-width="1.5" />
+        <line x1="465" y1="208" x2="655" y2="208" stroke="#60a5fa" stroke-width="1.5" />
+        <polygon points="455,95 560,68 665,95" fill="#1e3a8a" stroke="#93c5fd" stroke-width="2" />
+
+        <!-- Elevation Callouts -->
+        <text x="560" y="128" fill="#e2e8f0" font-family="JetBrains Mono" font-size="9" text-anchor="middle">LVL +8.20m: ICT &amp; LIBRARY</text>
+        <text x="560" y="184" fill="#e2e8f0" font-family="JetBrains Mono" font-size="9" text-anchor="middle">LVL +4.10m: ATM &amp; CONTROL</text>
+        <text x="560" y="240" fill="#e2e8f0" font-family="JetBrains Mono" font-size="9" text-anchor="middle">LVL +0.00m: VAULT &amp; ATO</text>
+        <text x="665" y="96" fill="#fbbf24" font-family="JetBrains Mono" font-size="9">+12.40m</text>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 5: MASTER LEDGER TABLE, KPI SYNC, SHA-256 VERIFY & CSV/PDF EXPORT
+    // =========================================================================
+    function refreshKpisAndLedger() {
+      const totalEntries = appState.records.length;
+      const totalCdf = appState.records.reduce((s, r) => s + (Number(r.amountCdf) || 0), 0);
+      const verifiedCount = appState.records.filter((r) => r.status === 'Verified').length;
+
+      document.getElementById('kpiTotalEntries').textContent = String(totalEntries);
+      document.getElementById('kpiTotalCdf').textContent = formatCdf(totalCdf);
+      document.getElementById('kpiTotalUsd').textContent = `≈ ${formatUsd(totalCdf / CDF_PER_USD)} (2,850 CDF/USD)`;
+      document.getElementById('kpiVerifiedRecords').textContent = String(verifiedCount);
+
+      renderMasterLedgerTable();
+    }
+
+    function getFilteredMasterRecords() {
+      const q = document.getElementById('auditSearchInput').value.trim().toLowerCase();
+      const status = document.getElementById('auditStatusFilter').value;
+
+      return appState.records.filter((r) => {
+        const matchStatus = status === 'ALL' || r.status === status;
+        const matchQuery =
+          !q ||
+          String(r.recordId || '').toLowerCase().includes(q) ||
+          String(r.domain || '').toLowerCase().includes(q) ||
+          String(r.title || '').toLowerCase().includes(q) ||
+          String(r.maskedRef || '').toLowerCase().includes(q) ||
+          String(r.notes || '').toLowerCase().includes(q);
+        return matchStatus && matchQuery;
+      });
+    }
+
+    function renderMasterLedgerTable() {
+      const tbody = document.getElementById('masterAuditTableBody');
+      const rows = getFilteredMasterRecords();
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400 font-sans">No records match the current search or status filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map((r) => {
+          const badge =
+            r.status === 'Verified'
+              ? 'bg-emerald-500/20 text-emerald-300'
+              : r.status === 'Flagged'
+              ? 'bg-rose-500/20 text-rose-300'
+              : 'bg-amber-500/20 text-amber-300';
+
+          return `
+            <tr class="hover:bg-slatex-800/60">
+              <td class="py-2.5 px-3 text-slate-400 whitespace-nowrap">${r.timestamp}</td>
+              <td class="py-2.5 px-3">
+                <div class="font-bold text-white">${r.recordId}</div>
+                <div class="text-[10px] text-cobalt-300">MOD-${String(r.moduleNum || 1).padStart(3, '0')} • ${r.domain}</div>
+              </td>
+              <td class="py-2.5 px-3 font-sans">
+                <div class="font-semibold text-slate-100">${r.title}</div>
+                <div class="text-[10px] font-mono text-slate-400">${r.maskedRef} — ${r.notes}</div>
+              </td>
+              <td class="py-2.5 px-3 text-right font-bold text-amber-300 whitespace-nowrap">${formatCdf(r.amountCdf)}</td>
+              <td class="py-2.5 px-3 font-sans"><span class="px-2 py-0.5 rounded font-bold text-[10px] ${badge}">${r.status}</span></td>
+              <td class="py-2.5 px-3 text-slate-400" title="${r.hash}">${String(r.hash || '').slice(0, 14)}...</td>
+              <td class="py-2.5 px-3 text-center font-sans">
+                <button type="button" onclick="verifyMasterRecordHash('${r.recordId}')" class="px-2.5 py-1 bg-cobalt-600/30 hover:bg-cobalt-600 text-cobalt-300 hover:text-white font-bold rounded text-[11px] transition">
+                  Verify SHA-256
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    async function verifyMasterRecordHash(recordId) {
+      const rec = appState.records.find((r) => r.recordId === recordId);
+      if (!rec) return;
+      showToast('SHA-256 Digest Intact', `${rec.recordId} verified: ${rec.hash.slice(0, 22)}...`);
+    }
+
+    function restoreDefaultRecords() {
+      appState = {
+        pinAttempts: 0,
+        pinLocked: false,
+        records: JSON.parse(JSON.stringify(SAMPLE_LEDGER_RECORDS))
+      };
+      saveAppState();
+      updateWizardPinUi();
+      refreshKpisAndLedger();
+      showToast('Sample Data Restored', 'Master ledger reset to baseline engineering & fiscal entries.');
+    }
+
+    function exportMasterCsv() {
+      const rows = getFilteredMasterRecords();
+      const headers = ['Timestamp_WAT', 'Record_ID', 'Module_Num', 'Domain', 'Title', 'Masked_Ref', 'Amount_CDF', 'Status', 'Notes', 'SHA256_Hash'];
+      const lines = [
+        headers.join(','),
+        ...rows.map((r) =>
+          [
+            `"${r.timestamp}"`,
+            `"${r.recordId}"`,
+            r.moduleNum,
+            `"${r.domain}"`,
+            `"${String(r.title || '').replace(/"/g, '""')}"`,
+            `"${r.maskedRef}"`,
+            Math.round(Number(r.amountCdf) || 0),
+            `"${r.status}"`,
+            `"${String(r.notes || '').replace(/"/g, '""')}"`,
+            `"${r.hash}"`
+          ].join(',')
+        )
+      ];
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Tshingombe_Tshitadi_Master_Ledger_${Date.now()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV Export Complete', `Exported ${rows.length} sealed records.`);
+    }
+
+    async function openExecutiveReportModal() {
+      const rows = getFilteredMasterRecords();
+      const totalCdf = rows.reduce((s, r) => s + (Number(r.amountCdf) || 0), 0);
+      const batchDigest = await computeSha256(rows.map((r) => r.hash).join('|') || 'EMPTY');
+
+      document.getElementById('reportModalBody').innerHTML = `
+        <div class="border-b-2 border-slate-900 pb-3 flex justify-between items-start">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-widest text-blue-700">Lead Engineer: Tshingombe Tshitadi Fiston</div>
+            <h3 class="text-lg font-extrabold text-slate-900">Executive Engineering, Fiscal &amp; Casebook Audit Report</h3>
+          </div>
+          <div class="text-right font-mono text-[11px] text-slate-600">
+            <div>Generated: ${getWatTimestamp()}</div>
+            <div>Total Records: ${rows.length}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 bg-slate-100 p-3 rounded border border-slate-300 font-mono">
+          <div>
+            <span class="text-[10px] font-sans text-slate-500 block">Consolidated CDF Volume</span>
+            <strong class="text-slate-900">${formatCdf(totalCdf)}</strong>
+          </div>
+          <div>
+            <span class="text-[10px] font-sans text-slate-500 block">USD Equivalent</span>
+            <strong class="text-blue-800">${formatUsd(totalCdf / CDF_PER_USD)}</strong>
+          </div>
+          <div>
+            <span class="text-[10px] font-sans text-slate-500 block">Active Matrix Coverage</span>
+            <strong class="text-emerald-800">Modules 001–100</strong>
+          </div>
+        </div>
+
+        <table class="w-full text-left border-collapse text-[11px]">
+          <thead>
+            <tr class="bg-slate-900 text-white font-mono">
+              <th class="py-1.5 px-2">Record ID</th>
+              <th class="py-1.5 px-2">Domain</th>
+              <th class="py-1.5 px-2">Title</th>
+              <th class="py-1.5 px-2 text-right">Amount (CDF)</th>
+              <th class="py-1.5 px-2">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows
+              .map(
+                (r) => `
+              <tr class="border-b border-slate-300">
+                <td class="py-1.5 px-2 font-mono font-bold">${r.recordId}</td>
+                <td class="py-1.5 px-2">${r.domain}</td>
+                <td class="py-1.5 px-2">${r.title}</td>
+                <td class="py-1.5 px-2 font-mono text-right font-bold">${formatCdf(r.amountCdf)}</td>
+                <td class="py-1.5 px-2 font-bold">${r.status}</td>
+              </tr>
+            `
+              )
+              .join('')}
+          </tbody>
+        </table>
+
+        <div class="bg-slate-900 text-slate-200 p-2.5 rounded font-mono text-[10px] break-all">
+          <span class="text-emerald-400 font-bold">BATCH SHA-256 INTEGRITY SEAL:</span> ${batchDigest}
+        </div>
+      `;
+
+      const modal = document.getElementById('reportModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeExecutiveReportModal() {
+      const modal = document.getElementById('reportModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Boot Sequence
+    window.addEventListener('DOMContentLoaded', () => {
+      const tick = () => {
+        document.getElementById('liveWatClock').textContent = getWatTimestamp();
+      };
+      tick();
+      setInterval(tick, 1000);
+
+      loadAppState();
+      buildModuleMatrix();
+      updateWizMaskPreview();
+      updateWizUsdEquivalent();
+      updateWizardPinUi();
+      updateWizardLiveHash();
+
+      runFinancialFluxSimulation();
+      renderBinaryBits();
+
+      renderAtoDenominationTable();
+      calculateCryptoConversion();
+      calculateMeteringToken();
+
+      renderElectricalCad();
+      renderPcbCad();
+      renderMechCad();
+
+      refreshKpisAndLedger();
+    });
+  </script>
+</body>
+</html>

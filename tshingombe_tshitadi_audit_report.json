@@ -1,0 +1,63 @@
+{
+  "system": "Tshingombe Tshitadi Engineering Project Wizard",
+  "exportedAt": "2026-11-30T07:37:18.210Z",
+  "totalPackages": 4,
+  "records": [
+    {
+      "id": "TT-KIN-2026-01",
+      "name": "Master PLC Ladder & Safety Interlock Loop",
+      "domain": "Control Signal",
+      "dwgCode": "IEC-60617-CS-101",
+      "rev": "R02",
+      "refdes": "PLC1-DO04",
+      "registeredSpec": "24V DC Sink/Source, 500mA",
+      "schematicReq": "24V DC Sink/Source, 500mA",
+      "linkedDwg": "IEC-60364-EL-202",
+      "artisan": "Ing. Tshitadi Tshingombe",
+      "license": "ORD-ING-8841",
+      "status": "SYNCED"
+    },
+    {
+      "id": "TT-KIN-2026-02",
+      "name": "MOSFET Driver & Panel Power Distribution",
+      "domain": "Electronics Installation",
+      "dwgCode": "IEC-60364-EL-202",
+      "rev": "R01",
+      "refdes": "Q1-IRF540N",
+      "registeredSpec": "100V / 28A Gate Drive 10V",
+      "schematicReq": "100V / 28A Gate Drive 10V",
+      "linkedDwg": "ISO-1219-ME-303",
+      "artisan": "Ing. M. Kabongo",
+      "license": "ORD-ING-4419",
+      "status": "SYNCED"
+    },
+    {
+      "id": "TT-KIN-2026-03",
+      "name": "Linear Hydraulic Cylinder & Sluice Gate Assy",
+      "domain": "Mechanical Schematic",
+      "dwgCode": "ISO-1219-ME-303",
+      "rev": "R03",
+      "refdes": "ACT-01",
+      "registeredSpec": "180 Bar Operating / 400mm Stroke",
+      "schematicReq": "210 Bar Operating / 400mm Stroke",
+      "linkedDwg": "ISO-7519-CV-404",
+      "artisan": "Ing. C. Lumumba",
+      "license": "ORD-ING-7120",
+      "status": "DISCREPANCY"
+    },
+    {
+      "id": "TT-KIN-2026-04",
+      "name": "Reinforced Plinth & Embedded Conduit Trench",
+      "domain": "Civil/Construction",
+      "dwgCode": "ISO-7519-CV-404",
+      "rev": "R01",
+      "refdes": "CV-BASE-01",
+      "registeredSpec": "C35/45 Concrete, 180kN Anchor",
+      "schematicReq": "C35/45 Concrete, 180kN Anchor",
+      "linkedDwg": "IEC-60617-CS-101",
+      "artisan": "Ing. P. Ngalula",
+      "license": "ORD-ING-5503",
+      "status": "SYNCED"
+    }
+  ]
+}

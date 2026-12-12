@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PCB Wizard — Tshingombe Triggered Control &amp; Telemetry Workbench</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & CAD/OSCILLOSCOPE THEME (DARK DEFAULT + LIGHT COMPATIBLE)
+       ========================================================================= */
+    :root,
+    :root[data-theme="dark"] {
+      --bg-canvas: #090d16;
+      --bg-panel: #0f1726;
+      --bg-panel-alt: #141f33;
+      --bg-input: #0b111e;
+      --bg-hover: #1a2842;
+      --border-subtle: #1e2d47;
+      --border-strong: #2f456b;
+      --text-primary: #e6edf7;
+      --text-secondary: #9fb0c9;
+      --text-muted: #687a96;
+      --accent-cyan: #22d3ee;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-violet: #a78bfa;
+      --accent-blue: #3b82f6;
+      --grid-line: rgba(148, 163, 184, 0.08);
+      --grid-major: rgba(148, 163, 184, 0.16);
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --pcb-board: #0d2622;
+      --pcb-trace: #164e44;
+      --silkscreen: #d1fae5;
+    }
+
+    :root[data-theme="light"] {
+      --bg-canvas: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-panel-alt: #f8fafc;
+      --bg-input: #f8fafc;
+      --bg-hover: #eef2f6;
+      --border-subtle: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent-cyan: #0284c7;
+      --accent-emerald: #059669;
+      --accent-amber: #d97706;
+      --accent-rose: #e11d48;
+      --accent-violet: #7c3aed;
+      --accent-blue: #2563eb;
+      --grid-line: rgba(15, 23, 42, 0.06);
+      --grid-major: rgba(15, 23, 42, 0.14);
+      --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.07);
+      --pcb-board: #e6f4f1;
+      --pcb-trace: #99d5c9;
+      --silkscreen: #064e3b;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================================
+       TOP HEADER & STATUS STRIP
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .topbar-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      color: #050811;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      margin: 1px 0 0 0;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .status-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background-color: var(--bg-panel-alt);
+      border: 1px solid var(--border-subtle);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent-emerald);
+      flex-shrink: 0;
+    }
+
+    .dot.cyan { background-color: var(--accent-cyan); }
+    .dot.amber { background-color: var(--accent-amber); }
+    .dot.rose { background-color: var(--accent-rose); }
+    .dot.pulse { animation: pulseAnim 1.3s infinite; }
+
+    @keyframes pulseAnim {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .controls-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 11px;
+      min-height: 32px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .btn.active {
+      background-color: var(--accent-blue);
+      color: #ffffff;
+      border-color: var(--accent-blue);
+    }
+
+    .btn.seg-active {
+      background-color: var(--bg-panel);
+      color: var(--accent-cyan);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-cyan);
+      color: #041019;
+      border-color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      color: #041019;
+    }
+
+    .btn-warn {
+      background-color: rgba(245, 158, 11, 0.14);
+      color: var(--accent-amber);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-warn:hover {
+      background-color: rgba(245, 158, 11, 0.24);
+    }
+
+    .btn-danger {
+      background-color: rgba(244, 63, 94, 0.14);
+      color: var(--accent-rose);
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    .btn-danger:hover {
+      background-color: rgba(244, 63, 94, 0.24);
+    }
+
+    .btn-outline {
+      background-color: var(--bg-panel-alt);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    /* =========================================================================
+       MAIN WORKBENCH LAYOUT & PANELS
+       ========================================================================= */
+    .workbench {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .panel-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background-color: var(--bg-panel-alt);
+      border-radius: 14px 14px 0 0;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background-color: rgba(34, 211, 238, 0.12);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .panel-body {
+      padding: 14px 16px;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .col-span-12 { grid-column: span 12; }
+    .col-span-7 { grid-column: span 7; }
+    .col-span-6 { grid-column: span 6; }
+    .col-span-5 { grid-column: span 5; }
+
+    @media (max-width: 1120px) {
+      .col-span-7, .col-span-6, .col-span-5 {
+        grid-column: span 12;
+      }
+    }
+
+    /* Mode visibility helpers */
+    .mode-hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       LEFT VS RIGHT MECHANICAL & CABLING SCHEMATIC
+       ========================================================================= */
+    .mech-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .mech-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 230px minmax(0, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .mech-split.single-left {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mech-split.single-right {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    @media (max-width: 900px) {
+      .mech-split {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .bank-card {
+      background-color: var(--bg-panel-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bank-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border-strong);
+    }
+
+    .bank-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
+    .bank-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .chassis-spine {
+      background-color: var(--pcb-board);
+      border: 2px solid var(--pcb-trace);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+    }
+
+    .chassis-label {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--silkscreen);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border-bottom: 1px dashed var(--pcb-trace);
+      padding-bottom: 5px;
+    }
+
+    .bus-bar {
+      background-color: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--pcb-trace);
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 11px;
+      color: var(--silkscreen);
+    }
+
+    .pin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pin-node {
+      width: 100%;
+      text-align: left;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 7px 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text-primary);
+      transition: all 0.14s ease;
+    }
+
+    .pin-node:hover,
+    .pin-node.selected {
+      border-color: var(--accent-cyan);
+      background-color: var(--bg-hover);
+      transform: translateY(-1px);
+    }
+
+    .pin-code {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      white-space: nowrap;
+    }
+
+    .pin-sig {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pin-awg {
+      font-size: 10.5px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background-color: rgba(59, 130, 246, 0.15);
+      color: var(--accent-blue);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .inspector-box {
+      margin-top: 12px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent-cyan);
+      border-radius: 10px;
+      padding: 11px 13px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .inspector-field span {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .inspector-field strong {
+      color: var(--text-primary);
+      font-size: 12.5px;
+    }
+
+    /* =========================================================================
+       ELECTRICAL DRAWING NOTES & TSHINGOMBE TRIGGER SEQUENCE
+       ========================================================================= */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .notes-scroll {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 2px;
+      margin-bottom: 10px;
+    }
+
+    .note-item {
+      background-color: var(--bg-panel-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .note-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .note-std {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent-emerald);
+    }
+
+    .note-del {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 0 4px;
+    }
+
+    .note-del:hover {
+      color: var(--accent-rose);
+    }
+
+    .add-note-form {
+      display: grid;
+      grid-template-columns: 115px minmax(0, 1fr) auto;
+      gap: 6px;
+    }
+
+    @media (max-width: 600px) {
+      .add-note-form {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .input-ctrl,
+    .select-ctrl {
+      width: 100%;
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+
+    .input-ctrl:focus,
+    .select-ctrl:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+    }
+
+    .fsm-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .fsm-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .fsm-step {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 7px 8px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .fsm-step.active-state {
+      background-color: rgba(34, 211, 238, 0.14);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.25);
+    }
+
+    .fsm-step.fault-state {
+      background-color: rgba(244, 63, 94, 0.16);
+      border-color: var(--accent-rose);
+      color: var(--accent-rose);
+    }
+
+    /* =========================================================================
+       LINEAR & COLLINEAR CONTROL ENGINE + ARCHITECTURE DIAGRAM
+       ========================================================================= */
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .control-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .ctrl-card {
+      background-color: var(--bg-panel-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr) 56px;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    .arch-svg-wrap {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 8px;
+      overflow: hidden;
+    }
+
+    .arch-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* =========================================================================
+       SIMULATION OSCILLOSCOPE & USB FUNCTION CHART
+       ========================================================================= */
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .canvas-stack {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 980px) {
+      .canvas-stack {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .scope-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .scope-box canvas {
+      width: 100%;
+      height: 230px;
+      display: block;
+      border-radius: 8px;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .legend-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      padding: 2px 4px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .usb-table-wrap {
+      margin-top: 10px;
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+    }
+
+    table.usb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    table.usb-table th,
+    table.usb-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    table.usb-table th {
+      background-color: var(--bg-panel-alt);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    table.usb-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge-active {
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      background-color: rgba(16, 185, 129, 0.16);
+      color: var(--accent-emerald);
+    }
+  </style>
+</head>
+<body>
+  <!-- =======================================================================
+       1. TOP NAVIGATION, BILINGUAL TOGGLE, MODE SWITCHER & STATUS INDICATORS
+       ======================================================================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-block">
+        <div class="brand-badge mono" aria-hidden="true">TT</div>
+        <div>
+          <h1 class="brand-title" data-i18n="appTitle">PCB Wizard — Tshingombe Triggered Control &amp; Telemetry Workbench</h1>
+          <p class="brand-sub" data-i18n="appAuthor">Author: Tshingombe Tshitadi, PhD • Hardware Cabling, Linear/Collinear Control &amp; USB Telemetry</p>
+        </div>
+      </div>
+
+      <!-- Live Technical Status Indicators -->
+      <div class="status-cluster" aria-label="System status indicators">
+        <div class="status-pill" title="USB Serial / HID Telemetry Link">
+          <span class="dot cyan pulse"></span>
+          <span data-i18n="statusUsb">USB Link:</span>
+          <strong class="mono" id="hdrUsbStatus">CDC+HID 12Mbps</strong>
+        </div>
+        <div class="status-pill" title="Tshingombe Triggered State Machine">
+          <span class="dot" id="hdrTrigDot"></span>
+          <span data-i18n="statusTrig">Trigger FSM:</span>
+          <strong class="mono" id="hdrTrigState">ARMED</strong>
+        </div>
+        <div class="status-pill" title="Simulation Engine Status">
+          <span class="dot amber" id="hdrSimDot"></span>
+          <span data-i18n="statusSim">Sim Engine:</span>
+          <strong class="mono" id="hdrSimState">RUNNING</strong>
+        </div>
+      </div>
+
+      <!-- View Mode & Language / Theme Controls -->
+      <div class="controls-cluster">
+        <div class="seg-group" role="group" aria-label="Workbench view mode">
+          <button type="button" class="btn seg-active" id="modeFullBtn" data-mode="full" data-i18n="modeFull">Full Workbench</button>
+          <button type="button" class="btn" id="modeMechBtn" data-mode="mech" data-i18n="modeMech">Mech &amp; Notes</button>
+          <button type="button" class="btn" id="modeSimBtn" data-mode="sim" data-i18n="modeSim">Control &amp; USB Scope</button>
+        </div>
+
+        <div class="seg-group" role="group" aria-label="Language switcher">
+          <button type="button" class="btn seg-active" id="langEnBtn" data-lang="en">EN</button>
+          <button type="button" class="btn" id="langFrBtn" data-lang="fr">FR</button>
+        </div>
+
+        <button type="button" class="btn btn-outline mono" id="themeToggleBtn" title="Toggle Dark / Light CAD Theme">DARK / LIGHT</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       MAIN WORKBENCH GRID
+       ======================================================================= -->
+  <main class="workbench">
+    <!-- =====================================================================
+         2. INTERACTIVE LEFT VS. RIGHT MECHANICAL & CABLING VIEW
+         ===================================================================== -->
+    <section class="panel col-span-7" id="panelMech" aria-label="Left and Right Mechanical and Cabling View">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span data-i18n="mechTitle">Left vs. Right Mechanical &amp; Cabling Schematic</span>
+          <span class="panel-tag mono">DIN-RAIL / CHASSIS</span>
+        </h2>
+        <div class="seg-group" role="group" aria-label="Mechanical bank filter">
+          <button type="button" class="btn seg-active" id="bankBothBtn" data-bank="both" data-i18n="bankBoth">Left + Right</button>
+          <button type="button" class="btn" id="bankLeftBtn" data-bank="left" data-i18n="bankLeft">Left Bank</button>
+          <button type="button" class="btn" id="bankRightBtn" data-bank="right" data-i18n="bankRight">Right Bank</button>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <div class="mech-controls">
+          <span style="font-size: 12px; color: var(--text-secondary);" data-i18n="mechHint">
+            Click or focus any terminal pin or harness node to inspect wire gauge (AWG), voltage/signal spec, and routing path.
+          </span>
+          <span class="mono" style="font-size: 11px; color: var(--accent-emerald);" id="mechRoutingSpec">HARNESS: L-PWR/ACT &lt;==&gt; PCB-WIZARD &lt;==&gt; R-SNS/USB</span>
+        </div>
+
+        <div class="mech-split" id="mechSplitGrid">
+          <!-- LEFT MECHANICAL BANK -->
+          <div class="bank-card" id="leftBankCard">
+            <div class="bank-header">
+              <span class="bank-name mono" data-i18n="leftBankTitle">LEFT BANK — POWER, TRIG IN &amp; SENSORS</span>
+              <span class="bank-meta mono">X = -140mm</span>
+            </div>
+            <div class="pin-list" id="leftPinList"></div>
+          </div>
+
+          <!-- CENTRAL PCB WIZARD & CHASSIS SPINE -->
+          <div class="chassis-spine" id="chassisSpineCard">
+            <div class="chassis-label mono" data-i18n="chassisTitle">PCB WIZARD CORE</div>
+            <div class="bus-bar mono">
+              <div><strong>RAILS:</strong> 24V / 12V / 5V / 3V3</div>
+              <div><strong>ISOL:</strong> 2.5kVrms Opto + ISO</div>
+              <div><strong>TRIG:</strong> Tshingombe Schmitt/Edge</div>
+            </div>
+            <div class="bus-bar mono" style="border-color: var(--accent-cyan);">
+              <div><strong>L-AXIS:</strong> Linear PID + PWM/DAC</div>
+              <div><strong>C-AXIS:</strong> Collinear Vector Lock</div>
+              <div><strong>MOUNT:</strong> 35mm DIN + M4 Standoffs</div>
+            </div>
+            <div class="bus-bar mono">
+              <div><strong>USB-C:</strong> CDC + HID + Bulk + Isoch</div>
+              <div id="spineActiveReadout" style="color: var(--accent-cyan);">SEL: L1 (+24V DC IN)</div>
+            </div>
+          </div>
+
+          <!-- RIGHT MECHANICAL BANK -->
+          <div class="bank-card" id="rightBankCard">
+            <div class="bank-header">
+              <span class="bank-name mono" data-i18n="rightBankTitle">RIGHT BANK — CORE, ACTUATORS &amp; USB</span>
+              <span class="bank-meta mono">X = +140mm</span>
+            </div>
+            <div class="pin-list" id="rightPinList"></div>
+          </div>
+        </div>
+
+        <!-- Pin & Cable Inspector -->
+        <div class="inspector-box" id="pinInspector" aria-live="polite">
+          <div class="inspector-field">
+            <span data-i18n="inspPin">Terminal / Node</span>
+            <strong class="mono" id="inspPinVal">L1 • +24VDC_IN</strong>
+          </div>
+          <div class="inspector-field">
+            <span data-i18n="inspGauge">Wire Gauge &amp; Harness</span>
+            <strong class="mono" id="inspGaugeVal">16 AWG • Left Power Trunk</strong>
+          </div>
+          <div class="inspector-field">
+            <span data-i18n="inspSignal">Signal &amp; Electrical Spec</span>
+            <strong class="mono" id="inspSignalVal">24.0 VDC ±10% (Fused 5A)</strong>
+          </div>
+          <div class="inspector-field">
+            <span data-i18n="inspRoute">Mechanical Routing</span>
+            <strong id="inspRouteVal">Entry grommet left-lower, separated from right sensor loom by ≥ 25 mm.</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. ELECTRICAL DRAWING NOTES & TSHINGOMBE TRIGGERED LOGIC PANEL
+         ===================================================================== -->
+    <section class="panel col-span-5" id="panelNotes" aria-label="Electrical Drawing Notes and Tshingombe Triggered Sequence">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span data-i18n="notesTitle">Electrical Drawing Notes &amp; Trigger Logic</span>
+          <span class="panel-tag mono">IEC/SANS • FSM</span>
+        </h2>
+      </div>
+
+      <div class="panel-body">
+        <div class="filter-row" role="group" aria-label="Filter electrical drawing notes">
+          <button type="button" class="btn seg-active" data-note-filter="ALL" data-i18n="filterAll">All Notes</button>
+          <button type="button" class="btn" data-note-filter="COMPLIANCE">IEC/SANS</button>
+          <button type="button" class="btn" data-note-filter="SAFETY">LOTO/VAT</button>
+          <button type="button" class="btn" data-note-filter="LAYOUT">GND/PCB</button>
+        </div>
+
+        <div class="notes-scroll" id="notesList"></div>
+
+        <form class="add-note-form" id="addNoteForm">
+          <select id="noteCategoryInput" class="select-ctrl" aria-label="Note category">
+            <option value="COMPLIANCE">IEC/SANS</option>
+            <option value="SAFETY">LOTO/VAT</option>
+            <option value="LAYOUT">GND/PCB</option>
+          </select>
+          <input type="text" id="noteTextInput" class="input-ctrl" placeholder="Add electrical drawing note..." aria-label="Electrical drawing note text" />
+          <button type="submit" class="btn btn-primary" data-i18n="addNoteBtn">+ Add Note</button>
+        </form>
+
+        <!-- Tshingombe Triggered State Machine Sequence -->
+        <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-subtle);">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+            <strong style="font-size: 12.5px; color: var(--text-primary);" data-i18n="trigSeqTitle">Tshingombe Triggered Sequence</strong>
+            <div style="display: flex; gap: 6px;">
+              <button type="button" class="btn btn-primary" id="fireTriggerBtn" data-i18n="btnFireTrig">Fire Trigger</button>
+              <button type="button" class="btn btn-warn" id="injectFaultBtn" data-i18n="btnFault">Fault Trip</button>
+              <button type="button" class="btn btn-outline" id="resetFsmBtn" data-i18n="btnResetFsm">Reset</button>
+            </div>
+          </div>
+          <p class="mono" style="font-size: 11px; color: var(--text-secondary); margin: 0 0 6px 0;" id="fsmDetailText">
+            STATE: ARM | Edge/Threshold armed on CH_TRIG_A (V_th = 2.50V, Debounce = 6ms)
+          </p>
+          <div class="fsm-strip" id="fsmStrip">
+            <div class="fsm-step active-state" data-fsm="ARM">1. ARM</div>
+            <div class="fsm-step" data-fsm="TRIGGER">2. EDGE/TRIG</div>
+            <div class="fsm-step" data-fsm="HOLD">3. DEBOUNCE/HOLD</div>
+            <div class="fsm-step" data-fsm="RAMP">4. L/C RAMP</div>
+            <div class="fsm-step" data-fsm="FAULT">5. FAULT/RESET</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. LINEAR & COLLINEAR CONTROL ENGINE + SYSTEM ARCHITECTURE DIAGRAM
+         ===================================================================== -->
+    <section class="panel col-span-6" id="panelControl" aria-label="Linear and Collinear Control Engine and Architecture Diagram">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span data-i18n="ctrlTitle">Linear &amp; Collinear Control + Architecture</span>
+          <span class="panel-tag mono">PID + VECTOR LOCK</span>
+        </h2>
+        <button type="button" class="btn btn-outline" id="resetControlBtn" data-i18n="btnResetCtrl">Default Gains</button>
+      </div>
+
+      <div class="panel-body">
+        <div class="control-grid">
+          <!-- Linear Axis Control -->
+          <div class="ctrl-card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <strong style="font-size: 12.5px; color: var(--accent-cyan);" data-i18n="linearAxisTitle">Linear Axis Control (X-Lin)</strong>
+              <span class="mono" style="font-size: 11px; color: var(--text-secondary);" id="readoutLinear">SP: 75.0 | OUT: 0.0</span>
+            </div>
+            <div class="slider-row">
+              <label for="linSpSlider" class="mono">Setpoint</label>
+              <input type="range" id="linSpSlider" min="0" max="100" step="1" value="75" />
+              <span class="mono" id="linSpVal">75.0%</span>
+            </div>
+            <div class="slider-row">
+              <label for="kpSlider" class="mono">Gain Kp</label>
+              <input type="range" id="kpSlider" min="0.2" max="4.0" step="0.1" value="1.6" />
+              <span class="mono" id="kpVal">1.60</span>
+            </div>
+            <div class="slider-row">
+              <label for="kiSlider" class="mono">Integral Ki</label>
+              <input type="range" id="kiSlider" min="0.0" max="2.5" step="0.1" value="0.5" />
+              <span class="mono" id="kiVal">0.50</span>
+            </div>
+            <div class="slider-row">
+              <label for="slewSlider" class="mono">Slew Limit</label>
+              <input type="range" id="slewSlider" min="20" max="300" step="10" value="140" />
+              <span class="mono" id="slewVal">140/s</span>
+            </div>
+          </div>
+
+          <!-- Collinear Axis Control -->
+          <div class="ctrl-card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <strong style="font-size: 12.5px; color: var(--accent-violet);" data-i18n="collinearAxisTitle">Collinear Coupling (C-Lock)</strong>
+              <span class="mono" style="font-size: 11px; color: var(--text-secondary);" id="readoutCollinear">kc: 1.00 | ERR: 0.0%</span>
+            </div>
+            <div class="slider-row">
+              <label for="kcSlider" class="mono">Coupling kc</label>
+              <input type="range" id="kcSlider" min="0.1" max="2.0" step="0.05" value="1.0" />
+              <span class="mono" id="kcVal">1.00</span>
+            </div>
+            <div class="slider-row">
+              <label for="phaseSlider" class="mono">Phase Lock</label>
+              <input type="range" id="phaseSlider" min="0.1" max="2.0" step="0.05" value="1.15" />
+              <span class="mono" id="phaseVal">1.15</span>
+            </div>
+            <div class="slider-row">
+              <label for="rejSlider" class="mono">Cross-Rej</label>
+              <input type="range" id="rejSlider" min="0.1" max="1.0" step="0.05" value="0.85" />
+              <span class="mono" id="rejVal">0.85</span>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--text-muted);" class="mono">
+              <span>VECTOR ALIGNMENT:</span>
+              <span id="collinearLockBadge" style="color: var(--accent-emerald); font-weight: 700;">COLLINEAR LOCKED</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live System Architecture Diagram (Inline SVG) -->
+        <div class="arch-svg-wrap">
+          <svg id="archSvg" viewBox="0 0 680 210" role="img" aria-label="PCB Wizard System Architecture Diagram">
+            <!-- Background Grid -->
+            <defs>
+              <pattern id="cadGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="var(--grid-line)" stroke-width="1" />
+              </pattern>
+            </defs>
+            <rect x="0" y="0" width="680" height="210" fill="url(#cadGrid)" />
+
+            <!-- Stage 1: Power & Tshingombe Trigger Conditioning -->
+            <rect x="16" y="24" width="185" height="72" rx="8" fill="var(--bg-panel)" stroke="var(--accent-amber)" stroke-width="1.8" />
+            <text x="26" y="44" fill="var(--accent-amber)" font-size="11" font-weight="700" class="mono">1. PWR &amp; TRIG COND.</text>
+            <text x="26" y="62" fill="var(--text-primary)" font-size="10.5" class="mono">24V-&gt;3V3 + Opto Isol.</text>
+            <text x="26" y="79" fill="var(--text-secondary)" font-size="10" class="mono">Tshingombe Edge/Debounce</text>
+
+            <rect x="16" y="114" width="185" height="72" rx="8" fill="var(--bg-panel)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+            <text x="26" y="134" fill="var(--accent-emerald)" font-size="11" font-weight="700" class="mono">LEFT SENSOR BANK</text>
+            <text x="26" y="152" fill="var(--text-primary)" font-size="10.5" class="mono">Linear Pos + Collinear Ref</text>
+            <text x="26" y="169" fill="var(--text-secondary)" font-size="10" class="mono">Shielded Twisted Pair</text>
+
+            <!-- Stage 2: Linear & Collinear Control Core -->
+            <rect x="242" y="24" width="200" height="162" rx="8" fill="var(--bg-panel)" stroke="var(--accent-cyan)" stroke-width="2" />
+            <text x="254" y="45" fill="var(--accent-cyan)" font-size="11.5" font-weight="700" class="mono">2. CONTROL CORE (MCU/DSP)</text>
+            <rect x="254" y="56" width="176" height="46" rx="6" fill="var(--bg-panel-alt)" stroke="var(--border-strong)" />
+            <text x="262" y="74" fill="var(--accent-cyan)" font-size="10.5" font-weight="700" class="mono">Linear PID + Slew Limiter</text>
+            <text x="262" y="90" id="svgLinText" fill="var(--text-secondary)" font-size="10" class="mono">SP=75.0% Kp=1.60</text>
+
+            <rect x="254" y="112" width="176" height="62" rx="6" fill="var(--bg-panel-alt)" stroke="var(--border-strong)" />
+            <text x="262" y="130" fill="var(--accent-violet)" font-size="10.5" font-weight="700" class="mono">Collinear Vector Engine</text>
+            <text x="262" y="147" id="svgColText" fill="var(--text-secondary)" font-size="10" class="mono">kc=1.00 Phase=1.15</text>
+            <text x="262" y="163" id="svgFsmText" fill="var(--accent-emerald)" font-size="10" class="mono">FSM: ARM</text>
+
+            <!-- Stage 3: USB Bridge & Right Actuator Stage -->
+            <rect x="482" y="24" width="182" height="72" rx="8" fill="var(--bg-panel)" stroke="var(--accent-blue)" stroke-width="1.8" />
+            <text x="492" y="44" fill="var(--accent-blue)" font-size="11" font-weight="700" class="mono">3. USB TELEMETRY BRIDGE</text>
+            <text x="492" y="62" fill="var(--text-primary)" font-size="10.5" class="mono">CDC + HID + Bulk + Isoch</text>
+            <text x="492" y="79" id="svgUsbText" fill="var(--text-secondary)" font-size="10" class="mono">1000 Hz Frame Stream</text>
+
+            <rect x="482" y="114" width="182" height="72" rx="8" fill="var(--bg-panel)" stroke="var(--accent-violet)" stroke-width="1.8" />
+            <text x="492" y="134" fill="var(--accent-violet)" font-size="11" font-weight="700" class="mono">RIGHT ACTUATOR STAGE</text>
+            <text x="492" y="152" fill="var(--text-primary)" font-size="10.5" class="mono">PWM / DAC Linear &amp; Collinear</text>
+            <text x="492" y="169" fill="var(--text-secondary)" font-size="10" class="mono">Flyback &amp; Overcurrent Guard</text>
+
+            <!-- Active Signal Paths -->
+            <line id="pathTrig" x1="201" y1="60" x2="242" y2="60" stroke="var(--accent-amber)" stroke-width="2.5" />
+            <line x1="201" y1="150" x2="242" y2="150" stroke="var(--accent-emerald)" stroke-width="2.2" />
+            <line id="pathUsb" x1="442" y1="60" x2="482" y2="60" stroke="var(--accent-blue)" stroke-width="2.5" />
+            <line id="pathAct" x1="442" y1="150" x2="482" y2="150" stroke="var(--accent-violet)" stroke-width="2.5" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. REAL-TIME SIMULATION & USB FUNCTION CHART
+         ===================================================================== -->
+    <section class="panel col-span-6" id="panelSim" aria-label="Real-Time Simulation and USB Function Chart">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span data-i18n="simTitle">Real-Time Simulation &amp; USB Function Chart</span>
+          <span class="panel-tag mono">100Hz SCOPE + USB</span>
+        </h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+          <button type="button" class="btn btn-primary" id="playPauseBtn" data-i18n="btnPause">Pause</button>
+          <button type="button" class="btn btn-outline" id="stepOnceBtn" data-i18n="btnStep">Step</button>
+          <button type="button" class="btn btn-outline" id="exportCsvBtn" data-i18n="btnCsv">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <div class="sim-toolbar">
+          <div class="seg-group" role="group" aria-label="Simulation scenario presets">
+            <button type="button" class="btn seg-active" data-preset="step" data-i18n="presetStep">Step Response</button>
+            <button type="button" class="btn" data-preset="collinear" data-i18n="presetCollinear">Collinear Lock</button>
+            <button type="button" class="btn" data-preset="fault" data-i18n="presetFault">Fault Trip</button>
+          </div>
+          <span class="mono" style="font-size: 11px; color: var(--text-secondary);" id="simTelemetrySummary">
+            t=0.0s | TRIG=0 | LIN=0.0% | COL=0.0% | USB=64pkt/s
+          </span>
+        </div>
+
+        <div class="canvas-stack">
+          <!-- Oscilloscope Canvas -->
+          <div class="scope-box">
+            <div style="display: flex; justify-content: space-between; font-size: 11px;" class="mono">
+              <strong style="color: var(--accent-cyan);" data-i18n="scopeSignalLabel">CONTROL &amp; TRIGGER OSCILLOSCOPE</strong>
+              <span style="color: var(--text-muted);">0..100% / TRIG</span>
+            </div>
+            <canvas id="scopeCanvas" width="460" height="230"></canvas>
+            <div class="legend-strip mono">
+              <span class="legend-item"><i class="swatch" style="background: var(--accent-amber);"></i>TRIG</span>
+              <span class="legend-item"><i class="swatch" style="background: var(--accent-cyan);"></i>LIN_OUT</span>
+              <span class="legend-item"><i class="swatch" style="background: var(--accent-violet);"></i>COL_OUT</span>
+            </div>
+          </div>
+
+          <!-- USB Function Throughput Canvas -->
+          <div class="scope-box">
+            <div style="display: flex; justify-content: space-between; font-size: 11px;" class="mono">
+              <strong style="color: var(--accent-blue);" data-i18n="usbChartLabel">USB FUNCTION PACKET CHART</strong>
+              <span style="color: var(--text-muted);" id="usbRateLabel">KB/s</span>
+            </div>
+            <canvas id="usbCanvas" width="360" height="230"></canvas>
+            <div class="legend-strip mono">
+              <span class="legend-item"><i class="swatch" style="background: var(--accent-emerald);"></i>CDC</span>
+              <span class="legend-item"><i class="swatch" style="background: var(--accent-cyan);"></i>HID</span>
+              <span class="legend-item"><i class="swatch" style="background: var(--accent-blue);"></i>BULK/ISO</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- USB Function Descriptors Table -->
+        <div class="usb-table-wrap">
+          <table class="usb-table mono">
+            <thead>
+              <tr>
+                <th>USB Function</th>
+                <th>Endpoint</th>
+                <th>Payload / Rate</th>
+                <th>Role</th>
+                <th>State</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>CDC ACM</td>
+                <td>EP1 IN/OUT</td>
+                <td>64 B @ 500 Hz</td>
+                <td>CLI &amp; Calib</td>
+                <td><span class="badge-active">ENUM</span></td>
+              </tr>
+              <tr>
+                <td>HID Intr</td>
+                <td>EP2 IN</td>
+                <td>64 B @ 1000 Hz</td>
+                <td>Trig &amp; Faults</td>
+                <td><span class="badge-active">POLL</span></td>
+              </tr>
+              <tr>
+                <td>Bulk Stream</td>
+                <td>EP3 IN/OUT</td>
+                <td>512 B Burst</td>
+                <td>Waveform Log</td>
+                <td><span class="badge-active">READY</span></td>
+              </tr>
+              <tr>
+                <td>Isochronous</td>
+                <td>EP4 IN</td>
+                <td>192 B @ 1 kHz</td>
+                <td>L/C Phase Sync</td>
+                <td><span class="badge-active">LOCK</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         BILINGUAL DICTIONARY (EN / FR)
+         ===================================================================== */
+      const I18N = {
+        en: {
+          appTitle: 'PCB Wizard — Tshingombe Triggered Control & Telemetry Workbench',
+          appAuthor: 'Author: Tshingombe Tshitadi, PhD • Hardware Cabling, Linear/Collinear Control & USB Telemetry',
+          statusUsb: 'USB Link:',
+          statusTrig: 'Trigger FSM:',
+          statusSim: 'Sim Engine:',
+          modeFull: 'Full Workbench',
+          modeMech: 'Mech & Notes',
+          modeSim: 'Control & USB Scope',
+          mechTitle: 'Left vs. Right Mechanical & Cabling Schematic',
+          bankBoth: 'Left + Right',
+          bankLeft: 'Left Bank',
+          bankRight: 'Right Bank',
+          mechHint: 'Click or focus any terminal pin or harness node to inspect wire gauge (AWG), voltage/signal spec, and routing path.',
+          leftBankTitle: 'LEFT BANK — POWER, TRIG IN & SENSORS',
+          rightBankTitle: 'RIGHT BANK — CORE, ACTUATORS & USB',
+          chassisTitle: 'PCB WIZARD CORE',
+          inspPin: 'Terminal / Node',
+          inspGauge: 'Wire Gauge & Harness',
+          inspSignal: 'Signal & Electrical Spec',
+          inspRoute: 'Mechanical Routing',
+          notesTitle: 'Electrical Drawing Notes & Trigger Logic',
+          filterAll: 'All Notes',
+          addNoteBtn: '+ Add Note',
+          trigSeqTitle: 'Tshingombe Triggered Sequence',
+          btnFireTrig: 'Fire Trigger',
+          btnFault: 'Fault Trip',
+          btnResetFsm: 'Reset',
+          ctrlTitle: 'Linear & Collinear Control + Architecture',
+          btnResetCtrl: 'Default Gains',
+          linearAxisTitle: 'Linear Axis Control (X-Lin)',
+          collinearAxisTitle: 'Collinear Coupling (C-Lock)',
+          simTitle: 'Real-Time Simulation & USB Function Chart',
+          btnPause: 'Pause',
+          btnPlay: 'Play',
+          btnStep: 'Step',
+          btnCsv: 'Export CSV',
+          presetStep: 'Step Response',
+          presetCollinear: 'Collinear Lock',
+          presetFault: 'Fault Trip',
+          scopeSignalLabel: 'CONTROL & TRIGGER OSCILLOSCOPE',
+          usbChartLabel: 'USB FUNCTION PACKET CHART',
+        },
+        fr: {
+          appTitle: 'PCB Wizard — Atelier de Commande Déclenchée Tshingombe & Télémétrie',
+          appAuthor: 'Auteur : Tshingombe Tshitadi, PhD • Câblage, Commande Linéaire/Colinéaire & Télémétrie USB',
+          statusUsb: 'Lien USB :',
+          statusTrig: 'Automate Trig :',
+          statusSim: 'Moteur Sim :',
+          modeFull: 'Atelier Complet',
+          modeMech: 'Méca & Notes',
+          modeSim: 'Commande & USB',
+          mechTitle: 'Schéma Mécanique & Câblage Gauche vs. Droite',
+          bankBoth: 'Gauche + Droite',
+          bankLeft: 'Banque Gauche',
+          bankRight: 'Banque Droite',
+          mechHint: 'Cliquez ou sélectionnez une borne ou un nœud pour inspecter le calibre (AWG), le signal et le cheminement.',
+          leftBankTitle: 'BANQUE GAUCHE — ALIM, TRIG IN & CAPTEURS',
+          rightBankTitle: 'BANQUE DROITE — CŒUR, ACTIONNEURS & USB',
+          chassisTitle: 'CŒUR PCB WIZARD',
+          inspPin: 'Borne / Nœud',
+          inspGauge: 'Calibre Fil & Faisceau',
+          inspSignal: 'Signal & Spécification',
+          inspRoute: 'Cheminement Mécanique',
+          notesTitle: 'Notes de Dessin Électrique & Logique Déclencheur',
+          filterAll: 'Toutes Notes',
+          addNoteBtn: '+ Ajouter',
+          trigSeqTitle: 'Séquence Déclenchée Tshingombe',
+          btnFireTrig: 'Déclencher',
+          btnFault: 'Défaut Trip',
+          btnResetFsm: 'Réinit.',
+          ctrlTitle: 'Commande Linéaire & Colinéaire + Architecture',
+          btnResetCtrl: 'Gains Défaut',
+          linearAxisTitle: 'Axe Linéaire (X-Lin)',
+          collinearAxisTitle: 'Couplage Colinéaire (C-Lock)',
+          simTitle: 'Simulation Temps Réel & Graphique Fonctions USB',
+          btnPause: 'Pause',
+          btnPlay: 'Lecture',
+          btnStep: 'Pas à Pas',
+          btnCsv: 'Export CSV',
+          presetStep: 'Réponse Échelon',
+          presetCollinear: 'Verrou Colinéaire',
+          presetFault: 'Déclenchement Défaut',
+          scopeSignalLabel: 'OSCILLOSCOPE COMMANDE & DÉCLENCHEUR',
+          usbChartLabel: 'GRAPHIQUE TRAMES FONCTIONS USB',
+        },
+      };
+
+      /* =====================================================================
+         MECHANICAL PINOUT DATA (LEFT VS RIGHT BANKS)
+         ===================================================================== */
+      const PINS = [
+        {
+          id: 'L1',
+          bank: 'left',
+          code: 'L1',
+          sig: '+24VDC_IN',
+          awg: '16 AWG',
+          harness: 'Left Power Trunk',
+          spec: '24.0 VDC ±10% (5A Fast Fuse)',
+          route: 'Lower-left cable gland; routed along left chassis wall away from high-impedance sensor lines.',
+        },
+        {
+          id: 'L2',
+          bank: 'left',
+          code: 'L2',
+          sig: 'PGND_RET',
+          awg: '16 AWG',
+          harness: 'Left Power Trunk',
+          spec: 'Power Return (Star-tied at PSU entry)',
+          route: 'Paired with L1 in braided sleeve; joins AGND at single star point to prevent ground loops.',
+        },
+        {
+          id: 'L3',
+          bank: 'left',
+          code: 'L3',
+          sig: 'TRIG_IN_TSH',
+          awg: '22 AWG',
+          harness: 'Left Trigger Loom',
+          spec: '0–24V Isolated -> 3.3V Schmitt (Vth=2.5V)',
+          route: 'Twisted shielded pair entering left-mid grommet into optocoupler & Tshingombe debounce stage.',
+        },
+        {
+          id: 'L4',
+          bank: 'left',
+          code: 'L4',
+          sig: 'LIN_POS_SNS',
+          awg: '24 AWG',
+          harness: 'Left Sensor Loom',
+          spec: '0–10V / 4–20mA Linear Encoder Feedback',
+          route: 'Shielded twisted pair; drain tied to AGND only at PCB Wizard input terminal.',
+        },
+        {
+          id: 'L5',
+          bank: 'left',
+          code: 'L5',
+          sig: 'COL_VEC_SNS',
+          awg: '24 AWG',
+          harness: 'Left Sensor Loom',
+          spec: 'Differential Collinear Alignment Sensor',
+          route: 'Matched impedance pair routed parallel to LIN_POS_SNS with 100nF common-mode filter.',
+        },
+        {
+          id: 'R1',
+          bank: 'right',
+          code: 'R1',
+          sig: 'LIN_ACT_PWM',
+          awg: '18 AWG',
+          harness: 'Right Actuator Loom',
+          spec: '20 kHz PWM / 0–10V DAC Linear Driver',
+          route: 'Exits right-lower strain relief; includes flyback/TVS clamp for inductive linear loads.',
+        },
+        {
+          id: 'R2',
+          bank: 'right',
+          code: 'R2',
+          sig: 'COL_ACT_OUT',
+          awg: '18 AWG',
+          harness: 'Right Actuator Loom',
+          spec: 'Collinear Coupled Output (Phase-Locked)',
+          route: 'Routed on right side with ≥ 25 mm separation from USB differential pair.',
+        },
+        {
+          id: 'R3',
+          bank: 'right',
+          code: 'R3',
+          sig: 'TRIG_OUT_ACK',
+          awg: '22 AWG',
+          harness: 'Right Trigger/Status',
+          spec: '3.3V / 24V Push-Pull Conditioned Pulse',
+          route: 'Asserts synchronized trigger & hold pulse to downstream slave modules and interlocks.',
+        },
+        {
+          id: 'R4',
+          bank: 'right',
+          code: 'R4',
+          sig: 'USB_DP_DM',
+          awg: '28 AWG',
+          harness: 'Right USB-C Shielded',
+          spec: '90Ω Diff USB 2.0/3.0 (CDC+HID+Bulk+Iso)',
+          route: 'Controlled-impedance differential microstrip to panel-mount USB-C bulkhead connector.',
+        },
+        {
+          id: 'R5',
+          bank: 'right',
+          code: 'R5',
+          sig: 'ESTOP_INTERLOCK',
+          awg: '20 AWG',
+          harness: 'Right Safety Loop',
+          spec: '24V NC Safety Interlock / Fault Sense',
+          route: 'Hardwired safety loop; opening triggers immediate Tshingombe FAULT/SAFE-STATE transition.',
+        },
+      ];
+
+      /* =====================================================================
+         INITIAL ELECTRICAL DRAWING NOTES
+         ===================================================================== */
+      let drawingNotes = [
+        { id: 1, cat: 'COMPLIANCE', std: 'IEC 61010-1 / SANS 10142', text: 'Maintain ≥ 3.2 mm creepage and ≥ 2.5 mm clearance between 24V field terminals and 3.3V logic.' },
+        { id: 2, cat: 'SAFETY', std: 'LOTO / VAT Interlock', text: 'Verify Absence of Voltage (VAT) and apply Lockout-Tagout before servicing left power/actuator bank.' },
+        { id: 3, cat: 'LAYOUT', std: 'GND & Star Bridge', text: 'Keep AGND and PGND planes split under the board; connect at single star bridge near power entry.' },
+        { id: 4, cat: 'COMPLIANCE', std: 'IEC 61131-2 / EMC', text: 'Twist sensor pairs ≥ 30 turns/m and terminate cable shields with 360° EMI clamps at enclosure entry.' },
+      ];
+      let activeNoteFilter = 'ALL';
+      let nextNoteId = 5;
+
+      /* =====================================================================
+         WORKBENCH STATE
+         ===================================================================== */
+      const state = {
+        lang: 'en',
+        theme: 'dark',
+        viewMode: 'full',
+        bankFilter: 'both',
+        selectedPinId: 'L1',
+        fsmState: 'ARM', // ARM | TRIGGER | HOLD | RAMP | FAULT
+        fsmTimer: 0,
+        triggerPulseLevel: 0,
+        linearSp: 75.0,
+        kp: 1.6,
+        ki: 0.5,
+        slewRate: 140.0,
+        kc: 1.0,
+        phaseGain: 1.15,
+        crossReject: 0.85,
+        linearOut: 0.0,
+        linearIntegral: 0.0,
+        collinearOut: 0.0,
+        simRunning: true,
+        simTime: 0.0,
+        preset: 'step',
+        history: [],
+      };
+
+      const MAX_HISTORY = 140;
+
+      /* =====================================================================
+         DOM REFERENCES
+         ===================================================================== */
+      const leftPinList = document.getElementById('leftPinList');
+      const rightPinList = document.getElementById('rightPinList');
+      const mechSplitGrid = document.getElementById('mechSplitGrid');
+      const leftBankCard = document.getElementById('leftBankCard');
+      const rightBankCard = document.getElementById('rightBankCard');
+
+      const inspPinVal = document.getElementById('inspPinVal');
+      const inspGaugeVal = document.getElementById('inspGaugeVal');
+      const inspSignalVal = document.getElementById('inspSignalVal');
+      const inspRouteVal = document.getElementById('inspRouteVal');
+      const spineActiveReadout = document.getElementById('spineActiveReadout');
+
+      const notesList = document.getElementById('notesList');
+      const addNoteForm = document.getElementById('addNoteForm');
+      const noteCategoryInput = document.getElementById('noteCategoryInput');
+      const noteTextInput = document.getElementById('noteTextInput');
+
+      const fsmDetailText = document.getElementById('fsmDetailText');
+      const fsmStrip = document.getElementById('fsmStrip');
+      const hdrTrigState = document.getElementById('hdrTrigState');
+      const hdrTrigDot = document.getElementById('hdrTrigDot');
+
+      const linSpSlider = document.getElementById('linSpSlider');
+      const kpSlider = document.getElementById('kpSlider');
+      const kiSlider = document.getElementById('kiSlider');
+      const slewSlider = document.getElementById('slewSlider');
+      const kcSlider = document.getElementById('kcSlider');
+      const phaseSlider = document.getElementById('phaseSlider');
+      const rejSlider = document.getElementById('rejSlider');
+
+      const linSpVal = document.getElementById('linSpVal');
+      const kpVal = document.getElementById('kpVal');
+      const kiVal = document.getElementById('kiVal');
+      const slewVal = document.getElementById('slewVal');
+      const kcVal = document.getElementById('kcVal');
+      const phaseVal = document.getElementById('phaseVal');
+      const rejVal = document.getElementById('rejVal');
+      const readoutLinear = document.getElementById('readoutLinear');
+      const readoutCollinear = document.getElementById('readoutCollinear');
+      const collinearLockBadge = document.getElementById('collinearLockBadge');
+
+      const svgLinText = document.getElementById('svgLinText');
+      const svgColText = document.getElementById('svgColText');
+      const svgFsmText = document.getElementById('svgFsmText');
+      const svgUsbText = document.getElementById('svgUsbText');
+      const pathTrig = document.getElementById('pathTrig');
+      const pathAct = document.getElementById('pathAct');
+
+      const scopeCanvas = document.getElementById('scopeCanvas');
+      const usbCanvas = document.getElementById('usbCanvas');
+      const simTelemetrySummary = document.getElementById('simTelemetrySummary');
+      const usbRateLabel = document.getElementById('usbRateLabel');
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const hdrSimState = document.getElementById('hdrSimState');
+      const hdrSimDot = document.getElementById('hdrSimDot');
+
+      /* =====================================================================
+         TRANSLATION & THEME HELPERS
+         ===================================================================== */
+      function t(key) {
+        return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+      }
+
+      function applyLanguage() {
+        document.documentElement.lang = state.lang;
+        document.getElementById('langEnBtn').classList.toggle('seg-active', state.lang === 'en');
+        document.getElementById('langFrBtn').classList.toggle('seg-active', state.lang === 'fr');
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const k = el.getAttribute('data-i18n');
+          if (k && I18N[state.lang] && I18N[state.lang][k]) {
+            el.textContent = I18N[state.lang][k];
+          }
+        });
+        playPauseBtn.textContent = state.simRunning ? t('btnPause') : t('btnPlay');
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        document.getElementById('themeToggleBtn').textContent = state.theme === 'dark' ? 'DARK CAD' : 'LIGHT CAD';
+      }
+
+      function applyViewMode() {
+        const panelMech = document.getElementById('panelMech');
+        const panelNotes = document.getElementById('panelNotes');
+        const panelControl = document.getElementById('panelControl');
+        const panelSim = document.getElementById('panelSim');
+
+        ['modeFullBtn', 'modeMechBtn', 'modeSimBtn'].forEach((id) => {
+          const btn = document.getElementById(id);
+          btn.classList.toggle('seg-active', btn.getAttribute('data-mode') === state.viewMode);
+        });
+
+        panelMech.classList.remove('mode-hidden');
+        panelNotes.classList.remove('mode-hidden');
+        panelControl.classList.remove('mode-hidden');
+        panelSim.classList.remove('mode-hidden');
+
+        if (state.viewMode === 'mech') {
+          panelControl.classList.add('mode-hidden');
+          panelSim.classList.add('mode-hidden');
+        } else if (state.viewMode === 'sim') {
+          panelMech.classList.add('mode-hidden');
+          panelNotes.classList.add('mode-hidden');
+        }
+      }
+
+      /* =====================================================================
+         LEFT VS RIGHT MECHANICAL BANK RENDERING & PIN INSPECTOR
+         ===================================================================== */
+      function selectPin(pinId) {
+        state.selectedPinId = pinId;
+        const pin = PINS.find((p) => p.id === pinId) || PINS[0];
+        inspPinVal.textContent = `${pin.code} • ${pin.sig}`;
+        inspGaugeVal.textContent = `${pin.awg} • ${pin.harness}`;
+        inspSignalVal.textContent = pin.spec;
+        inspRouteVal.textContent = pin.route;
+        spineActiveReadout.textContent = `SEL: ${pin.code} (${pin.awg})`;
+
+        document.querySelectorAll('.pin-node').forEach((node) => {
+          node.classList.toggle('selected', node.getAttribute('data-pin-id') === pin.id);
+        });
+      }
+
+      function renderPinBanks() {
+        leftPinList.innerHTML = '';
+        rightPinList.innerHTML = '';
+
+        PINS.forEach((pin) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pin-node' + (pin.id === state.selectedPinId ? ' selected' : '');
+          btn.setAttribute('data-pin-id', pin.id);
+          btn.innerHTML = `
+            <span class="pin-code mono">${pin.code}</span>
+            <span class="pin-sig mono">${pin.sig}</span>
+            <span class="pin-awg mono">${pin.awg}</span>
+          `;
+          btn.addEventListener('click', () => selectPin(pin.id));
+          if (pin.bank === 'left') {
+            leftPinList.appendChild(btn);
+          } else {
+            rightPinList.appendChild(btn);
+          }
+        });
+
+        leftBankCard.classList.toggle('mode-hidden', state.bankFilter === 'right');
+        rightBankCard.classList.toggle('mode-hidden', state.bankFilter === 'left');
+        mechSplitGrid.classList.remove('single-left', 'single-right');
+        if (state.bankFilter === 'left') mechSplitGrid.classList.add('single-left');
+        if (state.bankFilter === 'right') mechSplitGrid.classList.add('single-right');
+
+        ['bankBothBtn', 'bankLeftBtn', 'bankRightBtn'].forEach((id) => {
+          const b = document.getElementById(id);
+          b.classList.toggle('seg-active', b.getAttribute('data-bank') === state.bankFilter);
+        });
+      }
+
+      /* =====================================================================
+         ELECTRICAL DRAWING NOTES & TSHINGOMBE TRIGGER SEQUENCE
+         ===================================================================== */
+      function renderNotes() {
+        notesList.innerHTML = '';
+        const filtered = drawingNotes.filter((n) => activeNoteFilter === 'ALL' || n.cat === activeNoteFilter);
+
+        filtered.forEach((n) => {
+          const item = document.createElement('div');
+          item.className = 'note-item';
+          item.innerHTML = `
+            <div class="note-head">
+              <span class="note-std mono">[${n.cat}] ${n.std}</span>
+              <button type="button" class="note-del" title="Delete note" aria-label="Delete note">&times;</button>
+            </div>
+            <p style="margin: 0; font-size: 12px; color: var(--text-primary);">${n.text}</p>
+          `;
+          item.querySelector('.note-del').addEventListener('click', () => {
+            drawingNotes = drawingNotes.filter((x) => x.id !== n.id);
+            renderNotes();
+          });
+          notesList.appendChild(item);
+        });
+      }
+
+      function updateFsmVisuals() {
+        hdrTrigState.textContent = state.fsmState;
+        svgFsmText.textContent = `FSM: ${state.fsmState}`;
+
+        hdrTrigDot.className = 'dot';
+        if (state.fsmState === 'FAULT') {
+          hdrTrigDot.classList.add('rose');
+        } else if (state.fsmState === 'RAMP' || state.fsmState === 'TRIGGER') {
+          hdrTrigDot.classList.add('cyan', 'pulse');
+        }
+
+        const stepEls = fsmStrip.querySelectorAll('.fsm-step');
+        stepEls.forEach((el) => {
+          const stepName = el.getAttribute('data-fsm');
+          el.classList.remove('active-state', 'fault-state');
+          if (stepName === state.fsmState) {
+            el.classList.add(stepName === 'FAULT' ? 'fault-state' : 'active-state');
+          }
+        });
+
+        const descriptions = {
+          ARM: 'STATE: ARM | Edge/Threshold armed on CH_TRIG_A (V_th = 2.50V, Debounce = 6ms)',
+          TRIGGER: 'STATE: EDGE/TRIG | Valid rising edge detected on Tshingombe Trigger Input',
+          HOLD: 'STATE: DEBOUNCE/HOLD | Debounce & hold window active; locking out chatter',
+          RAMP: 'STATE: L/C RAMP | Linear PID & Collinear vector coupling driving actuator stage',
+          FAULT: 'STATE: FAULT/RESET | Interlock/limit trip; outputs clamped safe until Reset',
+        };
+        fsmDetailText.textContent = descriptions[state.fsmState] || descriptions.ARM;
+      }
+
+      function triggerPulseEvent() {
+        if (state.fsmState === 'FAULT') return;
+        state.fsmState = 'TRIGGER';
+        state.fsmTimer = 0.0;
+        state.triggerPulseLevel = 1.0;
+        updateFsmVisuals();
+      }
+
+      function tripFaultEvent() {
+        state.fsmState = 'FAULT';
+        state.triggerPulseLevel = 0.0;
+        state.linearOut = 0.0;
+        state.collinearOut = 0.0;
+        state.linearIntegral = 0.0;
+        updateFsmVisuals();
+      }
+
+      function resetFsmEvent() {
+        state.fsmState = 'ARM';
+        state.fsmTimer = 0.0;
+        state.triggerPulseLevel = 0.0;
+        updateFsmVisuals();
+      }
+
+      /* =====================================================================
+         LINEAR & COLLINEAR CONTROL ENGINE + ARCHITECTURE SYNC
+         ===================================================================== */
+      function syncControlInputs() {
+        state.linearSp = parseFloat(linSpSlider.value);
+        state.kp = parseFloat(kpSlider.value);
+        state.ki = parseFloat(kiSlider.value);
+        state.slewRate = parseFloat(slewSlider.value);
+        state.kc = parseFloat(kcSlider.value);
+        state.phaseGain = parseFloat(phaseSlider.value);
+        state.crossReject = parseFloat(rejSlider.value);
+
+        linSpVal.textContent = `${state.linearSp.toFixed(1)}%`;
+        kpVal.textContent = state.kp.toFixed(2);
+        kiVal.textContent = state.ki.toFixed(2);
+        slewVal.textContent = `${state.slewRate.toFixed(0)}/s`;
+        kcVal.textContent = state.kc.toFixed(2);
+        phaseVal.textContent = state.phaseGain.toFixed(2);
+        rejVal.textContent = state.crossReject.toFixed(2);
+
+        svgLinText.textContent = `SP=${state.linearSp.toFixed(0)}% Kp=${state.kp.toFixed(2)}`;
+        svgColText.textContent = `kc=${state.kc.toFixed(2)} Phase=${state.phaseGain.toFixed(2)}`;
+      }
+
+      function stepSimulation(dt) {
+        state.simTime += dt;
+        state.fsmTimer += dt;
+
+        // Advance Tshingombe Triggered FSM
+        if (state.fsmState === 'TRIGGER') {
+          if (state.fsmTimer >= 0.12) {
+            state.fsmState = 'HOLD';
+            state.fsmTimer = 0.0;
+          }
+        } else if (state.fsmState === 'HOLD') {
+          state.triggerPulseLevel = state.fsmTimer < 0.25 ? 1.0 : 0.0;
+          if (state.fsmTimer >= 0.35) {
+            state.fsmState = 'RAMP';
+            state.fsmTimer = 0.0;
+            state.triggerPulseLevel = 0.0;
+          }
+        } else if (state.fsmState === 'RAMP') {
+          if (state.fsmTimer >= 1.4) {
+            state.fsmState = 'ARM';
+            state.fsmTimer = 0.0;
+          }
+        } else {
+          state.triggerPulseLevel = 0.0;
+        }
+        updateFsmVisuals();
+
+        // Compute Linear PID + Slew Rate Limited Output
+        let targetSp = state.linearSp;
+        if (state.preset === 'step') {
+          const wave = Math.sin(state.simTime * 1.15) >= 0 ? 1.0 : 0.25;
+          targetSp = state.linearSp * wave;
+        } else if (state.preset === 'collinear') {
+          targetSp = 50.0 + 35.0 * Math.sin(state.simTime * 1.6);
+        } else if (state.preset === 'fault') {
+          if (state.simTime > 2.2 && state.fsmState !== 'FAULT') {
+            tripFaultEvent();
+          }
+        }
+
+        if (state.fsmState === 'FAULT') {
+          state.linearOut = 0.0;
+          state.collinearOut = 0.0;
+        } else {
+          const err = targetSp - state.linearOut;
+          state.linearIntegral = Math.max(-60, Math.min(60, state.linearIntegral + err * dt * state.ki));
+          const rawCmd = state.linearOut + (err * state.kp * 0.25 + state.linearIntegral * 0.08) * dt * 12;
+          const clampedCmd = Math.max(0, Math.min(100, rawCmd));
+          const maxDelta = state.slewRate * dt;
+          const delta = Math.max(-maxDelta, Math.min(maxDelta, clampedCmd - state.linearOut));
+          state.linearOut = Math.max(0, Math.min(100, state.linearOut + delta));
+
+          // Collinear axis tracks linear output scaled by coupling factor kc and phase/rejection parameters
+          const couplingFactor = state.kc * (0.85 + 0.15 * state.phaseGain) * (0.75 + 0.25 * state.crossReject);
+          const colTarget = Math.max(0, Math.min(100, state.linearOut * couplingFactor));
+          state.collinearOut += (colTarget - state.collinearOut) * Math.min(1, dt * 9.5);
+        }
+
+        const colErrPct = Math.abs(state.collinearOut - state.linearOut * state.kc);
+        readoutLinear.textContent = `SP: ${targetSp.toFixed(1)} | OUT: ${state.linearOut.toFixed(1)}`;
+        readoutCollinear.textContent = `kc: ${state.kc.toFixed(2)} | ERR: ${colErrPct.toFixed(1)}%`;
+
+        const isLocked = state.fsmState !== 'FAULT' && colErrPct < 8.0;
+        collinearLockBadge.textContent = state.fsmState === 'FAULT' ? 'FAULT CLAMP' : (isLocked ? 'COLLINEAR LOCKED' : 'ALIGNING');
+        collinearLockBadge.style.color = state.fsmState === 'FAULT' ? 'var(--accent-rose)' : (isLocked ? 'var(--accent-emerald)' : 'var(--accent-amber)');
+
+        // USB function packet rates (KB/s equivalent telemetry load)
+        const trigBurst = state.triggerPulseLevel > 0.5 ? 28 : 4;
+        const cdcRate = Number((12.4 + (state.fsmState === 'RAMP' ? 9.2 : 1.5) + Math.sin(state.simTime * 5) * 1.1).toFixed(1));
+        const hidRate = Number((8.0 + trigBurst * 0.45).toFixed(1));
+        const bulkIsoRate = Number((34.0 + Math.abs(state.linearOut - state.collinearOut) * 0.6 + (state.fsmState === 'RAMP' ? 18.0 : 0)).toFixed(1));
+
+        usbRateLabel.textContent = `${(cdcRate + hidRate + bulkIsoRate).toFixed(0)} KB/s`;
+        svgUsbText.textContent = `CDC ${cdcRate} | ISO ${bulkIsoRate}`;
+
+        pathTrig.setAttribute('stroke-width', state.triggerPulseLevel > 0.5 ? '4' : '2.2');
+        pathAct.setAttribute('stroke-width', state.linearOut > 1 ? '3.5' : '2');
+
+        simTelemetrySummary.textContent = `t=${state.simTime.toFixed(1)}s | TRIG=${state.triggerPulseLevel > 0.5 ? 1 : 0} | LIN=${state.linearOut.toFixed(1)}% | COL=${state.collinearOut.toFixed(1)}% | USB=${(cdcRate + hidRate + bulkIsoRate).toFixed(0)}KB/s`;
+
+        state.history.push({
+          t: Number(state.simTime.toFixed(2)),
+          fsm: state.fsmState,
+          trig: state.triggerPulseLevel * 100,
+          lin: Number(state.linearOut.toFixed(2)),
+          col: Number(state.collinearOut.toFixed(2)),
+          cdc: cdcRate,
+          hid: hidRate,
+          bulkIso: bulkIsoRate,
+        });
+        if (state.history.length > MAX_HISTORY) {
+          state.history.shift();
+        }
+      }
+
+      /* =====================================================================
+         CANVAS RENDERERS (OSCILLOSCOPE + USB FUNCTION CHART)
+         ===================================================================== */
+      function cssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      function drawGrid(ctx, w, h) {
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = cssVar('--grid-line');
+        ctx.lineWidth = 1;
+        const stepX = w / 10;
+        const stepY = h / 5;
+        for (let x = 0; x <= w; x += stepX) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        }
+        for (let y = 0; y <= h; y += stepY) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+      }
+
+      function drawSeries(ctx, data, key, color, w, h, maxVal, lineWidth) {
+        if (data.length < 2) return;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth || 2;
+        ctx.beginPath();
+        data.forEach((pt, idx) => {
+          const x = (idx / (MAX_HISTORY - 1)) * w;
+          const clamped = Math.max(0, Math.min(maxVal, pt[key]));
+          const y = h - (clamped / maxVal) * (h - 14) - 7;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+
+      function renderCharts() {
+        const sCtx = scopeCanvas.getContext('2d');
+        const uCtx = usbCanvas.getContext('2d');
+        const sw = scopeCanvas.width;
+        const sh = scopeCanvas.height;
+        const uw = usbCanvas.width;
+        const uh = usbCanvas.height;
+
+        drawGrid(sCtx, sw, sh);
+        drawSeries(sCtx, state.history, 'trig', cssVar('--accent-amber'), sw, sh, 100, 1.8);
+        drawSeries(sCtx, state.history, 'lin', cssVar('--accent-cyan'), sw, sh, 100, 2.4);
+        drawSeries(sCtx, state.history, 'col', cssVar('--accent-violet'), sw, sh, 100, 2.2);
+
+        drawGrid(uCtx, uw, uh);
+        drawSeries(uCtx, state.history, 'cdc', cssVar('--accent-emerald'), uw, uh, 120, 2);
+        drawSeries(uCtx, state.history, 'hid', cssVar('--accent-cyan'), uw, uh, 120, 2);
+        drawSeries(uCtx, state.history, 'bulkIso', cssVar('--accent-blue'), uw, uh, 120, 2.3);
+      }
+
+      /* =====================================================================
+         CSV EXPORT & EVENT WIRING
+         ===================================================================== */
+      function exportCsv() {
+        const headers = ['time_s', 'fsm_state', 'trig_pct', 'linear_out_pct', 'collinear_out_pct', 'usb_cdc_kbs', 'usb_hid_kbs', 'usb_bulk_iso_kbs'];
+        const rows = state.history.map((r) => [r.t, r.fsm, r.trig, r.lin, r.col, r.cdc, r.hid, r.bulkIso].join(','));
+        const csvContent = [headers.join(','), ...rows].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'tshingombe_triggered_telemetry.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+
+      // Mode & Language & Theme listeners
+      document.querySelectorAll('[data-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.viewMode = btn.getAttribute('data-mode');
+          applyViewMode();
+        });
+      });
+
+      document.getElementById('langEnBtn').addEventListener('click', () => {
+        state.lang = 'en';
+        applyLanguage();
+      });
+
+      document.getElementById('langFrBtn').addEventListener('click', () => {
+        state.lang = 'fr';
+        applyLanguage();
+      });
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+        renderCharts();
+      });
+
+      // Bank filter listeners
+      document.querySelectorAll('[data-bank]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.bankFilter = btn.getAttribute('data-bank');
+          renderPinBanks();
+        });
+      });
+
+      // Notes filter & add listeners
+      document.querySelectorAll('[data-note-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeNoteFilter = btn.getAttribute('data-note-filter');
+          document.querySelectorAll('[data-note-filter]').forEach((b) => {
+            b.classList.toggle('seg-active', b.getAttribute('data-note-filter') === activeNoteFilter);
+          });
+          renderNotes();
+        });
+      });
+
+      addNoteForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const txt = noteTextInput.value.trim();
+        if (!txt) return;
+        const cat = noteCategoryInput.value;
+        drawingNotes.unshift({
+          id: nextNoteId++,
+          cat,
+          std: cat === 'COMPLIANCE' ? 'IEC/SANS Custom' : cat === 'SAFETY' ? 'LOTO/VAT Custom' : 'PCB/GND Custom',
+          text: txt,
+        });
+        noteTextInput.value = '';
+        renderNotes();
+      });
+
+      // Trigger FSM buttons
+      document.getElementById('fireTriggerBtn').addEventListener('click', triggerPulseEvent);
+      document.getElementById('injectFaultBtn').addEventListener('click', tripFaultEvent);
+      document.getElementById('resetFsmBtn').addEventListener('click', resetFsmEvent);
+
+      // Control sliders
+      [linSpSlider, kpSlider, kiSlider, slewSlider, kcSlider, phaseSlider, rejSlider].forEach((input) => {
+        input.addEventListener('input', syncControlInputs);
+      });
+
+      document.getElementById('resetControlBtn').addEventListener('click', () => {
+        linSpSlider.value = '75';
+        kpSlider.value = '1.6';
+        kiSlider.value = '0.5';
+        slewSlider.value = '140';
+        kcSlider.value = '1.0';
+        phaseSlider.value = '1.15';
+        rejSlider.value = '0.85';
+        syncControlInputs();
+      });
+
+      // Simulation transport & presets
+      playPauseBtn.addEventListener('click', () => {
+        state.simRunning = !state.simRunning;
+        playPauseBtn.textContent = state.simRunning ? t('btnPause') : t('btnPlay');
+        hdrSimState.textContent = state.simRunning ? 'RUNNING' : 'PAUSED';
+        hdrSimDot.className = state.simRunning ? 'dot amber' : 'dot';
+      });
+
+      document.getElementById('stepOnceBtn').addEventListener('click', () => {
+        state.simRunning = false;
+        playPauseBtn.textContent = t('btnPlay');
+        hdrSimState.textContent = 'STEPPED';
+        stepSimulation(0.05);
+        renderCharts();
+      });
+
+      document.querySelectorAll('[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.preset = btn.getAttribute('data-preset');
+          document.querySelectorAll('[data-preset]').forEach((b) => {
+            b.classList.toggle('seg-active', b.getAttribute('data-preset') === state.preset);
+          });
+          if (state.preset === 'collinear') {
+            kcSlider.value = '1.0';
+            phaseSlider.value = '1.0';
+            rejSlider.value = '0.95';
+            syncControlInputs();
+          } else if (state.preset === 'fault') {
+            state.simTime = 0;
+          }
+          if (state.fsmState === 'FAULT' && state.preset !== 'fault') {
+            resetFsmEvent();
+          }
+        });
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+
+      // Initial render & animation loop
+      applyTheme();
+      applyLanguage();
+      applyViewMode();
+      renderPinBanks();
+      selectPin('L1');
+      renderNotes();
+      syncControlInputs();
+      updateFsmVisuals();
+
+      // Seed initial waveform points
+      for (let i = 0; i < 40; i++) {
+        stepSimulation(0.05);
+      }
+      renderCharts();
+
+      let lastFrame = performance.now();
+      function loop(now) {
+        const elapsed = Math.min(0.1, (now - lastFrame) / 1000);
+        lastFrame = now;
+        if (state.simRunning && elapsed >= 0.03) {
+          stepSimulation(0.05);
+          renderCharts();
+        }
+        window.requestAnimationFrame(loop);
+      }
+      window.requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

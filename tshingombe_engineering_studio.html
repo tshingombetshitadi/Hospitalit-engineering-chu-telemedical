@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi — Engineering, UCPD/UCD, Multi-View CAD/PCB & LMS Studio</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #111827;
+      --panel: #1e293b;
+      --panel-2: #0b1120;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0b1120 0%, #172554 55%, #0f172a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.01em;
+    }
+    header .sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badge {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge.green {
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--accent-2);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    nav button {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    nav button:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+    nav button.active {
+      color: var(--bg);
+      background: var(--accent);
+    }
+    main {
+      padding: 20px 24px 48px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 18px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h2, .card h3 {
+      margin-top: 0;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    input, select, textarea {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button.action {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.action.secondary {
+      background: #334155;
+      color: var(--text);
+    }
+    button.action.green {
+      background: var(--accent-2);
+      color: var(--bg);
+    }
+    button.action.warn {
+      background: var(--warn);
+      color: var(--bg);
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .kpi .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
+    .kpi .val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; color: var(--accent); }
+    .kpi .val.ok { color: var(--accent-2); }
+    .kpi .val.hold { color: var(--danger); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      background: rgba(15, 23, 42, 0.55);
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .pill.green, .pill.pass, .pill.synced {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--accent-2);
+    }
+    .pill.red, .pill.fail, .pill.queued {
+      background: rgba(248, 113, 113, 0.16);
+      color: var(--danger);
+    }
+    .pill.warn {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--warn);
+    }
+    canvas {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: block;
+    }
+    .mono-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      max-height: 260px;
+      overflow: auto;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Tshingombe Tshitadi — Integrated Engineering, UCPD/UCD, CAD/PCB &amp; LMS Studio</h1>
+      <div class="sub">Web Registration • Control Logic Wizard (Linear &amp; Collinear) • Multi-View Electrical/Mechanical &amp; PCB/Electronics Studio • Years &amp; UCPD/UCD/Bachelor LMS</div>
+    </div>
+    <div class="badges">
+      <span class="badge">40 UCPD Modules • 432 Cr</span>
+      <span class="badge green">ICASS 40% + Summative 60%</span>
+      <span class="badge">Offline Queue + CSV/JSON Export</span>
+    </div>
+  </header>
+
+  <nav id="nav-tabs">
+    <button class="active" data-tab="reg">1. Web Registration</button>
+    <button data-tab="ctrl">2. Control Logic Wizard</button>
+    <button data-tab="draw">3. Electrical, Mechanical &amp; PCB Studio</button>
+    <button data-tab="lms">4. Years, UCPD/UCD, Workshop &amp; Bachelor LMS</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: WEB REGISTRATION -->
+    <section id="tab-reg" class="tab-panel active">
+      <div class="kpi-row">
+        <div class="kpi"><div class="lbl">Registered Candidates</div><div class="val" id="kpi-reg-count">0</div></div>
+        <div class="kpi"><div class="lbl">Cleared (GREEN / READY)</div><div class="val ok" id="kpi-reg-ready">0</div></div>
+        <div class="kpi"><div class="lbl">Held Backlog (RED)</div><div class="val hold" id="kpi-reg-hold">0</div></div>
+        <div class="kpi"><div class="lbl">Offline Queued</div><div class="val" id="kpi-reg-queued">0</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Candidate &amp; Track Registration Form</h2>
+          <form id="reg-form">
+            <div class="form-grid">
+              <label>Full Name
+                <input type="text" id="reg-name" value="Tshingombe Tshitadi" required />
+              </label>
+              <label>Candidate / Learner ID
+                <input type="text" id="reg-id" value="TTF-2026-001" required />
+              </label>
+              <label>Academic Year / Cohort
+                <select id="reg-year">
+                  <option value="Year 1 (Foundations)">Year 1 (Foundations)</option>
+                  <option value="Year 2 (Applied Systems)">Year 2 (Applied Systems)</option>
+                  <option value="Year 3 (Capstone &amp; WIL)" selected>Year 3 (Capstone &amp; WIL)</option>
+                  <option value="Year 4 (Bachelor / Research)">Year 4 (Bachelor / Research)</option>
+                </select>
+              </label>
+              <label>Qualification / Track
+                <select id="reg-track">
+                  <option value="UCPD 40-Module (432 Cr)" selected>UCPD 40-Module (432 Cr)</option>
+                  <option value="UCD Curriculum &amp; Design">UCD Curriculum &amp; Design</option>
+                  <option value="Workshop Artisan &amp; Trade">Workshop Artisan &amp; Trade</option>
+                  <option value="BEng / BTech Bachelor Track">BEng / BTech Bachelor Track</option>
+                </select>
+              </label>
+              <label>Hub / Site
+                <select id="reg-hub">
+                  <option value="Kinshasa / Bandalungwa-CHU" selected>Kinshasa / Bandalungwa-CHU</option>
+                  <option value="Pretoria / Rural Hub">Pretoria / Rural Hub</option>
+                  <option value="Regional WIL Placement">Regional WIL Placement</option>
+                </select>
+              </label>
+              <label>Cluster Focus
+                <select id="reg-cluster">
+                  <option value="REG-04 Electrical &amp; Electrotechnics">REG-04 Electrical &amp; Electrotechnics</option>
+                  <option value="REG-05 Mechanical &amp; Civil">REG-05 Mechanical &amp; Civil</option>
+                  <option value="REG-06 ICT &amp; Systems">REG-06 ICT &amp; Systems</option>
+                  <option value="REG-07 Curriculum &amp; Governance">REG-07 Curriculum &amp; Governance</option>
+                  <option value="REG-08 Reliability &amp; Crisis Continuity" selected>REG-08 Reliability &amp; Crisis Continuity</option>
+                </select>
+              </label>
+              <label>ICASS Score (%) [40%]
+                <input type="number" id="reg-icass" min="0" max="100" step="0.5" value="82" />
+              </label>
+              <label>Summative Score (%) [60%]
+                <input type="number" id="reg-summ" min="0" max="100" step="0.5" value="78" />
+              </label>
+              <label>PoE Status
+                <select id="reg-poe">
+                  <option value="VERIFIED" selected>VERIFIED</option>
+                  <option value="IN_PROGRESS">IN_PROGRESS</option>
+                  <option value="NOT_STARTED">NOT_STARTED</option>
+                </select>
+              </label>
+              <label>Safety (LOTO/VAT/PPE/SANS)
+                <select id="reg-safety">
+                  <option value="SIGNED" selected>SIGNED</option>
+                  <option value="PENDING">PENDING</option>
+                  <option value="FLAGGED">FLAGGED</option>
+                </select>
+              </label>
+              <label>Assessor &amp; Moderation
+                <select id="reg-mod">
+                  <option value="APPROVED" selected>APPROVED</option>
+                  <option value="PENDING">PENDING</option>
+                  <option value="REFERRED">REFERRED</option>
+                </select>
+              </label>
+              <label>Sync Mode
+                <select id="reg-sync">
+                  <option value="SYNCED" selected>SYNCED</option>
+                  <option value="QUEUED_OFFLINE">QUEUED_OFFLINE</option>
+                  <option value="CONFLICT">CONFLICT</option>
+                </select>
+              </label>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="action green">Register &amp; Evaluate Gate</button>
+              <button type="button" class="action secondary" id="btn-sync-all">Reconcile Offline Queue</button>
+              <button type="button" class="action secondary" id="btn-export-reg-json">Export JSON</button>
+              <button type="button" class="action secondary" id="btn-export-reg-csv">Export CSV</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Live Gate &amp; Backlog Diagnostic</h2>
+          <div id="reg-preview" class="mono-box">Submit or adjust fields to inspect Pass_Status, Final_Mark_Pct, DataCheck_Gate, and READY_FOR_SAQA blockers.</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 18px;">
+        <h2>Registered Candidates &amp; Audit Table</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Year</th>
+                <th>Track</th>
+                <th>Hub</th>
+                <th>Final %</th>
+                <th>Pass</th>
+                <th>Sync</th>
+                <th>Gate / SAQA</th>
+                <th>Blockers</th>
+              </tr>
+            </thead>
+            <tbody id="reg-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CONTROL LOGIC WIZARD (LINEAR & COLLINEAR) -->
+    <section id="tab-ctrl" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Control Logic System Wizard (Linear &amp; Collinear Models)</h2>
+          <div class="form-grid">
+            <label>Control Model Topology
+              <select id="ctrl-mode">
+                <option value="linear" selected>Linear Proportional + Integral (PI) / Linear Actuator</option>
+                <option value="collinear">Collinear Dual-Axis / Co-Linear Load-Sharing &amp; Alignment</option>
+              </select>
+            </label>
+            <label>Setpoint Command (SP)
+              <input type="number" id="ctrl-sp" step="1" value="100" />
+            </label>
+            <label>Linear Gain (Kp) / Collinear Coupling (Kc)
+              <input type="number" id="ctrl-kp" step="0.1" value="1.8" />
+            </label>
+            <label>Integral / Damping Factor (Ki / Kd)
+              <input type="number" id="ctrl-ki" step="0.05" value="0.35" />
+            </label>
+            <label>Collinear Offset / Skew Bias (mm or %)
+              <input type="number" id="ctrl-bias" step="0.5" value="6.0" />
+            </label>
+            <label>Time Horizon / Step Count
+              <input type="number" id="ctrl-steps" min="20" max="200" step="5" value="80" />
+            </label>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="action" id="btn-run-ctrl">Run Control Simulation</button>
+            <button type="button" class="action secondary" id="btn-export-ctrl-csv">Export Trajectory CSV</button>
+          </div>
+          <div id="ctrl-metrics" class="mono-box" style="margin-top: 14px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>Response Plot (Setpoint, Primary Response &amp; Collinear/Secondary Channel)</h2>
+          <canvas id="ctrl-canvas" width="640" height="340"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ELECTRICAL, MECHANICAL & PCB STUDIO -->
+    <section id="tab-draw" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Multi-View Drawing &amp; PCB / Electronics Studio</h2>
+          <div class="form-grid">
+            <label>Drawing Discipline
+              <select id="draw-domain">
+                <option value="electrical" selected>Electrical Schematic (Single-Line / ATS-BESS-PLC)</option>
+                <option value="mechanical">Mechanical Multi-View (Front / Top / Side Orthographic)</option>
+                <option value="pcb">PCB &amp; Electronics Layout (IC / Relay / Decoupling Traces)</option>
+              </select>
+            </label>
+            <label>View / Layer Selection
+              <select id="draw-view">
+                <option value="multi" selected>Multi-View / Composite Sheet</option>
+                <option value="detail">Detail / Zoomed Inspection</option>
+              </select>
+            </label>
+            <label>Nominal Voltage / Load / Trace Width
+              <input type="text" id="draw-param" value="400V AC / 450 kVA / 2.0 mm Cu" />
+            </label>
+            <label>Safety / IPC Standard Tag
+              <input type="text" id="draw-std" value="SANS 10142-1 • LOTO/VAT • IPC-2221" />
+            </label>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="action green" id="btn-render-draw">Render Drawing Sheet</button>
+            <button type="button" class="action secondary" id="btn-export-draw-svg">Download SVG Drawing</button>
+          </div>
+          <div id="draw-bom" class="mono-box" style="margin-top: 14px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>Interactive Vector Drawing Canvas</h2>
+          <div id="draw-svg-wrap" style="background: #0b1120; border: 1px solid var(--border); border-radius: 10px; padding: 8px; overflow: auto;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: YEARS, UCPD/UCD, WORKSHOP & BACHELOR LMS -->
+    <section id="tab-lms" class="tab-panel">
+      <div class="kpi-row">
+        <div class="kpi"><div class="lbl">Curriculum Modules</div><div class="val">40</div></div>
+        <div class="kpi"><div class="lbl">Total UCPD Credits</div><div class="val">432</div></div>
+        <div class="kpi"><div class="lbl">Academic Years Mapped</div><div class="val ok">Y1 – Y4</div></div>
+        <div class="kpi"><div class="lbl">LMS Completion Avg</div><div class="val ok" id="kpi-lms-avg">0%</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom: 18px;">
+        <h2>Years Record, UCPD, UCD, Workshop &amp; Bachelor LMS Matrix</h2>
+        <div class="form-grid" style="margin-bottom: 12px;">
+          <label>Filter by Year
+            <select id="lms-filter-year">
+              <option value="ALL" selected>All Years (Y1–Y4)</option>
+              <option value="Year 1">Year 1</option>
+              <option value="Year 2">Year 2</option>
+              <option value="Year 3">Year 3</option>
+              <option value="Year 4">Year 4</option>
+            </select>
+          </label>
+          <label>Filter by Track / Pillar
+            <select id="lms-filter-track">
+              <option value="ALL" selected>All Tracks (UCPD / UCD / Workshop / Bachelor)</option>
+              <option value="UCPD">UCPD</option>
+              <option value="UCD">UCD</option>
+              <option value="Workshop">Workshop</option>
+              <option value="Bachelor">Bachelor</option>
+            </select>
+          </label>
+          <label>Update Progress (%) for Selected Row
+            <input type="number" id="lms-prog-input" min="0" max="100" step="5" value="90" />
+          </label>
+          <label>LMS Status Action
+            <div class="btn-row" style="margin-top: 0;">
+              <button type="button" class="action green" id="btn-lms-update">Apply Progress</button>
+              <button type="button" class="action secondary" id="btn-export-lms-csv">Export LMS CSV</button>
+            </div>
+          </label>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th>Code</th>
+                <th>Track / Pillar</th>
+                <th>Module / Process Unit</th>
+                <th>Credits</th>
+                <th>ICASS (40%)</th>
+                <th>Summ (60%)</th>
+                <th>Progress</th>
+                <th>LMS Status</th>
+              </tr>
+            </thead>
+            <tbody id="lms-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // --- TAB NAVIGATION ---
+    document.querySelectorAll("#nav-tabs button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#nav-tabs button").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "ctrl") runControlSim();
+        if (btn.dataset.tab === "draw") renderDrawing();
+      });
+    });
+
+    // --- 1. WEB REGISTRATION & GATE EVALUATION ---
+    const registrations = [
+      {
+        id: "TTF-2026-001",
+        name: "Tshingombe Tshitadi",
+        year: "Year 3 (Capstone & WIL)",
+        track: "UCPD 40-Module (432 Cr)",
+        hub: "Kinshasa / Bandalungwa-CHU",
+        cluster: "REG-08 Reliability & Crisis Continuity",
+        icass: 84,
+        summ: 80,
+        poe: "VERIFIED",
+        safety: "SIGNED",
+        mod: "APPROVED",
+        sync: "SYNCED"
+      },
+      {
+        id: "TTF-2026-002",
+        name: "Nadia Kasongo",
+        year: "Year 2 (Applied Systems)",
+        track: "UCD Curriculum & Design",
+        hub: "Pretoria / Rural Hub",
+        cluster: "REG-07 Curriculum & Governance",
+        icass: 76,
+        summ: 72,
+        poe: "VERIFIED",
+        safety: "SIGNED",
+        mod: "PENDING",
+        sync: "QUEUED_OFFLINE"
+      },
+      {
+        id: "TTF-2026-003",
+        name: "Patrick Mwamba",
+        year: "Year 1 (Foundations)",
+        track: "Workshop Artisan & Trade",
+        hub: "Regional WIL Placement",
+        cluster: "REG-04 Electrical & Electrotechnics",
+        icass: 65,
+        summ: 38,
+        poe: "IN_PROGRESS",
+        safety: "PENDING",
+        mod: "PENDING",
+        sync: "QUEUED_OFFLINE"
+      }
+    ];
+
+    function evaluateRecord(r) {
+      const finalMark = +(0.4 * Number(r.icass) + 0.6 * Number(r.summ)).toFixed(2);
+      const passStatus = (Number(r.icass) > 0 && Number(r.summ) >= 40 && finalMark >= 40) ? "PASS" : "FAIL_OR_INCOMPLETE";
+      const blockers = [];
+      if (passStatus !== "PASS") blockers.push("Mark/Summative<40%");
+      if (r.poe !== "VERIFIED") blockers.push("PoE:" + r.poe);
+      if (r.safety !== "SIGNED") blockers.push("Safety:" + r.safety);
+      if (r.mod !== "APPROVED") blockers.push("Mod:" + r.mod);
+      if (r.sync !== "SYNCED") blockers.push("Sync:" + r.sync);
+      const gate = blockers.length === 0 ? "GREEN" : "RED";
+      const saqa = gate === "GREEN" ? "READY_FOR_SAQA" : "HOLD_BACKLOG";
+      return { finalMark, passStatus, gate, saqa, blockers };
+    }
+
+    function renderRegistrations() {
+      const tbody = document.getElementById("reg-tbody");
+      tbody.innerHTML = "";
+      let readyCount = 0, holdCount = 0, queuedCount = 0;
+
+      registrations.forEach((r) => {
+        const ev = evaluateRecord(r);
+        if (ev.gate === "GREEN") readyCount++; else holdCount++;
+        if (r.sync !== "SYNCED") queuedCount++;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${r.id}</td>
+          <td>${r.name}</td>
+          <td>${r.year}</td>
+          <td>${r.track}</td>
+          <td>${r.hub}</td>
+          <td>${ev.finalMark}%</td>
+          <td><span class="pill ${ev.passStatus === "PASS" ? "pass" : "fail"}">${ev.passStatus}</span></td>
+          <td><span class="pill ${r.sync === "SYNCED" ? "synced" : "queued"}">${r.sync}</span></td>
+          <td><span class="pill ${ev.gate === "GREEN" ? "green" : "red"}">${ev.gate} • ${ev.saqa}</span></td>
+          <td>${ev.blockers.length ? ev.blockers.join(", ") : "None"}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("kpi-reg-count").textContent = registrations.length;
+      document.getElementById("kpi-reg-ready").textContent = readyCount;
+      document.getElementById("kpi-reg-hold").textContent = holdCount;
+      document.getElementById("kpi-reg-queued").textContent = queuedCount;
+
+      const latest = registrations[registrations.length - 1];
+      const evLatest = evaluateRecord(latest);
+      document.getElementById("reg-preview").textContent = JSON.stringify({
+        candidate: latest.name,
+        id: latest.id,
+        year: latest.year,
+        track: latest.track,
+        cluster: latest.cluster,
+        final_mark_pct: evLatest.finalMark,
+        pass_status: evLatest.passStatus,
+        datacheck_gate: evLatest.gate,
+        ready_for_saqa: evLatest.saqa,
+        gate_blocker_notes: evLatest.blockers.length ? evLatest.blockers.join(" | ") : "ALL_GATES_CLEARED"
+      }, null, 2);
+    }
+
+    document.getElementById("reg-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      registrations.push({
+        id: document.getElementById("reg-id").value.trim(),
+        name: document.getElementById("reg-name").value.trim(),
+        year: document.getElementById("reg-year").value,
+        track: document.getElementById("reg-track").value,
+        hub: document.getElementById("reg-hub").value,
+        cluster: document.getElementById("reg-cluster").value,
+        icass: Number(document.getElementById("reg-icass").value),
+        summ: Number(document.getElementById("reg-summ").value),
+        poe: document.getElementById("reg-poe").value,
+        safety: document.getElementById("reg-safety").value,
+        mod: document.getElementById("reg-mod").value,
+        sync: document.getElementById("reg-sync").value
+      });
+      renderRegistrations();
+    });
+
+    document.getElementById("btn-sync-all").addEventListener("click", () => {
+      registrations.forEach((r) => { r.sync = "SYNCED"; });
+      renderRegistrations();
+    });
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("btn-export-reg-json").addEventListener("click", () => {
+      const enriched = registrations.map((r) => ({ ...r, ...evaluateRecord(r) }));
+      downloadFile("tshingombe_registrations.json", JSON.stringify(enriched, null, 2), "application/json");
+    });
+
+    document.getElementById("btn-export-reg-csv").addEventListener("click", () => {
+      const headers = ["id","name","year","track","hub","cluster","icass","summ","finalMark","passStatus","poe","safety","mod","sync","gate","saqa","blockers"];
+      const rows = registrations.map((r) => {
+        const ev = evaluateRecord(r);
+        return headers.map((h) => `"${String(ev[h] ?? r[h] ?? "").replace(/"/g, '""')}"`).join(",");
+      });
+      downloadFile("tshingombe_registrations.csv", [headers.join(","), ...rows].join("\n"), "text/csv");
+    });
+
+    // --- 2. CONTROL LOGIC WIZARD (LINEAR & COLLINEAR) ---
+    let lastCtrlSeries = [];
+
+    function runControlSim() {
+      const mode = document.getElementById("ctrl-mode").value;
+      const sp = Number(document.getElementById("ctrl-sp").value);
+      const kp = Number(document.getElementById("ctrl-kp").value);
+      const ki = Number(document.getElementById("ctrl-ki").value);
+      const bias = Number(document.getElementById("ctrl-bias").value);
+      const steps = Math.max(20, Math.min(200, Number(document.getElementById("ctrl-steps").value)));
+
+      let y1 = 0, y2 = -bias, integ1 = 0, integ2 = 0;
+      const dt = 0.1;
+      lastCtrlSeries = [];
+
+      for (let t = 0; t <= steps; t++) {
+        const time = +(t * dt).toFixed(2);
+        const err1 = sp - y1;
+        integ1 += err1 * dt;
+        const u1 = kp * 0.35 * err1 + ki * 1.4 * integ1;
+        y1 = y1 + (u1 - 0.25 * y1) * dt;
+
+        let y2Out = y1;
+        if (mode === "collinear") {
+          // Collinear synchronization / shared-axis coupling with bias decay
+          const err2 = y1 - y2;
+          integ2 += err2 * dt;
+          const u2 = kp * 0.45 * err2 + ki * 1.6 * integ2;
+          y2 = y2 + (u2 - 0.2 * y2) * dt;
+          y2Out = y2;
+        }
+        lastCtrlSeries.push({ step: t, time, sp, y1: +y1.toFixed(3), y2: +y2Out.toFixed(3), error: +(sp - y1).toFixed(3) });
+      }
+
+      const finalY1 = lastCtrlSeries[lastCtrlSeries.length - 1].y1;
+      const finalY2 = lastCtrlSeries[lastCtrlSeries.length - 1].y2;
+      const finalErr = lastCtrlSeries[lastCtrlSeries.length - 1].error;
+      const collinearSkew = Math.abs(finalY1 - finalY2).toFixed(3);
+
+      document.getElementById("ctrl-metrics").textContent =
+        `Topology       : ${mode.toUpperCase()}\n` +
+        `Setpoint (SP)  : ${sp.toFixed(2)}\n` +
+        `Final Y1 Output: ${finalY1.toFixed(3)} (Steady Error: ${finalErr.toFixed(3)})\n` +
+        `Final Y2 Output: ${finalY2.toFixed(3)} (Collinear Skew |Y1-Y2|: ${collinearSkew})\n` +
+        `Control Law    : u(t) = Kp_eff * e(t) + Ki_eff * ∫e(τ)dτ + Collinear Coupling`;
+
+      const canvas = document.getElementById("ctrl-canvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const pad = 42;
+      const w = canvas.width - pad * 2;
+      const h = canvas.height - pad * 2;
+      const vals = lastCtrlSeries.flatMap((d) => [d.sp, d.y1, d.y2]);
+      const minV = Math.min(0, ...vals);
+      const maxV = Math.max(sp * 1.2, ...vals);
+
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(pad, pad, w, h);
+
+      const mapX = (i) => pad + (i / (lastCtrlSeries.length - 1)) * w;
+      const mapY = (v) => pad + h - ((v - minV) / (maxV - minV || 1)) * h;
+
+      // Setpoint line
+      ctx.strokeStyle = "#fbbf24";
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      lastCtrlSeries.forEach((d, i) => i === 0 ? ctx.moveTo(mapX(i), mapY(d.sp)) : ctx.lineTo(mapX(i), mapY(d.sp)));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Y1 line
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      lastCtrlSeries.forEach((d, i) => i === 0 ? ctx.moveTo(mapX(i), mapY(d.y1)) : ctx.lineTo(mapX(i), mapY(d.y1)));
+      ctx.stroke();
+
+      // Y2 / Collinear line
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      lastCtrlSeries.forEach((d, i) => i === 0 ? ctx.moveTo(mapX(i), mapY(d.y2)) : ctx.lineTo(mapX(i), mapY(d.y2)));
+      ctx.stroke();
+
+      ctx.fillStyle = "#f1f5f9";
+      ctx.font = "12px sans-serif";
+      ctx.fillText("SP (amber dashed) • Y1 Primary (blue) • Y2 / Collinear Axis (green)", pad + 8, pad + 18);
+    }
+
+    document.getElementById("btn-run-ctrl").addEventListener("click", runControlSim);
+    document.getElementById("btn-export-ctrl-csv").addEventListener("click", () => {
+      if (!lastCtrlSeries.length) runControlSim();
+      const headers = ["step","time","sp","y1","y2","error"];
+      const lines = [headers.join(","), ...lastCtrlSeries.map((r) => headers.map((h) => r[h]).join(","))];
+      downloadFile("control_logic_trajectory.csv", lines.join("\n"), "text/csv");
+    });
+
+    // --- 3. ELECTRICAL, MECHANICAL & PCB STUDIO ---
+    let lastSvgMarkup = "";
+
+    function renderDrawing() {
+      const domain = document.getElementById("draw-domain").value;
+      const view = document.getElementById("draw-view").value;
+      const param = document.getElementById("draw-param").value;
+      const std = document.getElementById("draw-std").value;
+      const scale = view === "detail" ? 1.15 : 1.0;
+
+      let bodySvg = "";
+      let bomText = "";
+
+      if (domain === "electrical") {
+        bodySvg = `
+          <rect x="40" y="60" width="140" height="65" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="110" y="88" fill="#38bdf8" font-size="12" text-anchor="middle" font-weight="bold">GRID / UTILITY</text>
+          <text x="110" y="108" fill="#94a3b8" font-size="11" text-anchor="middle">${param}</text>
+
+          <line x1="180" y1="92" x2="245" y2="92" stroke="#34d399" stroke-width="2.5"/>
+          <rect x="245" y="60" width="130" height="65" rx="6" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+          <text x="310" y="88" fill="#fbbf24" font-size="12" text-anchor="middle" font-weight="bold">ATS / TRANSFER</text>
+          <text x="310" y="108" fill="#94a3b8" font-size="11" text-anchor="middle">LOTO/VAT + Relay</text>
+
+          <line x1="375" y1="92" x2="440" y2="92" stroke="#34d399" stroke-width="2.5"/>
+          <rect x="440" y="60" width="160" height="65" rx="6" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+          <text x="520" y="88" fill="#34d399" font-size="12" text-anchor="middle" font-weight="bold">BUSBAR + BESS/GEN</text>
+          <text x="520" y="108" fill="#94a3b8" font-size="11" text-anchor="middle">Critical Continuity</text>
+
+          <line x1="520" y1="125" x2="520" y2="185" stroke="#38bdf8" stroke-width="2"/>
+          <rect x="420" y="185" width="200" height="60" rx="6" fill="#1e293b" stroke="#a78bfa" stroke-width="2"/>
+          <text x="520" y="212" fill="#c4b5fd" font-size="12" text-anchor="middle" font-weight="bold">PLC / SCADA / PROTECTION</text>
+          <text x="520" y="230" fill="#94a3b8" font-size="11" text-anchor="middle">Telemetry &amp; Fault Trip</text>
+        `;
+        bomText = `DISCIPLINE : Electrical Single-Line & Control Schematic\nPARAMETER  : ${param}\nSTANDARD   : ${std}\nELEMENTS   : Incoming Feeder, ATS/LOTO-VAT Switchgear, BESS/Gen Bus, PLC/Protection Relay`;
+      } else if (domain === "mechanical") {
+        bodySvg = `
+          <!-- Front View -->
+          <rect x="55" y="65" width="160" height="120" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="135" cy="125" r="34" fill="#0f172a" stroke="#34d399" stroke-width="2"/>
+          <circle cx="135" cy="125" r="14" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+          <text x="135" y="205" fill="#94a3b8" font-size="11" text-anchor="middle">FRONT ELEVATION</text>
+
+          <!-- Side View -->
+          <rect x="255" y="65" width="110" height="120" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <line x1="255" y1="125" x2="365" y2="125" stroke="#fbbf24" stroke-dasharray="5,4" stroke-width="1.5"/>
+          <text x="310" y="205" fill="#94a3b8" font-size="11" text-anchor="middle">RIGHT SIDE VIEW</text>
+
+          <!-- Top / Plan View -->
+          <rect x="405" y="65" width="180" height="120" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+          <rect x="435" y="95" width="120" height="60" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="495" y="205" fill="#94a3b8" font-size="11" text-anchor="middle">TOP / PLAN VIEW</text>
+        `;
+        bomText = `DISCIPLINE : Multi-View Mechanical Orthographic Drawing\nPARAMETER  : ${param}\nSTANDARD   : ${std}\nVIEWS      : Front Elevation, Right Side View, Top/Plan View (1st/3rd Angle Reference)`;
+      } else {
+        bodySvg = `
+          <!-- PCB Board -->
+          <rect x="65" y="55" width="510" height="205" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="2.5"/>
+          <!-- IC Package -->
+          <rect x="235" y="105" width="140" height="105" rx="4" fill="#1e293b" stroke="#f8fafc" stroke-width="2"/>
+          <text x="305" y="155" fill="#f8fafc" font-size="12" text-anchor="middle" font-weight="bold">MCU / DRIVER IC</text>
+          <text x="305" y="173" fill="#94a3b8" font-size="10" text-anchor="middle">U1 • ${param}</text>
+
+          <!-- Copper Traces -->
+          <polyline points="110,85 235,85 235,125" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+          <polyline points="375,125 460,125 460,215 520,215" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+          <circle cx="110" cy="85" r="6" fill="#fbbf24"/>
+          <circle cx="520" cy="215" r="6" fill="#38bdf8"/>
+        `;
+        bomText = `DISCIPLINE : PCB & Electronics Layout Sheet\nPARAMETER  : ${param}\nSTANDARD   : ${std}\nLAYERS     : Top Copper Signal, Ground/Power Plane, Silkscreen & Mounting Pads`;
+      }
+
+      lastSvgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 295" width="100%" height="310">
+        <rect width="640" height="295" fill="#0b1120"/>
+        <text x="20" y="26" fill="#f1f5f9" font-size="13" font-weight="bold">TITLE BLOCK: ${domain.toUpperCase()} — ${std}</text>
+        <g transform="translate(${(1 - scale) * 320}, ${(1 - scale) * 145}) scale(${scale})">${bodySvg}</g>
+        <text x="20" y="280" fill="#94a3b8" font-size="11">Spec: ${param} • View: ${view.toUpperCase()}</text>
+      </svg>`;
+
+      document.getElementById("draw-svg-wrap").innerHTML = lastSvgMarkup;
+      document.getElementById("draw-bom").textContent = bomText;
+    }
+
+    document.getElementById("btn-render-draw").addEventListener("click", renderDrawing);
+    document.getElementById("btn-export-draw-svg").addEventListener("click", () => {
+      if (!lastSvgMarkup) renderDrawing();
+      downloadFile("tshingombe_drawing_sheet.svg", lastSvgMarkup, "image/svg+xml");
+    });
+
+    // --- 4. YEARS RECORD, UCPD, UCD, WORKSHOP & BACHELOR LMS ---
+    const lmsRows = [
+      { year: "Year 1", code: "MOD-01", track: "UCPD", unit: "Electrical Fundamentals, Circuit Theory & SANS 10142-1 Safety", credits: 12, icass: 85, summ: 82, progress: 100 },
+      { year: "Year 1", code: "WSP-01", track: "Workshop", unit: "LOTO/VAT Isolation, PPE, Hand Tools & Bench Safety", credits: 10, icass: 88, summ: 84, progress: 100 },
+      { year: "Year 2", code: "MOD-06", track: "UCPD", unit: "PLC Programming, HMI Interfacing & Fieldbus Diagnostics", credits: 12, icass: 80, summ: 78, progress: 85 },
+      { year: "Year 2", code: "UCD-02", track: "UCD", unit: "Curriculum Engineering, Analytical Rubrics & Moderation", credits: 10, icass: 82, summ: 79, progress: 80 },
+      { year: "Year 3", code: "MOD-28", track: "UCPD", unit: "Forensic Audit, Result Backlog Remediation & SAQA Readiness", credits: 10, icass: 78, summ: 75, progress: 75 },
+      { year: "Year 3", code: "WSP-03", track: "Workshop", unit: "PCB Fabrication, Panel Wiring & Fault Diagnostics", credits: 12, icass: 84, summ: 81, progress: 85 },
+      { year: "Year 4", code: "BCH-04", track: "Bachelor", unit: "Capstone Research Thesis, Multi-Site Continuity & Defense", credits: 20, icass: 86, summ: 85, progress: 90 },
+      { year: "Year 4", code: "MOD-40", track: "UCPD", unit: "Integrated Reliability, Crisis Continuity & Master UCPD Capstone", credits: 10, icass: 83, summ: 82, progress: 80 }
+    ];
+
+    let selectedLmsIndex = 0;
+
+    function renderLms() {
+      const fy = document.getElementById("lms-filter-year").value;
+      const ft = document.getElementById("lms-filter-track").value;
+      const tbody = document.getElementById("lms-tbody");
+      tbody.innerHTML = "";
+
+      const filtered = lmsRows
+        .map((row, idx) => ({ row, idx }))
+        .filter(({ row }) => (fy === "ALL" || row.year === fy) && (ft === "ALL" || row.track === ft));
+
+      filtered.forEach(({ row, idx }) => {
+        const finalM = (0.4 * row.icass + 0.6 * row.summ).toFixed(1);
+        const status = row.progress === 100 ? "COMPLETED" : row.progress >= 40 ? "IN_PROGRESS" : "STARTED";
+        const tr = document.createElement("tr");
+        tr.style.cursor = "pointer";
+        if (idx === selectedLmsIndex) tr.style.background = "rgba(56, 189, 248, 0.12)";
+        tr.addEventListener("click", () => {
+          selectedLmsIndex = idx;
+          document.getElementById("lms-prog-input").value = row.progress;
+          renderLms();
+        });
+        tr.innerHTML = `
+          <td>${row.year}</td>
+          <td>${row.code}</td>
+          <td><span class="pill ${row.track === "Bachelor" || row.track === "UCPD" ? "green" : "warn"}">${row.track}</span></td>
+          <td>${row.unit}</td>
+          <td>${row.credits}</td>
+          <td>${row.icass}%</td>
+          <td>${row.summ}% (${finalM}%)</td>
+          <td>${row.progress}%</td>
+          <td><span class="pill ${status === "COMPLETED" ? "green" : "warn"}">${status}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const avg = lmsRows.reduce((acc, r) => acc + r.progress, 0) / lmsRows.length;
+      document.getElementById("kpi-lms-avg").textContent = avg.toFixed(1) + "%";
+    }
+
+    document.getElementById("btn-lms-update").addEventListener("click", () => {
+      const val = Math.max(0, Math.min(100, Number(document.getElementById("lms-prog-input").value)));
+      lmsRows[selectedLmsIndex].progress = val;
+      renderLms();
+    });
+
+    document.getElementById("btn-export-lms-csv").addEventListener("click", () => {
+      const headers = ["year","code","track","unit","credits","icass","summ","progress"];
+      const lines = [headers.join(","), ...lmsRows.map((r) => headers.map((h) => `"${r[h]}"`).join(","))];
+      downloadFile("tshingombe_years_ucpd_ucd_workshop_bachelor_lms.csv", lines.join("\n"), "text/csv");
+    });
+
+    // Initial boot
+    renderRegistrations();
+    runControlSim();
+    renderDrawing();
+    renderLms();
+  </script>
+</body>
+</html>

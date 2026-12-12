@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi Shop — eBank, ATM Simulator, eCommerce &amp; Total Tax Module</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              850: '#0f1e38',
+              900: '#0a1426',
+              950: '#050b16',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .atm-bezel {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      box-shadow: 0 20px 40px -15px rgba(2, 6, 23, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.12);
+    }
+    .atm-crt {
+      background: radial-gradient(circle at top left, #064e3b 0%, #022c22 65%, #011813 100%);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.75);
+    }
+    @media print {
+      body * { visibility: hidden !important; }
+      #atmReceiptSlip, #atmReceiptSlip * { visibility: visible !important; }
+      #atmReceiptSlip {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- Non-blocking Toast Alert Container -->
+  <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. TOP HEADER BAR & LIVE KPI TELEMETRY                               -->
+  <!-- ===================================================================== -->
+  <header class="bg-navy-900 text-white border-b-4 border-emerald-500 shadow-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5">
+        <!-- Brand & Fiscal Metering Status -->
+        <div class="flex items-start sm:items-center gap-4">
+          <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-navy-950 font-extrabold text-xl sm:text-2xl shadow-lg border border-emerald-300 shrink-0">
+            TT$
+          </div>
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span class="px-2.5 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 rounded-full flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                FISCAL &amp; METERING ENGINE: ONLINE
+              </span>
+              <span class="text-xs font-mono text-slate-400">GATEWAY v4.2 &bull; ISO-27001 / TAX-SYNC</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white mt-1">
+              TSHINGOMBE TSHITADI SHOP &bull; INTEGRATED eBANK, ATM, eCOMMERCE &amp; TAX MODULE
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300">
+              Industrial Engineering, Vocational Supply, Automated Clearing &amp; Statutory Tax Reconciliation
+            </p>
+          </div>
+        </div>
+
+        <!-- Live KPI Summary Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-navy-850/95 border border-slate-700/80 rounded-xl px-3.5 py-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Available eBank Balance</div>
+            <div id="kpiEbankBalance" class="text-lg sm:text-xl font-bold text-emerald-400 font-mono mt-0.5">$0.00</div>
+          </div>
+          <div class="bg-navy-850/95 border border-slate-700/80 rounded-xl px-3.5 py-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Cart &amp; eCom Subtotal</div>
+            <div id="kpiCartSubtotal" class="text-lg sm:text-xl font-bold text-amber-400 font-mono mt-0.5">$0.00</div>
+          </div>
+          <div class="bg-navy-850/95 border border-slate-700/80 rounded-xl px-3.5 py-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Calculated Total Tax</div>
+            <div id="kpiTotalTax" class="text-lg sm:text-xl font-bold text-sky-400 font-mono mt-0.5">$0.00</div>
+          </div>
+          <div class="bg-navy-850/95 border border-emerald-500/40 rounded-xl px-3.5 py-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-semibold">Verified Audit Entries</div>
+            <div id="kpiAuditCount" class="text-lg sm:text-xl font-bold text-white font-mono mt-0.5">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Module Switcher Tabs -->
+      <nav class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-slate-800" aria-label="Primary System Modules">
+        <button id="nav-ebank" onclick="switchModuleTab('ebank')" class="mod-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-emerald-500 text-navy-950 shadow">
+          <span>1. eBank &amp; Accounts</span>
+        </button>
+        <button id="nav-atm" onclick="switchModuleTab('atm')" class="mod-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition bg-navy-850 text-slate-300 hover:bg-slate-800 hover:text-white">
+          <span>2. ATM Simulator</span>
+        </button>
+        <button id="nav-ecommerce" onclick="switchModuleTab('ecommerce')" class="mod-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition bg-navy-850 text-slate-300 hover:bg-slate-800 hover:text-white">
+          <span>3. eCommerce Shop</span>
+          <span id="cartBadge" class="px-2 py-0.5 text-[11px] font-mono rounded-full bg-amber-500 text-navy-950 font-bold">0</span>
+        </button>
+        <button id="nav-tax" onclick="switchModuleTab('tax')" class="mod-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition bg-navy-850 text-slate-300 hover:bg-slate-800 hover:text-white">
+          <span>4. Total Tax Module</span>
+        </button>
+        <button id="nav-ledger" onclick="switchModuleTab('ledger')" class="mod-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition bg-navy-850 text-slate-300 hover:bg-slate-800 hover:text-white">
+          <span>5. Master Audit Ledger</span>
+          <span id="ledgerNavBadge" class="px-2 py-0.5 text-[11px] font-mono rounded-full bg-slate-700 text-emerald-300 font-bold">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE                                                        -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+
+    <!-- =================================================================== -->
+    <!-- MODULE 1: eBANK & ACCOUNT PORTAL                                    -->
+    <!-- =================================================================== -->
+    <section id="panel-ebank" class="space-y-6">
+      <!-- Account Selector Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="accountCardsContainer">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Instant Transfer / Deposit / Withdrawal Form -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+          <div class="bg-navy-900 px-5 py-4 text-white flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold">eBank Clearing &amp; Treasury Operations</h2>
+              <p class="text-xs text-slate-400">Real-time balance validation &amp; ledger logging</p>
+            </div>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              CORE-BANK
+            </span>
+          </div>
+
+          <form id="ebankForm" class="p-5 space-y-4" onsubmit="handleEbankSubmit(event)">
+            <div>
+              <label for="ebankSourceAccount" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                Active Source Account
+              </label>
+              <select id="ebankSourceAccount" onchange="setActiveAccount(this.value)"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="ebankOperationType" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Operation Type
+                </label>
+                <select id="ebankOperationType" onchange="toggleTransferDestination()"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                  <option value="TRANSFER">Internal / External Transfer</option>
+                  <option value="DEPOSIT">Direct Deposit (+)</option>
+                  <option value="WITHDRAWAL">Treasury Withdrawal (-)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="ebankAmount" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Amount (USD $)
+                </label>
+                <input type="number" id="ebankAmount" step="0.01" min="0.01" placeholder="250.00" required
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-bold focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+            </div>
+
+            <div id="ebankDestWrapper">
+              <label for="ebankDestAccount" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                Destination Account / Beneficiary IBAN
+              </label>
+              <select id="ebankDestAccount"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+
+            <div>
+              <label for="ebankMemo" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                Payment Reference / Technical Memo
+              </label>
+              <input type="text" id="ebankMemo" placeholder="e.g., Microgrid spare parts settlement &amp; calibration"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+
+            <button type="submit"
+              class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+              Execute eBank Transaction
+            </button>
+          </form>
+        </div>
+
+        <!-- Live Account Transaction Feed -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden flex flex-col">
+          <div class="bg-slate-900 px-5 py-4 text-white flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold">Live Account Statement &amp; Activity Feed</h2>
+              <p id="ebankStatementSubtitle" class="text-xs text-slate-400">Showing recent operations across accounts</p>
+            </div>
+            <span class="text-xs font-mono text-amber-400">REAL-TIME SYNC</span>
+          </div>
+
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  <th class="py-3 px-4">Ref / Time</th>
+                  <th class="py-3 px-4">Account</th>
+                  <th class="py-3 px-4">Type &amp; Memo</th>
+                  <th class="py-3 px-4 text-right">Amount</th>
+                  <th class="py-3 px-4 text-right">Post Balance</th>
+                </tr>
+              </thead>
+              <tbody id="ebankFeedBody" class="divide-y divide-slate-200 text-xs">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 2: INTERACTIVE ATM SIMULATOR                                 -->
+    <!-- =================================================================== -->
+    <section id="panel-atm" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Physical ATM Terminal Unit -->
+        <div class="lg:col-span-7 atm-bezel rounded-3xl p-5 sm:p-7 text-white border border-slate-700">
+          <!-- ATM Top Fascia -->
+          <div class="flex items-center justify-between pb-4 border-b border-slate-700/80">
+            <div class="flex items-center gap-3">
+              <div class="w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></div>
+              <span class="font-mono text-xs sm:text-sm font-bold tracking-widest text-emerald-300">
+                TT-ATM-09 // KINSHASA &amp; INDUSTRIAL DISPENSER
+              </span>
+            </div>
+            <span class="font-mono text-[11px] px-2.5 py-1 rounded bg-slate-800 text-amber-400 border border-amber-500/30">
+              EMV &amp; PIN VERIFIED
+            </span>
+          </div>
+
+          <!-- Account & PIN Authorization Strip -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-4 bg-slate-900/70 p-3.5 rounded-2xl border border-slate-700/70">
+            <div>
+              <label for="atmAccountSelect" class="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">
+                Inserted Card / Linked Account
+              </label>
+              <select id="atmAccountSelect" onchange="setActiveAccount(this.value)"
+                class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-xs font-mono text-white focus:ring-2 focus:ring-emerald-400 outline-none">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+            <div>
+              <label for="atmPinInput" class="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">
+                Security PIN (Default: <span class="text-amber-400">1234</span>)
+              </label>
+              <div class="flex items-center gap-2">
+                <input type="password" id="atmPinInput" maxlength="6" value="1234" placeholder="••••"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-sm font-mono tracking-[0.35em] text-emerald-300 focus:ring-2 focus:ring-emerald-400 outline-none" />
+                <button type="button" onclick="atmBalanceInquiry()"
+                  class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shrink-0 transition">
+                  Balance
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CRT Display Screen -->
+          <div class="atm-crt rounded-2xl p-5 border-2 border-slate-600 mb-5">
+            <div class="flex items-center justify-between text-[11px] font-mono text-emerald-300/80 border-b border-emerald-700/40 pb-2 mb-3">
+              <span id="atmScreenAccountLabel">ACC-TT-88401</span>
+              <span id="atmScreenBalanceLabel">BAL: $0.00</span>
+            </div>
+            <div id="atmScreenMessage" class="font-mono text-sm text-emerald-200 leading-relaxed min-h-[76px]">
+              WELCOME TO TSHINGOMBE TSHITADI ATM.<br/>
+              Select a fast-cash amount ($20–$200) or enter a custom withdrawal amount using the keypad below.
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-emerald-700/40 flex items-center justify-between">
+              <span class="text-[11px] font-mono text-emerald-400/80">ENTRY AMOUNT ($):</span>
+              <span id="atmAmountDisplay" class="font-mono text-xl font-extrabold text-amber-300">$0</span>
+            </div>
+          </div>
+
+          <!-- Fast Cash Buttons -->
+          <div class="grid grid-cols-4 gap-2.5 mb-5">
+            <button type="button" onclick="atmQuickWithdraw(20)" class="py-2.5 rounded-xl bg-slate-800 hover:bg-emerald-600 text-white font-mono font-bold text-sm border border-slate-600 hover:border-emerald-400 transition shadow">
+              $20
+            </button>
+            <button type="button" onclick="atmQuickWithdraw(50)" class="py-2.5 rounded-xl bg-slate-800 hover:bg-emerald-600 text-white font-mono font-bold text-sm border border-slate-600 hover:border-emerald-400 transition shadow">
+              $50
+            </button>
+            <button type="button" onclick="atmQuickWithdraw(100)" class="py-2.5 rounded-xl bg-slate-800 hover:bg-emerald-600 text-white font-mono font-bold text-sm border border-slate-600 hover:border-emerald-400 transition shadow">
+              $100
+            </button>
+            <button type="button" onclick="atmQuickWithdraw(200)" class="py-2.5 rounded-xl bg-slate-800 hover:bg-emerald-600 text-white font-mono font-bold text-sm border border-slate-600 hover:border-emerald-400 transition shadow">
+              $200
+            </button>
+          </div>
+
+          <!-- Physical Keypad (0-9, Clear, Cancel, Enter) -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-8 grid grid-cols-3 gap-2">
+              <button type="button" onclick="atmKeyPress('1')" class="h-12 rounded-xl bg-slate-700 hover:bg-slate-600 active:translate-y-0.5 font-mono font-bold text-lg shadow">1</button>
+              <button type="button" onclick="atmKeyPress('2')" class="h-12 rounded-xl bg-slate-700 hover:bg-slate-600 active:translate-y-0.5 font-mono font-bold text-lg shadow">2</button>
+              <button type="button" onclick="atmKeyPress('3')" class="h-12 rounded-xl bg-slate-700 hover:bg-slate-600 active:translate-y-0.5 font-mono font-bold text-lg shadow">3</button>
+              <button type="button" onclick="atmKeyPress('4')" class="h-12 rounded-xl bg-slate-700 hover:bg-slate-600 active:translate-y-0.5 font-mono font-bold text-lg shadow">4</button>
+              <button type="button" onclick="atmKeyPress('5')" class="h-12 rounded-xl bg-slate-700 hover:bg-slate-600 active:translate-y-0.5 font-mono font-bold text-lg shadow">5</button>
+              <button type="button" onclick="atmKeyPress('6')" class="h-12 rounded-xl bg-slate-700 hover:bg-slate-600 active:translate-y-0.5 font-mono font-bold text-lg shadow">6</button>
+              <button type="button" onclick="atmKeyPress('7')" class="h-12 rounded-xl bg-slate-700 hover:bg-slate-600 active:translate-y-0.5 font-mono font-bold text-lg shadow">7</button>
+              <button type="button" onclick="atmKeyPress('8')" class="h-12 rounded-xl bg-slate-700 hover:bg-slate-600 active:translate-y-0.5 font-mono font-bold text-lg shadow">8</button>
+              <button type="button" onclick="atmKeyPress('9')" class="h-12 rounded-xl bg-slate-700 hover:bg-slate-600 active:translate-y-0.5 font-mono font-bold text-lg shadow">9</button>
+              <button type="button" onclick="atmKeyPress('.')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-mono font-bold text-lg shadow text-slate-300">.</button>
+              <button type="button" onclick="atmKeyPress('0')" class="h-12 rounded-xl bg-slate-700 hover:bg-slate-600 active:translate-y-0.5 font-mono font-bold text-lg shadow">0</button>
+              <button type="button" onclick="atmKeyPress('00')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-mono font-bold text-sm shadow text-slate-300">00</button>
+            </div>
+
+            <div class="sm:col-span-4 flex flex-col gap-2">
+              <button type="button" onclick="atmClear()" class="flex-1 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-mono font-extrabold text-xs uppercase tracking-wider shadow">
+                CLEAR
+              </button>
+              <button type="button" onclick="atmCancel()" class="flex-1 min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-mono font-extrabold text-xs uppercase tracking-wider shadow">
+                CANCEL
+              </button>
+              <button type="button" onclick="atmEnterWithdraw()" class="flex-1 min-h-[52px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-mono font-extrabold text-xs uppercase tracking-wider shadow-lg">
+                ENTER (DISPENSE)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Printed ATM Receipt Slip Panel -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-md border border-slate-200 p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700">Thermal Receipt Printer Output</h3>
+            <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">
+              Print Receipt
+            </button>
+          </div>
+
+          <div id="atmReceiptSlip" class="bg-amber-50/50 border-2 border-dashed border-slate-300 rounded-xl p-5 font-mono text-xs text-slate-800 space-y-2.5">
+            <div class="text-center border-b border-dashed border-slate-300 pb-3">
+              <div class="font-extrabold text-sm text-navy-900">TSHINGOMBE TSHITADI BANKING</div>
+              <div class="text-[11px] text-slate-500">ATM TERMINAL #TT-ATM-09 &bull; OFFICIAL ADVICE</div>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">TXN REF:</span>
+              <span id="rcptRef" class="font-bold">ATM-INIT-000000</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">TIMESTAMP:</span>
+              <span id="rcptTime">--</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">ACCOUNT:</span>
+              <span id="rcptAccount" class="font-bold">ACC-TT-88401</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">OPERATION:</span>
+              <span id="rcptType" class="font-bold">STANDBY / INQUIRY</span>
+            </div>
+            <div class="flex justify-between text-sm border-t border-b border-dashed border-slate-300 py-2 my-1">
+              <span class="font-bold">AMOUNT:</span>
+              <span id="rcptAmount" class="font-extrabold text-emerald-700">$0.00</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">AVAIL BAL:</span>
+              <span id="rcptBalance" class="font-bold text-navy-900">$0.00</span>
+            </div>
+            <div class="pt-2 text-center text-[10px] text-slate-500 border-t border-dashed border-slate-300">
+              LOGGED TO MASTER AUDIT LEDGER &bull; KEEP FOR RECORDS
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 3: eCOMMERCE SHOP & CART                                     -->
+    <!-- =================================================================== -->
+    <section id="panel-ecommerce" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Product Catalog (Left 8 Cols) -->
+        <div class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold text-navy-900">Technical, Metrology, Microgrid &amp; Office Catalog</h2>
+              <p class="text-xs text-slate-500">Select equipment, training kits, or software licenses and route subtotal to the Tax Module</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="catalogCategoryButtons">
+              <button onclick="filterCatalog('ALL')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-navy-900 text-white">All</button>
+              <button onclick="filterCatalog('Metrology')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Metrology</button>
+              <button onclick="filterCatalog('Microgrid')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Microgrid</button>
+              <button onclick="filterCatalog('Industrial')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Industrial</button>
+              <button onclick="filterCatalog('Office & Cert')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Office &amp; Cert</button>
+              <button onclick="filterCatalog('CAD/PCB')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">CAD/PCB</button>
+            </div>
+          </div>
+
+          <div id="catalogGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Shopping Cart Panel (Right 4 Cols) -->
+        <div class="lg:col-span-4 bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden sticky top-4">
+          <div class="bg-navy-900 px-5 py-4 text-white flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold">Procurement Cart</h3>
+              <p class="text-xs text-slate-400">Itemized hardware &amp; certification orders</p>
+            </div>
+            <span id="cartItemCountLabel" class="font-mono text-xs px-2.5 py-1 rounded-full bg-amber-500 text-navy-950 font-bold">
+              0 items
+            </span>
+          </div>
+
+          <div id="cartItemsList" class="p-4 space-y-3 max-h-[360px] overflow-y-auto divide-y divide-slate-100">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="p-5 bg-slate-50 border-t border-slate-200 space-y-3">
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-slate-600 font-medium">Cart Subtotal (Pre-Tax):</span>
+              <span id="cartSubtotalDisplay" class="font-mono text-lg font-extrabold text-navy-900">$0.00</span>
+            </div>
+
+            <button onclick="checkoutCartToTaxModule()"
+              class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+              Checkout &amp; Compute Tax &rarr;
+            </button>
+
+            <button onclick="clearCart()"
+              class="w-full py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-600 text-xs font-semibold transition">
+              Clear Cart
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 4: TOTAL TAX MODULE (TAX TOTAL CALCULATOR & FISCAL LEDGER)   -->
+    <!-- =================================================================== -->
+    <section id="panel-tax" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Tax Parameters & Base Input (Left 7 Cols) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+          <div class="bg-navy-900 px-6 py-4 text-white flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-bold">Total Tax Module &amp; Statutory Levy Engine</h2>
+              <p class="text-xs text-slate-400">Compute VAT/TVA, Municipal Levy, Industrial/Excise Duty &amp; Withholding/Service Tax</p>
+            </div>
+            <span class="font-mono text-xs px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">
+              TAX-CALC-ENGINE
+            </span>
+          </div>
+
+          <div class="p-6 space-y-5">
+            <!-- Taxable Base Source & Amount -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="taxSourceMode" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Taxable Base Source
+                </label>
+                <select id="taxSourceMode" onchange="handleTaxSourceChange()"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                  <option value="CART">eCommerce Cart Subtotal (Synced)</option>
+                  <option value="MANUAL">Manual Taxable Base Entry</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="taxManualBaseInput" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Taxable Base Amount (USD $)
+                </label>
+                <input type="number" id="taxManualBaseInput" step="0.01" min="0" value="0.00" oninput="recalculateTotalTax()"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-bold bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+            </div>
+
+            <!-- Configurable Tax & Levy Rate Inputs -->
+            <div class="pt-3 border-t border-slate-100">
+              <div class="text-xs font-bold uppercase tracking-wider text-navy-900 mb-3">
+                Configurable Statutory Tax &amp; Levy Rates (%)
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label for="rateVat" class="block text-[11px] font-semibold text-slate-600 mb-1">VAT / TVA (%)</label>
+                  <input type="number" id="rateVat" step="0.1" min="0" max="100" value="16.0" oninput="recalculateTotalTax()"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono font-bold focus:ring-2 focus:ring-emerald-500 outline-none" />
+                </div>
+                <div>
+                  <label for="rateMunicipal" class="block text-[11px] font-semibold text-slate-600 mb-1">Municipal Levy (%)</label>
+                  <input type="number" id="rateMunicipal" step="0.1" min="0" max="100" value="2.0" oninput="recalculateTotalTax()"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono font-bold focus:ring-2 focus:ring-emerald-500 outline-none" />
+                </div>
+                <div>
+                  <label for="rateExcise" class="block text-[11px] font-semibold text-slate-600 mb-1">Industrial / Excise (%)</label>
+                  <input type="number" id="rateExcise" step="0.1" min="0" max="100" value="5.0" oninput="recalculateTotalTax()"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono font-bold focus:ring-2 focus:ring-emerald-500 outline-none" />
+                </div>
+                <div>
+                  <label for="rateWithholding" class="block text-[11px] font-semibold text-slate-600 mb-1">Withholding / Svc (%)</label>
+                  <input type="number" id="rateWithholding" step="0.1" min="0" max="100" value="1.5" oninput="recalculateTotalTax()"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono font-bold focus:ring-2 focus:ring-emerald-500 outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Exemption Toggle -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-4">
+              <div>
+                <div class="text-xs font-bold text-slate-800">Statutory Tax Exemption Override</div>
+                <div class="text-[11px] text-slate-500">Apply accredited vocational/industrial exemption waiver (sets tax lines to $0.00)</div>
+              </div>
+              <label class="inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" id="taxExemptionToggle" onchange="recalculateTotalTax()" class="sr-only peer" />
+                <div class="w-11 h-6 bg-slate-300 peer-focus:ring-2 peer-focus:ring-emerald-500 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600 relative"></div>
+                <span id="taxExemptionLabel" class="ml-2 text-xs font-mono font-bold text-slate-600">OFF</span>
+              </label>
+            </div>
+
+            <!-- Itemized Checkout Breakdown (when sourced from Cart) -->
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Itemized Order / Base Lines</div>
+              <div id="taxItemizedLines" class="rounded-xl border border-slate-200 divide-y divide-slate-100 text-xs bg-slate-50/60 max-h-44 overflow-y-auto">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Boolean Fiscal Compliance Gate -->
+            <div id="fiscalGateBox" class="p-4 rounded-xl bg-amber-50 border-2 border-amber-300 transition">
+              <label class="flex items-start gap-3 cursor-pointer select-none">
+                <input type="checkbox" id="bolFiscalComplianceVerified"
+                  class="mt-1 w-5 h-5 rounded border-amber-500 text-amber-600 focus:ring-amber-500 cursor-pointer" />
+                <div class="text-xs text-slate-800 leading-relaxed">
+                  <span class="font-bold text-navy-900 uppercase tracking-wide block mb-0.5">
+                    Mandatory Fiscal Compliance Gate (<code class="font-mono bg-amber-200/70 px-1 rounded">bolFiscalComplianceVerified</code>)
+                  </span>
+                  I certify that all tax rates, exemption flags, and taxable base figures match statutory fiscal metering declarations and are ready for immutable ledger commitment.
+                </div>
+              </label>
+            </div>
+
+            <button type="button" onclick="commitFiscalEntry()"
+              class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-navy-850 text-emerald-400 font-extrabold text-sm shadow-lg border border-emerald-500/30 transition flex items-center justify-center gap-2">
+              Commit Fiscal Entry to Master Audit Ledger
+            </button>
+          </div>
+        </div>
+
+        <!-- Real-Time Tax Computation Summary Card (Right 5 Cols) -->
+        <div class="lg:col-span-5 bg-navy-900 text-white rounded-2xl p-6 shadow-xl border border-slate-800 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-400">Tax Computation Breakdown</h3>
+            <span id="taxEffectiveRateBadge" class="font-mono text-xs px-2.5 py-0.5 rounded bg-slate-800 text-amber-300">
+              EFF: 24.5%
+            </span>
+          </div>
+
+          <div class="space-y-2.5 text-sm font-mono">
+            <div class="flex justify-between text-slate-300">
+              <span>Subtotal (Taxable Base):</span>
+              <span id="outSubtotal" class="font-bold text-white">$0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-300">
+              <span id="outVatLabel">VAT / TVA (16.0%):</span>
+              <span id="outVatAmt" class="text-sky-300">$0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-300">
+              <span id="outMuniLabel">Municipal Levy (2.0%):</span>
+              <span id="outMuniAmt" class="text-sky-300">$0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-300">
+              <span id="outExciseLabel">Industrial / Excise (5.0%):</span>
+              <span id="outExciseAmt" class="text-sky-300">$0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-300">
+              <span id="outWhtLabel">Withholding / Svc (1.5%):</span>
+              <span id="outWhtAmt" class="text-sky-300">$0.00</span>
+            </div>
+
+            <div class="pt-3 border-t border-slate-700 flex justify-between text-base font-bold text-amber-400">
+              <span>CALCULATED TOTAL TAX:</span>
+              <span id="outTotalTax">$0.00</span>
+            </div>
+
+            <div class="pt-3 border-t-2 border-emerald-500/50 flex justify-between text-xl font-extrabold text-emerald-400">
+              <span>GRAND TOTAL PAYABLE:</span>
+              <span id="outGrandTotal">$0.00</span>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-navy-850 border border-slate-700/80 text-xs text-slate-300 leading-relaxed">
+            <strong class="text-white block mb-1">Fiscal Reconciliation Note:</strong>
+            Committing a fiscal entry logs the subtotal, itemized levies, total tax, grand total, and <code class="font-mono text-emerald-300">bolFiscalComplianceVerified = TRUE</code> directly into the unified Master Audit Ledger.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 6. MASTER AUDIT & FISCAL RECONCILIATION LEDGER                      -->
+    <!-- =================================================================== -->
+    <section id="panel-ledger" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <div class="p-5 bg-navy-900 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              Master Audit &amp; Fiscal Reconciliation Ledger
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Unified record of eBank transfers, ATM withdrawals, eCommerce checkouts, and Tax/Fiscal commitments
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="exportLedgerCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow">
+              Export CSV
+            </button>
+            <button onclick="exportLedgerJSON()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition shadow">
+              Export JSON
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Module Filter Bar -->
+        <div class="p-4 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2 relative">
+            <input type="text" id="ledgerSearchInput" oninput="renderMasterLedger()"
+              placeholder="Search by Fiche ID (LEDGER-FISCAL-...), Account, Module, or Memo..."
+              class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <div>
+            <select id="ledgerModuleFilter" onchange="renderMasterLedger()"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+              <option value="ALL">All Modules (eBank / ATM / eCom / Tax)</option>
+              <option value="eBank">eBank Operations</option>
+              <option value="ATM">ATM Simulator</option>
+              <option value="eCommerce">eCommerce Orders</option>
+              <option value="Tax Module">Tax &amp; Fiscal Commitments</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Master Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                <th class="py-3.5 px-4">Fiche ID &amp; Timestamp</th>
+                <th class="py-3.5 px-4">Module</th>
+                <th class="py-3.5 px-4">Account / Ref</th>
+                <th class="py-3.5 px-4">Description / Fiscal Details</th>
+                <th class="py-3.5 px-4 text-right">Amount</th>
+                <th class="py-3.5 px-4 text-center">Boolean Gate</th>
+              </tr>
+            </thead>
+            <tbody id="masterLedgerBody" class="divide-y divide-slate-200 text-xs">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-navy-950 text-slate-400 text-xs py-4 px-4 border-t border-slate-800 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div><strong class="text-slate-200">TSHINGOMBE TSHITADI SHOP</strong> &bull; eBank, ATM Simulator, eCommerce &amp; Total Tax Module</div>
+      <div class="font-mono text-[11px] text-slate-500">All transactions persisted &amp; reconciled in Master Audit Ledger</div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT STATE, CALCULATIONS, ATM KEYPAD, CART & AUDIT LEDGER       -->
+  <!-- ===================================================================== -->
+  <script>
+    const ACCOUNTS_KEY = "tt_shop_accounts_v1";
+    const LEDGER_KEY = "tt_shop_master_ledger_v1";
+    const ATM_PIN = "1234";
+
+    const DEFAULT_ACCOUNTS = [
+      {
+        id: "ACC-TT-88401",
+        name: "Commercial Checking",
+        subtitle: "Operating Clearing & Supplier Settlements",
+        balance: 48250.00,
+        currency: "USD"
+      },
+      {
+        id: "ACC-TT-90215",
+        name: "Microgrid & Industrial Reserve",
+        subtitle: "Metrology Benches, Solar & Heavy Equipment",
+        balance: 112600.00,
+        currency: "USD"
+      },
+      {
+        id: "ACC-TT-77310",
+        name: "Training & Brevet Escrow",
+        subtitle: "Vocational Tuition, MOS Exams & Fiscal Reserve",
+        balance: 34900.00,
+        currency: "USD"
+      }
+    ];
+
+    const CATALOG_ITEMS = [
+      {
+        id: "SKU-MET-101",
+        category: "Metrology",
+        name: "Digital Multimeter & Metrology Kit",
+        spec: "True-RMS 6000-count bench & field kit with NIST/IEC calibration certificate",
+        price: 420.00,
+        badge: "IEC-61010"
+      },
+      {
+        id: "SKU-MGR-204",
+        category: "Microgrid",
+        name: "Solar Microgrid Controller Module",
+        spec: "MPPT islanding & load-sharing controller with CAN/RS485 telemetry interface",
+        price: 1280.00,
+        badge: "GRID-SYNC"
+      },
+      {
+        id: "SKU-IND-309",
+        category: "Industrial",
+        name: "Industrial Relay & MCC Trainer Kit",
+        spec: "DIN-rail contactor logic, overload protection & PLC diagnostic trainer panel",
+        price: 890.00,
+        badge: "MCC-PRO"
+      },
+      {
+        id: "SKU-OFF-412",
+        category: "Office & Cert",
+        name: "MOS & VBA Technical Reference Bundle",
+        spec: "Modules 1–40 workbook suite, VBA UserForm templates & exam prep manuals",
+        price: 165.00,
+        badge: "MOD 01–40"
+      },
+      {
+        id: "SKU-IND-518",
+        category: "Industrial",
+        name: "Heavy-Duty UPS & Metering Unit",
+        spec: "3kVA online double-conversion UPS with kWh harmonic & fiscal metering readout",
+        price: 1540.00,
+        badge: "3KVA-METER"
+      },
+      {
+        id: "SKU-CAD-625",
+        category: "CAD/PCB",
+        name: "CAD/PCB Lab Station License",
+        spec: "Schematic capture, multi-layer PCB routing & DFM/thermal verification seat",
+        price: 640.00,
+        badge: "PCB-SUITE"
+      }
+    ];
+
+    const DEFAULT_LEDGER = [
+      {
+        ficheId: "LEDGER-FISCAL-801102",
+        timestamp: "2026-11-26 08:45:10",
+        module: "eBank",
+        accountId: "ACC-TT-88401",
+        opType: "DEPOSIT",
+        description: "Initial commercial clearing liquidity allocation",
+        amount: 48250.00,
+        postBalance: 48250.00,
+        verifiedGate: true
+      },
+      {
+        ficheId: "LEDGER-FISCAL-801148",
+        timestamp: "2026-11-26 10:12:34",
+        module: "ATM",
+        accountId: "ACC-TT-88401",
+        opType: "ATM_WITHDRAWAL",
+        description: "ATM #TT-ATM-09 cash dispense ($100.00)",
+        amount: 100.00,
+        postBalance: 48250.00,
+        verifiedGate: true
+      },
+      {
+        ficheId: "LEDGER-FISCAL-801219",
+        timestamp: "2026-11-26 13:28:05",
+        module: "Tax Module",
+        accountId: "ACC-TT-77310",
+        opType: "FISCAL_COMMIT",
+        description: "Base $2,000.00 | VAT 16% + Muni 2% + Excise 5% + WHT 1.5% = Tax $490.00 (Grand Total $2,490.00)",
+        amount: 490.00,
+        postBalance: null,
+        verifiedGate: true
+      }
+    ];
+
+    // Application State
+    let accounts = [];
+    let activeAccountId = "ACC-TT-88401";
+    let ledger = [];
+    let cart = []; // { item, qty }
+    let activeCatalogCategory = "ALL";
+    let atmKeypadBuffer = "";
+    let lastComputedTax = {
+      subtotal: 0,
+      vatRate: 16,
+      muniRate: 2,
+      exciseRate: 5,
+      whtRate: 1.5,
+      vatAmt: 0,
+      muniAmt: 0,
+      exciseAmt: 0,
+      whtAmt: 0,
+      totalTax: 0,
+      grandTotal: 0,
+      exempt: false,
+      source: "CART"
+    };
+
+    // Boot
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      populateAccountDropdowns();
+      renderCatalog();
+      renderCart();
+      recalculateTotalTax();
+      refreshAllUI();
+    });
+
+    function loadState() {
+      try {
+        const rawAcc = localStorage.getItem(ACCOUNTS_KEY);
+        accounts = rawAcc ? JSON.parse(rawAcc) : JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+      } catch {
+        accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+      }
+
+      try {
+        const rawLed = localStorage.getItem(LEDGER_KEY);
+        ledger = rawLed ? JSON.parse(rawLed) : [...DEFAULT_LEDGER];
+      } catch {
+        ledger = [...DEFAULT_LEDGER];
+      }
+
+      // Seed 1 item in cart so users immediately see live cart/tax calculations
+      cart = [{ item: CATALOG_ITEMS[0], qty: 1 }];
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+        localStorage.setItem(LEDGER_KEY, JSON.stringify(ledger));
+      } catch {
+        showToast("Storage warning: changes kept in session memory.", "error");
+      }
+    }
+
+    function formatUSD(val) {
+      return "$" + Number(val || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function generateFicheId() {
+      return "LEDGER-FISCAL-" + Math.floor(100000 + Math.random() * 900000);
+    }
+
+    function nowStamp() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function showToast(msg, type = "success") {
+      const box = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      const styles = {
+        success: "bg-emerald-950 border-emerald-400 text-emerald-100",
+        error: "bg-rose-950 border-rose-400 text-rose-100",
+        info: "bg-navy-900 border-amber-400 text-slate-100"
+      };
+      el.className = `pointer-events-auto p-3.5 rounded-xl border-l-4 shadow-2xl text-xs font-medium flex items-start justify-between gap-3 ${styles[type] || styles.info}`;
+      el.innerHTML = `<span>${escapeHtml(msg)}</span><button onclick="this.parentElement.remove()" class="font-bold opacity-75 hover:opacity-100">&times;</button>`;
+      box.appendChild(el);
+      setTimeout(() => { if (el.parentElement) el.remove(); }, 4200);
+    }
+
+    // Tab Navigation
+    function switchModuleTab(tab) {
+      const tabs = ["ebank", "atm", "ecommerce", "tax", "ledger"];
+      tabs.forEach(t => {
+        const panel = document.getElementById("panel-" + t);
+        const btn = document.getElementById("nav-" + t);
+        if (t === tab) {
+          panel.classList.remove("hidden");
+          btn.classList.remove("bg-navy-850", "text-slate-300");
+          btn.classList.add("bg-emerald-500", "text-navy-950", "shadow");
+        } else {
+          panel.classList.add("hidden");
+          btn.classList.add("bg-navy-850", "text-slate-300");
+          btn.classList.remove("bg-emerald-500", "text-navy-950", "shadow");
+        }
+      });
+    }
+
+    // Refresh KPI Cards, Accounts, ATM Screen & Ledger
+    function refreshAllUI() {
+      const totalEbankBal = accounts.reduce((sum, a) => sum + Number(a.balance), 0);
+      const cartSub = getCartSubtotal();
+      const verifiedEntries = ledger.filter(x => x.verifiedGate).length;
+
+      document.getElementById("kpiEbankBalance").textContent = formatUSD(totalEbankBal);
+      document.getElementById("kpiCartSubtotal").textContent = formatUSD(cartSub);
+      document.getElementById("kpiTotalTax").textContent = formatUSD(lastComputedTax.totalTax);
+      document.getElementById("kpiAuditCount").textContent = verifiedEntries;
+      document.getElementById("ledgerNavBadge").textContent = ledger.length;
+
+      renderAccountCards();
+      syncAccountSelectors();
+      updateAtmScreenStatus();
+      renderEbankFeed();
+      renderMasterLedger();
+    }
+
+    function setActiveAccount(accId) {
+      if (accounts.some(a => a.id === accId)) {
+        activeAccountId = accId;
+        syncAccountSelectors();
+        renderAccountCards();
+        updateAtmScreenStatus();
+      }
+    }
+
+    function syncAccountSelectors() {
+      const srcSel = document.getElementById("ebankSourceAccount");
+      const atmSel = document.getElementById("atmAccountSelect");
+      if (srcSel) srcSel.value = activeAccountId;
+      if (atmSel) atmSel.value = activeAccountId;
+    }
+
+    function populateAccountDropdowns() {
+      const srcSel = document.getElementById("ebankSourceAccount");
+      const dstSel = document.getElementById("ebankDestAccount");
+      const atmSel = document.getElementById("atmAccountSelect");
+
+      const opts = accounts.map(a => `<option value="${a.id}">${a.id} — ${a.name}</option>`).join("");
+      srcSel.innerHTML = opts;
+      atmSel.innerHTML = opts;
+
+      dstSel.innerHTML = opts + `
+        <option value="EXT-FISCAL-TAX-01">EXT-FISCAL-TAX-01 — National Revenue &amp; Tax Clearing</option>
+        <option value="EXT-SUPPLIER-GRID-09">EXT-SUPPLIER-GRID-09 — Industrial Grid Parts Vendor</option>
+      `;
+      toggleTransferDestination();
+    }
+
+    function renderAccountCards() {
+      const container = document.getElementById("accountCardsContainer");
+      container.innerHTML = accounts.map(acc => {
+        const isSelected = acc.id === activeAccountId;
+        return `
+          <div onclick="setActiveAccount('${acc.id}')"
+            class="cursor-pointer rounded-2xl p-5 border-2 transition shadow-sm ${
+              isSelected
+                ? "bg-navy-900 text-white border-emerald-400 shadow-lg"
+                : "bg-white text-slate-800 border-slate-200 hover:border-slate-300"
+            }">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded ${
+                isSelected ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40" : "bg-slate-100 text-slate-700"
+              }">${acc.id}</span>
+              <span class="text-[11px] font-mono uppercase ${isSelected ? "text-emerald-400" : "text-slate-400"}">
+                ${isSelected ? "● ACTIVE" : "SELECT"}
+              </span>
+            </div>
+            <h3 class="text-base font-bold mt-3">${escapeHtml(acc.name)}</h3>
+            <p class="text-xs mt-0.5 ${isSelected ? "text-slate-300" : "text-slate-500"}">${escapeHtml(acc.subtitle)}</p>
+            <div class="mt-4 pt-3 border-t ${isSelected ? "border-slate-700" : "border-slate-100"} flex items-baseline justify-between">
+              <span class="text-[10px] font-mono uppercase ${isSelected ? "text-slate-400" : "text-slate-400"}">Available Balance</span>
+              <span class="font-mono text-xl font-extrabold ${isSelected ? "text-emerald-400" : "text-navy-900"}">${formatUSD(acc.balance)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleTransferDestination() {
+      const op = document.getElementById("ebankOperationType").value;
+      document.getElementById("ebankDestWrapper").style.display = op === "TRANSFER" ? "block" : "none";
+    }
+
+    // Module 1: eBank Submit
+    function handleEbankSubmit(e) {
+      e.preventDefault();
+      const srcId = document.getElementById("ebankSourceAccount").value;
+      const opType = document.getElementById("ebankOperationType").value;
+      const amount = parseFloat(document.getElementById("ebankAmount").value);
+      const destId = document.getElementById("ebankDestAccount").value;
+      const memo = document.getElementById("ebankMemo").value.trim();
+
+      const acc = accounts.find(a => a.id === srcId);
+      if (!acc || isNaN(amount) || amount <= 0) {
+        showToast("Invalid account or transaction amount.", "error");
+        return;
+      }
+
+      if (opType === "TRANSFER" && destId === srcId) {
+        showToast("Source and destination accounts must be different for transfers.", "error");
+        return;
+      }
+
+      if ((opType === "TRANSFER" || opType === "WITHDRAWAL") && acc.balance < amount) {
+        showToast(`Insufficient funds in ${acc.id}. Available: ${formatUSD(acc.balance)}.`, "error");
+        return;
+      }
+
+      if (opType === "DEPOSIT") {
+        acc.balance = Number((acc.balance + amount).toFixed(2));
+      } else if (opType === "WITHDRAWAL") {
+        acc.balance = Number((acc.balance - amount).toFixed(2));
+      } else if (opType === "TRANSFER") {
+        acc.balance = Number((acc.balance - amount).toFixed(2));
+        const internalDest = accounts.find(a => a.id === destId);
+        if (internalDest) {
+          internalDest.balance = Number((internalDest.balance + amount).toFixed(2));
+        }
+      }
+
+      const desc = opType === "TRANSFER"
+        ? `Transfer to ${destId}${memo ? " — " + memo : ""}`
+        : `${opType}${memo ? " — " + memo : " treasury operation"}`;
+
+      ledger.unshift({
+        ficheId: generateFicheId(),
+        timestamp: nowStamp(),
+        module: "eBank",
+        accountId: acc.id,
+        opType,
+        description: desc,
+        amount,
+        postBalance: acc.balance,
+        verifiedGate: true
+      });
+
+      saveState();
+      refreshAllUI();
+      document.getElementById("ebankAmount").value = "";
+      document.getElementById("ebankMemo").value = "";
+      showToast(`${opType} of ${formatUSD(amount)} completed on ${acc.id}.`, "success");
+    }
+
+    function renderEbankFeed() {
+      const tbody = document.getElementById("ebankFeedBody");
+      const bankTxns = ledger.filter(x => x.module === "eBank" || x.module === "ATM");
+      if (bankTxns.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">No eBank or ATM activity recorded yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = bankTxns.slice(0, 12).map(tx => {
+        const isCredit = tx.opType === "DEPOSIT";
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4 font-mono whitespace-nowrap">
+              <div class="font-bold text-navy-900">${tx.ficheId}</div>
+              <div class="text-[11px] text-slate-400">${tx.timestamp}</div>
+            </td>
+            <td class="py-3 px-4 font-mono font-semibold text-slate-700 whitespace-nowrap">${tx.accountId}</td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${isCredit ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}">${tx.opType}</span>
+              <div class="text-slate-600 mt-0.5">${escapeHtml(tx.description)}</div>
+            </td>
+            <td class="py-3 px-4 text-right font-mono font-bold whitespace-nowrap ${isCredit ? "text-emerald-700" : "text-rose-700"}">
+              ${isCredit ? "+" : "-"}${formatUSD(tx.amount)}
+            </td>
+            <td class="py-3 px-4 text-right font-mono font-semibold text-slate-800 whitespace-nowrap">
+              ${tx.postBalance !== null && tx.postBalance !== undefined ? formatUSD(tx.postBalance) : "—"}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Module 2: Interactive ATM Simulator
+    function updateAtmScreenStatus() {
+      const acc = accounts.find(a => a.id === activeAccountId) || accounts[0];
+      const lblAcc = document.getElementById("atmScreenAccountLabel");
+      const lblBal = document.getElementById("atmScreenBalanceLabel");
+      const lblAmt = document.getElementById("atmAmountDisplay");
+      if (lblAcc && acc) lblAcc.textContent = `${acc.id} (${acc.name})`;
+      if (lblBal && acc) lblBal.textContent = `BAL: ${formatUSD(acc.balance)}`;
+      if (lblAmt) lblAmt.textContent = "$" + (atmKeypadBuffer || "0");
+    }
+
+    function atmKeyPress(key) {
+      if (key === "." && atmKeypadBuffer.includes(".")) return;
+      if (atmKeypadBuffer.length >= 8) return;
+      if (atmKeypadBuffer === "0" && key !== ".") {
+        atmKeypadBuffer = key;
+      } else {
+        atmKeypadBuffer += key;
+      }
+      updateAtmScreenStatus();
+    }
+
+    function atmClear() {
+      atmKeypadBuffer = "";
+      updateAtmScreenStatus();
+      document.getElementById("atmScreenMessage").innerHTML = "Keypad buffer cleared. Enter withdrawal amount and press ENTER.";
+    }
+
+    function atmCancel() {
+      atmKeypadBuffer = "";
+      updateAtmScreenStatus();
+      document.getElementById("atmScreenMessage").innerHTML = "SESSION CANCELLED.<br/>Card ready for next inquiry or withdrawal.";
+      showToast("ATM session cancelled.", "info");
+    }
+
+    function atmBalanceInquiry() {
+      const pin = document.getElementById("atmPinInput").value;
+      if (pin !== ATM_PIN) {
+        document.getElementById("atmScreenMessage").innerHTML = `<span class="text-rose-400 font-bold">INVALID PIN.</span> Access denied. Hint: use PIN <strong>1234</strong>.`;
+        showToast("ATM PIN verification failed.", "error");
+        return;
+      }
+      const acc = accounts.find(a => a.id === activeAccountId);
+      document.getElementById("atmScreenMessage").innerHTML = `
+        PIN AUTHORIZED.<br/>
+        Account: <strong>${acc.id}</strong><br/>
+        Available Balance: <strong class="text-amber-300">${formatUSD(acc.balance)}</strong>
+      `;
+      updateReceiptSlip("ATM-INQ-" + Math.floor(100000 + Math.random() * 900000), acc.id, "BALANCE INQUIRY", 0, acc.balance);
+      showToast(`Balance inquiry completed for ${acc.id}.`, "info");
+    }
+
+    function atmQuickWithdraw(amt) {
+      atmKeypadBuffer = String(amt);
+      updateAtmScreenStatus();
+      atmEnterWithdraw();
+    }
+
+    function atmEnterWithdraw() {
+      const pin = document.getElementById("atmPinInput").value;
+      if (pin !== ATM_PIN) {
+        document.getElementById("atmScreenMessage").innerHTML = `<span class="text-rose-400 font-bold">PIN REJECTED.</span> Enter valid PIN (1234) before dispensing cash.`;
+        showToast("ATM Error: Invalid PIN.", "error");
+        return;
+      }
+
+      const amount = parseFloat(atmKeypadBuffer);
+      if (isNaN(amount) || amount <= 0) {
+        document.getElementById("atmScreenMessage").innerHTML = `<span class="text-amber-300">ENTER A VALID AMOUNT (&gt; $0)</span> via keypad or fast-cash buttons.`;
+        showToast("Enter a valid withdrawal amount.", "error");
+        return;
+      }
+
+      const acc = accounts.find(a => a.id === activeAccountId);
+      if (acc.balance < amount) {
+        document.getElementById("atmScreenMessage").innerHTML = `<span class="text-rose-400 font-bold">INSUFFICIENT FUNDS.</span><br/>Available: ${formatUSD(acc.balance)} | Requested: ${formatUSD(amount)}.`;
+        showToast("ATM Error: Insufficient account balance.", "error");
+        return;
+      }
+
+      acc.balance = Number((acc.balance - amount).toFixed(2));
+      const ficheId = generateFicheId();
+
+      ledger.unshift({
+        ficheId,
+        timestamp: nowStamp(),
+        module: "ATM",
+        accountId: acc.id,
+        opType: "ATM_WITHDRAWAL",
+        description: `ATM #TT-ATM-09 cash dispense (${formatUSD(amount)})`,
+        amount,
+        postBalance: acc.balance,
+        verifiedGate: true
+      });
+
+      saveState();
+      refreshAllUI();
+
+      document.getElementById("atmScreenMessage").innerHTML = `
+        <span class="text-emerald-300 font-bold">CASH DISPENSED: ${formatUSD(amount)}</span><br/>
+        Please take your cash &amp; receipt.<br/>
+        New Balance: <strong class="text-amber-300">${formatUSD(acc.balance)}</strong>
+      `;
+
+      updateReceiptSlip(ficheId, acc.id, "CASH WITHDRAWAL", amount, acc.balance);
+      atmKeypadBuffer = "";
+      updateAtmScreenStatus();
+      showToast(`ATM dispensed ${formatUSD(amount)} from ${acc.id}.`, "success");
+    }
+
+    function updateReceiptSlip(ref, accId, opType, amount, balance) {
+      document.getElementById("rcptRef").textContent = ref;
+      document.getElementById("rcptTime").textContent = nowStamp();
+      document.getElementById("rcptAccount").textContent = accId;
+      document.getElementById("rcptType").textContent = opType;
+      document.getElementById("rcptAmount").textContent = formatUSD(amount);
+      document.getElementById("rcptBalance").textContent = formatUSD(balance);
+    }
+
+    // Module 3: eCommerce Shop & Cart
+    function filterCatalog(cat) {
+      activeCatalogCategory = cat;
+      document.querySelectorAll(".cat-btn").forEach(btn => {
+        const isMatch = btn.textContent.trim() === cat || (cat === "ALL" && btn.textContent.trim() === "All");
+        btn.className = isMatch
+          ? "cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-navy-900 text-white"
+          : "cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200";
+      });
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById("catalogGrid");
+      const items = activeCatalogCategory === "ALL"
+        ? CATALOG_ITEMS
+        : CATALOG_ITEMS.filter(i => i.category === activeCatalogCategory);
+
+      grid.innerHTML = items.map(item => `
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between hover:border-emerald-400 transition">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[11px] font-bold text-slate-500">${item.id}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                ${item.badge}
+              </span>
+            </div>
+            <h3 class="text-base font-bold text-navy-900 mt-2">${escapeHtml(item.name)}</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHtml(item.spec)}</p>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+            <span class="font-mono text-lg font-extrabold text-navy-900">${formatUSD(item.price)}</span>
+            <button onclick="addToCart('${item.id}')"
+              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition">
+              + Add to Cart
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addToCart(itemId) {
+      const prod = CATALOG_ITEMS.find(i => i.id === itemId);
+      if (!prod) return;
+      const existing = cart.find(c => c.item.id === itemId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ item: prod, qty: 1 });
+      }
+      renderCart();
+      recalculateTotalTax();
+      refreshAllUI();
+      showToast(`Added "${prod.name}" to cart.`, "success");
+    }
+
+    function changeCartQty(itemId, delta) {
+      const idx = cart.findIndex(c => c.item.id === itemId);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
+      }
+      renderCart();
+      recalculateTotalTax();
+      refreshAllUI();
+    }
+
+    function clearCart() {
+      cart = [];
+      renderCart();
+      recalculateTotalTax();
+      refreshAllUI();
+      showToast("Shopping cart cleared.", "info");
+    }
+
+    function getCartSubtotal() {
+      return cart.reduce((sum, entry) => sum + entry.item.price * entry.qty, 0);
+    }
+
+    function renderCart() {
+      const list = document.getElementById("cartItemsList");
+      const totalItems = cart.reduce((s, e) => s + e.qty, 0);
+      const sub = getCartSubtotal();
+
+      document.getElementById("cartBadge").textContent = totalItems;
+      document.getElementById("cartItemCountLabel").textContent = `${totalItems} item${totalItems === 1 ? "" : "s"}`;
+      document.getElementById("cartSubtotalDisplay").textContent = formatUSD(sub);
+
+      if (cart.length === 0) {
+        list.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">Your procurement cart is currently empty.</div>`;
+        return;
+      }
+
+      list.innerHTML = cart.map(entry => `
+        <div class="pt-3 first:pt-0 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-navy-900 truncate">${escapeHtml(entry.item.name)}</div>
+            <div class="text-[11px] font-mono text-slate-500">${formatUSD(entry.item.price)} each</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="changeCartQty('${entry.item.id}', -1)" class="w-6 h-6 rounded bg-slate-200 hover:bg-slate-300 font-bold text-xs">-</button>
+            <span class="font-mono text-xs font-bold w-5 text-center">${entry.qty}</span>
+            <button onclick="changeCartQty('${entry.item.id}', 1)" class="w-6 h-6 rounded bg-slate-200 hover:bg-slate-300 font-bold text-xs">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function checkoutCartToTaxModule() {
+      const sub = getCartSubtotal();
+      if (sub <= 0 || cart.length === 0) {
+        showToast("Cart is empty. Add items before checking out to the Tax Module.", "error");
+        return;
+      }
+
+      // Log eCommerce checkout order to Master Audit Ledger
+      const ficheId = generateFicheId();
+      const summaryItems = cart.map(c => `${c.item.id} x${c.qty}`).join(", ");
+      ledger.unshift({
+        ficheId,
+        timestamp: nowStamp(),
+        module: "eCommerce",
+        accountId: activeAccountId,
+        opType: "ECOM_ORDER",
+        description: `Order subtotal (${summaryItems}) routed to Tax Module`,
+        amount: sub,
+        postBalance: null,
+        verifiedGate: true
+      });
+
+      document.getElementById("taxSourceMode").value = "CART";
+      document.getElementById("taxManualBaseInput").value = sub.toFixed(2);
+      document.getElementById("taxManualBaseInput").readOnly = true;
+
+      saveState();
+      recalculateTotalTax();
+      refreshAllUI();
+      switchModuleTab("tax");
+      showToast(`Cart subtotal (${formatUSD(sub)}) pushed to Total Tax Module (${ficheId}).`, "success");
+    }
+
+    // Module 4: Total Tax Module
+    function handleTaxSourceChange() {
+      const mode = document.getElementById("taxSourceMode").value;
+      const baseInput = document.getElementById("taxManualBaseInput");
+      if (mode === "CART") {
+        baseInput.value = getCartSubtotal().toFixed(2);
+        baseInput.readOnly = true;
+      } else {
+        baseInput.readOnly = false;
+      }
+      recalculateTotalTax();
+    }
+
+    function recalculateTotalTax() {
+      const mode = document.getElementById("taxSourceMode").value;
+      const baseInput = document.getElementById("taxManualBaseInput");
+      if (mode === "CART") {
+        baseInput.value = getCartSubtotal().toFixed(2);
+      }
+
+      const subtotal = Math.max(0, parseFloat(baseInput.value) || 0);
+      const vatRate = Math.max(0, parseFloat(document.getElementById("rateVat").value) || 0);
+      const muniRate = Math.max(0, parseFloat(document.getElementById("rateMunicipal").value) || 0);
+      const exciseRate = Math.max(0, parseFloat(document.getElementById("rateExcise").value) || 0);
+      const whtRate = Math.max(0, parseFloat(document.getElementById("rateWithholding").value) || 0);
+      const exempt = document.getElementById("taxExemptionToggle").checked;
+
+      document.getElementById("taxExemptionLabel").textContent = exempt ? "EXEMPT" : "OFF";
+
+      const factor = exempt ? 0 : 1;
+      const vatAmt = Number((subtotal * (vatRate / 100) * factor).toFixed(2));
+      const muniAmt = Number((subtotal * (muniRate / 100) * factor).toFixed(2));
+      const exciseAmt = Number((subtotal * (exciseRate / 100) * factor).toFixed(2));
+      const whtAmt = Number((subtotal * (whtRate / 100) * factor).toFixed(2));
+      const totalTax = Number((vatAmt + muniAmt + exciseAmt + whtAmt).toFixed(2));
+      const grandTotal = Number((subtotal + totalTax).toFixed(2));
+      const effRate = subtotal > 0 ? ((totalTax / subtotal) * 100).toFixed(1) : "0.0";
+
+      lastComputedTax = {
+        subtotal, vatRate, muniRate, exciseRate, whtRate,
+        vatAmt, muniAmt, exciseAmt, whtAmt, totalTax, grandTotal, exempt, source: mode
+      };
+
+      document.getElementById("taxEffectiveRateBadge").textContent = exempt ? "EXEMPT: 0.0%" : `EFF: ${effRate}%`;
+      document.getElementById("outSubtotal").textContent = formatUSD(subtotal);
+      document.getElementById("outVatLabel").textContent = `VAT / TVA (${vatRate.toFixed(1)}%):`;
+      document.getElementById("outMuniLabel").textContent = `Municipal Levy (${muniRate.toFixed(1)}%):`;
+      document.getElementById("outExciseLabel").textContent = `Industrial / Excise (${exciseRate.toFixed(1)}%):`;
+      document.getElementById("outWhtLabel").textContent = `Withholding / Svc (${whtRate.toFixed(1)}%):`;
+
+      document.getElementById("outVatAmt").textContent = formatUSD(vatAmt);
+      document.getElementById("outMuniAmt").textContent = formatUSD(muniAmt);
+      document.getElementById("outExciseAmt").textContent = formatUSD(exciseAmt);
+      document.getElementById("outWhtAmt").textContent = formatUSD(whtAmt);
+      document.getElementById("outTotalTax").textContent = formatUSD(totalTax);
+      document.getElementById("outGrandTotal").textContent = formatUSD(grandTotal);
+      document.getElementById("kpiTotalTax").textContent = formatUSD(totalTax);
+
+      // Render itemized lines
+      const linesEl = document.getElementById("taxItemizedLines");
+      if (mode === "CART" && cart.length > 0) {
+        linesEl.innerHTML = cart.map(c => `
+          <div class="px-3.5 py-2 flex items-center justify-between">
+            <span class="text-slate-700 font-medium">${escapeHtml(c.item.name)} <strong class="font-mono text-slate-500">x${c.qty}</strong></span>
+            <span class="font-mono font-bold text-navy-900">${formatUSD(c.item.price * c.qty)}</span>
+          </div>
+        `).join("");
+      } else {
+        linesEl.innerHTML = `
+          <div class="px-3.5 py-2 flex items-center justify-between">
+            <span class="text-slate-600">${mode === "CART" ? "Empty Cart Base" : "Manual Taxable Base Entry"}</span>
+            <span class="font-mono font-bold text-navy-900">${formatUSD(subtotal)}</span>
+          </div>
+        `;
+      }
+    }
+
+    function commitFiscalEntry() {
+      const verified = document.getElementById("bolFiscalComplianceVerified").checked;
+      const gateBox = document.getElementById("fiscalGateBox");
+
+      if (!verified) {
+        gateBox.classList.remove("border-amber-300", "bg-amber-50");
+        gateBox.classList.add("border-rose-500", "bg-rose-50");
+        showToast("FISCAL GATE BLOCKED: Check bolFiscalComplianceVerified before committing.", "error");
+        return;
+      }
+
+      gateBox.classList.add("border-amber-300", "bg-amber-50");
+      gateBox.classList.remove("border-rose-500", "bg-rose-50");
+
+      const t = lastComputedTax;
+      const ficheId = generateFicheId();
+      const desc = t.exempt
+        ? `EXEMPT Fiscal Commitment on Base ${formatUSD(t.subtotal)} | Total Tax $0.00 | Grand Total ${formatUSD(t.grandTotal)}`
+        : `Base ${formatUSD(t.subtotal)} | VAT ${formatUSD(t.vatAmt)}, Muni ${formatUSD(t.muniAmt)}, Excise ${formatUSD(t.exciseAmt)}, WHT ${formatUSD(t.whtAmt)} | Total Tax ${formatUSD(t.totalTax)} | Grand Total ${formatUSD(t.grandTotal)}`;
+
+      ledger.unshift({
+        ficheId,
+        timestamp: nowStamp(),
+        module: "Tax Module",
+        accountId: activeAccountId,
+        opType: "FISCAL_COMMIT",
+        description: desc,
+        amount: t.totalTax,
+        postBalance: t.grandTotal,
+        verifiedGate: true
+      });
+
+      document.getElementById("bolFiscalComplianceVerified").checked = false;
+      saveState();
+      refreshAllUI();
+      showToast(`Fiscal entry ${ficheId} (Total Tax: ${formatUSD(t.totalTax)}) committed to Master Ledger.`, "success");
+    }
+
+    // 6. Master Audit & Fiscal Reconciliation Ledger
+    function renderMasterLedger() {
+      const tbody = document.getElementById("masterLedgerBody");
+      const q = (document.getElementById("ledgerSearchInput").value || "").trim().toLowerCase();
+      const modFilter = document.getElementById("ledgerModuleFilter").value;
+
+      const rows = ledger.filter(item => {
+        const matchMod = modFilter === "ALL" || item.module === modFilter;
+        const matchQ = !q ||
+          item.ficheId.toLowerCase().includes(q) ||
+          item.accountId.toLowerCase().includes(q) ||
+          item.description.toLowerCase().includes(q) ||
+          item.module.toLowerCase().includes(q);
+        return matchMod && matchQ;
+      });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">No ledger entries match the current filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3 px-4 font-mono whitespace-nowrap">
+            <div class="font-bold text-navy-900">${r.ficheId}</div>
+            <div class="text-[11px] text-slate-400">${r.timestamp}</div>
+          </td>
+          <td class="py-3 px-4 whitespace-nowrap">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${getModuleBadgeClass(r.module)}">${r.module}</span>
+          </td>
+          <td class="py-3 px-4 font-mono font-semibold text-slate-700 whitespace-nowrap">${r.accountId}</td>
+          <td class="py-3 px-4 text-slate-700 max-w-md">${escapeHtml(r.description)}</td>
+          <td class="py-3 px-4 text-right font-mono font-bold text-navy-900 whitespace-nowrap">${formatUSD(r.amount)}</td>
+          <td class="py-3 px-4 text-center whitespace-nowrap">
+            <span class="inline-block px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald-100 text-emerald-800">
+              VERIFIED (TRUE)
+            </span>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function getModuleBadgeClass(mod) {
+      if (mod === "eBank") return "bg-emerald-100 text-emerald-900";
+      if (mod === "ATM") return "bg-slate-200 text-slate-900";
+      if (mod === "eCommerce") return "bg-amber-100 text-amber-900";
+      return "bg-sky-100 text-sky-900";
+    }
+
+    function exportLedgerCSV() {
+      const headers = ["Fiche_ID", "Timestamp", "Module", "Account_ID", "Op_Type", "Amount_USD", "Boolean_Gate_Verified", "Description"];
+      const lines = [headers.join(",")];
+      ledger.forEach(r => {
+        lines.push([
+          r.ficheId,
+          `"${r.timestamp}"`,
+          `"${r.module}"`,
+          r.accountId,
+          r.opType,
+          Number(r.amount || 0).toFixed(2),
+          r.verifiedGate ? "TRUE" : "FALSE",
+          `"${String(r.description).replace(/"/g, '""')}"`
+        ].join(","));
+      });
+      downloadFile(lines.join("\n"), "Tshingombe_Tshitadi_Master_Fiscal_Ledger.csv", "text/csv;charset=utf-8;");
+      showToast("Master Audit Ledger exported as CSV.", "success");
+    }
+
+    function exportLedgerJSON() {
+      downloadFile(JSON.stringify({ exportedAt: nowStamp(), accounts, ledger }, null, 2), "Tshingombe_Tshitadi_Master_Fiscal_Ledger.json", "application/json");
+      showToast("Master Audit Ledger exported as JSON.", "success");
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>

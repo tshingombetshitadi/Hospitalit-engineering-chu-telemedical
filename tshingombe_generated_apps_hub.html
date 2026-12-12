@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi — Generated Web Apps Hub</title>
+  <style>
+    :root {
+      --bg: #070d1a;
+      --panel: #0f182e;
+      --panel-2: #16223f;
+      --border: #273963;
+      --text: #e8eefb;
+      --muted: #93a6c9;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      padding: 14px 22px;
+      background: #0a1224;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    header h1 { margin: 0; font-size: 1.08rem; }
+    header p { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    button.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    main { max-width: 1360px; margin: 0 auto; padding: 18px; }
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 980px) { .app-grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 0.96rem; color: var(--accent); }
+    .card p { margin: 0 0 10px; font-size: 0.82rem; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    pre {
+      margin: 0;
+      padding: 12px;
+      background: #080e1c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      overflow: auto;
+      max-height: 360px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--accent); background: var(--panel-2); }
+    .ok { color: var(--ok); font-weight: 700; }
+    .warn { color: var(--warn); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="hubTitle">Tshingombe Tshitadi — Generated Web Apps Launcher &amp; Registry</h1>
+      <p id="hubSub">Unified Workspace: Registration Wizard • Linear/Collinear/Stochastic Control • PCB, GSM/SIM, PABX, Bank, Pipeline &amp; Energy</p>
+    </div>
+    <div class="controls">
+      <button id="btnEn" class="active" type="button">EN</button>
+      <button id="btnFr" type="button">FR</button>
+      <button class="primary" id="btnSaveEntry" type="button">Log Snapshot</button>
+      <button id="btnCopyJson" type="button">Copy JSON</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="app-grid">
+      <div class="card">
+        <h2>App 1 — Web Registration Wizard</h2>
+        <p>Bilingual EN/FR registration for nodes (1–1,000,000), linear/collinear deviation, and Relay K1 recall.</p>
+        <span class="ok">READY • tshingombe_web_registration_app.html</span>
+      </div>
+      <div class="card">
+        <h2>App 2 — Cybernetic &amp; Modules 1–40 Studio</h2>
+        <p>4-step wizard, linear/hysteresis/collinear relay recall simulator, IEC 60617 &amp; PCB-TSH-IF-V1 viewer.</p>
+        <span class="ok">READY • tshingombe_cybernetic_studio.html</span>
+      </div>
+      <div class="card">
+        <h2>App 3 — Integrated Multi-Sector Studio</h2>
+        <p>GSM/SIM/PABX, ICT/SICI, Medical/Reception, Bank/ATM/Cash/Store, Chem/Bio/Pipeline &amp; Energy SCADA.</p>
+        <span class="ok">READY • tshingombe_integrated_system_studio.html</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <h2 id="secConfig">Active Web App Parameters</h2>
+          <div class="grid-2">
+            <div>
+              <label for="appSelect">Target Web App</label>
+              <select id="appSelect">
+                <option value="WEB_REG_WIZARD">Web Registration Wizard (1–1M Nodes)</option>
+                <option value="CYBERNETIC_M1_40">Cybernetic Control &amp; Modules 1–40 Studio</option>
+                <option value="INTEGRATED_MULTI_SECTOR">Integrated Telecom, Medical, Bank, Pipeline &amp; Energy</option>
+              </select>
+            </div>
+            <div>
+              <label for="regCode">Registration / Session ID</label>
+              <input id="regCode" type="text" value="APP-HUB-TSH-2026-01" />
+            </div>
+            <div>
+              <label for="siteCode">Site / Node</label>
+              <input id="siteCode" type="text" value="Kinshasa — 1416 Paka (10.40.0.0/16)" />
+            </div>
+            <div>
+              <label for="relayState">Relay K1 / Recall State</label>
+              <select id="relayState">
+                <option value="NORMAL_RECALLED">NORMAL_RECALLED</option>
+                <option value="ENERGIZED">ENERGIZED</option>
+                <option value="FAULT_LOCKOUT">FAULT_LOCKOUT</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-top: 10px;">
+            <div>
+              <label for="x1">x1 Input</label>
+              <input id="x1" type="number" step="0.5" value="65" />
+            </div>
+            <div>
+              <label for="x2">x2 Measure</label>
+              <input id="x2" type="number" step="0.5" value="65" />
+            </div>
+            <div>
+              <label for="eps">Collinear Tolerance ε</label>
+              <input id="eps" type="number" step="0.5" value="5" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Logged Web App Snapshots</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>App</th>
+                <th>Δ Collinear</th>
+                <th>Relay K1</th>
+              </tr>
+            </thead>
+            <tbody id="snapBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Unified JSON State &amp; SHA-256 Digest</h2>
+        <pre id="jsonOut"></pre>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const state = { lang: "en", snapshots: [] };
+
+    async function sha256Hex(str) {
+      const buf = new TextEncoder().encode(str);
+      const hash = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+
+    function currentRecord() {
+      const x1 = parseFloat($("x1").value) || 0;
+      const x2 = parseFloat($("x2").value) || 0;
+      const eps = Math.max(0, parseFloat($("eps").value) || 0);
+      const delta = Number(Math.abs(x2 - x1).toFixed(2));
+      return {
+        app: $("appSelect").value,
+        registration_id: $("regCode").value.trim(),
+        site: $("siteCode").value.trim(),
+        x1,
+        x2,
+        collinear_delta: delta,
+        collinear_aligned: delta <= eps,
+        relay_k1_state: $("relayState").value
+      };
+    }
+
+    async function render() {
+      const rec = currentRecord();
+      const digest = await sha256Hex(JSON.stringify(rec));
+      const out = {
+        hub: "Tshingombe Generated Web Apps Hub",
+        timestamp_utc: new Date().toISOString(),
+        sha256_digest: digest,
+        generated_apps: [
+          "tshingombe_web_registration_app.html",
+          "tshingombe_cybernetic_studio.html",
+          "tshingombe_integrated_system_studio.html"
+        ],
+        active_record: rec,
+        snapshots: state.snapshots
+      };
+      $("jsonOut").textContent = JSON.stringify(out, null, 2);
+      $("snapBody").innerHTML = state.snapshots.map((s) => `
+        <tr>
+          <td>${s.registration_id}</td>
+          <td>${s.app}</td>
+          <td class="${s.collinear_aligned ? "ok" : "warn"}">${s.collinear_delta}</td>
+          <td>${s.relay_k1_state}</td>
+        </tr>
+      `).join("");
+    }
+
+    $("btnSaveEntry").addEventListener("click", () => {
+      state.snapshots.unshift(currentRecord());
+      render();
+    });
+    $("btnCopyJson").addEventListener("click", () => {
+      navigator.clipboard?.writeText($("jsonOut").textContent);
+    });
+    $("btnEn").addEventListener("click", () => {
+      state.lang = "en";
+      $("btnEn").classList.add("active");
+      $("btnFr").classList.remove("active");
+      $("hubTitle").textContent = "Tshingombe Tshitadi — Generated Web Apps Launcher & Registry";
+    });
+    $("btnFr").addEventListener("click", () => {
+      state.lang = "fr";
+      $("btnFr").classList.add("active");
+      $("btnEn").classList.remove("active");
+      $("hubTitle").textContent = "Tshingombe Tshitadi — Lanceur & Registre des Applications Web Générées";
+    });
+
+    document.querySelectorAll("input, select").forEach((el) => el.addEventListener("input", render));
+    state.snapshots.push(currentRecord());
+    render();
+  </script>
+</body>
+</html>
