@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi — Web Registration Portal</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-2: #182340;
+      --text: #e8eefc;
+      --muted: #9fb0d4;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --border: #27365e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(160deg, var(--bg), #0f172a 65%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(18, 26, 48, 0.95);
+    }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    header p { margin: 4px 0 0; color: var(--muted); font-size: 0.86rem; }
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 20px 48px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 1.08rem; }
+    .sub { color: var(--muted); font-size: 0.86rem; margin-bottom: 16px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    input, select, textarea {
+      background: #0c1324;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 10px; }
+    button {
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: #061224; border-color: transparent; }
+    button.success { background: var(--accent-2); color: #052010; border-color: transparent; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.86rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 10px;
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .seal {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #0c1324;
+      border-left: 4px solid var(--accent);
+      font-family: Consolas, monospace;
+      font-size: 0.78rem;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Tshingombe Tshitadi — Standalone Web Registration Portal</h1>
+      <p>Operator &amp; Candidate Onboarding · MOTOTRANSTEL / SARB / Engineering Registry · SHA-256 Sealed</p>
+    </div>
+    <span class="badge" id="regBadge">0 REGISTERED</span>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Operator &amp; Technical Registration Form</h2>
+      <p class="sub">Register personnel, license tracks, credentials, and repository/facility assignments with automatic CSV/JSON export.</p>
+
+      <div class="grid">
+        <label>Full Name
+          <input id="fullName" value="Tshingombe Tshitadi" />
+        </label>
+        <label>Matricule / Registration ID
+          <input id="matricule" placeholder="e.g. TT-ENG-2026-01" />
+        </label>
+        <label>Track / Domain
+          <select id="track">
+            <option>MOTOTRANSTEL Licensing &amp; Inspection</option>
+            <option>ATM SARB &amp; Cash Center Operations</option>
+            <option>Industrial &amp; Power Electrical</option>
+            <option>VBA / ADODB &amp; Compliance Systems</option>
+            <option>R&amp;D / Psychotechnical Assessment</option>
+          </select>
+        </label>
+        <label>License / Credential Tier
+          <select id="tier">
+            <option>Stage / Temporary Permit</option>
+            <option>Definitive License</option>
+            <option>Brevet d'Excellence</option>
+            <option>Certified Engineer / Auditor</option>
+          </select>
+        </label>
+        <label>Facility / Site Assignment
+          <input id="facility" value="SNEL / SARB / Cash Center" />
+        </label>
+        <label>Repository / Project Ref
+          <input id="repoRef" value="engineeringannual-report-plan-land-master" />
+        </label>
+        <label>Contact Email / Phone
+          <input id="contact" placeholder="operator@domain.org" />
+        </label>
+        <label>Status
+          <select id="status">
+            <option>ACTIVE</option>
+            <option>PENDING_VERIFICATION</option>
+            <option>DAY_LOCKED</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="actions">
+        <div class="btn-group">
+          <button class="primary" onclick="registerRecord()">Register &amp; Seal (SHA-256)</button>
+          <button class="success" onclick="exportCSV()">Export CSV (ADODB Ready)</button>
+          <button onclick="exportJSON()">Export JSON</button>
+          <button onclick="clearRecords()">Clear Registry</button>
+        </div>
+      </div>
+
+      <div class="seal" id="lastHash">SHA-256 Seal: Awaiting first registration...</div>
+    </section>
+
+    <section class="card">
+      <h2>Registered Operators &amp; Entries</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Reg ID</th>
+            <th>Name &amp; Matricule</th>
+            <th>Track</th>
+            <th>Tier</th>
+            <th>Facility</th>
+            <th>Status</th>
+            <th>SHA-256</th>
+          </tr>
+        </thead>
+        <tbody id="regBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const KEY = "tt_web_registration_v1";
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+
+    function loadRows() {
+      try { return JSON.parse(localStorage.getItem(KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    async function registerRecord() {
+      const fullName = document.getElementById("fullName").value.trim();
+      const matricule = document.getElementById("matricule").value.trim() || "UNSET";
+      const track = document.getElementById("track").value;
+      const tier = document.getElementById("tier").value;
+      const facility = document.getElementById("facility").value.trim();
+      const repoRef = document.getElementById("repoRef").value.trim();
+      const contact = document.getElementById("contact").value.trim();
+      const status = document.getElementById("status").value;
+      const time = new Date().toISOString().replace("T", " ").slice(0, 19);
+      const regId = "REG-" + Math.floor(100000 + Math.random() * 900000);
+
+      const canonical = [time, regId, fullName, matricule, track, tier, facility, status].join("|");
+      const hash = await sha256Hex(canonical);
+
+      const row = { time, regId, fullName, matricule, track, tier, facility, repoRef, contact, status, payloadHash: hash };
+      const rows = loadRows();
+      rows.unshift(row);
+      localStorage.setItem(KEY, JSON.stringify(rows));
+
+      document.getElementById("lastHash").textContent = `SHA-256 Seal (${regId}): ${hash}`;
+      renderRows();
+    }
+
+    function renderRows() {
+      const rows = loadRows();
+      document.getElementById("regBadge").textContent = `${rows.length} REGISTERED`;
+      document.getElementById("regBody").innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.time}</td>
+          <td><strong>${r.regId}</strong></td>
+          <td>${r.fullName} (${r.matricule})</td>
+          <td>${r.track}</td>
+          <td>${r.tier}</td>
+          <td>${r.facility}</td>
+          <td>${r.status}</td>
+          <td><code>${r.payloadHash.slice(0, 16)}...</code></td>
+        </tr>
+      `).join("");
+    }
+
+    function downloadFile(name, content, mime) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+      a.download = name;
+      a.click();
+    }
+
+    function exportCSV() {
+      const rows = loadRows();
+      if (!rows.length) return alert("Register at least one entry first.");
+      const headers = Object.keys(rows[0]);
+      const csv = [headers.join(","), ...rows.map(r => headers.map(h => JSON.stringify(r[h] ?? "")).join(","))].join("
+");
+      downloadFile("tshingombe-registrations.csv", csv, "text/csv");
+    }
+
+    function exportJSON() {
+      downloadFile("tshingombe-registrations.json", JSON.stringify(loadRows(), null, 2), "application/json");
+    }
+
+    function clearRecords() {
+      localStorage.removeItem(KEY);
+      renderRows();
+    }
+
+    renderRows();
+  </script>
+</body>
+</html>

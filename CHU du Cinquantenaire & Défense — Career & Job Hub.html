@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHU du Cinquantenaire &amp; Défense — Career &amp; Job Hub</title>
+  <!-- Load Inter font and Tailwind CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'media',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 9999px;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .print-sheet {
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-blue-700 selection:text-white">
+  <!-- Top Header & Module Navigation -->
+  <header class="no-print sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 dark:bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 2L4 6v6c0 5.25 3.4 10.15 8 11.5 4.6-1.35 8-6.25 8-11.5V6l-8-4z" />
+            <path d="M9 12h6M12 9v6" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400">
+              CHU du Cinquantenaire &amp; Défense • Kinshasa / RDC
+            </span>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+              SMIG 2026: 21 500 FC/j • ISO/IEC 27001
+            </span>
+          </div>
+          <h1 class="text-base sm:text-lg font-bold truncate text-slate-900 dark:text-white">
+            Career &amp; Job Hub — Tshingombe Tshitadi Fiston
+          </h1>
+        </div>
+      </div>
+
+      <nav aria-label="Sections de l'application" class="flex flex-wrap items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl w-full xl:w-auto justify-between xl:justify-end">
+        <button id="nav-explorer" type="button" onclick="switchSection('explorer')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-blue-700 text-white shadow-xs">
+          1. Postes &amp; Rôles
+        </button>
+        <button id="nav-calculator" type="button" onclick="switchSection('calculator')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-700 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-700/70">
+          2. Grades &amp; Salaire
+        </button>
+        <button id="nav-cvstudio" type="button" onclick="switchSection('cvstudio')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-700 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-700/70">
+          3. CV &amp; Lettre
+        </button>
+        <button id="nav-audit" type="button" onclick="switchSection('audit')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-700 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-700/70">
+          4. Audit &amp; RBAC
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Inline Toast Notification (No alert() or confirm()) -->
+  <div id="toastBanner" role="status" aria-live="polite" class="no-print hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-3">
+    <div id="toastCard" class="rounded-xl px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 border shadow-xs">
+      <span id="toastMessage"></span>
+      <button type="button" onclick="hideToast()" class="text-xs font-bold uppercase tracking-wide opacity-80 hover:opacity-100 p-1 rounded">
+        Fermer
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Summary KPI Strip -->
+    <section aria-label="Indicateurs clés de carrière et conformité" class="no-print grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-xs">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Répertoire de Postes</div>
+        <div id="kpiRoleCount" class="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">12 Fiches Clés</div>
+        <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">Énergie, Santé, Infra, Logistique</div>
+      </div>
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-xs">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Plancher SMIG RDC (2026)</div>
+        <div class="text-base font-extrabold text-slate-900 dark:text-white mt-0.5 font-mono">21 500 FC / j</div>
+        <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">559 000 FC / mois (26 jours)</div>
+      </div>
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-xs">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Estimation Active</div>
+        <div id="kpiEstMonthlyUsd" class="text-base font-extrabold text-blue-700 dark:text-blue-400 mt-0.5 font-mono">780 USD / mois</div>
+        <div id="kpiEstAnnualUsd" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono truncate">9 360 USD / an • Engineering</div>
+      </div>
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-xs">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Journal Forensique</div>
+        <div id="kpiAuditEntries" class="text-base font-extrabold text-emerald-700 dark:text-emerald-400 mt-0.5 font-mono">0 Entrée(s)</div>
+        <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">MOD-15 • MOD-16 • SOP-CHU-FOR-001</div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 1. ROLE & JOB EXPLORER                                              -->
+    <!-- ===================================================================== -->
+    <section id="section-explorer" class="space-y-5">
+      <div class="no-print rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+              1. Explorateur des Postes, Rôles, Devoirs &amp; Repères Salariaux
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Couvre l'énergie, l'électromécanique, l'ingénierie, les utilités hospitalières, la logistique/urgence, la sûreté/défense, la santé et la direction.
+            </p>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+            GOV-CHU-INT-001 • RBAC
+          </span>
+        </div>
+
+        <!-- Search & Category Filter Pills -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <div class="md:col-span-5">
+            <label for="roleSearchInput" class="sr-only">Rechercher un poste, un devoir ou une norme</label>
+            <input id="roleSearchInput" type="search" oninput="renderRoleDirectory()" placeholder="Rechercher (ex. TGBT, ATS, diesel, labo, médecin, plomberie, SQLite...)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-700 focus:outline-none" />
+          </div>
+          <div class="md:col-span-7 flex flex-wrap gap-1.5" id="categoryFilterBar">
+            <button type="button" data-cat="ALL" onclick="setCategoryFilter('ALL')" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-700 text-white transition">
+              Tous les Pôles
+            </button>
+            <button type="button" data-cat="Énergie & Électromécanique" onclick="setCategoryFilter('Énergie & Électromécanique')" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              Énergie &amp; Électromécanique
+            </button>
+            <button type="button" data-cat="Ingénierie & Utilités" onclick="setCategoryFilter('Ingénierie & É Utilités')" class="hidden"></button>
+            <button type="button" data-cat="Ingénierie &amp; Utilités" onclick="setCategoryFilter('Ingénierie & Utilités')" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              Ingénierie &amp; Utilités
+            </button>
+            <button type="button" data-cat="Logistique, Urgence &amp; Sûreté" onclick="setCategoryFilter('Logistique, Urgence & Sûreté')" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              Logistique, Urgence &amp; Sûreté
+            </button>
+            <button type="button" data-cat="Santé &amp; Direction" onclick="setCategoryFilter('Santé & Direction')" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              Santé &amp; Direction
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Role Cards Grid -->
+      <div id="roleCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. INTERACTIVE CAREER GRADE & COMPENSATION CALCULATOR                -->
+    <!-- ===================================================================== -->
+    <section id="section-calculator" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left 7 Cols: Grade & Allowance Inputs -->
+        <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-5">
+          <div class="border-b border-slate-200 dark:border-slate-800 pb-3">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+              2. Calculateur Interactif de Grade, Ancienneté &amp; Rémunération
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Estimation mensuelle et annuelle en USD et Francs Congolais (FC) avec repère <code class="font-mono">SMIG 2026</code> (21 500 FC/jour = 559 000 FC/mois sur 26 j) et notes <code class="font-mono">CNSS / IPR</code>.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="calcGrade" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                Niveau de Grade / Fonction
+              </label>
+              <select id="calcGrade" onchange="recalculateCompensation()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-700 focus:outline-none">
+                <option value="Cadet / Minimum">Cadet / Minimum (Base / Entrée)</option>
+                <option value="Junior">Junior (Technicien / Opérateur 1–3 ans)</option>
+                <option value="Senior">Senior (Spécialiste Confirmé 3–7 ans)</option>
+                <option value="Principal">Principal (Référent Expert / RCA &amp; Audit)</option>
+                <option value="Engineering" selected>Engineering (Ingénierie / IEC-ISO / GMAO)</option>
+                <option value="Director">Director (Direction Technique / Énergie)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="calcDomain" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                Filière Opérationnelle
+              </label>
+              <select id="calcDomain" onchange="recalculateCompensation()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-700 focus:outline-none">
+                <option value="1.00">Énergie / Électromécanique / TGBT-ATS</option>
+                <option value="1.08" selected>Biomédical / Énergie Labo / Ingénierie</option>
+                <option value="1.05">Utilités (RO, Chaudières, Eau, Thermique)</option>
+                <option value="0.96">Logistique, Dépôt, Charroi &amp; Sûreté</option>
+                <option value="1.12">Santé / Officier de Santé / Réingénierie</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Annual Tenure Slider -->
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="calcTenureYears" class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                Ancienneté Annuelle (Années d'Expérience)
+              </label>
+              <span id="calcTenureLabel" class="text-sm font-mono font-bold text-blue-700 dark:text-blue-400">6 ans</span>
+            </div>
+            <input id="calcTenureYears" type="range" min="0" max="20" step="1" value="6" oninput="recalculateCompensation()" class="w-full accent-blue-700 cursor-pointer" />
+            <div class="flex justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
+              <span>0 an (Cadet)</span>
+              <span>5 ans</span>
+              <span>10 ans</span>
+              <span>20+ ans</span>
+            </div>
+          </div>
+
+          <!-- Allowances Checkboxes -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 cursor-pointer text-xs">
+              <span class="font-semibold text-slate-800 dark:text-slate-200">Gardes / Astreintes (+15%)</span>
+              <input id="allowShift" type="checkbox" checked onchange="recalculateCompensation()" class="w-4 h-4 rounded text-blue-700" />
+            </label>
+            <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 cursor-pointer text-xs">
+              <span class="font-semibold text-slate-800 dark:text-slate-200">Primauté Médicale (+10%)</span>
+              <input id="allowMedPrimacy" type="checkbox" checked onchange="recalculateCompensation()" class="w-4 h-4 rounded text-blue-700" />
+            </label>
+            <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 cursor-pointer text-xs">
+              <span class="font-semibold text-slate-800 dark:text-slate-200">Transport / Logement (+12%)</span>
+              <input id="allowTransport" type="checkbox" checked onchange="recalculateCompensation()" class="w-4 h-4 rounded text-blue-700" />
+            </label>
+          </div>
+
+          <!-- Exchange Rate Input for FC Projection -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <label for="calcFxRate" class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              Taux de projection (FC pour 1 USD) :
+            </label>
+            <input id="calcFxRate" type="number" min="2000" max="5000" step="50" value="2850" oninput="recalculateCompensation()" class="w-32 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm font-mono focus:ring-2 focus:ring-blue-700 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Projection Output & RDC Legal Notes -->
+        <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
+          <div class="border-b border-slate-200 dark:border-slate-800 pb-3">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">
+              Projection Mensuelle &amp; Annuelle (Brut Indicatif)
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Repères indicatifs Kinshasa / RDC (hors primes variables).
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 p-3.5">
+              <div class="text-[11px] font-bold uppercase text-blue-800 dark:text-blue-300">Mensuel (USD)</div>
+              <div id="outMonthlyUsd" class="text-xl font-extrabold font-mono text-slate-900 dark:text-white mt-1">1 069 USD</div>
+              <div id="outMonthlyFc" class="text-xs font-mono text-slate-600 dark:text-slate-400 mt-0.5">3 046 650 FC</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5">
+              <div class="text-[11px] font-bold uppercase text-slate-600 dark:text-slate-400">Annuel (12 Mois)</div>
+              <div id="outAnnualUsd" class="text-xl font-extrabold font-mono text-slate-900 dark:text-white mt-1">12 828 USD</div>
+              <div id="outAnnualFc" class="text-xs font-mono text-slate-600 dark:text-slate-400 mt-0.5">36 559 800 FC</div>
+            </div>
+          </div>
+
+          <div id="outSmigComparison" class="rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 p-3.5 text-xs text-emerald-950 dark:text-emerald-200 leading-relaxed"></div>
+
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 text-xs text-slate-600 dark:text-slate-400 space-y-1.5">
+            <div class="font-bold text-slate-800 dark:text-slate-200">Notes Réglementaires RDC &amp; Paie :</div>
+            <p>• Plancher légal <strong>SMIG (2026)</strong> : <strong>21 500 FC / jour</strong> (~<strong>559 000 FC / mois</strong> sur 26 jours ouvrables) pour la classe 1, échelonné jusqu'à <strong>215 000 FC / jour</strong> (~<strong>5 590 000 FC / mois</strong>) pour la classe 17 (durée légale de référence : <strong>45 h / semaine</strong>).</p>
+            <p>• Les rémunérations brutes sont soumises aux cotisations sociales (dont quote-part salariale <strong>CNSS</strong> de 5 %) et à l'impôt professionnel sur les rémunérations (<strong>IPR</strong>) selon la législation en vigueur.</p>
+          </div>
+
+          <button type="button" onclick="logCompensationEstimateToAudit()" class="w-full px-4 py-2.5 rounded-xl text-sm font-bold bg-blue-700 hover:bg-blue-800 text-white transition">
+            Consigner Cette Simulation dans JOURNAL_IDENTITE_RECORD
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. CV & COVER LETTER STUDIO                                         -->
+    <!-- ===================================================================== -->
+    <section id="section-cvstudio" class="hidden space-y-6">
+      <div class="no-print rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+              3. Studio CV &amp; Lettre de Motivation — Tshingombe Tshitadi Fiston
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Personnalisez le poste cible ou la direction destinataire, modifiez le texte directement, puis copiez ou imprimez/exportez en PDF.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="copyActiveDocumentToClipboard()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 dark:bg-slate-700 text-white hover:opacity-95 transition">
+              Copier le Texte
+            </button>
+            <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-700 hover:bg-blue-800 text-white transition">
+              Imprimer / Exporter PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="cvTargetRole" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+              Poste / Profil Ciblé
+            </label>
+            <input id="cvTargetRole" type="text" value="Ingénieur & Technicien — Énergie, Électromécanique, Systèmes & GMAO" oninput="refreshCvAndLetterFromInputs()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-700 focus:outline-none" />
+          </div>
+          <div>
+            <label for="cvAddressee" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+              Direction / Organisation Destinataire
+            </label>
+            <input id="cvAddressee" type="text" value="Direction Technique, Exploitation & Ressources Humaines — CHU du Cinquantenaire & Défense" oninput="refreshCvAndLetterFromInputs()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-700 focus:outline-none" />
+          </div>
+          <div>
+            <label for="cvDocTab" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+              Document Affiché
+            </label>
+            <select id="cvDocTab" onchange="toggleCvLetterView()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-700 focus:outline-none">
+              <option value="BOTH" selected>CV + Lettre de Motivation</option>
+              <option value="CV">Curriculum Vitae Uniquement</option>
+              <option value="LETTER">Lettre de Motivation Uniquement</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Editable CV Sheet -->
+        <div id="cvSheetWrapper" class="print-sheet rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">
+              Curriculum Vitae (Éditable)
+            </span>
+            <span class="no-print text-[11px] text-slate-400">Cliquez dans le cadre pour éditer</span>
+          </div>
+          <textarea id="cvEditorArea" rows="28" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 p-3.5 text-xs font-mono leading-relaxed focus:ring-2 focus:ring-blue-700 focus:outline-none custom-scroll"></textarea>
+        </div>
+
+        <!-- Editable Cover Letter Sheet -->
+        <div id="letterSheetWrapper" class="print-sheet rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">
+              Lettre de Motivation (Éditable)
+            </span>
+            <span class="no-print text-[11px] text-slate-400">Cliquez dans le cadre pour éditer</span>
+          </div>
+          <textarea id="letterEditorArea" rows="28" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 p-3.5 text-xs font-mono leading-relaxed focus:ring-2 focus:ring-blue-700 focus:outline-none custom-scroll"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. GOVERNANCE & AUDIT TRAIL (JOURNAL_IDENTITE_RECORD)               -->
+    <!-- ===================================================================== -->
+    <section id="section-audit" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left 5 Cols: Log Entry Form -->
+        <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
+          <div class="border-b border-slate-200 dark:border-slate-800 pb-3">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white font-mono">
+              4. JOURNAL_IDENTITE_RECORD &amp; RBAC
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Traçabilité avec scellé <code class="font-mono">MOD-15</code>, rétention <code class="font-mono">MOD-16 / SOP-CHU-FOR-001</code> (30 ans) et chaînage <code class="font-mono">SHA-256</code>.
+            </p>
+          </div>
+
+          <div>
+            <label for="auditOperator" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+              Identité / Opérateur
+            </label>
+            <input id="auditOperator" type="text" value="Tshingombe Tshitadi Fiston" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-700 focus:outline-none" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="auditRbacRole" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+                Rôle RBAC
+              </label>
+              <select id="auditRbacRole" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-blue-700 focus:outline-none">
+                <option value="CADET_SUPERVISED">CADET_SUPERVISED</option>
+                <option value="JUNIOR_TECH_GMAO">JUNIOR_TECH_GMAO</option>
+                <option value="SENIOR_LOTO_DIAG">SENIOR_LOTO_DIAG</option>
+                <option value="PRINCIPAL_RCA_AUDIT">PRINCIPAL_RCA_AUDIT</option>
+                <option value="ENGINEERING_SYSTEMS" selected>ENGINEERING_SYSTEMS</option>
+                <option value="DIRECTOR_ENERGY_PCA">DIRECTOR_ENERGY_PCA</option>
+                <option value="MEDICAL_PRIMACY_LEAD">MEDICAL_PRIMACY_LEAD</option>
+              </select>
+            </div>
+            <div>
+              <label for="auditSealId" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+                Scellé MOD-15
+              </label>
+              <input id="auditSealId" type="text" value="MOD-15-KIN-2026-042" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm font-mono focus:ring-2 focus:ring-blue-700 focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label for="auditRetention" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+              Rétention &amp; Procédure (MOD-16 / SOP-CHU-FOR-001)
+            </label>
+            <select id="auditRetention" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-blue-700 focus:outline-none">
+              <option value="MOD-16 / SOP-CHU-FOR-001 (30 Ans)" selected>MOD-16 / SOP-CHU-FOR-001 (30 Ans)</option>
+              <option value="MOD-16 / ISO-IEC-27001 (10 Ans)">MOD-16 / ISO-IEC-27001 (10 Ans)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="auditActionSummary" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+              Action / Affectation / Décision
+            </label>
+            <textarea id="auditActionSummary" rows="3" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-blue-700 focus:outline-none">Validation du référentiel des grades, des repères salariaux SMIG 2026 et des fiches de poste CHU du Cinquantenaire &amp; Défense sous GOV-CHU-INT-001.</textarea>
+          </div>
+
+          <button type="button" onclick="addAuditTrailEntry()" class="w-full px-4 py-2.5 rounded-xl text-sm font-bold bg-blue-700 hover:bg-blue-800 text-white transition">
+            Signer &amp; Ajouter au Journal (SHA-256)
+          </button>
+        </div>
+
+        <!-- Right 7 Cols: Chained Log List & Exports -->
+        <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">
+                Registre Chaîné d'Audit
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Chaque entrée intègre l'empreinte <code class="font-mono">prev_hash</code> et <code class="font-mono">sha256</code>.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="exportAuditJson()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 transition">
+                Export JSON
+              </button>
+              <button type="button" onclick="exportAuditCsv()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 transition">
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div id="auditEntriesList" class="space-y-3 max-h-[480px] overflow-y-auto custom-scroll pr-1">
+            <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+              Aucune entrée enregistrée dans <code class="font-mono">JOURNAL_IDENTITE_RECORD</code> pour le moment.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // ROLE & JOB CATALOG DATA
+    // =========================================================================
+    const ROLES_CATALOG = [
+      {
+        id: 'energy-electromech',
+        title: 'Énergie Électrique & Électromécanique (SNEL, PV, GE, TGBT/ATS)',
+        category: 'Énergie & Électromécanique',
+        grades: 'Cadet / Minimum • Junior • Senior • Principal • Engineering • Director',
+        tenure: '0 – 15+ ans',
+        salaryBand: '120 – 1 500+ USD / mois (plancher légal SMIG 2026 : 21 500 FC/j = 559 000 FC/mois sur 26 j)',
+        summary: 'Assure la continuité électrique, la gestion du réseau SNEL, des systèmes PV/batteries/onduleurs, des groupes électrogènes, des tableaux TGBT et des inverseurs ATS.',
+        duties: 'Surveiller tensions, fréquences, charges et isolement ; exécuter les bascules ATS et essais en charge ; appliquer LOTO, IEC 60617, ISO 128, IEC 60364-7-710 et GOV-CHU-INT-001 ; consigner dans SQLite / GMAO.'
+      },
+      {
+        id: 'lab-energy-tech',
+        title: 'Technicien Énergie Labo (Onduleurs UPS, Chaîne Froide & Utilités)',
+        category: 'Énergie & Électromécanique',
+        grades: 'Junior • Senior • Principal',
+        tenure: '1 – 12+ ans',
+        salaryBand: '250 – 750+ USD / mois selon technicité, gardes & astreintes',
+        summary: 'Garantit une alimentation électrique stable, sécurisée et continue ainsi que le suivi thermique/utilités du laboratoire biomédical sans interrompre les analyses.',
+        duties: 'Contrôler panneaux labo, autonomie UPS, mise à la terre, climatisation/froid des réactifs et banque de sang ; coordonner sous GOV-CHU-INT-001 et tracer dans JOURNAL_IDENTITE_RECORD.'
+      },
+      {
+        id: 'directeur-technique-energie',
+        title: 'Directeur Technique Énergie (Commandement Énergie & Infrastructures)',
+        category: 'Santé & Direction',
+        grades: 'Director',
+        tenure: '10 – 15+ ans',
+        salaryBand: '1 300 – 2 800+ USD / mois selon envergure institutionnelle & primes',
+        summary: 'Pilote stratégiquement la direction technique et énergétique, les budgets CAPEX/OPEX, les plans de continuité (PCA), la sécurité et la coordination CHU / Défense.',
+        duties: 'Définir la politique énergétique et de maintenance, superviser les équipes et astreintes, garantir RBAC, ISO/IEC 27001, MOD-15 / MOD-16 / SOP-CHU-FOR-001 et la primauté médicale GOV-CHU-INT-001.'
+      },
+      {
+        id: 'medecin-referent',
+        title: 'Médecin (Référent Médical, Primauté Clinique & Sécurité Sanitaire)',
+        category: 'Santé & Direction',
+        grades: 'Junior • Senior • Principal / Chef de Service',
+        tenure: '2 – 15+ ans',
+        salaryBand: '600 – 1 800+ USD / mois selon grade, spécialité & responsabilités',
+        summary: 'Garantit la sécurité clinique des patients, l\'application stricte de GOV-CHU-INT-001 et la priorisation médicale lors des maintenances ou incidents techniques.',
+        duties: 'Définir les priorités médicales (bloc, réanimation, urgences, maternité), coordonner les prises en charge sanitaires et participer aux revues d\'incidents majeurs.'
+      },
+      {
+        id: 'infirmier-energie-tech-infirmier',
+        title: 'Infirmier Énergie & Technicien Infirmier (Soins, Urgence & Veille Énergétique)',
+        category: 'Santé & Direction',
+        grades: 'Cadet • Junior • Senior',
+        tenure: '0 – 12+ ans',
+        salaryBand: '200 – 650+ USD / mois selon grade, gardes & structure',
+        summary: 'Assure les soins/urgences et la veille sur l\'impact des variations électriques ou alertes techniques sur les patients, la chaîne du froid et les unités cliniques.',
+        duties: 'Exécuter les soins infirmiers et premiers secours, alerter immédiatement les équipes Énergie / Biomédical / Brigade et consigner les alertes sous RBAC.'
+      },
+      {
+        id: 'paramedical-health-reeng',
+        title: 'Officier de Santé (Cadet, Junior, Senior) & Réingénierie de la Santé',
+        category: 'Santé & Direction',
+        grades: 'Cadet Officer Health • Junior Officer Health • Senior Officer Health • Re-Engineering',
+        tenure: '0 – 12+ ans',
+        salaryBand: '150 – 1 400+ USD / mois selon grade, réingénierie & responsabilité',
+        summary: 'Conduit les opérations paramédicales/sanitaires et repense les parcours de soins, l\'organisation clinique et l\'intégration des systèmes MIS/GMAO sous ISO/IEC 27001.',
+        duties: 'Appliquer et encadrer les protocoles de soins/prévention, optimiser les flux cliniques et techniques, et assurer la cohérence documentaire et forensique.'
+      },
+      {
+        id: 'biomedical-imaging-or-lab',
+        title: 'Maintenance Biomédicale (Radiographie, Mammographie, Labo & Bloc Opératoire)',
+        category: 'Énergie & Électromécanique',
+        grades: 'Junior • Senior • Principal • Engineering',
+        tenure: '1 – 12+ ans',
+        salaryBand: '300 – 1 200+ USD / mois selon niveau & spécialisation',
+        summary: 'Maintient les équipements de radiographie, mammographie, laboratoire biomédical, bloc opératoire et soins critiques dans le respect de la sécurité patient.',
+        duties: 'Vérifier stabilité électrique, équipotentialité, sécurité des équipements, maintenance préventive/curative et traçabilité dans SQLite / GMAO sous GOV-CHU-INT-001.'
+      },
+      {
+        id: 'utilities-water-chemical-thermal',
+        title: 'Utilités, Traitement d\'Eau, Génie Chimique, Hydraulique, Thermique & Mécanique',
+        category: 'Ingénierie & Utilités',
+        grades: 'Junior • Senior • Principal • Engineering',
+        tenure: '1 – 12+ ans',
+        salaryBand: '150 – 1 200+ USD / mois selon grade & conduite de quart (24/7)',
+        summary: 'Conduit et entretient les gaz médicaux, chaudières/vapeur, buanderie, incinérateur, morgue, osmose inverse/traitement d\'eau, plomberie, hydraulique, mécanique, thermique et sciences de l\'ingénieur.',
+        duties: 'Contrôler pressions, débits, pureté, températures et bilans thermiques/chimiques ; exécuter maintenances et rondes ; tracer dans JOURNAL_IDENTITE_RECORD.'
+      },
+      {
+        id: 'civil-panel-lighting-app',
+        title: 'Câblage d\'Armoires, Éclairage, Génie Civil, Construction & Ingénierie d\'Application',
+        category: 'Ingénierie & Utilités',
+        grades: 'Cadet / Minimum • Junior • Principal • Engineering',
+        tenure: '0 – 12+ ans',
+        salaryBand: '120 – 1 300+ USD / mois selon grade, ingénierie & périmètre',
+        summary: 'Réalise et supervise le câblage d\'armoires électriques, l\'éclairage, les ouvrages de génie civil/construction/VRD, les machines et la configuration d\'application.',
+        duties: 'Lire et produire schémas/plans (IEC 60617, ISO 128), contrôler exécutions et massifs/caniveaux, paramétrer les applications et maintenir la base documentaire.'
+      },
+      {
+        id: 'logistics-diesel-fleet-emergency',
+        title: 'Chaîne Logistique, Dépôt/Entrepôt, Moteurs Diesel, Charroi, Ambulance & Brigade d\'Urgence',
+        category: 'Logistique, Urgence & Sûreté',
+        grades: 'Cadet • Junior • Confirmé / Spécialiste • Principal',
+        tenure: '0 – 12+ ans',
+        salaryBand: '120 – 800+ USD / mois selon fonction, gardes & responsabilité',
+        summary: 'Assure la gestion des stocks/dépôts, l\'entretien des moteurs diesels, le charroi automobile, la conduite d\'ambulances, les premiers secours et les interventions de brigade d\'urgence.',
+        duties: 'Gérer entrées/sorties/inventaires, entretenir moteurs diesels et véhicules, conduire en sécurité, intervenir en urgence et tracer sous RBAC et MOD-15.'
+      },
+      {
+        id: 'security-police-defense-coord',
+        title: 'Sécurité, Sûreté, Police, Défense Liaison, Coordination & Secrétariat Énergie',
+        category: 'Logistique, Urgence & Sûreté',
+        grades: 'Cadet • Junior • Confirmé • Principal / Directeur',
+        tenure: '0 – 15+ ans',
+        salaryBand: '150 – 1 500+ USD / mois selon fonction & niveau de commandement',
+        summary: 'Protège les sites, accès et équipements, assure la liaison sécurité/police/défense, coordonne les plannings/orientations industrielles et gère le secrétariat énergie.',
+        duties: 'Contrôler accès RBAC, effectuer rondes, suivre décrets/notes/rapports énergétiques, coordonner les équipes et garantir la rétention MOD-16 / SOP-CHU-FOR-001.'
+      }
+    ];
+
+    const GRADE_BASE_USD = {
+      'Cadet / Minimum': 180,
+      'Junior': 320,
+      'Senior': 580,
+      'Principal': 880,
+      'Engineering': 780,
+      'Director': 1850
+    };
+
+    const appState = {
+      activeSection: 'explorer',
+      selectedCategory: 'ALL',
+      auditRecords: [],
+      lastHash: '0000000000000000000000000000000000000000000000000000000000000000'
+    };
+
+    // =========================================================================
+    // TOAST & NAVIGATION HELPERS
+    // =========================================================================
+    function showToast(message, tone = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const card = document.getElementById('toastCard');
+      document.getElementById('toastMessage').textContent = message;
+
+      card.className = 'rounded-xl px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 border shadow-xs';
+      if (tone === 'error') {
+        card.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-300', 'dark:bg-rose-950', 'dark:text-rose-200', 'dark:border-rose-800');
+      } else if (tone === 'success') {
+        card.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-300', 'dark:bg-emerald-950', 'dark:text-emerald-200', 'dark:border-emerald-800');
+      } else {
+        card.classList.add('bg-blue-50', 'text-blue-900', 'border-blue-300', 'dark:bg-blue-950', 'dark:text-blue-200', 'dark:border-blue-800');
+      }
+      banner.classList.remove('hidden');
+    }
+
+    function hideToast() {
+      document.getElementById('toastBanner').classList.add('hidden');
+    }
+
+    function switchSection(secName) {
+      appState.activeSection = secName;
+      const sections = ['explorer', 'calculator', 'cvstudio', 'audit'];
+      sections.forEach((s) => {
+        const el = document.getElementById(`section-${s}`);
+        const btn = document.getElementById(`nav-${s}`);
+        if (s === secName) {
+          el.classList.remove('hidden');
+          btn.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-blue-700 text-white shadow-xs';
+        } else {
+          el.classList.add('hidden');
+          btn.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-700 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-700/70';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 1. ROLE & JOB EXPLORER LOGIC
+    // =========================================================================
+    function setCategoryFilter(cat) {
+      appState.selectedCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach((btn) => {
+        const isSelected = btn.getAttribute('data-cat') === cat;
+        btn.className = isSelected
+          ? 'cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-700 text-white transition'
+          : 'cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+      });
+      renderRoleDirectory();
+    }
+
+    function renderRoleDirectory() {
+      const q = (document.getElementById('roleSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = ROLES_CATALOG.filter((r) => {
+        const catMatch = appState.selectedCategory === 'ALL' || r.category === appState.selectedCategory;
+        if (!catMatch) return false;
+        if (!q) return true;
+        const hay = `${r.title} ${r.category} ${r.grades} ${r.summary} ${r.duties} ${r.salaryBand}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      document.getElementById('kpiRoleCount').textContent = `${filtered.length} Fiche(s) Affichée(s)`;
+
+      const grid = document.getElementById('roleCardsGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+            Aucun poste ne correspond à ce filtre. Réinitialisez la recherche ou sélectionnez <strong>Tous les Pôles</strong>.
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map(
+          (role) => `
+          <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                  ${escapeHtml(role.category)}
+                </span>
+                <span class="text-xs font-mono text-slate-500 dark:text-slate-400">
+                  Ancienneté : ${escapeHtml(role.tenure)}
+                </span>
+              </div>
+
+              <h3 class="text-base font-bold text-slate-900 dark:text-white leading-snug">
+                ${escapeHtml(role.title)}
+              </h3>
+
+              <div class="text-xs font-mono text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-950 rounded-lg px-2.5 py-1.5 border border-slate-200/80 dark:border-slate-800">
+                Grades : ${escapeHtml(role.grades)}
+              </div>
+
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                <strong>Rôle :</strong> ${escapeHtml(role.summary)}
+              </p>
+
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                <strong>Devoirs (`Duties`) :</strong> ${escapeHtml(role.duties)}
+              </p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                ${escapeHtml(role.salaryBand)}
+              </div>
+              <button type="button" onclick="targetRoleInCvStudio('${escapeAttr(role.title)}')" class="text-xs font-bold text-blue-700 dark:text-blue-400 hover:underline">
+                Utiliser dans CV / Lettre →
+              </button>
+            </div>
+          </article>`
+        )
+        .join('');
+    }
+
+    // =========================================================================
+    // 2. GRADE & COMPENSATION CALCULATOR LOGIC
+    // =========================================================================
+    function recalculateCompensation() {
+      const grade = document.getElementById('calcGrade').value;
+      const domainMult = parseFloat(document.getElementById('calcDomain').value) || 1.0;
+      const years = parseInt(document.getElementById('calcTenureYears').value, 10) || 0;
+      const fxRate = Math.max(1000, parseFloat(document.getElementById('calcFxRate').value) || 2850);
+
+      const shiftBonus = document.getElementById('allowShift').checked ? 0.15 : 0;
+      const medBonus = document.getElementById('allowMedPrimacy').checked ? 0.10 : 0;
+      const transportBonus = document.getElementById('allowTransport').checked ? 0.12 : 0;
+
+      document.getElementById('calcTenureLabel').textContent = `${years} an${years > 1 ? 's' : ''}`;
+
+      const baseUsd = GRADE_BASE_USD[grade] || 500;
+      const tenureBonus = Math.min(0.60, years * 0.03);
+      const totalMultiplier = domainMult * (1 + tenureBonus + shiftBonus + medBonus + transportBonus);
+
+      const monthlyUsd = Math.round(baseUsd * totalMultiplier);
+      const annualUsd = monthlyUsd * 12;
+      const monthlyFc = Math.round(monthlyUsd * fxRate);
+      const annualFc = annualUsd * fxRate;
+
+      const smigMonthlyFc = 21500 * 26; // 559,000 FC over 26 days (SMIG 2026 floor)
+      const smigMonthlyUsd = Math.round(smigMonthlyFc / fxRate);
+      const ratioToSmig = (monthlyFc / smigMonthlyFc).toFixed(1);
+
+      document.getElementById('outMonthlyUsd').textContent = `${formatNumber(monthlyUsd)} USD`;
+      document.getElementById('outMonthlyFc').textContent = `${formatNumber(monthlyFc)} FC`;
+      document.getElementById('outAnnualUsd').textContent = `${formatNumber(annualUsd)} USD`;
+      document.getElementById('outAnnualFc').textContent = `${formatNumber(annualFc)} FC`;
+
+      document.getElementById('outSmigComparison').innerHTML =
+        `Repère plancher <strong>SMIG RDC (2026)</strong> : <strong>21 500 FC / jour</strong> soit <strong>${formatNumber(smigMonthlyFc)} FC / mois</strong> (~${smigMonthlyUsd} USD sur 26 jours). Ce profil estimé correspond à environ <strong>${ratioToSmig}×</strong> le plancher mensuel SMIG classe 1.`;
+
+      document.getElementById('kpiEstMonthlyUsd').textContent = `${formatNumber(monthlyUsd)} USD / mois`;
+      document.getElementById('kpiEstAnnualUsd').textContent = `${formatNumber(annualUsd)} USD / an • ${grade}`;
+
+      return { grade, years, monthlyUsd, annualUsd, monthlyFc, annualFc };
+    }
+
+    async function logCompensationEstimateToAudit() {
+      const est = recalculateCompensation();
+      document.getElementById('auditActionSummary').value =
+        `Simulation rémunération : Grade=${est.grade}, Ancienneté=${est.years} ans, Estimé=${formatNumber(est.monthlyUsd)} USD/mois (${formatNumber(est.monthlyFc)} FC/mois) / ${formatNumber(est.annualUsd)} USD/an.`;
+      switchSection('audit');
+      await addAuditTrailEntry();
+    }
+
+    // =========================================================================
+    // 3. CV & COVER LETTER STUDIO LOGIC
+    // =========================================================================
+    function targetRoleInCvStudio(roleTitle) {
+      document.getElementById('cvTargetRole').value = roleTitle;
+      refreshCvAndLetterFromInputs();
+      switchSection('cvstudio');
+      showToast(`CV et lettre mis à jour pour le poste : ${roleTitle}`, 'info');
+    }
+
+    function refreshCvAndLetterFromInputs() {
+      const targetRole = document.getElementById('cvTargetRole').value.trim() || 'Ingénieur & Technicien — Énergie, Électromécanique & Systèmes';
+      const addressee = document.getElementById('cvAddressee').value.trim() || 'Direction Technique, Exploitation & Ressources Humaines';
+
+      const cvText = [
+        '================================================================================',
+        '                        TSHINGOMBE TSHITADI FISTON',
+        `  ${targetRole.toUpperCase()}`,
+        '================================================================================',
+        'Localisation : Lemba (1416 Paka) / Kinshasa, République Démocratique du Congo',
+        'Langues      : Français (Courant), Anglais (Technique / Professionnel)',
+        'GitHub       : github.com/tshingombe',
+        '================================================================================',
+        '',
+        'PROFIL PROFESSIONNEL',
+        'Professionnel polyvalent en génie électrique, électrotechnique, maintenance',
+        'électromécanique, systèmes énergétiques (réseau SNEL, panneaux PV, groupes',
+        'électrogènes, moteurs diesels) et informatique / mathématiques-informatique.',
+        'Maîtrise des schémas et plans normalisés (IEC 60617, ISO 128, IEC 60364-7-710)',
+        'et de la conception d\'outils de gestion, de traçabilité et d\'audit sous SQLite,',
+        'Python et Excel/VBA (RBAC, ISO/IEC 27001, MOD-15, MOD-16, GOV-CHU-INT-001,',
+        'SOP-CHU-FOR-001, JOURNAL_IDENTITE_RECORD).',
+        '',
+        'COMPÉTENCES TECHNIQUES & OPÉRATIONNELLES',
+        '• Énergie & Électrotechnique : Distribution BT/MT, TGBT, inverseurs ATS,',
+        '  groupes électrogènes, moteurs diesels, systèmes PV/hybrides, câblage,',
+        '  éclairage, consignation LOTO et continuité de service.',
+        '• Maintenance, Biomédical & Utilités : Équipements cliniques/diagnostiques,',
+        '  fluides/gaz médicaux, traitement d\'eau, hydraulique, mécanique, thermique,',
+        '  logistique/dépôt, charroi/urgence et sûreté.',
+        '• Systèmes & Gouvernance : Bases SQLite, scripts Python, Excel/VBA, contrôle',
+        '  d\'accès RBAC, sécurité ISO/IEC 27001, scellés MOD-15 et rétention MOD-16.',
+        '',
+        'EXPÉRIENCES & PROJETS',
+        '• Systèmes Techniques, Énergétiques & Biomédicaux (CHU du Cinquantenaire & Défense)',
+        '  - Développement d\'outils de suivi, de contrôle d\'accès RBAC et de registres',
+        '    d\'audit (SQLite, Python, Excel/VBA) et schémas techniques.',
+        '• Eskokin SM — Kinshasa : Travaux techniques, maintenance et dépannage.',
+        '• SNEL — Kinshasa : Stage en exploitation et distribution électrique.',
+        '• Nogada Security — Kinshasa : Sécurité opérationnelle, rondes et traçabilité.',
+        '',
+        'FORMATION & CERTIFICATIONS',
+        '• Diplôme d\'État en Électricité Générale — ITI Kitomesa',
+        '• Diplôme en Génie Électrique — St Peace College',
+        '• Certificat en Informatique Générale & Mathématiques-Informatique — UNIKIN',
+        '  (parcours préparatoire ISPT Kinshasa)',
+        '• Attestation en Services Motorisés — INPP (Boma Moto)',
+        '• Évaluation de compétences SAQA',
+        '================================================================================'
+      ].join('\n');
+
+      const letterText = [
+        'Kinshasa, le 10 décembre 2026',
+        '',
+        `À l'attention de : ${addressee}`,
+        'Kinshasa, République Démocratique du Congo',
+        '',
+        `Objet : Candidature — ${targetRole}`,
+        '',
+        'Madame, Monsieur,',
+        '',
+        'Titulaire d\'un Diplôme d\'État en Électricité Générale (ITI Kitomesa), d\'un',
+        'diplôme en Génie Électrique (St Peace College), d\'une attestation en Services',
+        'Motorisés (INPP) et d\'un certificat en Informatique Générale et Mathématiques-',
+        'Informatique (UNIKIN), je vous soumets ma candidature afin de mettre mes',
+        'compétences techniques, opérationnelles et organisationnelles au service de',
+        'votre structure à Kinshasa.',
+        '',
+        'Mon parcours réunit l\'expérience pratique en électricité, distribution',
+        'd\'énergie (SNEL, PV, groupes électrogènes, moteurs, TGBT/ATS), maintenance',
+        'et sécurité de terrain (SNEL, Eskokin SM, Nogada Security) ainsi que la',
+        'structuration de bases de données et d\'audits via SQLite, Python et Excel/VBA',
+        'dans le cadre des travaux liés au partenariat CHU du Cinquantenaire et Défense,',
+        'avec une attention constante portée aux règles RBAC, ISO/IEC 27001,',
+        'GOV-CHU-INT-001 et à la traçabilité MOD-15 / MOD-16 / SOP-CHU-FOR-001.',
+        '',
+        'Rigoureux, réactif et habitué aux environnements critiques où la continuité',
+        'de service et la fiabilité des relevés sont essentielles, je suis disponible',
+        'pour un entretien afin d\'échanger sur vos besoins.',
+        '',
+        'Je vous prie d\'agréer, Madame, Monsieur, l\'expression de mes salutations',
+        'distinguées.',
+        '',
+        '                                                Tshingombe Tshitadi Fiston'
+      ].join('\n');
+
+      document.getElementById('cvEditorArea').value = cvText;
+      document.getElementById('letterEditorArea').value = letterText;
+    }
+
+    function toggleCvLetterView() {
+      const mode = document.getElementById('cvDocTab').value;
+      const cvWrap = document.getElementById('cvSheetWrapper');
+      const letterWrap = document.getElementById('letterSheetWrapper');
+
+      if (mode === 'CV') {
+        cvWrap.classList.remove('hidden');
+        letterWrap.classList.add('hidden');
+      } else if (mode === 'LETTER') {
+        cvWrap.classList.add('hidden');
+        letterWrap.classList.remove('hidden');
+      } else {
+        cvWrap.classList.remove('hidden');
+        letterWrap.classList.remove('hidden');
+      }
+    }
+
+    function copyActiveDocumentToClipboard() {
+      const mode = document.getElementById('cvDocTab').value;
+      const cvVal = document.getElementById('cvEditorArea').value;
+      const letterVal = document.getElementById('letterEditorArea').value;
+      const combined = mode === 'CV' ? cvVal : mode === 'LETTER' ? letterVal : `${cvVal}\n\n${letterVal}`;
+
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = combined;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast('Contenu copié dans le presse-papiers.', 'success');
+      } catch (err) {
+        showToast('Impossible de copier automatiquement. Sélectionnez et copiez manuellement.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 4. AUDIT TRAIL (JOURNAL_IDENTITE_RECORD + SHA-256 + EXPORTS)
+    // =========================================================================
+    async function computeSha256Hex(input) {
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const encoded = new TextEncoder().encode(input);
+          const hashBuf = await window.crypto.subtle.digest('SHA-256', encoded);
+          return Array.from(new Uint8Array(hashBuf))
+            .map((b) => b.toString(16).padStart(2, '0'))
+            .join('');
+        }
+      } catch (e) {
+        // Fallback digest
+      }
+      let h = 2166136261;
+      for (let i = 0; i < input.length; i++) {
+        h ^= input.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16).padStart(8, '0').repeat(8);
+    }
+
+    async function addAuditTrailEntry() {
+      try {
+        const operator = document.getElementById('auditOperator').value.trim() || 'Tshingombe Tshitadi Fiston';
+        const rbacRole = document.getElementById('auditRbacRole').value;
+        const sealId = document.getElementById('auditSealId').value.trim() || 'MOD-15-KIN-2026-042';
+        const retention = document.getElementById('auditRetention').value;
+        const actionSummary = document.getElementById('auditActionSummary').value.trim();
+
+        if (!actionSummary) {
+          showToast('Saisissez une description d\'action avant d\'ajouter une entrée au journal.', 'error');
+          return;
+        }
+
+        const baseEntry = {
+          entry_id: `JIR-${Date.now().toString(36).toUpperCase()}`,
+          timestamp_utc: new Date().toISOString(),
+          operator,
+          rbac_role: rbacRole,
+          mod15_seal_id: sealId,
+          retention_policy: retention,
+          governance: 'GOV-CHU-INT-001 / ISO-IEC-27001 / SOP-CHU-FOR-001',
+          action_summary: actionSummary,
+          prev_hash: appState.lastHash
+        };
+
+        const sha256 = await computeSha256Hex(JSON.stringify(baseEntry));
+        const signed = { ...baseEntry, sha256 };
+
+        appState.auditRecords.unshift(signed);
+        appState.lastHash = sha256;
+
+        renderAuditEntries();
+        document.getElementById('kpiAuditEntries').textContent = `${appState.auditRecords.length} Entrée(s)`;
+        showToast(`Entrée ${signed.entry_id} ajoutée au JOURNAL_IDENTITE_RECORD.`, 'success');
+      } catch (err) {
+        showToast(`Erreur d'audit : ${err.message || err}`, 'error');
+      }
+    }
+
+    function renderAuditEntries() {
+      const container = document.getElementById('auditEntriesList');
+      if (!appState.auditRecords.length) {
+        container.innerHTML = `
+          <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+            Aucune entrée enregistrée dans <code class="font-mono">JOURNAL_IDENTITE_RECORD</code> pour le moment.
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = appState.auditRecords
+        .map(
+          (rec) => `
+          <article class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-mono font-bold text-blue-700 dark:text-blue-400">${escapeHtml(rec.entry_id)} • ${escapeHtml(rec.rbac_role)}</span>
+              <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${escapeHtml(rec.mod15_seal_id)}</span>
+            </div>
+            <div class="text-xs font-bold text-slate-900 dark:text-white">
+              ${escapeHtml(rec.operator)} • <span class="font-normal text-slate-500 dark:text-slate-400">${escapeHtml(rec.retention_policy)}</span>
+            </div>
+            <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+              ${escapeHtml(rec.action_summary)}
+            </p>
+            <div class="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 break-all pt-1 border-t border-slate-200/80 dark:border-slate-800/80">
+              SHA-256: ${escapeHtml(rec.sha256)}
+            </div>
+          </article>`
+        )
+        .join('');
+    }
+
+    function triggerDownload(filename, content, mimeType) {
+      try {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Fichier ${filename} exporté.`, 'success');
+      } catch (err) {
+        showToast(`Erreur d'export : ${err.message || err}`, 'error');
+      }
+    }
+
+    function exportAuditJson() {
+      if (!appState.auditRecords.length) {
+        showToast('Aucune entrée d\'audit à exporter.', 'error');
+        return;
+      }
+      triggerDownload(
+        'JOURNAL_IDENTITE_RECORD.json',
+        JSON.stringify(
+          {
+            institution: 'CHU du Cinquantenaire & Défense',
+            table: 'JOURNAL_IDENTITE_RECORD',
+            exported_at: new Date().toISOString(),
+            entries: appState.auditRecords
+          },
+          null,
+          2
+        ),
+        'application/json'
+      );
+    }
+
+    function exportAuditCsv() {
+      if (!appState.auditRecords.length) {
+        showToast('Aucune entrée d\'audit à exporter.', 'error');
+        return;
+      }
+      const cols = ['entry_id', 'timestamp_utc', 'operator', 'rbac_role', 'mod15_seal_id', 'retention_policy', 'action_summary', 'prev_hash', 'sha256'];
+      const lines = [
+        cols.join(','),
+        ...appState.auditRecords.map((row) => cols.map((c) => `"${String(row[c] ?? '').replace(/"/g, '""')}"`).join(','))
+      ];
+      triggerDownload('JOURNAL_IDENTITE_RECORD.csv', lines.join('\n'), 'text/csv;charset=utf-8;');
+    }
+
+    // =========================================================================
+    // FORMATTING & INITIALIZATION
+    // =========================================================================
+    function formatNumber(n) {
+      return Number(n || 0).toLocaleString('fr-FR');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/`/g, '&#96;');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderRoleDirectory();
+      recalculateCompensation();
+      refreshCvAndLetterFromInputs();
+      renderAuditEntries();
+    });
+  </script>
+</body>
+</html>

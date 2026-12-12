@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHU du Cinquantenaire &amp; Défense — Registration Wizard, Control Logic &amp; Drawing Module</title>
+  <!-- Load Inter font and Tailwind CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'media',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom visual polish & responsive canvas behavior */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      min-height: 430px;
+      height: 54vh;
+      max-height: 620px;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #drawingCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #drawingCanvas.dragging {
+      cursor: grabbing;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-blue-600 selection:text-white">
+  <!-- Top Institutional Banner & Navigation -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 dark:bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <!-- Inline SVG emblem -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 2L4 6v6c0 5.25 3.4 10.15 8 11.5 4.6-1.35 8-6.25 8-11.5V6l-8-4z" />
+            <path d="M12 8v8M8 12h8" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400">
+              CHU du Cinquantenaire &amp; Défense • Kinshasa
+            </span>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+              ISO/IEC 27001 • RBAC
+            </span>
+          </div>
+          <h1 class="text-base sm:text-lg font-bold truncate text-slate-900 dark:text-white">
+            Tshingombe Tshitadi Fiston — Registration Wizard, Control Logic &amp; Design Module
+          </h1>
+        </div>
+      </div>
+
+      <!-- Primary Mode Tabs -->
+      <nav aria-label="Modules principaux" class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl w-full sm:w-auto justify-between sm:justify-end">
+        <button id="tab-wizard" type="button" onclick="switchModule('wizard')" class="nav-tab flex-1 sm:flex-initial px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-blue-700 text-white shadow-sm">
+          1. Wizard &amp; Audit
+        </button>
+        <button id="tab-logic" type="button" onclick="switchModule('logic')" class="nav-tab flex-1 sm:flex-initial px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-700 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-700/70">
+          2. Control Logic
+        </button>
+        <button id="tab-drawing" type="button" onclick="switchModule('drawing')" class="nav-tab flex-1 sm:flex-initial px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-700 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-700/70">
+          3. Drawing CAD
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Inline Notification Banner (replaces alert/confirm) -->
+  <div id="toastBanner" role="status" aria-live="polite" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-3">
+    <div id="toastCard" class="rounded-xl px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 border shadow-sm">
+      <span id="toastMessage"></span>
+      <button type="button" onclick="hideToast()" class="text-xs font-bold uppercase tracking-wide opacity-80 hover:opacity-100 p-1 rounded">
+        Fermer
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Quick Status Strip -->
+    <section aria-label="Indicateurs de gouvernance et d'état" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-xs">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Opérateur Actif</div>
+        <div id="stripOperator" class="text-sm font-bold text-slate-900 dark:text-white mt-1 truncate">Tshingombe Tshitadi Fiston</div>
+        <div id="stripRoleBadge" class="text-xs font-mono text-blue-700 dark:text-blue-400 mt-0.5 truncate">Principal / Engineering</div>
+      </div>
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-xs">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Scellé &amp; Rétention</div>
+        <div id="stripSeal" class="text-sm font-mono font-bold text-slate-900 dark:text-white mt-1 truncate">MOD-15-KIN-2026-001</div>
+        <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">MOD-16 • SOP-CHU-FOR-001 (30a)</div>
+      </div>
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-xs">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">État Relais / ATS</div>
+        <div id="stripRelayState" class="text-sm font-mono font-bold text-emerald-700 dark:text-emerald-400 mt-1 truncate">TRANSFER_ACTIVE</div>
+        <div id="stripTopologyLabel" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">Boucle Linéaire &amp; Colinéaire</div>
+      </div>
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-xs">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Journal Forensique</div>
+        <div id="stripAuditCount" class="text-sm font-mono font-bold text-slate-900 dark:text-white mt-1">0 Enregistrement(s)</div>
+        <div id="stripLastHash" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 truncate">SHA-256 prêt</div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 1: MULTI-STEP PROJECT & PERSONNEL REGISTRATION WIZARD + AUDIT  -->
+    <!-- ===================================================================== -->
+    <section id="module-wizard" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left 7 Cols: Wizard Form -->
+        <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+                Wizard d'Enregistrement Projet &amp; Personnel (RBAC)
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                Affectation opérationnelle, conformité médicale et scellement <code class="font-mono">JOURNAL_IDENTITE_RECORD</code>.
+              </p>
+            </div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              Étape <strong id="wizardStepNum">1</strong> / 3
+            </span>
+          </div>
+
+          <!-- Stepper Pills -->
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="stepPill-1" onclick="goToWizardStep(1)" class="p-2.5 rounded-xl text-left border transition border-blue-600 bg-blue-50/70 dark:bg-blue-950/40">
+              <div class="text-[11px] font-bold uppercase text-blue-700 dark:text-blue-400">Étape 1</div>
+              <div class="text-xs font-semibold text-slate-900 dark:text-white truncate">Identité &amp; RBAC</div>
+            </button>
+            <button type="button" id="stepPill-2" onclick="goToWizardStep(2)" class="p-2.5 rounded-xl text-left border transition border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40">
+              <div class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Étape 2</div>
+              <div class="text-xs font-semibold text-slate-900 dark:text-white truncate">Domaine &amp; Projet</div>
+            </button>
+            <button type="button" id="stepPill-3" onclick="goToWizardStep(3)" class="p-2.5 rounded-xl text-left border transition border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40">
+              <div class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Étape 3</div>
+              <div class="text-xs font-semibold text-slate-900 dark:text-white truncate">Primauté &amp; Scellé</div>
+            </button>
+          </div>
+
+          <!-- STEP 1: Identity & RBAC -->
+          <div id="wizard-step-1" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="wizFullName" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                  Nom Complet / Matricule
+                </label>
+                <input id="wizFullName" type="text" value="Tshingombe Tshitadi Fiston" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="wizBadgeId" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                  Identifiant RBAC / Badge
+                </label>
+                <input id="wizBadgeId" type="text" value="CHU-DEF-TTF-001" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm font-mono focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="wizRole" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                  Rôle &amp; Grade RBAC
+                </label>
+                <select id="wizRole" onchange="updateRolePermissionsPreview()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                  <option value="Cadet">Cadet (Cadet / Minimum — Apprentissage encadré)</option>
+                  <option value="Junior">Junior (Technicien / Opérateur 1–3 ans)</option>
+                  <option value="Senior">Senior (Spécialiste Confirmé / Maintenance Critique)</option>
+                  <option value="Principal">Principal (Référent Expert / RCA &amp; Audit)</option>
+                  <option value="Engineering" selected>Engineering (Ingénierie / Schémas IEC-ISO &amp; GMAO)</option>
+                  <option value="Director">Director (Direction Technique / Stratégie &amp; PCA)</option>
+                  <option value="Technicien Énergie Labo">Technicien Énergie Labo (UPS, Labo &amp; Chaîne Froide)</option>
+                  <option value="Médecin">Médecin (Primauté Médicale GOV-CHU-INT-001)</option>
+                  <option value="Infirmier Énergie">Infirmier Énergie (Soins, Urgence &amp; Veille Énergétique)</option>
+                  <option value="Directeur Technique Énergie">Directeur Technique Énergie (Commandement Énergie &amp; Infra)</option>
+                </select>
+              </div>
+              <div>
+                <label for="wizSiteZone" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                  Site / Zone Kinshasa
+                </label>
+                <input id="wizSiteZone" type="text" value="CHU du Cinquantenaire &amp; Défense — Lemba / Gombe" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- RBAC Scope Box -->
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                  Privilèges RBAC Calculés
+                </span>
+                <span id="rbacClearanceTag" class="text-[11px] font-mono px-2 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">
+                  NIV-4: ENG-GMAO-AUDIT
+                </span>
+              </div>
+              <p id="rbacPermissionsDesc" class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+                Conception schémas IEC 60617 / ISO 128, paramétrage logique de commande, gestion SQLite/Python/VBA et signature des journaux d'audit sous contrôle ISO/IEC 27001.
+              </p>
+            </div>
+          </div>
+
+          <!-- STEP 2: Operational Domain & Project Scope -->
+          <div id="wizard-step-2" class="hidden space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="wizDomain" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                  Domaine Opérationnel
+                </label>
+                <select id="wizDomain" onchange="syncDomainToDrawing()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                  <option value="Energy / TGBT / ATS / SNEL / PV / GE" selected>Énergie (TGBT / ATS / SNEL / PV / GE / Diesel)</option>
+                  <option value="Biomedical (Radio / Mammo / Labo / Bloc)">Biomédical (Radiographie, Mammographie, Labo, Bloc)</option>
+                  <option value="Utilities (RO / Boilers / Laundry / Incinerator / Morgue)">Utilités (Osmose RO, Chaudières, Buanderie, Incinérateur, Morgue)</option>
+                  <option value="Mechanical / Plumbing / Hydraulics / Thermal">Mécanique, Plomberie, Hydraulique &amp; Thermique</option>
+                  <option value="Civil / Construction &amp; Panel Wiring">Génie Civil, Construction &amp; Câblage d'Armoires</option>
+                  <option value="Supply Chain &amp; Emergency Fleet">Chaîne Logistique, Dépôt, Charroi &amp; Urgence</option>
+                  <option value="Security / Defense &amp; Health Re-Engineering">Sécurité, Défense, Santé &amp; Réingénierie</option>
+                </select>
+              </div>
+              <div>
+                <label for="wizLoopType" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                  Architecture de Boucle Associée
+                </label>
+                <select id="wizLoopType" onchange="syncLoopTopologyFromWizard()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                  <option value="LINEAR">Boucle Linéaire Séquentielle (SNEL → ATS → TGBT → Charge)</option>
+                  <option value="COLLINEAR">Boucle Colinéaire Redondante (PV + GE + Réseau en Ligne Commune)</option>
+                  <option value="HYBRID_DUAL" selected>Boucle Combinée Linéaire &amp; Colinéaire (Hôpital / Défense)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="wizProjectTitle" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                Intitulé du Projet / Ordre de Travail
+              </label>
+              <input id="wizProjectTitle" type="text" value="Continuité Énergétique TGBT/ATS/PV/GE — Bloc Opératoire &amp; Laboratoire" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+            </div>
+
+            <div>
+              <label for="wizNotes" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                Notes Techniques / Spécifications (GMAO / MIS)
+              </label>
+              <textarea id="wizNotes" rows="3" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none">Vérification sélectivité IEC 60364-7-710, bascule ATS sous 15 s, autonomie onduleurs labo et synchronisation des relevés SQLite/Python/VBA.</textarea>
+            </div>
+          </div>
+
+          <!-- STEP 3: Medical Primacy, Seal & Forensic Retention -->
+          <div id="wizard-step-3" class="hidden space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="wizSealId" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                  Identifiant Scellé MOD-15
+                </label>
+                <input id="wizSealId" type="text" value="MOD-15-KIN-2026-001" oninput="syncSealStrip()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm font-mono focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="wizRetention" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                  Politique de Rétention (MOD-16 / SOP)
+                </label>
+                <select id="wizRetention" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                  <option value="MOD-16 / SOP-CHU-FOR-001 (30 Ans — Forensique)" selected>MOD-16 / SOP-CHU-FOR-001 (30 Ans — Forensique)</option>
+                  <option value="MOD-16 / ISO-27001 (10 Ans — Audit Critique)">MOD-16 / ISO-27001 (10 Ans — Audit Critique)</option>
+                  <option value="MOD-16 / GMAO-MAINT (5 Ans — Maintenance)">MOD-16 / GMAO-MAINT (5 Ans — Maintenance)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50/80 dark:bg-amber-950/30 p-4 space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300">
+                Directive GOV-CHU-INT-001 — Primauté Médicale &amp; Sécurité
+              </div>
+              <p class="text-xs text-amber-950/90 dark:text-amber-200/90 leading-relaxed">
+                En toute circonstance clinique ou opérationnelle, la sécurité des patients, la continuité des soins critiques et l'application stricte du verrouillage/consignation (<code>LOTO</code>) priment sur les manœuvres techniques non urgentes.
+              </p>
+              <label class="flex items-start gap-2.5 pt-1 cursor-pointer select-none">
+                <input id="wizMedicalPrimacyAck" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded border-amber-400 text-blue-700 focus:ring-blue-600" />
+                <span class="text-xs font-semibold text-slate-900 dark:text-white">
+                  Je certifie l'adhésion à GOV-CHU-INT-001, RBAC, MOD-15 / MOD-16 / SOP-CHU-FOR-001 et l'intégrité SHA-256 de l'enregistrement.
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Wizard Footer Actions -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnPrevStep" onclick="prevWizardStep()" disabled class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                Précédent
+              </button>
+              <button type="button" id="btnNextStep" onclick="nextWizardStep()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 dark:bg-slate-700 text-white hover:bg-slate-800 dark:hover:bg-slate-600 transition">
+                Suivant
+              </button>
+            </div>
+
+            <button type="button" onclick="commitRegistrationRecord()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-700 hover:bg-blue-800 text-white shadow-sm transition flex items-center gap-2">
+              <span>Enregistrer dans JOURNAL_IDENTITE_RECORD</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Live JOURNAL_IDENTITE_RECORD Audit Log & Export -->
+        <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white font-mono">
+                JOURNAL_IDENTITE_RECORD
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Chaînage <code class="font-mono">SHA-256</code> • Export <code class="font-mono">JSON</code> / <code class="font-mono">CSV</code>
+              </p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="exportAuditJSON()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition">
+                Export JSON
+              </button>
+              <button type="button" onclick="exportAuditCSV()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition">
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div id="auditLogContainer" class="space-y-2.5 max-h-[460px] overflow-y-auto custom-scroll pr-1">
+            <div id="auditEmptyState" class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+              Aucun enregistrement dans <code class="font-mono">JOURNAL_IDENTITE_RECORD</code> pour l'instant. Complétez le wizard et cliquez sur <strong>Enregistrer</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 2: CONTROL LOGIC & LINEAR / COLLINEAR LOOP SIMULATOR           -->
+    <!-- ===================================================================== -->
+    <section id="module-logic" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controls & Sources (Left 6 Cols) -->
+        <div class="lg:col-span-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-5">
+          <div class="border-b border-slate-200 dark:border-slate-800 pb-3">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+              Simulateur de Logique de Commande &amp; Boucles Linéaire / Colinéaire
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Machine d'état de rappel relais (<code class="font-mono">Relay Recall</code>), verrouillage <code class="font-mono">ATS</code> et évaluation pas à pas.
+            </p>
+          </div>
+
+          <!-- Loop Mode Selector -->
+          <div>
+            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">
+              Mode de Boucle Opérationnelle
+            </span>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button type="button" id="modeBtn-LINEAR" onclick="setLoopMode('LINEAR')" class="p-2.5 rounded-xl text-xs font-semibold border border-blue-600 bg-blue-50 dark:bg-blue-950/50 text-blue-900 dark:text-blue-200 transition">
+                Linéaire Séquentielle
+              </button>
+              <button type="button" id="modeBtn-COLLINEAR" onclick="setLoopMode('COLLINEAR')" class="p-2.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 transition">
+                Colinéaire Parallèle
+              </button>
+              <button type="button" id="modeBtn-HYBRID_DUAL" onclick="setLoopMode('HYBRID_DUAL')" class="p-2.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 transition">
+                Hybride Linéaire + Colinéaire
+              </button>
+            </div>
+          </div>
+
+          <!-- Source States & ATS Fault Lockout -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 cursor-pointer">
+              <div>
+                <div class="text-sm font-bold text-slate-900 dark:text-white">Réseau SNEL</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">Source primaire MT/BT</div>
+              </div>
+              <input id="srcSnel" type="checkbox" checked onchange="evaluateControlLogic()" class="w-4 h-4 rounded text-blue-700 focus:ring-blue-600" />
+            </label>
+
+            <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 cursor-pointer">
+              <div>
+                <div class="text-sm font-bold text-slate-900 dark:text-white">Solaire PV + Batterie</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">Bus DC/AC hybride</div>
+              </div>
+              <input id="srcPv" type="checkbox" checked onchange="evaluateControlLogic()" class="w-4 h-4 rounded text-blue-700 focus:ring-blue-600" />
+            </label>
+
+            <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 cursor-pointer">
+              <div>
+                <div class="text-sm font-bold text-slate-900 dark:text-white">Groupe Électrogène</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">Moteur diesel secours</div>
+              </div>
+              <input id="srcGen" type="checkbox" checked onchange="evaluateControlLogic()" class="w-4 h-4 rounded text-blue-700 focus:ring-blue-600" />
+            </label>
+
+            <label class="flex items-center justify-between p-3.5 rounded-xl border border-rose-200 dark:border-rose-900/70 bg-rose-50/60 dark:bg-rose-950/25 cursor-pointer">
+              <div>
+                <div class="text-sm font-bold text-rose-900 dark:text-rose-200">ATS Fault Lockout</div>
+                <div class="text-xs text-rose-700 dark:text-rose-300">Verrouillage défaut ATS</div>
+              </div>
+              <input id="atsLockout" type="checkbox" onchange="evaluateControlLogic()" class="w-4 h-4 rounded text-rose-600 focus:ring-rose-600" />
+            </label>
+          </div>
+
+          <!-- Relay Recall State Machine Controls -->
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                Machine d'État Relay Recall
+              </span>
+              <span id="relayStateBadge" class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                TRANSFER_ACTIVE
+              </span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="triggerRelayTransition('IDLE')" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                IDLE
+              </button>
+              <button type="button" onclick="triggerRelayTransition('ARMING')" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                ARMING
+              </button>
+              <button type="button" onclick="triggerRelayTransition('TRANSFER_ACTIVE')" class="px-3 py-2 rounded-lg text-xs font-semibold bg-blue-700 text-white hover:bg-blue-800 transition">
+                TRANSFER_ACTIVE
+              </button>
+              <button type="button" onclick="triggerRelayTransition('FAULT_LOCKOUT')" class="px-3 py-2 rounded-lg text-xs font-semibold bg-rose-700 text-white hover:bg-rose-800 transition">
+                FAULT_LOCKOUT
+              </button>
+              <button type="button" onclick="triggerRelayTransition('RECALL_RESET')" class="px-3 py-2 rounded-lg text-xs font-semibold bg-amber-600 text-white hover:bg-amber-700 transition">
+                RECALL_RESET
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" onclick="evaluateControlLogic()" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-900 dark:bg-blue-600 text-white hover:opacity-95 transition">
+              Évaluer la Boucle Maintenant
+            </button>
+            <button type="button" onclick="logLogicSnapshotToAudit()" class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              Consigner État au Journal
+            </button>
+          </div>
+        </div>
+
+        <!-- Step-by-Step Evaluation Output (Right 6 Cols) -->
+        <div class="lg:col-span-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">
+                Évaluation Pas à Pas (Linéaire &amp; Colinéaire)
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Vérification séquentielle, redondance colinéaire et sécurité GOV-CHU-INT-001.
+              </p>
+            </div>
+            <span id="logicOutputBusStatus" class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+              BUS CRITIQUE ACTIF
+            </span>
+          </div>
+
+          <ol id="logicStepsList" class="space-y-2.5 text-xs sm:text-sm"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 3: TECHNICAL DRAWING & DESIGN MODULE (IEC 60617 / ISO 128)     -->
+    <!-- ===================================================================== -->
+    <section id="module-drawing" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Canvas & Toolbar (Left 8 Cols) -->
+        <div class="lg:col-span-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+                Module de Dessin Technique — IEC 60617 &amp; ISO 128
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Glisser pour déplacer • Molette/boutons pour zoomer • Cliquer sur un nœud pour inspecter.
+              </p>
+            </div>
+
+            <!-- Zoom & View Controls -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="zoomCanvas(1.15)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 transition" title="Zoom avant">
+                +
+              </button>
+              <button type="button" onclick="zoomCanvas(0.87)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 transition" title="Zoom arrière">
+                -
+              </button>
+              <button type="button" onclick="resetCanvasView()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 transition">
+                Centrer
+              </button>
+              <span id="zoomReadout" class="text-xs font-mono px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                100%
+              </span>
+            </div>
+          </div>
+
+          <!-- Layer Toggles -->
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 cursor-pointer">
+              <input id="layerPower" type="checkbox" checked onchange="renderDrawingCanvas()" class="rounded text-blue-700" />
+              <span class="font-semibold">Power / ATS (IEC 60617)</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 cursor-pointer">
+              <input id="layerRecall" type="checkbox" checked onchange="renderDrawingCanvas()" class="rounded text-blue-700" />
+              <span class="font-semibold">Relay Recall</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 cursor-pointer">
+              <input id="layerCollinear" type="checkbox" checked onchange="renderDrawingCanvas()" class="rounded text-blue-700" />
+              <span class="font-semibold">Boucle Colinéaire</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 cursor-pointer">
+              <input id="layerSafety" type="checkbox" checked onchange="renderDrawingCanvas()" class="rounded text-blue-700" />
+              <span class="font-semibold">ISO 128 / Primauté Médicale</span>
+            </label>
+          </div>
+
+          <!-- Responsive HTML5 Canvas Wrapper -->
+          <div class="canvas-stage border border-slate-300 dark:border-slate-700 bg-slate-950">
+            <canvas id="drawingCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Inspector & Annotation Panel (Right 4 Cols) -->
+        <div class="lg:col-span-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+          <div class="border-b border-slate-200 dark:border-slate-800 pb-3">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">
+              Inspecteur &amp; Annotations Techniques
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Synchronisé avec le Wizard et <code class="font-mono">JOURNAL_IDENTITE_RECORD</code>.
+            </p>
+          </div>
+
+          <div id="selectedNodeCard" class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span id="inspectedNodeId" class="text-xs font-mono font-bold text-blue-700 dark:text-blue-400">NODE-ATS-01</span>
+              <span id="inspectedNodeStd" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">IEC 60617</span>
+            </div>
+            <div id="inspectedNodeTitle" class="text-sm font-bold text-slate-900 dark:text-white">
+              Inverseur Automatique ATS &amp; TGBT Principal
+            </div>
+            <p id="inspectedNodeDesc" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Commutation SNEL / PV / Groupe Électrogène avec rappel relais, verrouillage défaut ATS et alimentation médicale prioritaire GOV-CHU-INT-001.
+            </p>
+          </div>
+
+          <div>
+            <label for="cadAnnotationInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+              Nouvelle Annotation / Cote Technique
+            </label>
+            <input id="cadAnnotationInput" type="text" placeholder="Ex. Côte ISO 128 : Entraxe armoire TGBT 1200 mm / LOTO actif" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="addCadAnnotation()" class="flex-1 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-700 hover:bg-blue-800 text-white transition">
+              Ajouter au Plan
+            </button>
+            <button type="button" onclick="syncAnnotationToAudit()" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              Vers Audit
+            </button>
+          </div>
+
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+              Annotations Actives sur le Plan
+            </div>
+            <ul id="cadAnnotationsList" class="space-y-1.5 max-h-44 overflow-y-auto custom-scroll text-xs"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // STATE MANAGEMENT & DOMAIN CONSTANTS
+    // =========================================================================
+    const ROLE_PROFILES = {
+      'Cadet': {
+        code: 'NIV-1: CADET-SUP',
+        desc: 'Apprentissage encadré, rondes de base, préparation matériel et saisie assistée sous supervision LOTO et RBAC.'
+      },
+      'Junior': {
+        code: 'NIV-2: JUN-GMAO-READWRITE',
+        desc: 'Exécution de maintenances préventives niveaux 1-2, câblage/rondes et saisie des relevés dans SQLite / GMAO.'
+      },
+      'Senior': {
+        code: 'NIV-3: SEN-DIAG-LOTO',
+        desc: 'Diagnostic approfondi, maintenance corrective sur équipements critiques, encadrement juniors et vérification MOD-15.'
+      },
+      'Principal': {
+        code: 'NIV-4: PRIN-RCA-AUDIT',
+        desc: 'Référent expert multi-domaines, analyse des causes racines (RCA), supervision RBAC et contrôle intégrité SHA-256 / MOD-16.'
+      },
+      'Engineering': {
+        code: 'NIV-4: ENG-GMAO-AUDIT',
+        desc: 'Conception schémas IEC 60617 / ISO 128, paramétrage logique de commande, gestion SQLite/Python/VBA et signature des journaux d\'audit.'
+      },
+      'Director': {
+        code: 'NIV-5: DIR-CAPEX-PCA',
+        desc: 'Direction stratégique, budgets CAPEX/OPEX, plans de continuité (PCA), gouvernance ISO/IEC 27001 et coordination CHU / Défense.'
+      },
+      'Technicien Énergie Labo': {
+        code: 'NIV-3: LAB-PWR-UPS',
+        desc: 'Surveillance alimentation laboratoire, onduleurs UPS, chaîne froide/climatisation labo et coordination sous GOV-CHU-INT-001.'
+      },
+      'Médecin': {
+        code: 'NIV-MED: GOV-CHU-INT-001',
+        desc: 'Autorité médicale suprême de primauté clinique, priorisation des zones critiques et validation sanitaire des opérations.'
+      },
+      'Infirmier Énergie': {
+        code: 'NIV-MED-TECH: SOINS-URG-PWR',
+        desc: 'Soins/urgences, veille sur l\'impact énergétique clinique et remontée immédiate aux équipes Énergie, Biomédical et Brigade.'
+      },
+      'Directeur Technique Énergie': {
+        code: 'NIV-5: DIR-ENERGY-OPS',
+        desc: 'Commandement énergie et infrastructures (SNEL, PV, GE, TGBT/ATS, utilités), budgets, PCA, RBAC et conformité forensique.'
+      }
+    };
+
+    const RELAY_STATES = ['IDLE', 'ARMING', 'TRANSFER_ACTIVE', 'FAULT_LOCKOUT', 'RECALL_RESET'];
+
+    const appState = {
+      activeModule: 'wizard',
+      wizardStep: 1,
+      auditRecords: [],
+      lastHash: '0000000000000000000000000000000000000000000000000000000000000000',
+      logic: {
+        loopMode: 'HYBRID_DUAL',
+        snelHealthy: true,
+        pvHealthy: true,
+        genHealthy: true,
+        atsLockout: false,
+        relayState: 'TRANSFER_ACTIVE',
+        busEnergized: true,
+        steps: []
+      },
+      cad: {
+        zoom: 1,
+        panX: 0,
+        panY: 0,
+        isDragging: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        selectedNodeId: 'ats-main',
+        annotations: [
+          'Cote ISO 128 : Couloir de maintenance TGBT / ATS ≥ 1100 mm',
+          'IEC 60364-7-710 : Bascule secours Bloc & Labo < 15 s (GOV-CHU-INT-001)'
+        ],
+        nodes: [
+          {
+            id: 'snel-src',
+            nx: 0.14,
+            ny: 0.24,
+            label: 'SNEL MT/BT',
+            sub: 'Réseau Primaire',
+            std: 'IEC 60617',
+            layer: 'power',
+            desc: 'Alimentation réseau SNEL Kinshasa. Surveillée en tension et fréquence avant couplage ou bascule ATS.'
+          },
+          {
+            id: 'pv-collinear',
+            nx: 0.14,
+            ny: 0.52,
+            label: 'PV + BATTERIE',
+            sub: 'Branche Colinéaire A',
+            std: 'IEC 60617 / LOOP',
+            layer: 'collinear',
+            desc: 'Champ photovoltaïque et stockage batterie en boucle colinéaire pour soulager les pointes et stabiliser le bus.'
+          },
+          {
+            id: 'ge-collinear',
+            nx: 0.14,
+            ny: 0.78,
+            label: 'GROUPE DIESEL',
+            sub: 'Branche Colinéaire B',
+            std: 'ISO 128 / GE',
+            layer: 'collinear',
+            desc: 'Groupe électrogène diesel de secours avec démarrage automatique, essai en charge et traçabilité carburant/heures.'
+          },
+          {
+            id: 'ats-main',
+            nx: 0.46,
+            ny: 0.42,
+            label: 'ATS / RELAY RECALL',
+            sub: 'Inverseur & Rappel Relais',
+            std: 'IEC 60617 / LOGIC',
+            layer: 'recall',
+            desc: 'Inverseur automatique (ATS) piloté par la machine d\'état Relay Recall (IDLE, ARMING, TRANSFER_ACTIVE, FAULT_LOCKOUT, RECALL_RESET).'
+          },
+          {
+            id: 'tgbt-dist',
+            nx: 0.68,
+            ny: 0.42,
+            label: 'TGBT HOSPITALIER',
+            sub: 'Distribution Sélective',
+            std: 'IEC 60364-7-710',
+            layer: 'power',
+            desc: 'Tableau général basse tension distribuant les départs critiques avec sélectivité et contrôle d\'isolement.'
+          },
+          {
+            id: 'med-critical',
+            nx: 0.88,
+            ny: 0.42,
+            label: 'BLOC / LABO / CHRS',
+            sub: 'GOV-CHU-INT-001',
+            std: 'PRIMAUTÉ MÉDICALE',
+            layer: 'safety',
+            desc: 'Zones critiques prioritaires (Bloc opératoire, Laboratoire biomédical, Chaîne du froid) sous primauté médicale GOV-CHU-INT-001.'
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // TOAST NOTIFICATION HELPERS (NO alert() OR confirm())
+    // =========================================================================
+    function showToast(message, tone = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const card = document.getElementById('toastCard');
+      const text = document.getElementById('toastMessage');
+      text.textContent = message;
+
+      card.className = 'rounded-xl px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 border shadow-sm';
+      if (tone === 'error') {
+        card.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-300', 'dark:bg-rose-950', 'dark:text-rose-200', 'dark:border-rose-800');
+      } else if (tone === 'success') {
+        card.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-300', 'dark:bg-emerald-950', 'dark:text-emerald-200', 'dark:border-emerald-800');
+      } else {
+        card.classList.add('bg-blue-50', 'text-blue-900', 'border-blue-300', 'dark:bg-blue-950', 'dark:text-blue-200', 'dark:border-blue-800');
+      }
+      banner.classList.remove('hidden');
+    }
+
+    function hideToast() {
+      document.getElementById('toastBanner').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // NAVIGATION & STATUS STRIP SYNC
+    // =========================================================================
+    function switchModule(moduleName) {
+      appState.activeModule = moduleName;
+      const modules = ['wizard', 'logic', 'drawing'];
+      modules.forEach((m) => {
+        const sec = document.getElementById(`module-${m}`);
+        const tab = document.getElementById(`tab-${m}`);
+        if (m === moduleName) {
+          sec.classList.remove('hidden');
+          tab.className = 'nav-tab flex-1 sm:flex-initial px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-blue-700 text-white shadow-sm';
+        } else {
+          sec.classList.add('hidden');
+          tab.className = 'nav-tab flex-1 sm:flex-initial px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-700 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-700/70';
+        }
+      });
+      if (moduleName === 'drawing') {
+        resizeAndRenderDrawingCanvas();
+      }
+    }
+
+    function syncTopStatusStrip() {
+      const fullName = document.getElementById('wizFullName').value.trim() || 'Tshingombe Tshitadi Fiston';
+      const role = document.getElementById('wizRole').value;
+      const seal = document.getElementById('wizSealId').value.trim() || 'MOD-15-KIN-2026-001';
+
+      document.getElementById('stripOperator').textContent = fullName;
+      document.getElementById('stripRoleBadge').textContent = role;
+      document.getElementById('stripSeal').textContent = seal;
+
+      const relayEl = document.getElementById('stripRelayState');
+      relayEl.textContent = appState.logic.relayState;
+      if (appState.logic.relayState === 'FAULT_LOCKOUT' || appState.logic.atsLockout) {
+        relayEl.className = 'text-sm font-mono font-bold text-rose-600 dark:text-rose-400 mt-1 truncate';
+      } else if (appState.logic.relayState === 'TRANSFER_ACTIVE') {
+        relayEl.className = 'text-sm font-mono font-bold text-emerald-700 dark:text-emerald-400 mt-1 truncate';
+      } else {
+        relayEl.className = 'text-sm font-mono font-bold text-amber-600 dark:text-amber-400 mt-1 truncate';
+      }
+
+      document.getElementById('stripTopologyLabel').textContent = `Mode : ${appState.logic.loopMode}`;
+      document.getElementById('stripAuditCount').textContent = `${appState.auditRecords.length} Enregistrement(s)`;
+      document.getElementById('stripLastHash').textContent = `SHA-256: ${appState.lastHash.slice(0, 16)}…`;
+    }
+
+    // =========================================================================
+    // MODULE 1: WIZARD & SHA-256 FORENSIC AUDIT LOG
+    // =========================================================================
+    function goToWizardStep(step) {
+      appState.wizardStep = Math.max(1, Math.min(3, step));
+      document.getElementById('wizardStepNum').textContent = String(appState.wizardStep);
+
+      for (let i = 1; i <= 3; i++) {
+        const panel = document.getElementById(`wizard-step-${i}`);
+        const pill = document.getElementById(`stepPill-${i}`);
+        if (i === appState.wizardStep) {
+          panel.classList.remove('hidden');
+          pill.className = 'p-2.5 rounded-xl text-left border transition border-blue-600 bg-blue-50/70 dark:bg-blue-950/40';
+        } else {
+          panel.classList.add('hidden');
+          pill.className = 'p-2.5 rounded-xl text-left border transition border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40';
+        }
+      }
+
+      document.getElementById('btnPrevStep').disabled = appState.wizardStep === 1;
+      document.getElementById('btnNextStep').disabled = appState.wizardStep === 3;
+    }
+
+    function nextWizardStep() {
+      goToWizardStep(appState.wizardStep + 1);
+    }
+
+    function prevWizardStep() {
+      goToWizardStep(appState.wizardStep - 1);
+    }
+
+    function updateRolePermissionsPreview() {
+      const role = document.getElementById('wizRole').value;
+      const profile = ROLE_PROFILES[role] || ROLE_PROFILES['Engineering'];
+      document.getElementById('rbacClearanceTag').textContent = profile.code;
+      document.getElementById('rbacPermissionsDesc').textContent = profile.desc;
+      syncTopStatusStrip();
+    }
+
+    function syncSealStrip() {
+      syncTopStatusStrip();
+    }
+
+    function syncDomainToDrawing() {
+      renderDrawingCanvas();
+    }
+
+    function syncLoopTopologyFromWizard() {
+      const chosen = document.getElementById('wizLoopType').value;
+      setLoopMode(chosen);
+    }
+
+    async function computeSha256Hex(payloadString) {
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const encoder = new TextEncoder();
+          const data = encoder.encode(payloadString);
+          const digest = await window.crypto.subtle.digest('SHA-256', data);
+          return Array.from(new Uint8Array(digest))
+            .map((b) => b.toString(16).padStart(2, '0'))
+            .join('');
+        }
+      } catch (err) {
+        // Fallback deterministic digest if SubtleCrypto is restricted
+      }
+      let h = 2166136261;
+      for (let i = 0; i < payloadString.length; i++) {
+        h ^= payloadString.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16).padStart(8, '0').repeat(8);
+    }
+
+    async function commitRegistrationRecord() {
+      try {
+        const ack = document.getElementById('wizMedicalPrimacyAck').checked;
+        if (!ack) {
+          goToWizardStep(3);
+          showToast('Veuillez valider l\'adhésion à GOV-CHU-INT-001, RBAC et MOD-15 / MOD-16 avant enregistrement.', 'error');
+          return;
+        }
+
+        const recordBase = {
+          record_id: `JIR-${Date.now().toString(36).toUpperCase()}`,
+          timestamp_utc: new Date().toISOString(),
+          full_name: document.getElementById('wizFullName').value.trim(),
+          rbac_badge: document.getElementById('wizBadgeId').value.trim(),
+          rbac_role: document.getElementById('wizRole').value,
+          site_zone: document.getElementById('wizSiteZone').value.trim(),
+          domain: document.getElementById('wizDomain').value,
+          loop_topology: appState.logic.loopMode,
+          relay_state: appState.logic.relayState,
+          project_title: document.getElementById('wizProjectTitle').value.trim(),
+          notes: document.getElementById('wizNotes').value.trim(),
+          mod15_seal_id: document.getElementById('wizSealId').value.trim(),
+          retention_policy: document.getElementById('wizRetention').value,
+          gov_chu_int_001_ack: true,
+          prev_hash: appState.lastHash
+        };
+
+        const sha256 = await computeSha256Hex(JSON.stringify(recordBase));
+        const signedRecord = { ...recordBase, sha256 };
+
+        appState.auditRecords.unshift(signedRecord);
+        appState.lastHash = sha256;
+
+        renderAuditLog();
+        syncTopStatusStrip();
+        showToast(`Enregistrement ${signedRecord.record_id} scellé dans JOURNAL_IDENTITE_RECORD (SHA-256 ${sha256.slice(0, 12)}…).`, 'success');
+      } catch (err) {
+        showToast(`Erreur lors de l'enregistrement : ${err.message || err}`, 'error');
+      }
+    }
+
+    function renderAuditLog() {
+      const container = document.getElementById('auditLogContainer');
+      if (!appState.auditRecords.length) {
+        container.innerHTML = `
+          <div id="auditEmptyState" class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+            Aucun enregistrement dans <code class="font-mono">JOURNAL_IDENTITE_RECORD</code> pour l'instant.
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = appState.auditRecords
+        .map(
+          (rec) => `
+          <article class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-mono font-bold text-blue-700 dark:text-blue-400">${escapeHtml(rec.record_id)}</span>
+              <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${escapeHtml(rec.mod15_seal_id)}</span>
+            </div>
+            <div class="text-xs font-bold text-slate-900 dark:text-white">
+              ${escapeHtml(rec.full_name)} • <span class="font-normal text-slate-600 dark:text-slate-400">${escapeHtml(rec.rbac_role)}</span>
+            </div>
+            <div class="text-xs text-slate-700 dark:text-slate-300">
+              ${escapeHtml(rec.project_title)}
+            </div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">
+              ${escapeHtml(rec.domain)} • Boucle ${escapeHtml(rec.loop_topology)} • Relais ${escapeHtml(rec.relay_state)}
+            </div>
+            <div class="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 break-all pt-1 border-t border-slate-200/70 dark:border-slate-800/70">
+              SHA-256: ${escapeHtml(rec.sha256)}
+            </div>
+          </article>`
+        )
+        .join('');
+    }
+
+    function downloadTextFile(filename, content, mimeType) {
+      try {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Export ${filename} téléchargé avec succès.`, 'success');
+      } catch (err) {
+        showToast(`Échec de l'export ${filename} : ${err.message || err}`, 'error');
+      }
+    }
+
+    function exportAuditJSON() {
+      if (!appState.auditRecords.length) {
+        showToast('Aucun enregistrement à exporter en JSON.', 'error');
+        return;
+      }
+      const payload = JSON.stringify(
+        {
+          institution: 'CHU du Cinquantenaire & Défense',
+          table: 'JOURNAL_IDENTITE_RECORD',
+          governance: ['GOV-CHU-INT-001', 'RBAC', 'ISO/IEC 27001', 'MOD-15', 'MOD-16', 'SOP-CHU-FOR-001'],
+          exported_at: new Date().toISOString(),
+          records: appState.auditRecords
+        },
+        null,
+        2
+      );
+      downloadTextFile('JOURNAL_IDENTITE_RECORD.json', payload, 'application/json');
+    }
+
+    function exportAuditCSV() {
+      if (!appState.auditRecords.length) {
+        showToast('Aucun enregistrement à exporter en CSV.', 'error');
+        return;
+      }
+      const headers = [
+        'record_id',
+        'timestamp_utc',
+        'full_name',
+        'rbac_badge',
+        'rbac_role',
+        'site_zone',
+        'domain',
+        'loop_topology',
+        'relay_state',
+        'project_title',
+        'mod15_seal_id',
+        'retention_policy',
+        'sha256'
+      ];
+      const csvRows = [
+        headers.join(','),
+        ...appState.auditRecords.map((r) =>
+          headers
+            .map((h) => `"${String(r[h] ?? '').replace(/"/g, '""')}"`)
+            .join(',')
+        )
+      ];
+      downloadTextFile('JOURNAL_IDENTITE_RECORD.csv', csvRows.join('\n'), 'text/csv;charset=utf-8;');
+    }
+
+    // =========================================================================
+    // MODULE 2: CONTROL LOGIC & LINEAR / COLLINEAR LOOP SIMULATOR
+    // =========================================================================
+    function setLoopMode(mode) {
+      appState.logic.loopMode = mode;
+      const modes = ['LINEAR', 'COLLINEAR', 'HYBRID_DUAL'];
+      modes.forEach((m) => {
+        const btn = document.getElementById(`modeBtn-${m}`);
+        if (m === mode) {
+          btn.className = 'p-2.5 rounded-xl text-xs font-semibold border border-blue-600 bg-blue-50 dark:bg-blue-950/50 text-blue-900 dark:text-blue-200 transition';
+        } else {
+          btn.className = 'p-2.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 transition';
+        }
+      });
+      const wizSelect = document.getElementById('wizLoopType');
+      if (wizSelect && wizSelect.value !== mode) {
+        wizSelect.value = mode;
+      }
+      evaluateControlLogic();
+    }
+
+    function triggerRelayTransition(nextState) {
+      if (!RELAY_STATES.includes(nextState)) return;
+      if (nextState === 'RECALL_RESET') {
+        appState.logic.atsLockout = false;
+        document.getElementById('atsLockout').checked = false;
+        appState.logic.relayState = 'ARMING';
+        showToast('Rappel relais (RECALL_RESET) exécuté : verrouillage ATS levé, passage en ARMING.', 'info');
+      } else {
+        appState.logic.relayState = nextState;
+        if (nextState === 'FAULT_LOCKOUT') {
+          appState.logic.atsLockout = true;
+          document.getElementById('atsLockout').checked = true;
+        }
+      }
+      evaluateControlLogic();
+    }
+
+    function evaluateControlLogic() {
+      const snel = document.getElementById('srcSnel').checked;
+      const pv = document.getElementById('srcPv').checked;
+      const gen = document.getElementById('srcGen').checked;
+      const lockout = document.getElementById('atsLockout').checked;
+
+      appState.logic.snelHealthy = snel;
+      appState.logic.pvHealthy = pv;
+      appState.logic.genHealthy = gen;
+      appState.logic.atsLockout = lockout;
+
+      if (lockout) {
+        appState.logic.relayState = 'FAULT_LOCKOUT';
+      } else if (appState.logic.relayState === 'FAULT_LOCKOUT') {
+        appState.logic.relayState = 'TRANSFER_ACTIVE';
+      }
+
+      const state = appState.logic.relayState;
+      const activeSourcesCount = [snel, pv, gen].filter(Boolean).length;
+      const busOk = !lockout && state !== 'IDLE' && (
+        appState.logic.loopMode === 'LINEAR'
+          ? (snel || gen || (pv && state === 'TRANSFER_ACTIVE'))
+          : activeSourcesCount > 0
+      );
+      appState.logic.busEnergized = busOk;
+
+      // Update relay state badge
+      const badge = document.getElementById('relayStateBadge');
+      badge.textContent = state;
+      if (state === 'FAULT_LOCKOUT') {
+        badge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300';
+      } else if (state === 'TRANSFER_ACTIVE') {
+        badge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
+      } else {
+        badge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
+      }
+
+      const busBadge = document.getElementById('logicOutputBusStatus');
+      if (busOk) {
+        busBadge.textContent = 'BUS CRITIQUE ACTIF';
+        busBadge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
+      } else {
+        busBadge.textContent = 'VERROUILLAGE / COUPURE';
+        busBadge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300';
+      }
+
+      // Build step-by-step evaluation
+      const steps = [];
+      steps.push({
+        ok: true,
+        title: '1. Lecture des Entrées Sources (SNEL / PV / Groupe Diesel)',
+        detail: `SNEL=${snel ? 'OK' : 'ABSENT'}, PV+Batterie=${pv ? 'OK' : 'ABSENT'}, Groupe Diesel=${gen ? 'OK' : 'ABSENT'} (${activeSourcesCount}/3 source(s) disponible(s)).`
+      });
+
+      if (appState.logic.loopMode === 'LINEAR') {
+        steps.push({
+          ok: snel || gen,
+          title: '2. Évaluation Boucle Linéaire Séquentielle',
+          detail: `Chaîne en série : Source Primaire (SNEL) → Contrôle ATS → Secours Diesel/PV → TGBT. Priorité séquentielle sans couplage colinéaire.`
+        });
+      } else if (appState.logic.loopMode === 'COLLINEAR') {
+        steps.push({
+          ok: activeSourcesCount > 0,
+          title: '2. Évaluation Boucle Colinéaire Redondante',
+          detail: `Branches alignées en boucle colinéaire (SNEL, PV+Batterie, Groupe Diesel) convergeant vers le nœud ATS/TGBT avec partage de continuité.`
+        });
+      } else {
+        steps.push({
+          ok: activeSourcesCount > 0,
+          title: '2. Évaluation Boucle Combinée Linéaire & Colinéaire',
+          detail: `Couplage colinéaire des sources PV/Diesel/SNEL en amont suivi d'une distribution linéaire sélective vers TGBT, Bloc Opératoire et Laboratoire.`
+        });
+      }
+
+      steps.push({
+        ok: !lockout,
+        title: '3. Contrôle Verrouillage Défaut ATS & Machine d\'État Relay Recall',
+        detail: `ATS Lockout = ${lockout ? 'ACTIF (Bascule bloquée)' : 'INACTIF'} • État Relay Recall = ${state}.`
+      });
+
+      steps.push({
+        ok: busOk,
+        title: '4. Décision Finale & Primauté Médicale GOV-CHU-INT-001',
+        detail: busOk
+          ? 'Alimentation sécurisée vers TGBT / Bloc / Laboratoire ; traçabilité JOURNAL_IDENTITE_RECORD et LOTO active.'
+          : 'Alerte sécurité : déclencher la procédure de secours / bascule manuelle contrôlée sous GOV-CHU-INT-001 et LOTO.'
+      });
+
+      appState.logic.steps = steps;
+      document.getElementById('logicStepsList').innerHTML = steps
+        .map(
+          (st) => `
+          <li class="rounded-xl border ${st.ok ? 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60' : 'border-rose-300 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/30'} p-3.5">
+            <div class="font-bold text-slate-900 dark:text-white flex items-center justify-between gap-2">
+              <span>${escapeHtml(st.title)}</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded ${st.ok ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'}">
+                ${st.ok ? 'OK' : 'ALERTE'}
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">${escapeHtml(st.detail)}</p>
+          </li>`
+        )
+        .join('');
+
+      syncTopStatusStrip();
+      if (appState.activeModule === 'drawing') {
+        renderDrawingCanvas();
+      }
+    }
+
+    async function logLogicSnapshotToAudit() {
+      const summaryText = appState.logic.steps.map((s) => `${s.title}: ${s.detail}`).join(' | ');
+      document.getElementById('wizNotes').value = summaryText.slice(0, 450);
+      await commitRegistrationRecord();
+    }
+
+    // =========================================================================
+    // MODULE 3: RESPONSIVE HTML5 CANVAS CAD MODULE (IEC 60617 / ISO 128)
+    // =========================================================================
+    function resizeAndRenderDrawingCanvas() {
+      const canvas = document.getElementById('drawingCanvas');
+      if (!canvas || !canvas.parentElement) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const width = Math.max(300, Math.floor(rect.width));
+      const height = Math.max(320, Math.floor(rect.height));
+
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderDrawingCanvas();
+    }
+
+    function getTransformedNodePosition(node, width, height) {
+      const cx = width * 0.5 + appState.cad.panX;
+      const cy = height * 0.5 + appState.cad.panY;
+      const baseX = node.nx * width;
+      const baseY = node.ny * height;
+      return {
+        x: cx + (baseX - width * 0.5) * appState.cad.zoom,
+        y: cy + (baseY - height * 0.5) * appState.cad.zoom
+      };
+    }
+
+    function renderDrawingCanvas() {
+      const canvas = document.getElementById('drawingCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const width = canvas.width / dpr;
+      const height = canvas.height / dpr;
+      if (width <= 0 || height <= 0) return;
+
+      const showPower = document.getElementById('layerPower')?.checked ?? true;
+      const showRecall = document.getElementById('layerRecall')?.checked ?? true;
+      const showCollinear = document.getElementById('layerCollinear')?.checked ?? true;
+      const showSafety = document.getElementById('layerSafety')?.checked ?? true;
+
+      // Clear background
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      // Draw ISO 128 / CAD grid
+      const gridStep = 28 * appState.cad.zoom;
+      if (gridStep >= 10) {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.11)';
+        ctx.lineWidth = 1;
+        const offsetX = ((appState.cad.panX % gridStep) + gridStep) % gridStep;
+        const offsetY = ((appState.cad.panY % gridStep) + gridStep) % gridStep;
+        ctx.beginPath();
+        for (let x = offsetX; x < width; x += gridStep) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, height);
+        }
+        for (let y = offsetY; y < height; y += gridStep) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+        }
+        ctx.stroke();
+      }
+
+      // Outer border frame (ISO 128 title strip)
+      ctx.strokeStyle = 'rgba(59, 130, 246, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(12, 12, width - 24, height - 24);
+
+      const posMap = {};
+      appState.cad.nodes.forEach((n) => {
+        posMap[n.id] = getTransformedNodePosition(n, width, height);
+      });
+
+      const drawConnector = (fromId, toId, color, dashed = false) => {
+        const a = posMap[fromId];
+        const b = posMap[toId];
+        if (!a || !b) return;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.4;
+        if (dashed) ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        const midX = (a.x + b.x) * 0.5;
+        ctx.lineTo(midX, a.y);
+        ctx.lineTo(midX, b.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      // Draw Collinear bus line if enabled
+      if (showCollinear && (appState.logic.loopMode === 'COLLINEAR' || appState.logic.loopMode === 'HYBRID_DUAL')) {
+        const pvPos = posMap['pv-collinear'];
+        const gePos = posMap['ge-collinear'];
+        if (pvPos && gePos) {
+          ctx.save();
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(pvPos.x + 88 * appState.cad.zoom, pvPos.y);
+          ctx.lineTo(pvPos.x + 88 * appState.cad.zoom, gePos.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Connectors
+      if (showPower) {
+        drawConnector('snel-src', 'ats-main', appState.logic.snelHealthy ? '#22c55e' : '#ef4444');
+        drawConnector('ats-main', 'tgbt-dist', appState.logic.atsLockout ? '#f43f5e' : '#60a5fa');
+      }
+      if (showCollinear) {
+        drawConnector('pv-collinear', 'ats-main', appState.logic.pvHealthy ? '#38bdf8' : '#64748b', true);
+        drawConnector('ge-collinear', 'ats-main', appState.logic.genHealthy ? '#f59e0b' : '#64748b', true);
+      }
+      if (showSafety) {
+        drawConnector('tgbt-dist', 'med-critical', '#a78bfa');
+      }
+
+      // Draw IEC 60617 / ISO 128 nodes
+      appState.cad.nodes.forEach((node) => {
+        if (node.layer === 'power' && !showPower) return;
+        if (node.layer === 'recall' && !showRecall) return;
+        if (node.layer === 'collinear' && !showCollinear) return;
+        if (node.layer === 'safety' && !showSafety) return;
+
+        const p = posMap[node.id];
+        const isSelected = appState.cad.selectedNodeId === node.id;
+        const boxW = Math.max(108, 126 * appState.cad.zoom);
+        const boxH = Math.max(54, 62 * appState.cad.zoom);
+
+        ctx.save();
+        ctx.fillStyle = isSelected ? '#172554' : '#0f172a';
+        ctx.strokeStyle = isSelected ? '#60a5fa' : '#475569';
+        ctx.lineWidth = isSelected ? 2.5 : 1.5;
+
+        const rx = p.x - boxW * 0.5;
+        const ry = p.y - boxH * 0.5;
+        ctx.beginPath();
+        ctx.roundRect(rx, ry, boxW, boxH, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // IEC 60617 symbol indicator circle on left edge
+        ctx.fillStyle = node.layer === 'safety' ? '#a78bfa' : node.layer === 'recall' ? '#f59e0b' : '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(rx + 12, ry + 14, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = `bold ${Math.max(10, Math.round(11 * appState.cad.zoom))}px Inter, sans-serif`;
+        ctx.fillText(node.label, rx + 22, ry + 18);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `${Math.max(9, Math.round(9.5 * appState.cad.zoom))}px monospace`;
+        ctx.fillText(node.sub, rx + 10, ry + 35);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = `${Math.max(8.5, Math.round(9 * appState.cad.zoom))}px monospace`;
+        ctx.fillText(node.std, rx + 10, ry + 50);
+        ctx.restore();
+      });
+
+      // Header & Active Annotations Overlay inside Canvas
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.fillRect(20, 20, Math.min(width - 40, 420), 28);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 11px monospace';
+      const domainLabel = document.getElementById('wizDomain')?.value || 'Énergie';
+      ctx.fillText(`PLAN CHU-DEF | ${appState.logic.loopMode} | ${domainLabel.slice(0, 32)}`, 28, 38);
+
+      if (appState.cad.annotations.length > 0) {
+        const latestAnn = appState.cad.annotations[appState.cad.annotations.length - 1];
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(20, height - 46, Math.min(width - 40, 540), 26);
+        ctx.fillStyle = '#93c5fd';
+        ctx.font = '11px monospace';
+        ctx.fillText(`NOTE : ${latestAnn.slice(0, 74)}`, 28, height - 29);
+      }
+      ctx.restore();
+    }
+
+    function zoomCanvas(factor) {
+      appState.cad.zoom = Math.max(0.55, Math.min(2.2, Number((appState.cad.zoom * factor).toFixed(2))));
+      document.getElementById('zoomReadout').textContent = `${Math.round(appState.cad.zoom * 100)}%`;
+      renderDrawingCanvas();
+    }
+
+    function resetCanvasView() {
+      appState.cad.zoom = 1;
+      appState.cad.panX = 0;
+      appState.cad.panY = 0;
+      document.getElementById('zoomReadout').textContent = '100%';
+      renderDrawingCanvas();
+    }
+
+    function selectCadNode(nodeId) {
+      const found = appState.cad.nodes.find((n) => n.id === nodeId);
+      if (!found) return;
+      appState.cad.selectedNodeId = found.id;
+      document.getElementById('inspectedNodeId').textContent = found.id.toUpperCase();
+      document.getElementById('inspectedNodeStd').textContent = found.std;
+      document.getElementById('inspectedNodeTitle').textContent = `${found.label} — ${found.sub}`;
+      document.getElementById('inspectedNodeDesc').textContent = found.desc;
+      renderDrawingCanvas();
+    }
+
+    function addCadAnnotation() {
+      const input = document.getElementById('cadAnnotationInput');
+      const val = input.value.trim();
+      if (!val) {
+        showToast('Saisissez une annotation ou cote technique avant ajout.', 'error');
+        return;
+      }
+      appState.cad.annotations.push(val);
+      input.value = '';
+      renderCadAnnotationsList();
+      renderDrawingCanvas();
+      showToast('Annotation ajoutée au plan technique.', 'success');
+    }
+
+    function renderCadAnnotationsList() {
+      const list = document.getElementById('cadAnnotationsList');
+      list.innerHTML = appState.cad.annotations
+        .map(
+          (ann, idx) => `
+          <li class="rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 flex items-start justify-between gap-2">
+            <span class="text-slate-700 dark:text-slate-300 leading-snug"><strong class="font-mono text-blue-700 dark:text-blue-400">#${idx + 1}</strong> ${escapeHtml(ann)}</span>
+          </li>`
+        )
+        .join('');
+    }
+
+    async function syncAnnotationToAudit() {
+      const latest = appState.cad.annotations[appState.cad.annotations.length - 1] || 'Inspection plan IEC 60617 / ISO 128';
+      document.getElementById('wizNotes').value = `[CAD] ${latest}`;
+      await commitRegistrationRecord();
+    }
+
+    // Pointer & Wheel interaction on Canvas (supports mouse & touch)
+    function setupCanvasEvents() {
+      const canvas = document.getElementById('drawingCanvas');
+      if (!canvas) return;
+
+      const handlePointerDown = (clientX, clientY) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        // Check if user clicked on a node first
+        const hitNode = appState.cad.nodes.find((n) => {
+          const p = getTransformedNodePosition(n, rect.width, rect.height);
+          return Math.abs(x - p.x) <= 68 && Math.abs(y - p.y) <= 36;
+        });
+
+        if (hitNode) {
+          selectCadNode(hitNode.id);
+          return;
+        }
+
+        appState.cad.isDragging = true;
+        appState.cad.dragStartX = clientX - appState.cad.panX;
+        appState.cad.dragStartY = clientY - appState.cad.panY;
+        canvas.classList.add('dragging');
+      };
+
+      const handlePointerMove = (clientX, clientY) => {
+        if (!appState.cad.isDragging) return;
+        appState.cad.panX = clientX - appState.cad.dragStartX;
+        appState.cad.panY = clientY - appState.cad.dragStartY;
+        renderDrawingCanvas();
+      };
+
+      const handlePointerUp = () => {
+        appState.cad.isDragging = false;
+        canvas.classList.remove('dragging');
+      };
+
+      canvas.addEventListener('mousedown', (e) => handlePointerDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', handlePointerUp);
+
+      canvas.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches.length === 1) {
+            handlePointerDown(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        },
+        { passive: true }
+      );
+      canvas.addEventListener(
+        'touchmove',
+        (e) => {
+          if (e.touches.length === 1 && appState.cad.isDragging) {
+            handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        },
+        { passive: true }
+      );
+      canvas.addEventListener('touchend', handlePointerUp);
+
+      canvas.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          zoomCanvas(e.deltaY < 0 ? 1.1 : 0.91);
+        },
+        { passive: false }
+      );
+
+      window.addEventListener('resize', () => {
+        if (appState.activeModule === 'drawing') {
+          resizeAndRenderDrawingCanvas();
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateRolePermissionsPreview();
+      renderCadAnnotationsList();
+      evaluateControlLogic();
+      setupCanvasEvents();
+      syncTopStatusStrip();
+    });
+  </script>
+</body>
+</html>

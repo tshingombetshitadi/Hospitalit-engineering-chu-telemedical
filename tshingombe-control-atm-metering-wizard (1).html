@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi — Project Wizard: Linear/Collinear Control, ATM & Cash Center Metering</title>
+  <style>
+    :root {
+      --bg: #090e1c;
+      --panel: #11182c;
+      --panel-2: #17223d;
+      --text: #e9eefb;
+      --muted: #98a9ce;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #253459;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #132042, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(17, 24, 44, 0.96);
+    }
+    header h1 { margin: 0; font-size: 1.18rem; letter-spacing: 0.2px; }
+    header p { margin: 4px 0 0; color: var(--muted); font-size: 0.85rem; }
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .container {
+      max-width: 1220px;
+      margin: 22px auto;
+      padding: 0 20px 52px;
+    }
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .step-btn {
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .step-btn.active {
+      background: var(--panel-2);
+      border-color: var(--accent);
+      color: var(--text);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    .step-btn.done { border-color: rgba(34, 197, 94, 0.55); color: #bbf7d0; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 1.08rem; }
+    .sub { color: var(--muted); font-size: 0.86rem; margin-bottom: 16px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+    input, select, textarea {
+      background: #0b1121;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.91rem;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 10px; }
+    button {
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: #051324; border-color: transparent; }
+    button.success { background: var(--accent-2); color: #052010; border-color: transparent; }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .kpi {
+      background: #0b1121;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi .k-label { font-size: 0.75rem; color: var(--muted); }
+    .kpi .k-val { font-size: 1.12rem; font-weight: 700; margin-top: 4px; color: var(--accent); }
+    .schematic-box {
+      margin-top: 16px;
+      background: #080d19;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.85rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 10px;
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .hidden { display: none; }
+    .seal {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: #0b1121;
+      border-left: 4px solid var(--accent);
+      font-family: Consolas, monospace;
+      font-size: 0.78rem;
+      word-break: break-all;
+    }
+    .receipt-box {
+      margin-top: 14px;
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 8px;
+      padding: 16px;
+      font-family: Consolas, monospace;
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      border: 1px solid #cbd5e1;
+    }
+    @media (max-width: 820px) {
+      .stepper { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Tshingombe Tshitadi — Project Wizard: Linear/Collinear Control, ATM &amp; Cash Center Metering</h1>
+      <p>Registration · Linear/Collinear Control Logic &amp; CAD · ATM Banknote &amp; Printer Flux · Electrical Metering &amp; Financial Ledger</p>
+    </div>
+    <span class="badge" id="topBadge">STEP 1/5 · PRJ-TT-CTRL-2026</span>
+  </header>
+
+  <main class="container">
+    <nav class="stepper">
+      <button class="step-btn active" onclick="goStep(0)">1. Registration</button>
+      <button class="step-btn" onclick="goStep(1)">2. Linear/Collinear Logic</button>
+      <button class="step-btn" onclick="goStep(2)">3. ATM &amp; Printer Flux</button>
+      <button class="step-btn" onclick="goStep(3)">4. Electrical Metering</button>
+      <button class="step-btn" onclick="goStep(4)">5. Cash Center Ledger</button>
+    </nav>
+
+    <!-- STEP 0: REGISTRATION -->
+    <section class="card panel" data-step="0">
+      <h2>Step 1 — Operator &amp; Project Wizard Registration</h2>
+      <p class="sub">Register Tshingombe Tshitadi engineering profile, control system identifier, and facility target.</p>
+      <div class="grid">
+        <label>Engineer / Operator Name
+          <input id="opName" value="Tshingombe Tshitadi" />
+        </label>
+        <label>Matricule / Registration ID
+          <input id="opMat" value="TT-ENG-CTRL-2026-01" />
+        </label>
+        <label>Project Wizard Code
+          <input id="projCode" value="PRJ-TT-CTRL-2026" />
+        </label>
+        <label>Facility / Cash Center Node
+          <input id="facilityNode" value="SARB / SNEL Cash Center Node-01" />
+        </label>
+        <label>CAD Drawing Reference
+          <input id="cadRef" value="DWG-LIN-COL-EL-402" />
+        </label>
+        <label>Control Mode
+          <select id="ctrlMode">
+            <option>Linear &amp; Collinear Closed-Loop</option>
+            <option>Sequential Integrator / Divider</option>
+            <option>Dual-Control Hardware Interlock</option>
+          </select>
+        </label>
+      </div>
+      <div class="actions">
+        <span style="color: var(--muted); font-size: 0.84rem;">All parameters propagate across schematic SVG, ATM printer flux, and metering formulas.</span>
+        <div class="btn-group">
+          <button class="primary" onclick="goStep(1)">Next: Linear/Collinear Logic →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 1: LINEAR / COLLINEAR CONTROL LOGIC & SCHEMATIC -->
+    <section class="card panel hidden" data-step="1">
+      <h2>Step 2 — Linear &amp; Collinear Control Logic System + Live Schematic</h2>
+      <p class="sub">Configure proportional gain ($K_p$), collinear alignment vector ($\alpha$), transfer signal threshold, and inspect the live schematic block diagram.</p>
+      <div class="grid">
+        <label>Linear Gain Factor ($K_p$)
+          <input type="number" id="gainKp" value="1.25" step="0.05" />
+        </label>
+        <label>Collinear Axis Alignment ($\cos	heta$)
+          <input type="number" id="collinearCos" value="0.998" step="0.001" min="-1" max="1" />
+        </label>
+        <label>Input Reference Signal ($u_{ref}$, V)
+          <input type="number" id="sigInput" value="24.0" step="0.5" />
+        </label>
+        <label>Interlock State
+          <select id="interlockState">
+            <option value="LOCKED_OK">ARMED &amp; ALIGNED (PASS)</option>
+            <option value="DEVIATION">COLLINEAR DRIFT (WARN)</option>
+            <option value="TRIP">INTERLOCK TRIP (HOLD)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi"><div class="k-label">Linear Output ($y = K_p \cdot u_{ref}$)</div><div class="k-val" id="kpiLinOut">30.00 V</div></div>
+        <div class="kpi"><div class="k-label">Collinear Effective Vector ($y \cdot \cos	heta$)</div><div class="k-val" id="kpiColOut">29.94 V</div></div>
+        <div class="kpi"><div class="k-label">Alignment Stability</div><div class="k-val" id="kpiAlign">99.8%</div></div>
+      </div>
+
+      <div class="schematic-box">
+        <svg width="960" height="170" viewBox="0 0 960 170" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+            </marker>
+          </defs>
+          <!-- Collinear Axis Line -->
+          <line x1="20" y1="85" x2="940" y2="85" stroke="#334155" stroke-dasharray="6 4" stroke-width="1.5"/>
+          <text x="24" y="22" fill="#98a9ce" font-size="11" font-family="Consolas">COLLINEAR CONTROL AXIS — DWG: <tspan id="svgDwg">DWG-LIN-COL-EL-402</tspan></text>
+
+          <!-- Block 1 -->
+          <rect x="30" y="50" width="170" height="70" rx="8" fill="#17223d" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="115" y="78" fill="#e9eefb" font-size="12" text-anchor="middle" font-weight="bold">1. Ref Signal u(t)</text>
+          <text x="115" y="98" fill="#38bdf8" font-size="11" text-anchor="middle" id="svgUref">24.0 V Nominal</text>
+
+          <line x1="200" y1="85" x2="265" y2="85" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <!-- Block 2 -->
+          <rect x="270" y="50" width="190" height="70" rx="8" fill="#17223d" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="365" y="78" fill="#e9eefb" font-size="12" text-anchor="middle" font-weight="bold">2. Linear Gain Kp</text>
+          <text x="365" y="98" fill="#22c55e" font-size="11" text-anchor="middle" id="svgKp">Kp = 1.25 | y = 30.00 V</text>
+
+          <line x1="460" y1="85" x2="525" y2="85" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <!-- Block 3 -->
+          <rect x="530" y="50" width="190" height="70" rx="8" fill="#17223d" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="625" y="78" fill="#e9eefb" font-size="12" text-anchor="middle" font-weight="bold">3. Collinear Vector</text>
+          <text x="625" y="98" fill="#38bdf8" font-size="11" text-anchor="middle" id="svgCol">cos(θ)=0.998 → 29.94 V</text>
+
+          <line x1="720" y1="85" x2="785" y2="85" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <!-- Block 4 -->
+          <rect x="790" y="50" width="145" height="70" rx="8" fill="#17223d" stroke="#22c55e" stroke-width="1.5"/>
+          <text x="862" y="78" fill="#e9eefb" font-size="12" text-anchor="middle" font-weight="bold">4. Actuator Bus</text>
+          <text x="862" y="98" fill="#22c55e" font-size="11" text-anchor="middle" id="svgState">LOCKED_OK</text>
+        </svg>
+      </div>
+
+      <div class="actions">
+        <button onclick="goStep(0)">← Back</button>
+        <div class="btn-group">
+          <button class="primary" onclick="goStep(2)">Next: ATM &amp; Printer Flux →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: ATM BANKNOTE PROCESS, PRINTER CONTROL & FINANCIAL FLUX -->
+    <section class="card panel hidden" data-step="2">
+      <h2>Step 3 — ATM Banknote Process, Thermal Printer Control &amp; Financial Flux</h2>
+      <p class="sub">Process ATM banknote denominations, control receipt/journal printer spooling, and compute financial flux &amp; tax.</p>
+      <div class="grid">
+        <label>ATM Transaction ID
+          <input id="txId" value="ATM-FLUX-90412" />
+        </label>
+        <label>Banknote Denomination
+          <select id="denom">
+            <option value="200">200</option>
+            <option value="100">100</option>
+            <option value="50">50</option>
+            <option value="20">20</option>
+          </select>
+        </label>
+        <label>Fit Banknotes Count
+          <input type="number" id="fitNotes" value="650" min="0" />
+        </label>
+        <label>Reject / Escrow Notes
+          <input type="number" id="rejNotes" value="8" min="0" />
+        </label>
+        <label>Printer Control Status
+          <select id="printerStatus">
+            <option value="READY_PAPER_OK">ONLINE · PAPER &amp; RIBBON OK</option>
+            <option value="LOW_PAPER">ONLINE · LOW PAPER WARN</option>
+            <option value="OFFLINE_JAM">OFFLINE · SPOOL HOLD</option>
+          </select>
+        </label>
+        <label>Financial Fee / Tax Rate (%)
+          <input type="number" id="taxRate" value="15.0" step="0.5" min="0" />
+        </label>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi"><div class="k-label">Banknote Gross Flux</div><div class="k-val" id="kpiBankGross">131,600.00</div></div>
+        <div class="kpi"><div class="k-label">Processing Fee (2.0%)</div><div class="k-val" id="kpiBankFee">2,632.00</div></div>
+        <div class="kpi"><div class="k-label">Tax on Fee</div><div class="k-val" id="kpiBankTax">394.80</div></div>
+        <div class="kpi"><div class="k-label">Net Cash Center Flux</div><div class="k-val" id="kpiBankNet">128,573.20</div></div>
+      </div>
+
+      <div class="receipt-box" id="printerPreview">PRINTER SPOOL PREVIEW...</div>
+
+      <div class="actions">
+        <button onclick="goStep(1)">← Back</button>
+        <div class="btn-group">
+          <button onclick="window.print()">Print Thermal Receipt</button>
+          <button class="primary" onclick="goStep(3)">Next: Electrical Metering →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: ELECTRICAL METERING & CASH CENTER ENERGY -->
+    <section class="card panel hidden" data-step="3">
+      <h2>Step 4 — Electrical Metering &amp; Cash Center Power Schematic</h2>
+      <p class="sub">Measure 3-phase feeder voltage, line current, power factor ($\cos\phi$), active power ($P$), and energy billing for the Cash Center.</p>
+      <div class="grid">
+        <label>Meter ID / Substation Feeder
+          <input id="meterId" value="MTR-CC-3PH-07" />
+        </label>
+        <label>Line-to-Line Voltage ($V_L$, V)
+          <input type="number" id="voltL" value="400" step="1" />
+        </label>
+        <label>Line Current ($I_L$, A)
+          <input type="number" id="currL" value="42.5" step="0.5" />
+        </label>
+        <label>Power Factor ($\cos\phi$)
+          <input type="number" id="pfCos" value="0.92" step="0.01" min="0" max="1" />
+        </label>
+        <label>Operating Duration (Hours)
+          <input type="number" id="opHours" value="8" step="0.5" min="0" />
+        </label>
+        <label>Tariff Rate (per kWh)
+          <input type="number" id="kwhRate" value="2.45" step="0.05" min="0" />
+        </label>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi"><div class="k-label">Active Power ($P = \sqrt{3} V_L I_L \cos\phi$)</div><div class="k-val" id="kpiPowerKw">27.09 kW</div></div>
+        <div class="kpi"><div class="k-label">Energy Consumed ($E$)</div><div class="k-val" id="kpiEnergyKwh">216.71 kWh</div></div>
+        <div class="kpi"><div class="k-label">Metered Energy Cost</div><div class="k-val" id="kpiEnergyCost">530.95</div></div>
+      </div>
+
+      <div class="schematic-box">
+        <svg width="960" height="145" viewBox="0 0 960 145" xmlns="http://www.w3.org/2000/svg">
+          <text x="20" y="22" fill="#98a9ce" font-size="11" font-family="Consolas">3-PHASE CASH CENTER ELECTRICAL METERING BUS — <tspan id="svgMeterId">MTR-CC-3PH-07</tspan></text>
+          <line x1="30" y1="55" x2="920" y2="55" stroke="#ef4444" stroke-width="2"/>
+          <line x1="30" y1="75" x2="920" y2="75" stroke="#f59e0b" stroke-width="2"/>
+          <line x1="30" y1="95" x2="920" y2="95" stroke="#38bdf8" stroke-width="2"/>
+          <text x="32" y="48" fill="#fca5a5" font-size="10" font-family="Consolas">L1 / R</text>
+          <text x="32" y="70" fill="#fcd34d" font-size="10" font-family="Consolas">L2 / S</text>
+          <text x="32" y="90" fill="#7dd3fc" font-size="10" font-family="Consolas">L3 / T</text>
+
+          <rect x="260" y="38" width="210" height="74" rx="8" fill="#11182c" stroke="#22c55e" stroke-width="1.8"/>
+          <text x="365" y="66" fill="#e9eefb" font-size="12" text-anchor="middle" font-weight="bold">CT/PT Digital Meter</text>
+          <text x="365" y="88" fill="#22c55e" font-size="11" text-anchor="middle" id="svgMeterReading">400V | 42.5A | 27.09 kW</text>
+
+          <rect x="610" y="38" width="240" height="74" rx="8" fill="#11182c" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="730" y="66" fill="#e9eefb" font-size="12" text-anchor="middle" font-weight="bold">Cash Center ATM &amp; Vault Load</text>
+          <text x="730" y="88" fill="#38bdf8" font-size="11" text-anchor="middle" id="svgEnergyReading">216.71 kWh · PF 0.92</text>
+        </svg>
+      </div>
+
+      <div class="actions">
+        <button onclick="goStep(2)">← Back</button>
+        <div class="btn-group">
+          <button class="primary" onclick="goStep(4)">Next: Cash Center Ledger →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4: UNIFIED CASH CENTER LEDGER & EXPORT -->
+    <section class="card panel hidden" data-step="4">
+      <h2>Step 5 — Cash Center Consolidated Note, Metering &amp; SHA-256 Ledger</h2>
+      <p class="sub">Seal the combined Linear/Collinear control record, ATM printer flux, and electrical metering into the Cash Center ledger.</p>
+      <div class="grid">
+        <label>Cash Center Tile / Vault Slot
+          <input id="tileSlot" value="CC-VAULT-B / TILE-12" />
+        </label>
+        <label>Dual-Custody Sign-Off Initials
+          <input id="custodySign" value="TT + SUP-01" />
+        </label>
+      </div>
+
+      <div class="actions">
+        <button onclick="goStep(3)">← Back</button>
+        <div class="btn-group">
+          <button class="success" onclick="commitAll()">Seal &amp; Commit Cash Center Note</button>
+          <button onclick="exportCSV()">Export CSV (ADODB Ready)</button>
+          <button onclick="exportJSON()">Export JSON</button>
+        </div>
+      </div>
+
+      <div class="seal" id="shaSeal">SHA-256 Seal: Ready to commit...</div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Project</th>
+            <th>Ctrl Vector</th>
+            <th>ATM Net Flux</th>
+            <th>Metering (kWh)</th>
+            <th>Tile Slot</th>
+            <th>SHA-256</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const KEY = "tt_wizard_ctrl_atm_meter_v1";
+
+    function goStep(idx) {
+      document.querySelectorAll(".step-btn").forEach((b, i) => {
+        b.classList.toggle("active", i === idx);
+        if (i < idx) b.classList.add("done");
+      });
+      document.querySelectorAll(".panel").forEach((p, i) => p.classList.toggle("hidden", i !== idx));
+      document.getElementById("topBadge").textContent = `STEP ${idx + 1}/5 · ${document.getElementById("projCode").value.trim()}`;
+      recalcAll();
+      if (idx === 4) renderTable();
+    }
+
+    function recalcAll() {
+      // 1. Linear / Collinear Control
+      const kp = Number(document.getElementById("gainKp").value || 0);
+      const cosT = Number(document.getElementById("collinearCos").value || 0);
+      const uRef = Number(document.getElementById("sigInput").value || 0);
+      const yLin = kp * uRef;
+      const yCol = yLin * cosT;
+      document.getElementById("kpiLinOut").textContent = yLin.toFixed(2) + " V";
+      document.getElementById("kpiColOut").textContent = yCol.toFixed(2) + " V";
+      document.getElementById("kpiAlign").textContent = (cosT * 100).toFixed(1) + "%";
+
+      document.getElementById("svgDwg").textContent = document.getElementById("cadRef").value.trim();
+      document.getElementById("svgUref").textContent = `${uRef.toFixed(1)} V Nominal`;
+      document.getElementById("svgKp").textContent = `Kp = ${kp.toFixed(2)} | y = ${yLin.toFixed(2)} V`;
+      document.getElementById("svgCol").textContent = `cos(θ)=${cosT.toFixed(3)} → ${yCol.toFixed(2)} V`;
+      document.getElementById("svgState").textContent = document.getElementById("interlockState").value;
+
+      // 2. ATM Banknote & Printer Flux
+      const denom = Number(document.getElementById("denom").value || 0);
+      const fit = Number(document.getElementById("fitNotes").value || 0);
+      const rej = Number(document.getElementById("rejNotes").value || 0);
+      const taxRate = Number(document.getElementById("taxRate").value || 0);
+      const bankGross = (fit + rej) * denom;
+      const bankFee = bankGross * 0.02;
+      const bankTax = bankFee * (taxRate / 100);
+      const bankNet = bankGross - bankFee - bankTax;
+
+      document.getElementById("kpiBankGross").textContent = bankGross.toLocaleString(undefined, { minimumFractionDigits: 2 });
+      document.getElementById("kpiBankFee").textContent = bankFee.toLocaleString(undefined, { minimumFractionDigits: 2 });
+      document.getElementById("kpiBankTax").textContent = bankTax.toLocaleString(undefined, { minimumFractionDigits: 2 });
+      document.getElementById("kpiBankNet").textContent = bankNet.toLocaleString(undefined, { minimumFractionDigits: 2 });
+
+      const txId = document.getElementById("txId").value.trim();
+      const prn = document.getElementById("printerStatus").value;
+      document.getElementById("printerPreview").textContent =
+`==================================================
+TSHINGOMBE TSHITADI — ATM & CASH CENTER RECEIPT
+TX ID: ${txId}   | PRINTER: ${prn}
+OPERATOR: ${document.getElementById("opName").value.trim()} (${document.getElementById("opMat").value.trim()})
+CTRL VECTOR: ${yCol.toFixed(2)} V (${document.getElementById("interlockState").value})
+NOTES: ${fit} FIT / ${rej} REJECT @ ${denom}
+GROSS FLUX: ${bankGross.toFixed(2)} | NET SETTLED: ${bankNet.toFixed(2)}
+==================================================`;
+
+      // 3. Electrical Metering
+      const vL = Number(document.getElementById("voltL").value || 0);
+      const iL = Number(document.getElementById("currL").value || 0);
+      const pf = Number(document.getElementById("pfCos").value || 0);
+      const hrs = Number(document.getElementById("opHours").value || 0);
+      const rate = Number(document.getElementById("kwhRate").value || 0);
+      const pKw = (Math.sqrt(3) * vL * iL * pf) / 1000;
+      const eKwh = pKw * hrs;
+      const eCost = eKwh * rate;
+
+      document.getElementById("kpiPowerKw").textContent = pKw.toFixed(2) + " kW";
+      document.getElementById("kpiEnergyKwh").textContent = eKwh.toFixed(2) + " kWh";
+      document.getElementById("kpiEnergyCost").textContent = eCost.toFixed(2);
+      document.getElementById("svgMeterId").textContent = document.getElementById("meterId").value.trim();
+      document.getElementById("svgMeterReading").textContent = `${vL}V | ${iL}A | ${pKw.toFixed(2)} kW`;
+      document.getElementById("svgEnergyReading").textContent = `${eKwh.toFixed(2)} kWh · PF ${pf.toFixed(2)}`;
+
+      return { yLin, yCol, bankGross, bankFee, bankTax, bankNet, pKw, eKwh, eCost };
+    }
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+
+    async function commitAll() {
+      const m = recalcAll();
+      const time = new Date().toISOString().replace("T", " ").slice(0, 19);
+      const projCode = document.getElementById("projCode").value.trim();
+      const opName = document.getElementById("opName").value.trim();
+      const opMat = document.getElementById("opMat").value.trim();
+      const txId = document.getElementById("txId").value.trim();
+      const tileSlot = document.getElementById("tileSlot").value.trim();
+      const custodySign = document.getElementById("custodySign").value.trim();
+
+      const canonical = [
+        time, projCode, opMat, txId,
+        m.yCol.toFixed(2), m.bankNet.toFixed(2), m.eKwh.toFixed(2), tileSlot
+      ].join("|");
+      const hash = await sha256Hex(canonical);
+
+      const entry = {
+        time,
+        projCode,
+        opName,
+        opMat,
+        cadRef: document.getElementById("cadRef").value.trim(),
+        collinearVecV: m.yCol.toFixed(2),
+        interlock: document.getElementById("interlockState").value,
+        txId,
+        printerStatus: document.getElementById("printerStatus").value,
+        bankGross: m.bankGross.toFixed(2),
+        bankNet: m.bankNet.toFixed(2),
+        meterId: document.getElementById("meterId").value.trim(),
+        powerKw: m.pKw.toFixed(2),
+        energyKwh: m.eKwh.toFixed(2),
+        energyCost: m.eCost.toFixed(2),
+        tileSlot,
+        custodySign,
+        payloadHash: hash
+      };
+
+      const rows = JSON.parse(localStorage.getItem(KEY) || "[]");
+      rows.unshift(entry);
+      localStorage.setItem(KEY, JSON.stringify(rows));
+      document.getElementById("shaSeal").textContent = `SHA-256 Seal (${txId}): ${hash}`;
+      renderTable();
+    }
+
+    function renderTable() {
+      const rows = JSON.parse(localStorage.getItem(KEY) || "[]");
+      document.getElementById("ledgerBody").innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.time}</td>
+          <td>${r.projCode}</td>
+          <td>${r.collinearVecV} V (${r.interlock})</td>
+          <td>${r.bankNet}</td>
+          <td>${r.energyKwh} kWh</td>
+          <td>${r.tileSlot}</td>
+          <td><code>${r.payloadHash.slice(0, 16)}...</code></td>
+        </tr>
+      `).join("");
+    }
+
+    function downloadFile(name, content, mime) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+      a.download = name;
+      a.click();
+    }
+
+    function exportCSV() {
+      const rows = JSON.parse(localStorage.getItem(KEY) || "[]");
+      if (!rows.length) return alert("Commit at least one record first.");
+      const headers = Object.keys(rows[0]);
+      const csv = [headers.join(","), ...rows.map(r => headers.map(h => JSON.stringify(r[h] ?? "")).join(","))].join("\n");
+      downloadFile("tshingombe-ctrl-atm-metering.csv", csv, "text/csv");
+    }
+
+    function exportJSON() {
+      const rows = JSON.parse(localStorage.getItem(KEY) || "[]");
+      downloadFile("tshingombe-ctrl-atm-metering.json", JSON.stringify(rows, null, 2), "application/json");
+    }
+
+    document.querySelectorAll("input, select").forEach(el => el.addEventListener("input", recalcAll));
+    recalcAll();
+  </script>
+</body>
+</html>

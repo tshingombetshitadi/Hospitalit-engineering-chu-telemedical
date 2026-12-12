@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi — ATM Account, Banknote SARB Portal & Invoice Suite</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-2: #182340;
+      --text: #e8eefc;
+      --muted: #9fb0d4;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --border: #27365e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(160deg, var(--bg), #0f172a 65%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(18, 26, 48, 0.95);
+    }
+    header h1 { margin: 0; font-size: 1.18rem; }
+    header p { margin: 4px 0 0; color: var(--muted); font-size: 0.85rem; }
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 22px auto;
+      padding: 0 20px 48px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--panel-2);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 1.08rem; }
+    .sub { color: var(--muted); font-size: 0.86rem; margin-bottom: 16px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    input, select {
+      background: #0c1324;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 10px; }
+    button {
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: #061224; border-color: transparent; }
+    button.success { background: var(--accent-2); color: #052010; border-color: transparent; }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .kpi {
+      background: #0c1324;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi .k-label { font-size: 0.76rem; color: var(--muted); }
+    .kpi .k-val { font-size: 1.15rem; font-weight: 700; margin-top: 4px; color: var(--accent); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.86rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 10px;
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .hidden { display: none; }
+    .invoice-sheet {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 28px;
+      margin-top: 16px;
+      border: 1px solid #cbd5e1;
+    }
+    .invoice-sheet h3 { margin: 0; font-size: 1.28rem; color: #0f172a; }
+    .inv-head {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      border-bottom: 2px solid #1e293b;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    .inv-meta { font-size: 0.86rem; line-height: 1.5; color: #334155; }
+    .invoice-sheet table th {
+      background: #1e293b;
+      color: #ffffff;
+      border-bottom: none;
+    }
+    .invoice-sheet table td {
+      border-bottom: 1px solid #e2e8f0;
+      color: #0f172a;
+    }
+    .inv-totals {
+      margin-top: 16px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .inv-totals table { width: 340px; }
+    .inv-totals td { padding: 6px 10px; }
+    .hash-box {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: #f1f5f9;
+      border-left: 4px solid #0284c7;
+      font-family: Consolas, monospace;
+      font-size: 0.78rem;
+      word-break: break-all;
+      color: #1e293b;
+    }
+    @media print {
+      body { background: #ffffff; color: #000000; }
+      header, .tabs, .no-print { display: none !important; }
+      .card { border: none; padding: 0; background: #ffffff; }
+      .invoice-sheet { border: none; padding: 0; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Tshingombe Tshitadi — Web Registration, ATM Account, Banknote &amp; SARB Portal Invoice</h1>
+      <p>Account Registration · ATM Cassette &amp; Banknote Clearing · SARB Cash Center Routing · Tax Invoice &amp; SHA-256 Ledger</p>
+    </div>
+    <span class="badge" id="statusBadge">SARB-ACCT-READY</span>
+  </header>
+
+  <main class="container">
+    <div class="tabs no-print">
+      <button class="tab-btn active" onclick="switchTab(0)">1. Account &amp; ATM Registration</button>
+      <button class="tab-btn" onclick="switchTab(1)">2. SARB Portal Tax Invoice</button>
+      <button class="tab-btn" onclick="switchTab(2)">3. Account &amp; Banknote Ledger</button>
+    </div>
+
+    <!-- TAB 0: WEB REGISTRATION & ATM ACCOUNT BANKNOTE INTAKE -->
+    <section class="card tab-panel" data-tab="0">
+      <h2>Step 1 — Web Registration: ATM Account &amp; Banknote SARB Intake</h2>
+      <p class="sub">Register account holder, IBAN/SARB settlement account, ATM terminal ID, banknote denominations, and tax parameters.</p>
+      <div class="grid">
+        <label>Account Holder / Operator
+          <input id="holderName" value="Tshingombe Tshitadi" />
+        </label>
+        <label>Matricule / Operator ID
+          <input id="matricule" value="TT-SARB-2026-01" />
+        </label>
+        <label>ATM Account Number / IBAN
+          <input id="atmAccount" value="ZA68-SARB-0049-8821-01" />
+        </label>
+        <label>SARB Clearing Code / BIC
+          <input id="sarbBic" value="SARBZAJPXXX" />
+        </label>
+        <label>ATM Terminal ID
+          <input id="atmTerminal" value="ATM-KIN-SARB-04" />
+        </label>
+        <label>Cash Center Destination Tile
+          <input id="cashTile" value="CC-VAULT-A / TILE-04" />
+        </label>
+        <label>Currency
+          <select id="currency">
+            <option value="ZAR">ZAR (South African Rand)</option>
+            <option value="USD">USD (US Dollar)</option>
+            <option value="CDF">CDF (Congolese Franc)</option>
+          </select>
+        </label>
+        <label>Account Operation Type
+          <select id="opType">
+            <option>ATM Cash Replenishment &amp; Clearing</option>
+            <option>ATM Deposit Vault Settlement</option>
+            <option>Interbank SARB Cash Center Transfer</option>
+          </select>
+        </label>
+      </div>
+
+      <h3 style="margin:18px 0 8px; font-size:0.96rem; color:var(--accent);">Banknote Denomination Breakdown</h3>
+      <div class="grid">
+        <label>200-Unit Notes (Fit)
+          <input type="number" id="n200" value="350" min="0" />
+        </label>
+        <label>100-Unit Notes (Fit)
+          <input type="number" id="n100" value="420" min="0" />
+        </label>
+        <label>50-Unit Notes (Fit)
+          <input type="number" id="n50" value="280" min="0" />
+        </label>
+        <label>Rejected / Unfit Notes Count
+          <input type="number" id="nReject" value="14" min="0" />
+        </label>
+        <label>SARB Clearing Fee (%)
+          <input type="number" id="feePct" value="1.5" step="0.1" min="0" />
+        </label>
+        <label>VAT / Statutory Tax (%)
+          <input type="number" id="taxPct" value="15.0" step="0.5" min="0" />
+        </label>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi"><div class="k-label">Total Fit Banknotes</div><div class="k-val" id="kpiFitCount">1,050</div></div>
+        <div class="kpi"><div class="k-label">Banknote Account Principal</div><div class="k-val" id="kpiPrincipal">126,000.00</div></div>
+        <div class="kpi"><div class="k-label">Clearing Fee + Tax</div><div class="k-val" id="kpiFeeTax">2,173.50</div></div>
+        <div class="kpi"><div class="k-label">Net Account Credit</div><div class="k-val" id="kpiNetCredit">123,826.50</div></div>
+      </div>
+
+      <div class="actions no-print">
+        <span style="color: var(--muted); font-size: 0.85rem;">Generates an itemized SARB portal invoice and seals the ATM account entry with SHA-256.</span>
+        <div class="btn-group">
+          <button class="primary" onclick="commitAndGenerateInvoice()">Register Account &amp; Generate SARB Invoice →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: GENERATED SARB PORTAL INVOICE -->
+    <section class="card tab-panel hidden" data-tab="1">
+      <div class="actions no-print" style="margin-top:0; margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0;">Step 2 — SARB Portal ATM Account &amp; Banknote Invoice</h2>
+          <p class="sub" style="margin:4px 0 0;">Print or export to CSV for Excel ADODB ingestion.</p>
+        </div>
+        <div class="btn-group">
+          <button class="primary" onclick="window.print()">Print / Save PDF Invoice</button>
+          <button class="success" onclick="exportCSV()">Export CSV (ADODB Ready)</button>
+        </div>
+      </div>
+
+      <div class="invoice-sheet">
+        <div class="inv-head">
+          <div>
+            <h3>SARB PORTAL — ATM ACCOUNT &amp; BANKNOTE INVOICE</h3>
+            <div class="inv-meta">
+              <strong>Account Holder:</strong> <span id="invHolder">Tshingombe Tshitadi</span> (<span id="invMat">TT-SARB-2026-01</span>)<br />
+              <strong>ATM Settlement Account:</strong> <span id="invAcct">ZA68-SARB-0049-8821-01</span> · <strong>BIC:</strong> <span id="invBic">SARBZAJPXXX</span><br />
+              <strong>Terminal &amp; Tile:</strong> <span id="invTerm">ATM-KIN-SARB-04</span> → <span id="invTile">CC-VAULT-A / TILE-04</span>
+            </div>
+          </div>
+          <div class="inv-meta" style="text-align:right;">
+            <strong>Invoice No:</strong> <span id="invNo">INV-SARB-2026-001</span><br />
+            <strong>Date:</strong> <span id="invDate">2026-12-11</span><br />
+            <strong>Operation:</strong> <span id="invOp">ATM Cash Replenishment &amp; Clearing</span><br />
+            <strong>Currency:</strong> <span class="curLbl">ZAR</span>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Line</th>
+              <th>Banknote / Clearing Description</th>
+              <th style="text-align:right;">Note Count</th>
+              <th style="text-align:right;">Denomination</th>
+              <th style="text-align:right;">Amount (<span class="curLbl">ZAR</span>)</th>
+            </tr>
+          </thead>
+          <tbody id="invRows"></tbody>
+        </table>
+
+        <div class="inv-totals">
+          <table>
+            <tr>
+              <td><strong>Gross Banknote Principal</strong></td>
+              <td style="text-align:right;" id="invGross">126,000.00</td>
+            </tr>
+            <tr>
+              <td>SARB Clearing Fee (<span id="invFeePct">1.5</span>%)</td>
+              <td style="text-align:right;" id="invFeeAmt">1,890.00</td>
+            </tr>
+            <tr>
+              <td>VAT / Tax on Fee (<span id="invTaxPct">15.0</span>%)</td>
+              <td style="text-align:right;" id="invTaxAmt">283.50</td>
+            </tr>
+            <tr style="background:#f1f5f9; font-size:1.02rem;">
+              <td><strong>NET ACCOUNT SETTLEMENT</strong></td>
+              <td style="text-align:right;"><strong id="invNet">123,826.50</strong></td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="hash-box">
+          <strong>SHA-256 Account &amp; Banknote Integrity Seal:</strong><br />
+          <span id="invHash">PENDING_COMMIT</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LEDGER & EXPORT -->
+    <section class="card tab-panel hidden" data-tab="2">
+      <h2>Step 3 — Registered ATM Account &amp; SARB Banknote Ledger</h2>
+      <p class="sub">Persistent browser registry ready for CSV/JSON export into Excel ADODB.</p>
+      <div class="actions no-print">
+        <div class="btn-group">
+          <button class="success" onclick="exportCSV()">Download CSV (ADODB Ready)</button>
+          <button onclick="exportJSON()">Download JSON</button>
+          <button onclick="clearLedger()">Clear History</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Invoice No</th>
+            <th>Account / Holder</th>
+            <th>Fit Notes</th>
+            <th>Principal</th>
+            <th>Net Credit</th>
+            <th>SHA-256</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const KEY = "tt_atm_acct_banknote_sarb_v1";
+
+    function switchTab(idx) {
+      document.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+      document.querySelectorAll(".tab-panel").forEach((p, i) => p.classList.toggle("hidden", i !== idx));
+      if (idx === 1) renderInvoice();
+      if (idx === 2) renderLedger();
+    }
+
+    function calc() {
+      const n200 = Number(document.getElementById("n200").value || 0);
+      const n100 = Number(document.getElementById("n100").value || 0);
+      const n50 = Number(document.getElementById("n50").value || 0);
+      const nRej = Number(document.getElementById("nReject").value || 0);
+      const feePct = Number(document.getElementById("feePct").value || 0);
+      const taxPct = Number(document.getElementById("taxPct").value || 0);
+
+      const fitCount = n200 + n100 + n50;
+      const principal = (n200 * 200) + (n100 * 100) + (n50 * 50);
+      const feeAmt = principal * (feePct / 100);
+      const taxAmt = feeAmt * (taxPct / 100);
+      const netCredit = principal - feeAmt - taxAmt;
+
+      document.getElementById("kpiFitCount").textContent = fitCount.toLocaleString();
+      document.getElementById("kpiPrincipal").textContent = principal.toLocaleString(undefined, { minimumFractionDigits: 2 });
+      document.getElementById("kpiFeeTax").textContent = (feeAmt + taxAmt).toLocaleString(undefined, { minimumFractionDigits: 2 });
+      document.getElementById("kpiNetCredit").textContent = netCredit.toLocaleString(undefined, { minimumFractionDigits: 2 });
+
+      return { n200, n100, n50, nRej, fitCount, principal, feePct, taxPct, feeAmt, taxAmt, netCredit };
+    }
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+
+    function renderInvoice(hashVal) {
+      const m = calc();
+      const cur = document.getElementById("currency").value;
+      const holder = document.getElementById("holderName").value.trim();
+      const mat = document.getElementById("matricule").value.trim();
+      const acct = document.getElementById("atmAccount").value.trim();
+      const bic = document.getElementById("sarbBic").value.trim();
+      const term = document.getElementById("atmTerminal").value.trim();
+      const tile = document.getElementById("cashTile").value.trim();
+      const op = document.getElementById("opType").value;
+
+      document.getElementById("invHolder").textContent = holder;
+      document.getElementById("invMat").textContent = mat;
+      document.getElementById("invAcct").textContent = acct;
+      document.getElementById("invBic").textContent = bic;
+      document.getElementById("invTerm").textContent = term;
+      document.getElementById("invTile").textContent = tile;
+      document.getElementById("invOp").textContent = op;
+      document.getElementById("invDate").textContent = new Date().toISOString().slice(0, 10);
+      document.querySelectorAll(".curLbl").forEach(el => el.textContent = cur);
+
+      document.getElementById("invRows").innerHTML = `
+        <tr>
+          <td>01</td>
+          <td>ATM Fit Banknote Cassette — 200 Denomination</td>
+          <td style="text-align:right;">${m.n200}</td>
+          <td style="text-align:right;">200.00</td>
+          <td style="text-align:right;">${(m.n200 * 200).toFixed(2)}</td>
+        </tr>
+        <tr>
+          <td>02</td>
+          <td>ATM Fit Banknote Cassette — 100 Denomination</td>
+          <td style="text-align:right;">${m.n100}</td>
+          <td style="text-align:right;">100.00</td>
+          <td style="text-align:right;">${(m.n100 * 100).toFixed(2)}</td>
+        </tr>
+        <tr>
+          <td>03</td>
+          <td>ATM Fit Banknote Cassette — 50 Denomination</td>
+          <td style="text-align:right;">${m.n50}</td>
+          <td style="text-align:right;">50.00</td>
+          <td style="text-align:right;">${(m.n50 * 50).toFixed(2)}</td>
+        </tr>
+        <tr>
+          <td>04</td>
+          <td>Rejected / Unfit Banknotes Quarantined (Audit Escrow)</td>
+          <td style="text-align:right;">${m.nRej}</td>
+          <td style="text-align:right;">0.00</td>
+          <td style="text-align:right;">0.00</td>
+        </tr>
+      `;
+
+      document.getElementById("invGross").textContent = `${cur} ${m.principal.toFixed(2)}`;
+      document.getElementById("invFeePct").textContent = m.feePct.toFixed(1);
+      document.getElementById("invFeeAmt").textContent = `${cur} ${m.feeAmt.toFixed(2)}`;
+      document.getElementById("invTaxPct").textContent = m.taxPct.toFixed(1);
+      document.getElementById("invTaxAmt").textContent = `${cur} ${m.taxAmt.toFixed(2)}`;
+      document.getElementById("invNet").textContent = `${cur} ${m.netCredit.toFixed(2)}`;
+      if (hashVal) document.getElementById("invHash").textContent = hashVal;
+    }
+
+    async function commitAndGenerateInvoice() {
+      const m = calc();
+      const time = new Date().toISOString().replace("T", " ").slice(0, 19);
+      const invNo = "INV-SARB-" + Math.floor(100000 + Math.random() * 900000);
+      const holder = document.getElementById("holderName").value.trim();
+      const mat = document.getElementById("matricule").value.trim();
+      const acct = document.getElementById("atmAccount").value.trim();
+      const bic = document.getElementById("sarbBic").value.trim();
+      const term = document.getElementById("atmTerminal").value.trim();
+      const tile = document.getElementById("cashTile").value.trim();
+      const cur = document.getElementById("currency").value;
+
+      const canonical = [time, invNo, mat, acct, bic, term, m.principal.toFixed(2), m.netCredit.toFixed(2), tile].join("|");
+      const hash = await sha256Hex(canonical);
+
+      const rec = {
+        time,
+        invoiceNo: invNo,
+        holderName: holder,
+        matricule: mat,
+        atmAccount: acct,
+        sarbBic: bic,
+        atmTerminal: term,
+        cashTile: tile,
+        currency: cur,
+        fitNotes: m.fitCount,
+        rejectNotes: m.nRej,
+        principal: m.principal.toFixed(2),
+        clearingFee: m.feeAmt.toFixed(2),
+        taxWithheld: m.taxAmt.toFixed(2),
+        netCredit: m.netCredit.toFixed(2),
+        payloadHash: hash
+      };
+
+      const rows = JSON.parse(localStorage.getItem(KEY) || "[]");
+      rows.unshift(rec);
+      localStorage.setItem(KEY, JSON.stringify(rows));
+
+      document.getElementById("invNo").textContent = invNo;
+      document.getElementById("statusBadge").textContent = `${invNo} · SEALED`;
+      renderInvoice(hash);
+      switchTab(1);
+    }
+
+    function renderLedger() {
+      const rows = JSON.parse(localStorage.getItem(KEY) || "[]");
+      document.getElementById("ledgerBody").innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.time}</td>
+          <td><strong>${r.invoiceNo}</strong></td>
+          <td>${r.atmAccount}<br/><small>${r.holderName}</small></td>
+          <td>${r.fitNotes}</td>
+          <td>${r.currency} ${r.principal}</td>
+          <td>${r.currency} ${r.netCredit}</td>
+          <td><code>${r.payloadHash.slice(0, 16)}...</code></td>
+        </tr>
+      `).join("");
+    }
+
+    function downloadFile(name, content, mime) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+      a.download = name;
+      a.click();
+    }
+
+    function exportCSV() {
+      const rows = JSON.parse(localStorage.getItem(KEY) || "[]");
+      if (!rows.length) return alert("Register an ATM account batch first.");
+      const headers = Object.keys(rows[0]);
+      const csv = [headers.join(","), ...rows.map(r => headers.map(h => JSON.stringify(r[h] ?? "")).join(","))].join("\n");
+      downloadFile("tshingombe-atm-account-sarb.csv", csv, "text/csv");
+    }
+
+    function exportJSON() {
+      const rows = JSON.parse(localStorage.getItem(KEY) || "[]");
+      downloadFile("tshingombe-atm-account-sarb.json", JSON.stringify(rows, null, 2), "application/json");
+    }
+
+    function clearLedger() {
+      localStorage.removeItem(KEY);
+      renderLedger();
+    }
+
+    document.querySelectorAll("input, select").forEach(el => el.addEventListener("input", calc));
+    calc();
+  </script>
+</body>
+</html>
