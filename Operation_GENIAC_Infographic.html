@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operation GENIAC & S.E.E.E.I.S.U.A - Strategic Framework</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts for a technical/military look -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Roboto:wght@300;400;700;900&display=swap" rel="stylesheet">
+
+    <!-- Selected Palette: "Cyber-Tactical" - High contrast, professional, engineering-focused.
+         Primary: Slate 900 (#0f172a)
+         Secondary: Slate 800 (#1e293b)
+         Accent 1: Cyan 500 (#06b6d4) - Digital/Data
+         Accent 2: Blue 600 (#2563eb) - Corporate/Trust
+         Accent 3: Amber 500 (#f59e0b) - Warning/Attention
+    -->
+
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #f1f5f9; /* Slate 100 */
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        /* Chart Container Styling - MANDATORY */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px; /* Base height */
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3b82f6; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2563eb; 
+        }
+
+        /* Glassmorphism Card Effect */
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-500 selection:text-white">
+
+    <!-- Navigation / Header -->
+    <header class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-700 shadow-lg">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <span class="text-2xl">🛡️</span>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold tracking-tighter text-white">OPERATION GENIAC</h1>
+                    <p class="text-xs text-cyan-400 font-mono tracking-widest">ENG. POLICE & SAFETY SYSTEMS</p>
+                </div>
+            </div>
+            <div class="hidden md:block text-xs text-slate-400 text-right">
+                <p>STATUS: <span class="text-emerald-400 font-bold">ACTIVE</span></p>
+                <p>VER: MVP 1.0</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 space-y-16">
+
+        <!-- SECTION 1: INTRODUCTION & MISSION -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+            <div class="space-y-6">
+                <div class="inline-block px-3 py-1 rounded-full bg-blue-900/50 border border-blue-500 text-blue-300 text-xs font-bold uppercase tracking-wider">
+                    Mission Brief
+                </div>
+                <h2 class="text-4xl md:text-5xl font-black leading-tight text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">
+                    Traceable. Auditable. Ethical.
+                </h2>
+                <p class="text-slate-300 text-lg leading-relaxed border-l-4 border-cyan-500 pl-4">
+                    Operation GENIAC integrates Military Combat Engineering, Security Systems, and Technical Oversight to create a unified framework for education and industrial infrastructure. Our mission is to engineer safety, enforce standards, and validate credentials through military-grade logic.
+                </p>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-slate-800 p-4 rounded-lg border-l-4 border-amber-500">
+                        <h3 class="font-bold text-white mb-1">Core Domains</h3>
+                        <ul class="text-sm text-slate-400 list-disc list-inside">
+                            <li>Engineering Police</li>
+                            <li>Collision Scenarios</li>
+                            <li>Automation Logic</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-lg border-l-4 border-emerald-500">
+                        <h3 class="font-bold text-white mb-1">Partnerships</h3>
+                        <ul class="text-sm text-slate-400 list-disc list-inside">
+                            <li>Brigade 119</li>
+                            <li>Edutech</li>
+                            <li>Lab GWorkshop</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Strategic Badge Visualization (CSS Only) -->
+            <div class="relative flex justify-center items-center h-full min-h-[300px] glass-card rounded-2xl p-8">
+                <div class="text-center space-y-4">
+                    <div class="w-32 h-32 mx-auto bg-gradient-to-b from-blue-600 to-slate-800 rounded-full flex items-center justify-center border-4 border-slate-700 shadow-[0_0_20px_rgba(59,130,246,0.5)]">
+                        <span class="text-6xl">⚙️</span>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-white">GENIAC CERTIFIED</h3>
+                        <p class="text-cyan-400 font-mono text-sm">SYSTEMS ARCHITECT: TSHINGOMBE FISTON</p>
+                        <p class="text-slate-500 text-xs mt-2">ID: ENG-EDU-TECH-001</p>
+                    </div>
+                    <div class="flex justify-center space-x-4 text-2xl">
+                        <span title="Military Standard">🎖️</span>
+                        <span title="Security Clearance">🔐</span>
+                        <span title="Education Tech">🎓</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: SYSTEM ARCHITECTURE (DIAGRAM) -->
+        <section>
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-white mb-2 flex items-center">
+                    <span class="text-cyan-500 mr-3">01 //</span> Technical Architecture
+                </h2>
+                <p class="text-slate-400 max-w-2xl">
+                    The GENIAC ecosystem is built on modular components that handle specific operational needs, from role-based hierarchy to workflow logic validation.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Module 1 -->
+                <div class="bg-slate-800 hover:bg-slate-700 transition-colors duration-300 rounded-xl p-6 border-t-4 border-blue-500 shadow-lg group">
+                    <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">🏗️</div>
+                    <h3 class="text-xl font-bold text-white mb-2">Organigram</h3>
+                    <p class="text-sm text-slate-400">Role-based hierarchy definition for all GENIAC operations and personnel management.</p>
+                </div>
+                <!-- Module 2 -->
+                <div class="bg-slate-800 hover:bg-slate-700 transition-colors duration-300 rounded-xl p-6 border-t-4 border-cyan-500 shadow-lg group">
+                    <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">🧠</div>
+                    <h3 class="text-xl font-bold text-white mb-2">Logigram</h3>
+                    <p class="text-sm text-slate-400">Workflow logic engine for credential validation, combat readiness, and scenario response.</p>
+                </div>
+                <!-- Module 3 -->
+                <div class="bg-slate-800 hover:bg-slate-700 transition-colors duration-300 rounded-xl p-6 border-t-4 border-emerald-500 shadow-lg group">
+                    <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">💥</div>
+                    <h3 class="text-xl font-bold text-white mb-2">Scenario Engine</h3>
+                    <p class="text-sm text-slate-400">Advanced modeling for collision impact, response protocols, and investigation simulation.</p>
+                </div>
+                <!-- Module 4 -->
+                <div class="bg-slate-800 hover:bg-slate-700 transition-colors duration-300 rounded-xl p-6 border-t-4 border-purple-500 shadow-lg group">
+                    <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">👁️</div>
+                    <h3 class="text-xl font-bold text-white mb-2">Audit Layer</h3>
+                    <p class="text-sm text-slate-400">Visual Basic automation for tracking delivery, compliance, and system integrity.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: ENERGY FRAMEWORK (S.E.E.E.I.S.U.A) -->
+        <section class="bg-slate-800/50 rounded-3xl p-8 border border-slate-700">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-white mb-2 flex items-center">
+                    <span class="text-amber-500 mr-3">02 //</span> S.E.E.E.I.S.U.A Energy Framework
+                </h2>
+                <p class="text-slate-400 max-w-3xl">
+                    Support for Energy-Efficient Electrical & Industrial Systems in South Union Africa. This framework normalizes metering, resolves conflict loads, and manages budget forecasts.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- CHART 1: Energy Indexing -->
+                <div class="bg-slate-900 rounded-xl p-6 shadow-inner">
+                    <div class="flex justify-between items-end mb-4">
+                        <h3 class="font-bold text-lg text-white">Energy Indexing Limits</h3>
+                        <span class="text-xs text-slate-500">Unit: kWh</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="energyChart"></canvas>
+                    </div>
+                    <p class="mt-4 text-xs text-slate-400 text-center">
+                        Standardized consumption limits per cell to ensure grid stability and equitable distribution.
+                    </p>
+                </div>
+
+                <!-- Metrics & Conflict Data -->
+                <div class="grid grid-rows-2 gap-6">
+                    <!-- Top Row: Big Stats -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-gradient-to-br from-slate-800 to-slate-900 p-6 rounded-xl border border-slate-700 flex flex-col justify-center">
+                            <span class="text-slate-400 text-sm font-bold uppercase">Budget Forecast</span>
+                            <span class="text-4xl font-black text-emerald-400">R50bn</span>
+                            <span class="text-xs text-slate-500 mt-2">Estimated Infrastructure Investment</span>
+                        </div>
+                        <div class="bg-gradient-to-br from-slate-800 to-slate-900 p-6 rounded-xl border border-slate-700 flex flex-col justify-center">
+                            <span class="text-slate-400 text-sm font-bold uppercase">Conflict Load</span>
+                            <span class="text-4xl font-black text-amber-500">70k <span class="text-lg text-amber-500/70">MW</span></span>
+                            <span class="text-xs text-slate-500 mt-2">Disputed Capacity</span>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Row: Efficiency Formula -->
+                    <div class="bg-slate-900 p-6 rounded-xl border border-slate-700 flex flex-col justify-center">
+                        <h3 class="font-bold text-white mb-3">Efficiency Metrics</h3>
+                        <div class="font-mono text-cyan-300 bg-slate-950 p-4 rounded text-center text-sm md:text-base">
+                            Efficiency % = (Output Power / Input Power) × 100
+                        </div>
+                        <div class="mt-4 w-full bg-slate-700 rounded-full h-2.5">
+                            <div class="bg-cyan-500 h-2.5 rounded-full" style="width: 85%"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-slate-400 mt-1">
+                            <span>Target Efficiency</span>
+                            <span>85%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: SECURITY & CYBER DEFENSE -->
+        <section>
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-white mb-2 flex items-center">
+                    <span class="text-purple-500 mr-3">03 //</span> Security & Defense Protocols
+                </h2>
+                <p class="text-slate-400 max-w-2xl">
+                    Moving from reactive defense to proactive resilience. Current capabilities analysis versus GitLab Ultimate targets for full MIL-STD compliance.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- CHART 2: Security Radar -->
+                <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+                    <h3 class="font-bold text-lg text-white mb-4 text-center">Security Posture Analysis</h3>
+                    <div class="chart-container">
+                        <canvas id="securityRadar"></canvas>
+                    </div>
+                    <div class="mt-4 flex flex-wrap justify-center gap-2">
+                        <span class="px-2 py-1 bg-slate-700 rounded text-xs text-slate-300">SAST</span>
+                        <span class="px-2 py-1 bg-slate-700 rounded text-xs text-slate-300">DAST</span>
+                        <span class="px-2 py-1 bg-slate-700 rounded text-xs text-slate-300">Secret Detection</span>
+                        <span class="px-2 py-1 bg-slate-700 rounded text-xs text-slate-300">Fuzzing</span>
+                    </div>
+                </div>
+
+                <!-- Recommended Steps -->
+                <div class="space-y-4">
+                    <div class="bg-slate-800 p-5 rounded-lg border-l-4 border-red-500">
+                        <h4 class="font-bold text-white">1. Immediate Action Required</h4>
+                        <p class="text-sm text-slate-400 mt-1">Enable SAST on default branch for baseline vulnerability detection. Current Status: <span class="text-red-400">Not Enabled</span></p>
+                    </div>
+                    <div class="bg-slate-800 p-5 rounded-lg border-l-4 border-amber-500">
+                        <h4 class="font-bold text-white">2. Secret Protection</h4>
+                        <p class="text-sm text-slate-400 mt-1">Add Secret Detection in CI/CD pipelines to prevent credential leaks. Push Protection is active for public projects.</p>
+                    </div>
+                    <div class="bg-slate-800 p-5 rounded-lg border-l-4 border-blue-500">
+                        <h4 class="font-bold text-white">3. Infrastructure as Code</h4>
+                        <p class="text-sm text-slate-400 mt-1">Activate IaC scanning for Terraform and Kubernetes configurations to detect misconfigurations early.</p>
+                    </div>
+                    
+                    <!-- Event Callout -->
+                    <div class="mt-6 p-4 rounded-xl bg-gradient-to-r from-blue-900/50 to-slate-900 border border-blue-500/30">
+                        <div class="flex items-start space-x-3">
+                            <span class="text-2xl">📅</span>
+                            <div>
+                                <h4 class="font-bold text-white text-sm">Upcoming Briefing</h4>
+                                <p class="text-xs text-blue-300 font-mono">20 JAN 2026 | 09:00 GMT</p>
+                                <p class="text-xs text-slate-400 mt-1">Cyber Trends & Microsoft Digital Defense Report. Mandatory for CISOs and SecOps.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: IMPLEMENTATION ROADMAP & ROSTER -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-12">
+            
+            <!-- Roadmap -->
+            <div>
+                <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
+                    <span class="text-cyan-500 mr-3">04 //</span> Deployment Roadmap
+                </h2>
+                <div class="relative border-l-2 border-slate-700 ml-3 space-y-8 pl-8 py-2">
+                    <!-- Phase 1 -->
+                    <div class="relative">
+                        <span class="absolute -left-[41px] top-0 h-6 w-6 rounded-full bg-emerald-500 border-4 border-slate-900"></span>
+                        <h3 class="text-lg font-bold text-emerald-400">Phase 1: Credential MVP</h3>
+                        <p class="text-sm text-slate-400 mt-1">Credential dashboard deployment. Electrical Diploma Validator setup.</p>
+                        <span class="inline-block mt-2 px-2 py-0.5 bg-emerald-900 text-emerald-300 text-[10px] rounded uppercase font-bold">Deployed</span>
+                    </div>
+                    <!-- Phase 2 -->
+                    <div class="relative">
+                        <span class="absolute -left-[41px] top-0 h-6 w-6 rounded-full bg-blue-500 border-4 border-slate-900"></span>
+                        <h3 class="text-lg font-bold text-blue-400">Phase 2: Combat Engine</h3>
+                        <p class="text-sm text-slate-400 mt-1">Combat scenario investigation engine. Impact modeling.</p>
+                        <span class="inline-block mt-2 px-2 py-0.5 bg-blue-900 text-blue-300 text-[10px] rounded uppercase font-bold">In Progress</span>
+                    </div>
+                    <!-- Phase 3 -->
+                    <div class="relative">
+                        <span class="absolute -left-[41px] top-0 h-6 w-6 rounded-full bg-slate-600 border-4 border-slate-900"></span>
+                        <h3 class="text-lg font-bold text-white">Phase 3: Edutech Integration</h3>
+                        <p class="text-sm text-slate-400 mt-1">Modular curriculum integration. Credential dashboard with NQF tracking.</p>
+                    </div>
+                    <!-- Phase 4 -->
+                    <div class="relative">
+                        <span class="absolute -left-[41px] top-0 h-6 w-6 rounded-full bg-slate-600 border-4 border-slate-900"></span>
+                        <h3 class="text-lg font-bold text-white">Phase 4: Automation Suite</h3>
+                        <p class="text-sm text-slate-400 mt-1">Visual Basic automation suite for full audit layer capabilities.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Guard Roster Visualization -->
+            <div>
+                <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
+                    <span class="text-cyan-500 mr-3">05 //</span> Active Duty Roster
+                </h2>
+                <div class="overflow-hidden rounded-lg border border-slate-700">
+                    <table class="w-full text-sm text-left text-slate-400">
+                        <thead class="text-xs text-slate-200 uppercase bg-slate-800">
+                            <tr>
+                                <th scope="col" class="px-4 py-3">Date</th>
+                                <th scope="col" class="px-4 py-3">06:00-14:00</th>
+                                <th scope="col" class="px-4 py-3">14:00-22:00</th>
+                                <th scope="col" class="px-4 py-3">22:00-06:00</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-700">
+                            <tr class="bg-slate-900/50 hover:bg-slate-800">
+                                <td class="px-4 py-3 font-medium text-white">01 JAN</td>
+                                <td class="px-4 py-3 text-emerald-400">Guard 1</td>
+                                <td class="px-4 py-3 text-cyan-400">Guard 2</td>
+                                <td class="px-4 py-3 text-purple-400">Guard 3</td>
+                            </tr>
+                            <tr class="bg-slate-900/50 hover:bg-slate-800">
+                                <td class="px-4 py-3 font-medium text-white">02 JAN</td>
+                                <td class="px-4 py-3 text-emerald-400">Guard 4</td>
+                                <td class="px-4 py-3 text-cyan-400">Guard 5</td>
+                                <td class="px-4 py-3 text-purple-400">Guard 6</td>
+                            </tr>
+                            <tr class="bg-slate-900/50 hover:bg-slate-800">
+                                <td class="px-4 py-3 font-medium text-white">03 JAN</td>
+                                <td class="px-4 py-3 text-emerald-400">Guard 1</td>
+                                <td class="px-4 py-3 text-cyan-400">Guard 2</td>
+                                <td class="px-4 py-3 text-purple-400">Guard 3</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-4 flex gap-4 text-xs text-slate-500">
+                    <span class="flex items-center"><span class="w-2 h-2 bg-emerald-400 rounded-full mr-1"></span> Shift A</span>
+                    <span class="flex items-center"><span class="w-2 h-2 bg-cyan-400 rounded-full mr-1"></span> Shift B</span>
+                    <span class="flex items-center"><span class="w-2 h-2 bg-purple-400 rounded-full mr-1"></span> Shift C</span>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="mt-16 pt-8 border-t border-slate-800 text-center">
+            <p class="text-slate-500 text-sm mb-2">© 2025 Kananga5 | MIT License</p>
+            <p class="text-slate-600 text-xs uppercase tracking-widest">
+                Standards: MIL-STD-1394 • SANS • IEC • PSIRA
+            </p>
+        </footer>
+
+    </main>
+
+    <!-- CHART.JS LOGIC -->
+    <script>
+        // --- UTILITY: Label Wrapping Helper ---
+        function wrapLabel(str, maxLen) {
+            if (str.length <= maxLen) return str;
+            const words = str.split(' ');
+            const lines = [];
+            let currentLine = words[0];
+
+            for (let i = 1; i < words.length; i++) {
+                if (currentLine.length + 1 + words[i].length <= maxLen) {
+                    currentLine += ' ' + words[i];
+                } else {
+                    lines.push(currentLine);
+                    currentLine = words[i];
+                }
+            }
+            lines.push(currentLine);
+            return lines;
+        }
+
+        // --- SHARED CONFIG: Tooltip Multiline Fix ---
+        const tooltipConfig = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    if (Array.isArray(label)) {
+                        return label.join(' ');
+                    } else {
+                        return label;
+                    }
+                }
+            }
+        };
+
+        const commonChartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { color: '#94a3b8', font: { family: 'Roboto' } }
+                },
+                tooltip: tooltipConfig
+            }
+        };
+
+        // --- CHART 1: Energy Indexing (Bar Chart) ---
+        const ctxEnergy = document.getElementById('energyChart').getContext('2d');
+        const energyLabels = ['Daily Limit', 'Monthly Limit', 'Annual Index'];
+        
+        // Wrap labels just in case
+        const wrappedEnergyLabels = energyLabels.map(l => wrapLabel(l, 16));
+
+        new Chart(ctxEnergy, {
+            type: 'bar',
+            data: {
+                labels: wrappedEnergyLabels,
+                datasets: [{
+                    label: 'Energy Consumption (kWh)',
+                    data: [10, 300, 3600],
+                    backgroundColor: [
+                        'rgba(6, 182, 212, 0.7)',  // Cyan
+                        'rgba(59, 130, 246, 0.7)', // Blue
+                        'rgba(16, 185, 129, 0.7)'  // Emerald
+                    ],
+                    borderColor: [
+                        '#06b6d4',
+                        '#3b82f6',
+                        '#10b981'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                ...commonChartOptions,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#334155' },
+                        ticks: { color: '#94a3b8' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#94a3b8' }
+                    }
+                }
+            }
+        });
+
+        // --- CHART 2: Security Radar (Radar Chart) ---
+        const ctxSecurity = document.getElementById('securityRadar').getContext('2d');
+        const securityLabels = [
+            'Static Analysis (SAST)', 
+            'Secret Detection', 
+            'Container Scan', 
+            'Dependency Scan', 
+            'Fuzzing API'
+        ];
+        const wrappedSecurityLabels = securityLabels.map(l => wrapLabel(l, 16));
+
+        new Chart(ctxSecurity, {
+            type: 'radar',
+            data: {
+                labels: wrappedSecurityLabels,
+                datasets: [{
+                    label: 'Current Capabilities',
+                    data: [1, 3, 0, 0, 0], // Low/None based on "Not Enabled"
+                    fill: true,
+                    backgroundColor: 'rgba(245, 158, 11, 0.2)', // Amber
+                    borderColor: '#f59e0b',
+                    pointBackgroundColor: '#f59e0b',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#f59e0b'
+                }, {
+                    label: 'Target (Ultimate)',
+                    data: [5, 5, 5, 5, 5], // Full capability
+                    fill: true,
+                    backgroundColor: 'rgba(59, 130, 246, 0.2)', // Blue
+                    borderColor: '#3b82f6',
+                    pointBackgroundColor: '#3b82f6',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#3b82f6'
+                }]
+            },
+            options: {
+                ...commonChartOptions,
+                scales: {
+                    r: {
+                        angleLines: { color: '#334155' },
+                        grid: { color: '#334155' },
+                        pointLabels: { color: '#cbd5e1', font: { size: 11 } },
+                        ticks: { display: false, backdropColor: 'transparent' }
+                    }
+                }
+            }
+        });
+
+    </script>
+    
+    <!-- NO SVG CONFIRMATION:
+         1. No <svg> tags used directly.
+         2. Icons are standard Unicode (🛡️, ⚙️, 🏗️, etc.).
+         3. Charts rendered via Canvas (Chart.js).
+         4. Layout via Tailwind CSS.
+         5. No Mermaid JS.
+    -->
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "exported_at": "2026-12-03T19:13:29.466Z",
+  "total_entries": 8,
+  "entries": [
+    "[OFFLINE_QUEUE] Queued records held in HOLD_BACKLOG until Sync Mode = SYNCED.",
+    "[BOOT] Initialized Tshingombe Tshitadi Studio with 40 UCPD modules (432 cr) + UCD/Workshop/Bachelor LMS records.",
+    "[2026-12-03 19:12:45] READY: Offline sync log active.",
+    "[2026-12-03 19:12:46] INVESTIGATION_RECALL: MOD-01 (1. Safety & LOTO/VAT Isolation) [FTA 0/6] -> Intermittent bus transfer / protection trip / telemetry lag",
+    "[2026-12-03 19:12:57] RECONCILE_BATCH: Transitioned 2 offline/conflict record(s) -> SYNCED.",
+    "[2026-12-03 19:12:57] RECONCILE_BATCH: Transitioned 0 offline/conflict record(s) -> SYNCED.",
+    "[2026-12-03 19:13:08] PRINT_REPORT: Triggered printable / PDF view of engineering studio & audit log.",
+    "[2026-12-03 19:13:23] EXPORT_LOG_TXT: Exported sync audit log to .TXT."
+  ]
+}

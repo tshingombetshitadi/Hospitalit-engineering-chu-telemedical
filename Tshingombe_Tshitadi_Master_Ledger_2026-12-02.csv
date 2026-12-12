@@ -1,0 +1,7 @@
+Fiche_ID,Timestamp,Module,Subject,Category,Amount_USD,Boolean_Gate_Verified,SHA256,Details
+TT-FICHE-464029,"2026-12-02 12:41:50","ATM / Teller / Med","Metrology Bench Kit (SKU-101)","ATM eCommerce",487.20,TRUE,SHA256-B193486FE0D008,"Qty 1 @ $420.00 + 16% VAT via ATM Terminal"
+TT-FICHE-579483,"2026-12-02 12:41:43","ATM / Teller / Med","WIN-04 // Kabasele Counter","Teller Cash Reception",5400.00,TRUE,SHA256-71678E8722427,"Gross Cash $5,400.00 | Net Vault Credit $5,373.00"
+TT-FICHE-441930,"2026-12-02 12:41:19","Fluid & Drawings","FLUID-LINE-01","Hydraulic Metering",95.04,TRUE,SHA256-4592CFA4697AD,"Flow Q=0.01885 m³/s (67.86 m³/h) | Pressure Drop ΔP=95.04 kPa"
+TT-FICHE-900101,"2026-12-02 08:15:00","Wizard","Jean-Luc Lukusa (SUB-2026-1001)","Job Role",2450.00,TRUE,8F94C21E7B03A5D16E2940B8C71F5A32E90814B6D7C23A91F04E882B65D19C4A,"Control Logic (Linear/Collinear) | Gain K=2.5, Collinear verified"
+TT-FICHE-900102,"2026-12-02 09:40:12","SRAM & Timber","Lot-Kivu-018 (Sapelli)","Timber",2142.00,TRUE,3C71E90A4B28D65F1092E847A63B51C9D2084F67E193A52B84C076E19D23A41F,"85.0 m3 @ $140.00/m3 | Forestry Tax (18.0%) = $2,142.00"
+TT-FICHE-900103,"2026-12-02 11:05:30","ATM / Teller / Med","Mbuyi Mukendi (PAT-CHU-309)","Patient",5400.00,TRUE,5E12A84C9D70F31B6824E951C307A86D4291F58B7360E21C498A57D30B16F28E,"CHU-KIN-STAMP-9941 | Telemedical & Teller Cash Reception $5,400.00"

@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operation GENIAC #EDUTECH | TBRIGADE 119 Master Command & PCB CAD</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #070b14;
+            color: #e2e8f0;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom tactical scrollbars */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #0284c7; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+        
+        .tactical-panel {
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65);
+        }
+        .grid-bg {
+            background-size: 24px 24px;
+            background-image: 
+                linear-gradient(to right, rgba(14, 165, 233, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(14, 165, 233, 0.08) 1px, transparent 1px);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col grid-bg selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- Toast Notification Banner (No alert() used) -->
+    <div id="toastBanner" class="fixed bottom-4 right-4 z-50 hidden max-w-md bg-slate-900 border-l-4 border-cyan-400 text-slate-100 px-4 py-3 rounded-lg shadow-2xl transition-all">
+        <div class="flex items-center justify-between gap-4">
+            <div>
+                <p id="toastTitle" class="text-xs font-mono font-bold text-cyan-400 uppercase">SYSTEM AUDIT</p>
+                <p id="toastMessage" class="text-sm text-slate-200 mt-0.5"></p>
+            </div>
+            <button onclick="hideToast()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+        </div>
+    </div>
+
+    <!-- Top Tactical Header -->
+    <header class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur-md border-b border-cyan-900/50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 via-blue-700 to-slate-900 flex items-center justify-center border border-cyan-400/50 shadow-lg shadow-cyan-500/20">
+                    <span class="font-mono font-black text-white text-sm">G119</span>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-black tracking-tight text-white uppercase">OPERATION GENIAC #EDUTECH</h1>
+                        <span class="px-2 py-0.5 text-[10px] font-mono bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded">OBT • TBRIGADE 119 • GOMER</span>
+                    </div>
+                    <p class="text-[11px] font-mono text-cyan-400">ARCH: TSHINGOMBE TSHITADI FISTON | MIL-STD / DOD / PCB / FORENSIC & LOGISTICS</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 text-xs font-mono">
+                <div class="hidden md:block text-right">
+                    <div class="text-emerald-400 font-bold">● COMBAT & AUDIT ONLINE</div>
+                    <div id="liveClock" class="text-slate-400">00:00:00 UTC</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Primary Navigation Tabs -->
+        <nav class="max-w-7xl mx-auto px-4 pb-2 flex overflow-x-auto gap-1.5 no-scrollbar">
+            <button onclick="switchTab('wizard')" id="tab-wizard" class="nav-btn px-3 py-2 rounded-lg text-xs font-mono font-bold bg-cyan-500 text-slate-950 whitespace-nowrap transition">
+                01. REG & MISSION VISION
+            </button>
+            <button onclick="switchTab('cad')" id="tab-cad" class="nav-btn px-3 py-2 rounded-lg text-xs font-mono font-bold bg-slate-900 text-slate-300 hover:bg-slate-800 whitespace-nowrap transition">
+                02. PCB & ARTILLERY CAD (3-VIEW)
+            </button>
+            <button onclick="switchTab('signal')" id="tab-signal" class="nav-btn px-3 py-2 rounded-lg text-xs font-mono font-bold bg-slate-900 text-slate-300 hover:bg-slate-800 whitespace-nowrap transition">
+                03. RADAR, SIGNAL & BALLISTIC LAB
+            </button>
+            <button onclick="switchTab('forensic')" id="tab-forensic" class="nav-btn px-3 py-2 rounded-lg text-xs font-mono font-bold bg-slate-900 text-slate-300 hover:bg-slate-800 whitespace-nowrap transition">
+                04. MIL-POLICE, COURT & ROSTER
+            </button>
+            <button onclick="switchTab('logistics')" id="tab-logistics" class="nav-btn px-3 py-2 rounded-lg text-xs font-mono font-bold bg-slate-900 text-slate-300 hover:bg-slate-800 whitespace-nowrap transition">
+                05. RATION LOGISTICS & 49 MODULES
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- TAB 01: PROJECT REGISTRATION WIZARD & MISSION VISION                  -->
+        <!-- ===================================================================== -->
+        <section id="view-wizard" class="space-y-6">
+            <!-- Mission & Vision Banner -->
+            <div class="tactical-panel rounded-2xl p-5 border-l-4 border-l-amber-500 grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div>
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-amber-400">MISSION & VISION DIRECTIVE</span>
+                    <h2 class="text-lg font-black text-white mt-1">OPGENIAC • TBRIGADE 119 • GOMER</h2>
+                    <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                        Unifying military combat artillery engineering, DoD MIL-STD PCB hardware design, anti-missile platoon alignment, forensic detective governance, and vocational education (Modules 1–49).
+                    </p>
+                </div>
+                <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 text-xs space-y-1">
+                    <div class="font-mono text-cyan-400 font-bold">CORE STRATEGIC PILLARS</div>
+                    <p class="text-slate-400">• <strong>OBT & Combat:</strong> Artillery 3-View Gauges, Magnum Fasteners, Ballistic/Anti-Bomb Tech.</p>
+                    <p class="text-slate-400">• <strong>Signal & Auto:</strong> Radar Linear/Collinear, Integrator, Divider, Sequential Chain.</p>
+                </div>
+                <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 text-xs space-y-1">
+                    <div class="font-mono text-emerald-400 font-bold">GOVERNANCE & ADMINISTRATION</div>
+                    <p class="text-slate-400">• <strong>Law & Court:</strong> Military Police, Informer Recruitment, Traffic Enforcement, Conflict Ruling.</p>
+                    <p class="text-slate-400">• <strong>Base Audit:</strong> Restauration Food Logistics, Ration Indexing & Communication Admin.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Multi-Step Project & Operative Registration Wizard -->
+                <div class="lg:col-span-7 tactical-panel rounded-2xl p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Tshingombe Tshitadi Project & Operative Wizard</h3>
+                            <p class="text-xs text-slate-400">Register PCB projects, platoon units, informer clearances, and NQF/MIL-STD credentials.</p>
+                        </div>
+                        <div class="flex gap-1.5 font-mono text-xs">
+                            <span id="stepBadge1" class="px-2.5 py-1 rounded bg-cyan-500 text-slate-950 font-bold">1. UNIT</span>
+                            <span id="stepBadge2" class="px-2.5 py-1 rounded bg-slate-800 text-slate-400">2. TECH/PCB</span>
+                            <span id="stepBadge3" class="px-2.5 py-1 rounded bg-slate-800 text-slate-400">3. CLEARANCE</span>
+                        </div>
+                    </div>
+
+                    <!-- Step 1: Identity & Unit -->
+                    <div id="wizardStep1" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-mono text-slate-400 mb-1">OPERATIVE / ENGINEER NAME *</label>
+                                <input type="text" id="regName" value="Tshingombe Tshitadi Fiston" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-mono text-slate-400 mb-1">PROJECT / SERIAL CODE</label>
+                                <input type="text" id="regCode" value="GENIAC-PCB-119-01" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm font-mono text-cyan-300 focus:border-cyan-400 focus:outline-none">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-mono text-slate-400 mb-1">DIVISION / COMMAND UNIT</label>
+                                <select id="regUnit" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                                    <option value="TBRIGADE 119 — Artillery & Combat">TBRIGADE 119 — Artillery & Combat</option>
+                                    <option value="OPGENIAC #EDUTECH — Curriculum & R&D">OPGENIAC #EDUTECH — Curriculum & R&D</option>
+                                    <option value="GOMER / OBT — Tactical Operations">GOMER / OBT — Tactical Operations</option>
+                                    <option value="GENIE POLICE — Forensic & Traffic">GENIE POLICE — Forensic & Traffic</option>
+                                    <option value="ANTI-MISSILE PLATOON — Air Defense">ANTI-MISSILE PLATOON — Air Defense</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-mono text-slate-400 mb-1">POSITION / QUERY DUTY ROLE</label>
+                                <select id="regRole" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                                    <option value="Systems Architect & Chief Assessor">Systems Architect & Chief Assessor</option>
+                                    <option value="Artillery Ballistic & Gauge Officer">Artillery Ballistic & Gauge Officer</option>
+                                    <option value="PCB DoD Hardware & Electrotech Lead">PCB DoD Hardware & Electrotech Lead</option>
+                                    <option value="Forensic Detective & Court Liaison">Forensic Detective & Court Liaison</option>
+                                    <option value="Informer Handler & Law Enforcement">Informer Handler & Law Enforcement</option>
+                                    <option value="Base Ration & Restauration Auditor">Base Ration & Restauration Auditor</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="flex justify-end pt-2">
+                            <button onclick="goWizardStep(2)" class="px-5 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs font-mono">
+                                NEXT: PCB & MIL-STD SPECS &rarr;
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: PCB & Technical Standards -->
+                    <div id="wizardStep2" class="hidden space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-mono text-slate-400 mb-1">PRIMARY PCB / HARDWARE MODULE</label>
+                                <select id="regPcb" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                                    <option value="MIL-PRF-31032 Radar Signal Integrator PCB">MIL-PRF-31032 Radar Signal Integrator PCB</option>
+                                    <option value="Anti-Bomb EOD Detonation Interlock Board">Anti-Bomb EOD Detonation Interlock Board</option>
+                                    <option value="Artillery Fire-Control Sequential Divider">Artillery Fire-Control Sequential Divider</option>
+                                    <option value="3-Phase Substation Metering & Dispatch PCB">3-Phase Substation Metering & Dispatch PCB</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-mono text-slate-400 mb-1">STANDARD & QUALIFICATION</label>
+                                <select id="regStd" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                                    <option value="DoD MIL-STD-810 / 461 / 882 + NQF 6">DoD MIL-STD-810 / 461 / 882 + NQF 6</option>
+                                    <option value="IPC-2221 Class 3 + PSIRA Grade A">IPC-2221 Class 3 + PSIRA Grade A</option>
+                                    <option value="MIL-STD-1394 Calibration + IEEE 1459">MIL-STD-1394 Calibration + IEEE 1459</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-mono text-slate-400 mb-1">MISSION GOAL & COMMUNICATION ADMIN NOTES</label>
+                            <textarea id="regNotes" rows="2" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none">Deploy anti-missile platoon alignment, validate Modules 1-49, and audit base ration logistics.</textarea>
+                        </div>
+                        <div class="flex justify-between pt-2">
+                            <button onclick="goWizardStep(1)" class="px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs font-mono">
+                                &larr; BACK
+                            </button>
+                            <button onclick="goWizardStep(3)" class="px-5 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs font-mono">
+                                NEXT: SECURITY & ROSTER SYNC &rarr;
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Security Clearance & Commit -->
+                    <div id="wizardStep3" class="hidden space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-mono text-slate-400 mb-1">SECURITY & COURT CLEARANCE</label>
+                                <select id="regClearance" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                                    <option value="TOP SECRET // GENIAC COMMAND">TOP SECRET // GENIAC COMMAND</option>
+                                    <option value="RESTRICTED // FORENSIC & COURT">RESTRICTED // FORENSIC & COURT</option>
+                                    <option value="FIELD OPS // INFORMER & TRAFFIC">FIELD OPS // INFORMER & TRAFFIC</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-mono text-slate-400 mb-1">ASSIGN TO DUTY SHIFT ROSTER</label>
+                                <select id="regShift" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                                    <option value="Shift A (06:00–14:00) — Artillery & Radar">Shift A (06:00–14:00) — Artillery & Radar</option>
+                                    <option value="Shift B (14:00–22:00) — Mil-Police & Traffic">Shift B (14:00–22:00) — Mil-Police & Traffic</option>
+                                    <option value="Shift C (22:00–06:00) — Anti-Bomb & Base Watch">Shift C (22:00–06:00) — Anti-Bomb & Base Watch</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-lg bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-300 font-mono">
+                            ✓ GitLab CI/CD SAST & Secret Detection Verified • Contributor Covenant v2.1 Enforced
+                        </div>
+                        <div class="flex justify-between pt-2">
+                            <button onclick="goWizardStep(2)" class="px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs font-mono">
+                                &larr; BACK
+                            </button>
+                            <button onclick="submitRegistration()" class="px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs font-mono shadow-lg shadow-emerald-500/20">
+                                COMMIT REGISTRATION & SYNC ROSTER
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Digital Credential & Registered Projects -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="tactical-panel rounded-2xl p-5 bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950/60 border border-cyan-500/40">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <span class="text-[10px] font-mono text-cyan-400 font-bold tracking-widest">DOD / GENIAC DIGITAL CREDENTIAL</span>
+                            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/20 text-emerald-300 rounded">VERIFIED</span>
+                        </div>
+                        <div class="mt-4 flex items-center gap-4">
+                            <div class="w-14 h-14 rounded-xl bg-slate-950 border border-amber-400/50 flex flex-col items-center justify-center text-amber-400 font-mono">
+                                <span class="text-xs font-black">ASS</span>
+                                <span class="text-[9px]">OFFICER</span>
+                            </div>
+                            <div>
+                                <h4 id="cardName" class="text-base font-black text-white">Tshingombe Tshitadi Fiston</h4>
+                                <p id="cardUnit" class="text-xs text-cyan-300 font-mono">TBRIGADE 119 — Artillery & Combat</p>
+                                <p id="cardStd" class="text-[11px] text-slate-400 mt-0.5">DoD MIL-STD-810 / 461 / 882 + NQF 6</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-800/80 flex justify-between text-[11px] font-mono text-slate-400">
+                            <span id="cardCode">ID: GENIAC-PCB-119-01</span>
+                            <span id="cardClearance" class="text-amber-300">TOP SECRET</span>
+                        </div>
+                    </div>
+
+                    <!-- Registered Units Directory -->
+                    <div class="tactical-panel rounded-2xl p-4">
+                        <h4 class="text-xs font-mono font-bold text-slate-300 uppercase mb-3">Registered Projects & Operatives (<span id="regCount">3</span>)</h4>
+                        <div id="registeredList" class="space-y-2 max-h-56 overflow-y-auto pr-1 text-xs">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 02: PCB DOD MIL-STD & ARTILLERY 3-VIEW CAD + ELECTRICAL BOM       -->
+        <!-- ===================================================================== -->
+        <section id="view-cad" class="hidden space-y-6">
+            <div class="tactical-panel rounded-2xl p-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-4">
+                    <div>
+                        <h2 class="text-lg font-black text-white">DoD MIL-STD PCB, Artillery 3-View Gauge & Electrical/Anti-Bomb CAD</h2>
+                        <p class="text-xs text-slate-400">Interactive multi-view engineering blueprint: Top, Side, and Left orthographic views, Magnum screw specs, PCB routing, and automated BOM.</p>
+                    </div>
+                    <!-- Preset Blueprint Loader -->
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="loadCadPreset('artillery')" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 text-xs font-mono font-bold">
+                            ARTILLERY 3-VIEW + MAGNUM SCREW
+                        </button>
+                        <button onclick="loadCadPreset('pcb')" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/50 text-cyan-300 text-xs font-mono font-bold">
+                            PCB DOD MIL-PRF-31032
+                        </button>
+                        <button onclick="loadCadPreset('antibomb')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/50 text-rose-300 text-xs font-mono font-bold">
+                            ANTI-BOMB & ELEC. INSTALL
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive Drawing Toolbar -->
+                <div class="flex flex-wrap items-center gap-2 mb-4 bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                    <span class="text-[10px] font-mono text-slate-400 uppercase px-2">CAD TOOLS:</span>
+                    <button onclick="setCadTool('linear')" id="tool-linear" class="cad-tool px-3 py-1.5 rounded bg-cyan-500 text-slate-950 font-mono text-xs font-bold">
+                        LINEAR TRACE (2-PT)
+                    </button>
+                    <button onclick="setCadTool('collinear')" id="tool-collinear" class="cad-tool px-3 py-1.5 rounded bg-slate-800 text-slate-300 font-mono text-xs font-bold">
+                        COLLINEAR ALIGN (3-PT)
+                    </button>
+                    <button onclick="setCadTool('screw')" id="tool-screw" class="cad-tool px-3 py-1.5 rounded bg-slate-800 text-slate-300 font-mono text-xs font-bold">
+                        + MAGNUM SCREW / VIA
+                    </button>
+                    <button onclick="setCadTool('relay')" id="tool-relay" class="cad-tool px-3 py-1.5 rounded bg-slate-800 text-slate-300 font-mono text-xs font-bold">
+                        + ANTI-BOMB / ELEC NODE
+                    </button>
+                    <button onclick="clearCadCanvas()" class="ml-auto px-3 py-1.5 rounded bg-rose-950 hover:bg-rose-900 border border-rose-700 text-rose-200 font-mono text-xs">
+                        CLEAR CANVAS
+                    </button>
+                </div>
+
+                <!-- Responsive CAD Canvas & Live Telemetry -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-8">
+                        <div id="cadContainer" class="relative w-full h-[420px] bg-slate-950 rounded-xl border border-cyan-800/60 overflow-hidden">
+                            <canvas id="cadCanvas" class="w-full h-full cursor-crosshair block"></canvas>
+                            <div id="cadHud" class="absolute top-3 left-3 pointer-events-none bg-slate-950/85 border border-slate-800 px-3 py-1.5 rounded text-[11px] font-mono text-cyan-300">
+                                MODE: ARTILLERY 3-VIEW ORTHOGRAPHIC | SNAP: 20px | COLINEARITY DET = 0.000
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Electrical Installation & Anti-Bomb BOM + Magnum Screw Spec -->
+                    <div class="lg:col-span-4 space-y-4">
+                        <div class="bg-slate-950 rounded-xl p-4 border border-slate-800">
+                            <h3 class="text-xs font-mono font-bold text-amber-400 uppercase mb-2">MAGNUM SCREW & ARTILLERY GAUGE SPEC</h3>
+                            <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+                                <div class="bg-slate-900 p-2 rounded">
+                                    <span class="text-slate-500 block text-[10px]">THREAD STANDARD</span>
+                                    <span class="text-white font-bold">M24x2.0 MAGNUM-MIL</span>
+                                </div>
+                                <div class="bg-slate-900 p-2 rounded">
+                                    <span class="text-slate-500 block text-[10px]">BORE / GAUGE</span>
+                                    <span class="text-white font-bold">155mm / ±0.02mm</span>
+                                </div>
+                                <div class="bg-slate-900 p-2 rounded">
+                                    <span class="text-slate-500 block text-[10px]">SHEAR TORQUE</span>
+                                    <span class="text-emerald-400 font-bold">480 N·m (Grade 12.9)</span>
+                                </div>
+                                <div class="bg-slate-900 p-2 rounded">
+                                    <span class="text-slate-500 block text-[10px]">PCB SUBSTRATE</span>
+                                    <span class="text-cyan-400 font-bold">Rogers RO4350B 6-Lyr</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-950 rounded-xl p-4 border border-slate-800">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="text-xs font-mono font-bold text-cyan-400 uppercase">BILL OF MATERIALS (BOM)</h3>
+                                <span class="text-[10px] font-mono text-slate-400">ELEC / ANTI-BOMB</span>
+                            </div>
+                            <div class="overflow-x-auto max-h-52 overflow-y-auto">
+                                <table class="w-full text-left text-[11px] font-mono">
+                                    <thead class="text-slate-400 border-b border-slate-800">
+                                        <tr>
+                                            <th class="py-1.5">REF</th>
+                                            <th class="py-1.5">COMPONENT</th>
+                                            <th class="py-1.5">SPEC / MIL</th>
+                                            <th class="py-1.5 text-right">QTY</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="bomTableBody" class="divide-y divide-slate-900 text-slate-200">
+                                        <tr><td class="py-1.5 text-cyan-400">U1</td><td>FPGA Signal Divider</td><td>MIL-PRF-38535</td><td class="text-right">2</td></tr>
+                                        <tr><td class="py-1.5 text-amber-400">SC1</td><td>Magnum Breach Bolt</td><td>M24 MIL-S-1222</td><td class="text-right">8</td></tr>
+                                        <tr><td class="py-1.5 text-rose-400">EOD1</td><td>Anti-Bomb Opto-Relay</td><td>MIL-STD-882E</td><td class="text-right">4</td></tr>
+                                        <tr><td class="py-1.5 text-emerald-400">CB1</td><td>3-Phase HV Breaker</td><td>IEC 60947 / SANS</td><td class="text-right">3</td></tr>
+                                        <tr><td class="py-1.5 text-cyan-400">ANT1</td><td>Collinear Dipole Array</td><td>2.4–5.8 GHz</td><td class="text-right">6</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 03: RADAR SIGNAL TRANSFER, SEQUENTIAL CHAIN & BALLISTIC LAB       -->
+        <!-- ===================================================================== -->
+        <section id="view-signal" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Signal Transfer & Radar Linear/Collinear Integrator/Divider -->
+                <div class="lg:col-span-7 tactical-panel rounded-2xl p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                        <div>
+                            <h2 class="text-lg font-black text-white">Signal Transfer: Radar Linear/Collinear, Integrator & Divider</h2>
+                            <p class="text-xs text-slate-400">Real-time waveform processor for sequential chain automation & anti-missile platoon tracking.</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-300 font-mono text-xs">DSP ACTIVE</span>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                        <div>
+                            <label class="block text-[10px] font-mono text-slate-400">RADAR FREQ (MHz): <span id="freqVal" class="text-cyan-400 font-bold">120</span></label>
+                            <input type="range" id="radarFreq" min="20" max="240" value="120" oninput="updateSignalParams()" class="w-full accent-cyan-400 mt-1">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-mono text-slate-400">FREQUENCY DIVIDER (÷N): <span id="divVal" class="text-amber-400 font-bold">÷4</span></label>
+                            <input type="range" id="freqDiv" min="2" max="16" step="2" value="4" oninput="updateSignalParams()" class="w-full accent-amber-400 mt-1">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-mono text-slate-400">INTEGRATOR GAIN (∫dt): <span id="intVal" class="text-emerald-400 font-bold">1.5x</span></label>
+                            <input type="range" id="intGain" min="0.5" max="3.0" step="0.1" value="1.5" oninput="updateSignalParams()" class="w-full accent-emerald-400 mt-1">
+                        </div>
+                    </div>
+
+                    <!-- Oscilloscope Canvas -->
+                    <div class="w-full h-56 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden relative">
+                        <canvas id="signalCanvas" class="w-full h-full block"></canvas>
+                        <div class="absolute bottom-2 left-3 flex gap-4 text-[10px] font-mono">
+                            <span class="text-cyan-400">━ RAW COLLINEAR RADAR</span>
+                            <span class="text-emerald-400">━ INTEGRATOR ∫V(t)dt</span>
+                            <span class="text-amber-400">━ SEQUENTIAL DIVIDER (÷N)</span>
+                        </div>
+                    </div>
+
+                    <!-- Sequential Chain Automation Stages -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-mono font-bold text-white uppercase">SEQUENTIAL CHAIN AUTOMATION (ANTI-MISSILE PLATOON)</span>
+                            <button onclick="triggerSequentialPulse()" class="px-3 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-xs font-bold">
+                                STEP SEQUENCE &rarr;
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center font-mono text-xs">
+                            <div id="seq-0" class="seq-node p-2.5 rounded-lg bg-cyan-500/20 border border-cyan-400 text-cyan-300 font-bold">
+                                S1: RADAR ACQ
+                            </div>
+                            <div id="seq-1" class="seq-node p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400">
+                                S2: INTEGRATOR
+                            </div>
+                            <div id="seq-2" class="seq-node p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400">
+                                S3: DIVIDER SYNC
+                            </div>
+                            <div id="seq-3" class="seq-node p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400">
+                                S4: PLATOON ALIGN
+                            </div>
+                            <div id="seq-4" class="seq-node p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400">
+                                S5: INTERCEPT LOCK
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Military Electrotech & Ballistic / Anti-Ballistic Material Test Lab -->
+                <div class="lg:col-span-5 tactical-panel rounded-2xl p-6 space-y-4">
+                    <h2 class="text-lg font-black text-white border-b border-slate-800 pb-3">Mil-Electrotech & Ballistic Material Test Lab</h2>
+                    <p class="text-xs text-slate-400">Test armor composites, electronic insulation resistance, and anti-missile kinetic deflection under MIL-STD-810 / 461.</p>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-mono text-slate-400 mb-1">MATERIAL / COMPOSITE SPECIMEN</label>
+                            <select id="ballisticMat" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+                                <option value="AR500 + Boron Carbide Ceramic (Anti-Ballistic)">AR500 + Boron Carbide Ceramic (Anti-Ballistic)</option>
+                                <option value="Ti-6Al-4V Titanium Artillery Shield">Ti-6Al-4V Titanium Artillery Shield</option>
+                                <option value="Kevlar-29 + Copper EMI Shielding Mesh">Kevlar-29 + Copper EMI Shielding Mesh</option>
+                                <option value="FR4 High-Tg Military Dielectric">FR4 High-Tg Military Dielectric</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-mono text-slate-400 mb-1">PROJECTILE VELOCITY (m/s)</label>
+                                <input type="number" id="projVel" value="920" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-amber-300">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-mono text-slate-400 mb-1">ELECTROTECH HV TEST (kV)</label>
+                                <input type="number" id="elecKv" value="33" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-cyan-300">
+                            </div>
+                        </div>
+
+                        <button onclick="runBallisticElectrotechTest()" class="w-full py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs font-mono">
+                            EXECUTE BALLISTIC & ELECTROTECH DIAGNOSTIC
+                        </button>
+                    </div>
+
+                    <!-- Diagnostic Output Readout -->
+                    <div id="testResultBox" class="bg-slate-950 rounded-xl p-4 border border-slate-800 font-mono text-xs space-y-2">
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">KINETIC IMPACT ENERGY:</span>
+                            <span id="resEnergy" class="text-white font-bold">16.93 kJ</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">DIELECTRIC INSULATION:</span>
+                            <span id="resInsul" class="text-cyan-400 font-bold">1,450 MΩ (PASS)</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">ANTI-MISSILE PLATOON AZIMUTH:</span>
+                            <span id="resAzimuth" class="text-emerald-400 font-bold">AZ 042.5° / EL +18.2°</span>
+                        </div>
+                        <div class="pt-2 border-t border-slate-800 text-emerald-400 font-bold" id="resVerdict">
+                            STATUS: MIL-STD-810H & IEC-60060 COMPLIANT — ZERO PENETRATION
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 04: FORENSIC DETECTIVE, MIL-POLICE, COURT & TASK FORCE ROSTER     -->
+        <!-- ===================================================================== -->
+        <section id="view-forensic" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Forensic Detective, Informer Recruitment, Traffic Enforcement & Court Ruling -->
+                <div class="lg:col-span-6 tactical-panel rounded-2xl p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <div>
+                            <h2 class="text-lg font-black text-white">Forensic Detective, Mil-Police & Court Law System</h2>
+                            <p class="text-xs text-slate-400">Manage informer recruitment, traffic enforcement logs, conflict resolution rulings & warnings.</p>
+                        </div>
+                        <span class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 font-mono text-[10px] font-bold">GENIE POLICE</span>
+                    </div>
+
+                    <!-- Case & Incident Entry Form -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-mono text-slate-400 mb-1">CASE / MODULE CATEGORY</label>
+                            <select id="caseType" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
+                                <option value="FORENSIC DETECTIVE — Ballistic / Substation Audit">FORENSIC DETECTIVE — Ballistic / Substation Audit</option>
+                                <option value="INFORMER RECRUITMENT — HUMINT Asset Vetting">INFORMER RECRUITMENT — HUMINT Asset Vetting</option>
+                                <option value="TRAFFIC ENFORCEMENT — Convoy & Military Law">TRAFFIC ENFORCEMENT — Convoy & Military Law</option>
+                                <option value="COURT RULING & WARNING — Conflict Resolution">COURT RULING & WARNING — Conflict Resolution</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-mono text-slate-400 mb-1">SUBJECT / ASSET IDENTIFIER</label>
+                            <input type="text" id="caseSubject" placeholder="e.g., Convoy #14 / Informer INF-09" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="sm:col-span-2">
+                            <input type="text" id="caseSummary" placeholder="Evidence summary, traffic citation, or conflict ruling directive..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
+                        </div>
+                        <button onclick="addForensicCase()" class="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs font-mono">
+                            + LOG DOCKET
+                        </button>
+                    </div>
+
+                    <!-- Active Dockets List -->
+                    <div id="forensicDocketList" class="space-y-2.5 max-h-64 overflow-y-auto pr-1 text-xs">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Posting Roster, Position Query Duty & Shift Schedule -->
+                <div class="lg:col-span-6 tactical-panel rounded-2xl p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                        <div>
+                            <h2 class="text-lg font-black text-white">Posting Roster & Position Query Duty</h2>
+                            <p class="text-xs text-slate-400">24/7 tactical task force deployment across Brigade 119, Control Rooms, and Checkpoints.</p>
+                        </div>
+                        <input type="text" id="rosterQuery" onkeyup="filterRoster()" placeholder="Query position, guard, or shift..." class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-mono text-cyan-300 focus:border-cyan-400 focus:outline-none">
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs font-mono">
+                            <thead class="bg-slate-950 text-slate-400 border-b border-slate-800">
+                                <tr>
+                                    <th class="p-2.5">POST / SECTOR</th>
+                                    <th class="p-2.5">SHIFT A (06-14)</th>
+                                    <th class="p-2.5">SHIFT B (14-22)</th>
+                                    <th class="p-2.5">SHIFT C (22-06)</th>
+                                    <th class="p-2.5">STATUS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rosterTableBody" class="divide-y divide-slate-800/80 text-slate-200">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Conflict Resolution & Law Warning Protocol Matrix -->
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-amber-500/30 text-xs">
+                        <div class="font-mono font-bold text-amber-400 mb-1">LAW RULING & ENFORCEMENT ESCALATION (COVENANT & MIL-CODE)</div>
+                        <div class="grid grid-cols-4 gap-2 text-center font-mono text-[10px] mt-2">
+                            <div class="p-2 rounded bg-slate-900 border border-slate-700 text-cyan-300">1. CORRECTION</div>
+                            <div class="p-2 rounded bg-slate-900 border border-amber-600/50 text-amber-300">2. FORMAL WARNING</div>
+                            <div class="p-2 rounded bg-slate-900 border border-orange-600/50 text-orange-300">3. COURT TRIBUNAL</div>
+                            <div class="p-2 rounded bg-slate-900 border border-rose-600/50 text-rose-300">4. DISCHARGE / BAN</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 05: BASE RATION FOOD LOGISTICS AUDITING & 49 EDUCATION MODULES    -->
+        <!-- ===================================================================== -->
+        <section id="view-logistics" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Restauration Food Logistics & Base Ration Auditing -->
+                <div class="lg:col-span-5 tactical-panel rounded-2xl p-6 space-y-4">
+                    <div class="border-b border-slate-800 pb-3">
+                        <h2 class="text-lg font-black text-white">Restauration Food Logistics & Base Ration Audit</h2>
+                        <p class="text-xs text-slate-400">Caloric readiness, cold-chain integrity, and troop ration inventory calculator.</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-mono text-slate-400 mb-1">TROOP HEADCOUNT</label>
+                            <input type="number" id="troopCount" value="250" oninput="calculateRations()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-mono text-slate-400 mb-1">DEPLOYMENT DAYS</label>
+                            <input type="number" id="deployDays" value="14" oninput="calculateRations()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-white">
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2.5 font-mono text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">COMBAT RATION PACKS (3,600 kcal/day):</span>
+                            <span id="rationTotal" class="text-emerald-400 font-bold">3,500 Packs</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">POTABLE WATER RESERVE (4.5 L/troop):</span>
+                            <span id="waterTotal" class="text-cyan-400 font-bold">15,750 Liters</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">COLD-CHAIN TEMP COMPLIANCE:</span>
+                            <span class="text-emerald-400 font-bold">-18.4°C (ISO-22000 PASS)</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">ENERGY METERING INDEX (10 kWh/cell):</span>
+                            <span id="kitchenKwh" class="text-amber-400 font-bold">1,400 kWh</span>
+                        </div>
+                    </div>
+
+                    <button onclick="auditRationBatch()" class="w-full py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs font-mono">
+                        SIGN & SEAL BASE RATION AUDIT LOG
+                    </button>
+                </div>
+
+                <!-- Education & Training Curriculum: Modules 1 to 49 Explorer -->
+                <div class="lg:col-span-7 tactical-panel rounded-2xl p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                        <div>
+                            <h2 class="text-lg font-black text-white">Education & Training Curriculum (Modules 1 to 49)</h2>
+                            <p class="text-xs text-slate-400">Complete SAQA/NQF & MIL-STD syllabus across Energy, PCB, Artillery, Law & Administration.</p>
+                        </div>
+                        <input type="text" id="moduleSearch" onkeyup="renderModules()" placeholder="Filter Modules 1–49..." class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-mono text-cyan-300 focus:border-cyan-400 focus:outline-none">
+                    </div>
+
+                    <div id="modulesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-80 overflow-y-auto pr-1 text-xs">
+                        <!-- All 49 Modules generated via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-900 bg-slate-950/90 py-4 px-4 text-center text-[11px] font-mono text-slate-500">
+        OPERATION GENIAC #EDUTECH • TBRIGADE 119 • GOMER • S.E.E.E.I.S.U.A. | ARCHITECT: TSHINGOMBE TSHITADI FISTON | MIT LICENSE
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. GLOBAL STATE & INITIALIZATION
+        // =========================================================================
+        const state = {
+            registrations: [
+                { name: "Tshingombe Tshitadi Fiston", code: "GENIAC-PCB-119-01", unit: "TBRIGADE 119 — Artillery & Combat", role: "Systems Architect & Chief Assessor", std: "DoD MIL-STD-810 / 461 / 882 + NQF 6", clearance: "TOP SECRET" },
+                { name: "Cmdr. K. Mbuyi", code: "OBT-ART-119-04", unit: "GOMER / OBT — Tactical Operations", role: "Artillery Ballistic & Gauge Officer", std: "MIL-STD-1394 Calibration + IEEE 1459", clearance: "TOP SECRET" },
+                { name: "Insp. N. Kalala", code: "GPOL-FOR-09", unit: "GENIE POLICE — Forensic & Traffic", role: "Forensic Detective & Court Liaison", std: "IPC-2221 Class 3 + PSIRA Grade A", clearance: "RESTRICTED" }
+            ],
+            roster: [
+                { post: "SECTOR 1: Artillery Battery 119", shiftA: "Tshingombe F.", shiftB: "Cmdr. Mbuyi", shiftC: "Lt. Kabongo", status: "COMBAT READY" },
+                { post: "SECTOR 2: PCB & Radar Control Room", shiftA: "Eng. Lukusa", shiftB: "Tech. Ilunga", shiftC: "Spec. Mutombo", status: "SIGNAL LOCK" },
+                { post: "SECTOR 3: Mil-Police & Traffic Gate", shiftA: "Insp. Kalala", shiftB: "Sgt. Kasongo", shiftC: "Cpl. Ndaya", status: "ENFORCING" },
+                { post: "SECTOR 4: Anti-Bomb EOD & Ration Depot", shiftA: "EOD Mwamba", shiftB: "Log. Banza", shiftC: "Guard Unit 7", status: "AUDITED" }
+            ],
+            dockets: [
+                { id: "DOC-2026-01", type: "FORENSIC DETECTIVE — Ballistic / Substation Audit", subject: "Substation B4 / 155mm Shell Trace", summary: "Collinear trajectory verified; metering discrepancy resolved under MIL-STD-1394.", status: "CLOSED / RULED" },
+                { id: "DOC-2026-02", type: "INFORMER RECRUITMENT — HUMINT Asset Vetting", subject: "Asset Code: FALCON-119", summary: "Background vetted; cleared for perimeter smuggling & contraband intelligence.", status: "ACTIVE ASSET" },
+                { id: "DOC-2026-03", type: "TRAFFIC ENFORCEMENT — Convoy & Military Law", subject: "Heavy Artillery Convoy Route N1", summary: "Speed & axle-load compliance enforced; zero civilian corridor conflict.", status: "CLEARED" }
+            ],
+            cadTool: 'linear',
+            cadPreset: 'artillery',
+            cadElements: [],
+            tempPoints: [],
+            seqStep: 0
+        };
+
+        // Generate all 49 Education & Training Modules
+        const moduleTopics = [
+            "S.E.E.E.I.S.U.A. Regulatory Governance", "Municipal & Interregional Power Dispatch", "Single & 3-Phase Metering Calibration", "IEEE 1459 Power Factor & Harmonics",
+            "Substation Demolition & Remanufacture", "NQF Level 4–6 Electrical Diploma Validation", "DoD MIL-STD-810 Environmental Engineering", "MIL-STD-461 Electromagnetic Compatibility",
+            "MIL-STD-882 System Safety & Hazard Logic", "PCB Design Fundamentals (IPC-2221 Class 3)", "Multi-Layer RF & Radar PCB Routing", "Magnum Screw Mechanics & Torque Standards",
+            "Artillery 3-View Orthographic Blueprinting", "Ballistic Trajectory & Chamber Gauge QA", "Anti-Ballistic Composite Material Testing", "Anti-Missile Platoon Azimuth Alignment",
+            "Radar Signal Transfer & Linear Arrays", "Collinear Antenna Gain & Phase Synthesis", "Analog & Digital Signal Integrator Circuits", "High-Speed Frequency Divider Logic (÷N)",
+            "Sequential Chain Automation & PLC Timers", "Boolean Interlock Gates in Control Rooms", "High-Voltage Electrical Installation Codes", "Anti-Bomb EOD Detection & Relay Isolation",
+            "Forensic Detective Crime Scene Protocol", "Ballistic & Electrical Forensic Auditing", "Military Police Jurisdiction & Tactical Law", "Informer Recruitment & HUMINT Handling",
+            "Military Traffic Enforcement & Convoy Ops", "Court Tribunal Procedure & Evidence Chain", "Law Ruling, Warnings & Conflict Resolution", "Contributor Covenant v2.1 Ethics Code",
+            "PSIRA Grades A–E Security Operations", "CCTV & Biometric Access Control Systems", "GitLab CI/CD SAST & Secret Detection", "Kubernetes & Cloud Tactical Deployment",
+            "Visual Basic Automation for Asset Audits", "Collision Scenario Investigation Engine", "Restauration Food Logistics Management", "Base Ration Caloric & Cold-Chain Audit",
+            "Potable Water & Field Kitchen Safety", "Communication Skills & Command Briefing", "Military & Public Administration Systems", "Tendered Supply Chain Anti-Corruption",
+            "Nuclear & Atomic Safety Regeneration", "Environmental Thermal & E-Waste Control", "Disaster Recovery & Grid Blackstart Ops", "Capstone Tactical Command Simulation",
+            "Final Board Assessment & Certification"
+        ];
+
+        // Live Clock
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('liveClock').textContent = now.toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
+        }, 1000);
+
+        // Toast Helper
+        function showToast(title, msg) {
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMessage').textContent = msg;
+            document.getElementById('toastBanner').classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(hideToast, 4500);
+        }
+        function hideToast() {
+            document.getElementById('toastBanner').classList.add('hidden');
+        }
+
+        // Tab Switching
+        function switchTab(tabId) {
+            ['wizard', 'cad', 'signal', 'forensic', 'logistics'].forEach(id => {
+                document.getElementById('view-' + id).classList.add('hidden');
+                const btn = document.getElementById('tab-' + id);
+                btn.classList.remove('bg-cyan-500', 'text-slate-950');
+                btn.classList.add('bg-slate-900', 'text-slate-300');
+            });
+            document.getElementById('view-' + tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('tab-' + tabId);
+            activeBtn.classList.remove('bg-slate-900', 'text-slate-300');
+            activeBtn.classList.add('bg-cyan-500', 'text-slate-950');
+
+            if (tabId === 'cad') resizeCadCanvas();
+            if (tabId === 'signal') resizeSignalCanvas();
+        }
+
+        // =========================================================================
+        // 2. REGISTRATION WIZARD LOGIC
+        // =========================================================================
+        function goWizardStep(step) {
+            [1, 2, 3].forEach(s => {
+                document.getElementById('wizardStep' + s).classList.add('hidden');
+                const badge = document.getElementById('stepBadge' + s);
+                badge.classList.remove('bg-cyan-500', 'text-slate-950', 'font-bold');
+                badge.classList.add('bg-slate-800', 'text-slate-400');
+            });
+            document.getElementById('wizardStep' + step).classList.remove('hidden');
+            const activeBadge = document.getElementById('stepBadge' + step);
+            activeBadge.classList.remove('bg-slate-800', 'text-slate-400');
+            activeBadge.classList.add('bg-cyan-500', 'text-slate-950', 'font-bold');
+        }
+
+        function submitRegistration() {
+            const name = document.getElementById('regName').value.trim() || "Operative";
+            const code = document.getElementById('regCode').value.trim() || "GENIAC-NEW";
+            const unit = document.getElementById('regUnit').value;
+            const role = document.getElementById('regRole').value;
+            const std = document.getElementById('regStd').value;
+            const clearance = document.getElementById('regClearance').value;
+            const shift = document.getElementById('regShift').value;
+
+            state.registrations.unshift({ name, code, unit, role, std, clearance });
+
+            // Update Digital Badge
+            document.getElementById('cardName').textContent = name;
+            document.getElementById('cardUnit').textContent = unit;
+            document.getElementById('cardStd').textContent = std;
+            document.getElementById('cardCode').textContent = "ID: " + code;
+            document.getElementById('cardClearance').textContent = clearance.split('//')[0].trim();
+
+            // Sync to Duty Roster
+            state.roster.unshift({
+                post: `NEW UNIT: ${code}`,
+                shiftA: shift.includes('Shift A') ? name : "Assigned Guard",
+                shiftB: shift.includes('Shift B') ? name : "Assigned Guard",
+                shiftC: shift.includes('Shift C') ? name : "Assigned Guard",
+                status: "ACTIVE DEPLOY"
+            });
+
+            renderRegistrations();
+            renderRoster();
+            goWizardStep(1);
+            showToast("REGISTRATION COMMITTED", `${name} (${code}) registered and synced to Duty Roster.`);
+        }
+
+        function renderRegistrations() {
+            const container = document.getElementById('registeredList');
+            document.getElementById('regCount').textContent = state.registrations.length;
+            container.innerHTML = state.registrations.map(r => `
+                <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
+                    <div>
+                        <div class="font-bold text-white">${r.name} <span class="text-cyan-400 font-mono text-[10px]">[${r.code}]</span></div>
+                        <div class="text-[11px] text-slate-400">${r.unit} • ${r.role}</div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-mono text-[10px] shrink-0">${r.clearance.split('//')[0]}</span>
+                </div>
+            `).join('');
+        }
+
+        // =========================================================================
+        // 3. PCB & ARTILLERY 3-VIEW CAD CANVAS (TOP, SIDE, LEFT + LINEAR/COLLINEAR)
+        // =========================================================================
+        const cadCanvas = document.getElementById('cadCanvas');
+        const cadCtx = cadCanvas.getContext('2d');
+
+        function resizeCadCanvas() {
+            const rect = document.getElementById('cadContainer').getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                cadCanvas.width = rect.width;
+                cadCanvas.height = rect.height;
+                drawCadScene();
+            }
+        }
+        window.addEventListener('resize', () => {
+            if (!document.getElementById('view-cad').classList.contains('hidden')) resizeCadCanvas();
+            if (!document.getElementById('view-signal').classList.contains('hidden')) resizeSignalCanvas();
+        });
+
+        function setCadTool(tool) {
+            state.cadTool = tool;
+            state.tempPoints = [];
+            document.querySelectorAll('.cad-tool').forEach(btn => {
+                btn.classList.remove('bg-cyan-500', 'text-slate-950');
+                btn.classList.add('bg-slate-800', 'text-slate-300');
+            });
+            const active = document.getElementById('tool-' + tool);
+            active.classList.remove('bg-slate-800', 'text-slate-300');
+            active.classList.add('bg-cyan-500', 'text-slate-950');
+            updateCadHud(`TOOL: ${tool.toUpperCase()} | CLICK ON CANVAS TO PLACE POINTS`);
+        }
+
+        function loadCadPreset(preset) {
+            state.cadPreset = preset;
+            state.cadElements = [];
+            state.tempPoints = [];
+            resizeCadCanvas();
+            showToast("CAD BLUEPRINT LOADED", `Loaded ${preset.toUpperCase()} DoD MIL-STD technical projection.`);
+        }
+
+        function clearCadCanvas() {
+            state.cadElements = [];
+            state.tempPoints = [];
+            drawCadScene();
+        }
+
+        function updateCadHud(text) {
+            document.getElementById('cadHud').textContent = text;
+        }
+
+        cadCanvas.addEventListener('click', (e) => {
+            const rect = cadCanvas.getBoundingClientRect();
+            const rawX = e.clientX - rect.left;
+            const rawY = e.clientY - rect.top;
+            // Snap to 20px tactical grid
+            const x = Math.round(rawX / 20) * 20;
+            const y = Math.round(rawY / 20) * 20;
+
+            if (state.cadTool === 'screw') {
+                state.cadElements.push({ type: 'screw', x, y });
+                drawCadScene();
+                updateCadHud(`MAGNUM SCREW M24 PLACED AT (${x}, ${y})`);
+            } else if (state.cadTool === 'relay') {
+                state.cadElements.push({ type: 'relay', x, y });
+                drawCadScene();
+                updateCadHud(`ANTI-BOMB / HV NODE PLACED AT (${x}, ${y})`);
+            } else if (state.cadTool === 'linear') {
+                state.tempPoints.push({ x, y });
+                if (state.tempPoints.length === 2) {
+                    const [p1, p2] = state.tempPoints;
+                    const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y).toFixed(1);
+                    state.cadElements.push({ type: 'linear', p1, p2, dist });
+                    state.tempPoints = [];
+                    updateCadHud(`LINEAR VECTOR: ${dist} mm | IMPEDANCE 50Ω MATCHED`);
+                } else {
+                    updateCadHud(`LINEAR START (${x}, ${y}) — CLICK END POINT`);
+                }
+                drawCadScene();
+            } else if (state.cadTool === 'collinear') {
+                state.tempPoints.push({ x, y });
+                if (state.tempPoints.length === 3) {
+                    const [a, b, c] = state.tempPoints;
+                    // Collinearity determinant: (Bx - Ax)*(Cy - Ay) - (By - Ay)*(Cx - Ax)
+                    const det = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+                    // Project C onto line AB for true collinear lock
+                    const abx = b.x - a.x, aby = b.y - a.y;
+                    const lenSq = abx * abx + aby * aby || 1;
+                    const t = ((c.x - a.x) * abx + (c.y - a.y) * aby) / lenSq;
+                    const projC = { x: Math.round(a.x + t * abx), y: Math.round(a.y + t * aby) };
+
+                    state.cadElements.push({ type: 'collinear', a, b, c: projC, rawDet: det });
+                    state.tempPoints = [];
+                    updateCadHud(`COLLINEAR ARRAY LOCKED | RAW DET=${det} -> CORRECTED DET=0.000`);
+                } else {
+                    updateCadHud(`COLLINEAR POINT ${state.tempPoints.length}/3 AT (${x}, ${y})`);
+                }
+                drawCadScene();
+            }
+        });
+
+        function drawCadScene() {
+            const w = cadCanvas.width;
+            const h = cadCanvas.height;
+            cadCtx.clearRect(0, 0, w, h);
+
+            // Background Grid
+            cadCtx.strokeStyle = 'rgba(14, 165, 233, 0.12)';
+            cadCtx.lineWidth = 1;
+            for (let gx = 0; gx < w; gx += 20) {
+                cadCtx.beginPath(); cadCtx.moveTo(gx, 0); cadCtx.lineTo(gx, h); cadCtx.stroke();
+            }
+            for (let gy = 0; gy < h; gy += 20) {
+                cadCtx.beginPath(); cadCtx.moveTo(0, gy); cadCtx.lineTo(w, gy); cadCtx.stroke();
+            }
+
+            // Draw Preset Orthographic Blueprint
+            if (state.cadPreset === 'artillery') {
+                drawArtilleryThreeView(w, h);
+            } else if (state.cadPreset === 'pcb') {
+                drawPcbMilitaryLayout(w, h);
+            } else if (state.cadPreset === 'antibomb') {
+                drawAntiBombElectrical(w, h);
+            }
+
+            // Draw User-Created CAD Elements
+            state.cadElements.forEach(el => {
+                if (el.type === 'linear') {
+                    cadCtx.strokeStyle = '#38bdf8';
+                    cadCtx.lineWidth = 2.5;
+                    cadCtx.beginPath();
+                    cadCtx.moveTo(el.p1.x, el.p1.y);
+                    cadCtx.lineTo(el.p2.x, el.p2.y);
+                    cadCtx.stroke();
+                    cadCtx.fillStyle = '#38bdf8';
+                    cadCtx.font = '10px JetBrains Mono';
+                    cadCtx.fillText(`${el.dist}mm`, (el.p1.x + el.p2.x) / 2 + 6, (el.p1.y + el.p2.y) / 2 - 6);
+                } else if (el.type === 'collinear') {
+                    cadCtx.strokeStyle = '#10b981';
+                    cadCtx.lineWidth = 2.5;
+                    cadCtx.setLineDash([6, 4]);
+                    cadCtx.beginPath();
+                    cadCtx.moveTo(el.a.x, el.a.y);
+                    cadCtx.lineTo(el.c.x, el.c.y);
+                    cadCtx.stroke();
+                    cadCtx.setLineDash([]);
+                    [el.a, el.b, el.c].forEach((pt, idx) => {
+                        cadCtx.fillStyle = '#10b981';
+                        cadCtx.beginPath(); cadCtx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2); cadCtx.fill();
+                        cadCtx.fillText(`P${idx+1}`, pt.x + 6, pt.y - 6);
+                    });
+                } else if (el.type === 'screw') {
+                    cadCtx.strokeStyle = '#f59e0b';
+                    cadCtx.lineWidth = 2;
+                    cadCtx.beginPath(); cadCtx.arc(el.x, el.y, 8, 0, Math.PI * 2); cadCtx.stroke();
+                    cadCtx.beginPath(); cadCtx.moveTo(el.x - 5, el.y - 5); cadCtx.lineTo(el.x + 5, el.y + 5); cadCtx.stroke();
+                    cadCtx.fillStyle = '#f59e0b';
+                    cadCtx.font = '9px JetBrains Mono';
+                    cadCtx.fillText('M24', el.x + 10, el.y + 3);
+                } else if (el.type === 'relay') {
+                    cadCtx.strokeStyle = '#f43f5e';
+                    cadCtx.fillStyle = 'rgba(244, 63, 94, 0.2)';
+                    cadCtx.fillRect(el.x - 10, el.y - 10, 20, 20);
+                    cadCtx.strokeRect(el.x - 10, el.y - 10, 20, 20);
+                    cadCtx.fillStyle = '#fda4af';
+                    cadCtx.font = '9px JetBrains Mono';
+                    cadCtx.fillText('EOD', el.x - 9, el.y + 3);
+                }
+            });
+
+            // Temporary active points
+            state.tempPoints.forEach(pt => {
+                cadCtx.fillStyle = '#facc15';
+                cadCtx.beginPath(); cadCtx.arc(pt.x, pt.y, 4, 0, Math.PI * 2); cadCtx.fill();
+            });
+        }
+
+        function drawArtilleryThreeView(w, h) {
+            cadCtx.strokeStyle = '#f59e0b';
+            cadCtx.fillStyle = '#fbbf24';
+            cadCtx.font = '11px JetBrains Mono';
+            cadCtx.lineWidth = 1.8;
+
+            // 1. TOP VIEW (Top Left)
+            cadCtx.fillText('VIEW 1: TOP VIEW (155mm BARREL & RECOIL)', 25, 58);
+            cadCtx.strokeRect(30, 70, 120, 60); // Chassis
+            cadCtx.strokeRect(150, 92, 160, 16); // Barrel
+            cadCtx.strokeRect(310, 88, 24, 24); // Muzzle brake
+
+            // 2. SIDE VIEW (Bottom Left)
+            cadCtx.fillText('VIEW 2: SIDE ELEVATION (+18° TRAJECTORY)', 25, 215);
+            cadCtx.strokeRect(30, 290, 140, 35); // Base carriage
+            cadCtx.beginPath(); cadCtx.arc(70, 330, 18, 0, Math.PI * 2); cadCtx.stroke(); // Wheel 1
+            cadCtx.beginPath(); cadCtx.arc(135, 330, 18, 0, Math.PI * 2); cadCtx.stroke(); // Wheel 2
+            // Angled barrel
+            cadCtx.save();
+            cadCtx.translate(110, 285);
+            cadCtx.rotate(-0.28);
+            cadCtx.strokeRect(0, -8, 190, 16);
+            cadCtx.restore();
+
+            // 3. LEFT VIEW & MAGNUM SCREW DETAIL (Right Panel)
+            const rx = Math.max(380, w * 0.58);
+            cadCtx.strokeStyle = '#38bdf8';
+            cadCtx.fillStyle = '#38bdf8';
+            cadCtx.fillText('VIEW 3: LEFT BREECH & MAGNUM M24 SCREW', rx, 58);
+            cadCtx.strokeRect(rx + 20, 80, 110, 110);
+            cadCtx.beginPath(); cadCtx.arc(rx + 75, 135, 36, 0, Math.PI * 2); cadCtx.stroke(); // Bore gauge
+            cadCtx.beginPath(); cadCtx.arc(rx + 75, 135, 24, 0, Math.PI * 2); cadCtx.stroke();
+            // Magnum bolt cross-section
+            cadCtx.strokeStyle = '#10b981';
+            cadCtx.fillStyle = '#10b981';
+            cadCtx.fillText('MAGNUM BOLT CROSS-SECTION (12.9)', rx, 225);
+            cadCtx.strokeRect(rx + 25, 245, 30, 50); // Hex head
+            cadCtx.strokeRect(rx + 55, 257, 95, 26); // Threaded shaft
+            for (let tx = rx + 65; tx < rx + 145; tx += 8) {
+                cadCtx.beginPath(); cadCtx.moveTo(tx, 257); cadCtx.lineTo(tx - 4, 283); cadCtx.stroke();
+            }
+        }
+
+        function drawPcbMilitaryLayout(w, h) {
+            cadCtx.strokeStyle = '#06b6d4';
+            cadCtx.fillStyle = '#22d3ee';
+            cadCtx.font = '11px JetBrains Mono';
+            cadCtx.fillText('DoD MIL-PRF-31032 6-LAYER RADAR & INTEGRATOR PCB', 25, 58);
+
+            // Board outline
+            cadCtx.strokeStyle = '#10b981';
+            cadCtx.lineWidth = 2;
+            cadCtx.strokeRect(30, 75, Math.min(540, w - 60), 290);
+
+            // FPGA IC U1
+            cadCtx.strokeStyle = '#38bdf8';
+            cadCtx.strokeRect(80, 120, 90, 90);
+            cadCtx.fillText('U1: FPGA DIVIDER', 85, 168);
+
+            // Integrator OpAmp U2
+            cadCtx.strokeRect(250, 120, 80, 60);
+            cadCtx.fillText('U2: ∫dt', 268, 154);
+
+            // Collinear Antenna Array Pads
+            cadCtx.strokeStyle = '#f59e0b';
+            for (let i = 0; i < 4; i++) {
+                const py = 110 + i * 55;
+                cadCtx.strokeRect(420, py, 45, 25);
+                cadCtx.fillStyle = '#fbbf24';
+                cadCtx.fillText(`ANT${i+1}`, 426, py + 16);
+                // Differential pair traces
+                cadCtx.beginPath();
+                cadCtx.moveTo(330, 145);
+                cadCtx.lineTo(380, py + 12);
+                cadCtx.lineTo(420, py + 12);
+                cadCtx.stroke();
+            }
+        }
+
+        function drawAntiBombElectrical(w, h) {
+            cadCtx.strokeStyle = '#f43f5e';
+            cadCtx.fillStyle = '#fda4af';
+            cadCtx.font = '11px JetBrains Mono';
+            cadCtx.fillText('ANTI-BOMB EOD INTERLOCK & 3-PHASE SUBSTATION WIRING', 25, 58);
+
+            // 3-Phase Busbars (L1, L2, L3)
+            const colors = ['#ef4444', '#eab308', '#3b82f6'];
+            ['L1 (33kV)', 'L2 (33kV)', 'L3 (33kV)'].forEach((lbl, idx) => {
+                const y = 100 + idx * 45;
+                cadCtx.strokeStyle = colors[idx];
+                cadCtx.lineWidth = 3;
+                cadCtx.beginPath(); cadCtx.moveTo(30, y); cadCtx.lineTo(340, y); cadCtx.stroke();
+                cadCtx.fillStyle = colors[idx];
+                cadCtx.fillText(lbl, 35, y - 8);
+            });
+
+            // Anti-Bomb EOD Opto-Isolation Block
+            cadCtx.strokeStyle = '#10b981';
+            cadCtx.lineWidth = 2;
+            cadCtx.strokeRect(360, 90, 170, 140);
+            cadCtx.fillStyle = '#34d399';
+            cadCtx.fillText('EOD OPTO-ISOLATOR', 385, 120);
+            cadCtx.fillText('ZERO-SPARK RELAY', 385, 145);
+            cadCtx.fillText('MIL-STD-882E LOCK', 385, 170);
+        }
+
+        // =========================================================================
+        // 4. SIGNAL TRANSFER (RADAR, INTEGRATOR, DIVIDER, SEQUENTIAL) & BALLISTICS
+        // =========================================================================
+        const signalCanvas = document.getElementById('signalCanvas');
+        const sigCtx = signalCanvas.getContext('2d');
+        let sigPhase = 0;
+
+        function resizeSignalCanvas() {
+            const rect = signalCanvas.parentElement.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                signalCanvas.width = rect.width;
+                signalCanvas.height = rect.height;
+            }
+        }
+
+        function updateSignalParams() {
+            document.getElementById('freqVal').textContent = document.getElementById('radarFreq').value;
+            document.getElementById('divVal').textContent = '÷' + document.getElementById('freqDiv').value;
+            document.getElementById('intVal').textContent = parseFloat(document.getElementById('intGain').value).toFixed(1) + 'x';
+        }
+
+        function animateSignals() {
+            if (!document.getElementById('view-signal').classList.contains('hidden')) {
+                const w = signalCanvas.width;
+                const h = signalCanvas.height;
+                sigCtx.clearRect(0, 0, w, h);
+
+                const freq = parseFloat(document.getElementById('radarFreq').value) / 35;
+                const div = parseFloat(document.getElementById('freqDiv').value);
+                const gain = parseFloat(document.getElementById('intGain').value);
+
+                // Center axis
+                sigCtx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+                sigCtx.beginPath(); sigCtx.moveTo(0, h / 2); sigCtx.lineTo(w, h / 2); sigCtx.stroke();
+
+                // 1. Raw Collinear Radar Sine Wave (Cyan)
+                sigCtx.strokeStyle = '#22d3ee';
+                sigCtx.lineWidth = 2;
+                sigCtx.beginPath();
+                for (let x = 0; x < w; x++) {
+                    const y = h / 2 + Math.sin((x * 0.04 * freq) + sigPhase) * 32;
+                    x === 0 ? sigCtx.moveTo(x, y) : sigCtx.lineTo(x, y);
+                }
+                sigCtx.stroke();
+
+                // 2. Integrator Output ∫V(t)dt (Emerald - phase shifted & scaled)
+                sigCtx.strokeStyle = '#34d399';
+                sigCtx.lineWidth = 2;
+                sigCtx.beginPath();
+                for (let x = 0; x < w; x++) {
+                    const y = h / 2 - Math.cos((x * 0.04 * freq) + sigPhase) * (24 * gain);
+                    x === 0 ? sigCtx.moveTo(x, y) : sigCtx.lineTo(x, y);
+                }
+                sigCtx.stroke();
+
+                // 3. Sequential Frequency Divider Square Wave ÷N (Amber)
+                sigCtx.strokeStyle = '#fbbf24';
+                sigCtx.lineWidth = 2;
+                sigCtx.beginPath();
+                for (let x = 0; x < w; x++) {
+                    const sq = Math.sin(((x * 0.04 * freq) + sigPhase) / (div / 2)) >= 0 ? -48 : 48;
+                    const y = h / 2 + sq;
+                    x === 0 ? sigCtx.moveTo(x, y) : sigCtx.lineTo(x, y);
+                }
+                sigCtx.stroke();
+
+                sigPhase += 0.08;
+            }
+            requestAnimationFrame(animateSignals);
+        }
+
+        function triggerSequentialPulse() {
+            state.seqStep = (state.seqStep + 1) % 5;
+            for (let i = 0; i < 5; i++) {
+                const el = document.getElementById('seq-' + i);
+                if (i === state.seqStep) {
+                    el.className = 'seq-node p-2.5 rounded-lg bg-cyan-500/20 border border-cyan-400 text-cyan-300 font-bold';
+                } else if (i < state.seqStep) {
+                    el.className = 'seq-node p-2.5 rounded-lg bg-emerald-950/50 border border-emerald-500/50 text-emerald-300';
+                } else {
+                    el.className = 'seq-node p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400';
+                }
+            }
+            showToast("SEQUENTIAL CHAIN", `Stage S${state.seqStep + 1} energized in Anti-Missile Platoon Chain.`);
+        }
+
+        function runBallisticElectrotechTest() {
+            const vel = parseFloat(document.getElementById('projVel').value) || 900;
+            const kv = parseFloat(document.getElementById('elecKv').value) || 33;
+            const mat = document.getElementById('ballisticMat').value;
+
+            // 40g test penetrator kinetic energy E = 0.5 * m * v^2
+            const energyKj = (0.5 * 0.04 * vel * vel / 1000).toFixed(2);
+            const insulMohm = Math.round(48000 / Math.max(1, kv));
+            const az = (35 + (vel % 25)).toFixed(1);
+            const el = (14 + (kv % 12)).toFixed(1);
+
+            document.getElementById('resEnergy').textContent = `${energyKj} kJ`;
+            document.getElementById('resInsul').textContent = `${insulMohm.toLocaleString()} MΩ (PASS)`;
+            document.getElementById('resAzimuth').textContent = `AZ 0${az}° / EL +${el}°`;
+            document.getElementById('resVerdict').textContent = `STATUS: ${mat.split('(')[0].trim()} — MIL-STD PASS`;
+            showToast("BALLISTIC & ELECTROTECH TEST", `Completed ${energyKj} kJ impact & ${kv} kV dielectric audit.`);
+        }
+
+        // =========================================================================
+        // 5. FORENSIC, MIL-POLICE, COURT & DUTY ROSTER
+        // =========================================================================
+        function addForensicCase() {
+            const type = document.getElementById('caseType').value;
+            const subject = document.getElementById('caseSubject').value.trim();
+            const summary = document.getElementById('caseSummary').value.trim();
+            if (!subject || !summary) {
+                showToast("VALIDATION REQUIRED", "Enter both Subject Identifier and Evidence/Ruling Summary.");
+                return;
+            }
+            const id = `DOC-2026-0${state.dockets.length + 1}`;
+            state.dockets.unshift({ id, type, subject, summary, status: "LOGGED / ACTIVE" });
+            document.getElementById('caseSubject').value = '';
+            document.getElementById('caseSummary').value = '';
+            renderForensicDockets();
+            showToast("DOCKET RECORDED", `${id} filed under ${type.split('—')[0].trim()}.`);
+        }
+
+        function renderForensicDockets() {
+            const container = document.getElementById('forensicDocketList');
+            container.innerHTML = state.dockets.map(d => `
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono font-bold text-cyan-400">${d.id} • ${d.type.split('—')[0]}</span>
+                        <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[10px]">${d.status}</span>
+                    </div>
+                    <div class="font-bold text-white">${d.subject}</div>
+                    <p class="text-slate-400">${d.summary}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderRoster() {
+            const query = document.getElementById('rosterQuery').value.toLowerCase();
+            const tbody = document.getElementById('rosterTableBody');
+            const filtered = state.roster.filter(r =>
+                r.post.toLowerCase().includes(query) ||
+                r.shiftA.toLowerCase().includes(query) ||
+                r.shiftB.toLowerCase().includes(query) ||
+                r.shiftC.toLowerCase().includes(query)
+            );
+            tbody.innerHTML = filtered.map(r => `
+                <tr class="hover:bg-slate-900/60">
+                    <td class="p-2.5 font-bold text-white">${r.post}</td>
+                    <td class="p-2.5 text-emerald-400">${r.shiftA}</td>
+                    <td class="p-2.5 text-cyan-400">${r.shiftB}</td>
+                    <td class="p-2.5 text-purple-400">${r.shiftC}</td>
+                    <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">${r.status}</span></td>
+                </tr>
+            `).join('');
+        }
+        function filterRoster() { renderRoster(); }
+
+        // =========================================================================
+        // 6. RATION LOGISTICS & MODULES 1–49
+        // =========================================================================
+        function calculateRations() {
+            const troops = parseInt(document.getElementById('troopCount').value) || 0;
+            const days = parseInt(document.getElementById('deployDays').value) || 0;
+            const packs = troops * days;
+            const water = Math.round(troops * days * 4.5);
+            const kwh = Math.round((troops / 25) * days * 10);
+
+            document.getElementById('rationTotal').textContent = `${packs.toLocaleString()} Packs`;
+            document.getElementById('waterTotal').textContent = `${water.toLocaleString()} Liters`;
+            document.getElementById('kitchenKwh').textContent = `${kwh.toLocaleString()} kWh`;
+        }
+
+        function auditRationBatch() {
+            const packs = document.getElementById('rationTotal').textContent;
+            showToast("RATION AUDIT SEALED", `Verified ${packs} under ISO-22000 & GENIAC Logistics Audit.`);
+        }
+
+        function renderModules() {
+            const q = document.getElementById('moduleSearch').value.toLowerCase();
+            const grid = document.getElementById('modulesGrid');
+            grid.innerHTML = moduleTopics
+                .map((title, idx) => ({ num: idx + 1, title }))
+                .filter(m => m.title.toLowerCase().includes(q) || (`module ${m.num}`).includes(q))
+                .map(m => `
+                    <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500/50 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] font-mono text-cyan-400 font-bold">MODULE ${String(m.num).padStart(2, '0')}</span>
+                            <div class="text-slate-200 font-semibold">${m.title}</div>
+                        </div>
+                        <span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono text-[10px]">NQF/MIL</span>
+                    </div>
+                `).join('');
+        }
+
+        // Initial Boot
+        window.onload = function () {
+            renderRegistrations();
+            renderForensicDockets();
+            renderRoster();
+            calculateRations();
+            renderModules();
+            animateSignals();
+        };
+    </script>
+</body>
+</html>

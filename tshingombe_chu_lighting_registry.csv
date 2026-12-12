@@ -1,0 +1,5 @@
+"Registration ID","Technician","Zone/Line","Asset Type","Channel","Lux","Status"
+"TSH-PCB-001","Ing. Tshingombe","Main Line 1","6–8m LED Pole","K1 / R1–R6","16.5","Active"
+"TSH-PCB-002","M. Kabasele","1m Garden Bollards","1m Bollard","K3 / R13–R20","12","Active"
+"TSH-PCB-003","C. Ilunga","Main Line 3","PCB Control Interface","K2 / R7–R12","14.5","Isolated"
+"TSH-PCB-004","Ing. Tshingombe","Parking Ombrières","Canopy / Ombrière","K3 / R13–R20","18","Pending"

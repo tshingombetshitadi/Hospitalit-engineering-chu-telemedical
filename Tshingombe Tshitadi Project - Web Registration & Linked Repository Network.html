@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linked Repository Network — Tshingombe Tshitadi Fiston</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom subtle VBA UserForm 3D bevel aesthetic for the form card */
+    .vba-window {
+      border: 2px solid #1e3a8a;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
+    }
+    .vba-titlebar {
+      background: linear-gradient(90deg, #0a246a 0%, #1d4ed8 60%, #3b82f6 100%);
+    }
+    .vba-btn {
+      box-shadow: inset 1px 1px 0px #ffffff, inset -1px -1px 0px #64748b;
+      transition: all 0.12s ease;
+    }
+    .vba-btn:active {
+      box-shadow: inset -1px -1px 0px #ffffff, inset 1px 1px 0px #475569;
+      transform: translateY(1px);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Institutional Header -->
+  <header class="bg-slate-900 text-white border-b-4 border-blue-600 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-blue-600 text-white text-xs font-bold px-2.5 py-0.5 rounded uppercase tracking-wider">Linked Repository Network</span>
+          <span class="bg-slate-800 text-blue-300 border border-slate-700 text-xs font-mono-tech px-2.5 py-0.5 rounded">SAQA / NQF & WA-Codes</span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-bold mt-1.5 tracking-tight">
+          Career Discovery: Your Alison Learning Journey & Experimental Framework
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+          Author &amp; Lead Designer: <span class="font-semibold text-white">Tshingombe Tshitadi Fiston</span> &bull; Alison ID: <span class="font-mono-tech text-blue-300">37876299</span>
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3 self-start md:self-center">
+        <div class="bg-slate-800/90 border border-slate-700 rounded-lg px-3 py-2 text-right">
+          <div class="text-[11px] text-slate-400 uppercase tracking-wider">Repository Status</div>
+          <div class="flex items-center gap-1.5 text-emerald-400 font-semibold text-sm">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Synced &amp; Active</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Status Notification Banner (Replaces alert/confirm) -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-md bg-slate-900 text-white border-l-4 border-blue-500 px-4 py-3 rounded-lg shadow-xl flex items-start gap-3 transition-all">
+    <div id="toastIcon" class="text-blue-400 mt-0.5">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    </div>
+    <div class="flex-1 text-sm" id="toastMessage">Action completed.</div>
+    <button onclick="hideToast()" class="text-slate-400 hover:text-white text-xs font-bold">✕</button>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+
+    <!-- Live KPI Summary Strip -->
+    <section aria-label="Repository Key Performance Indicators" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Modules</p>
+          <p id="kpiModules" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">8</p>
+          <p class="text-xs text-blue-600 font-medium mt-0.5">37 Sub-units indexed</p>
+        </div>
+        <div class="w-11 h-11 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Technical Drawings</p>
+          <p id="kpiDrawings" class="text-2xl sm:text-3xl font-bold text-indigo-700 mt-1">28</p>
+          <p class="text-xs text-slate-500 mt-0.5">Schemas, CAD &amp; Elevations</p>
+        </div>
+        <div class="w-11 h-11 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Certified Hours</p>
+          <p id="kpiHours" class="text-2xl sm:text-3xl font-bold text-emerald-700 mt-1">116.0h</p>
+          <p id="kpiCpd" class="text-xs text-emerald-600 font-medium mt-0.5">115.0 CPD Credits</p>
+        </div>
+        <div class="w-11 h-11 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Cumulative XP</p>
+          <p id="kpiXP" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1">44,020</p>
+          <p class="text-xs text-slate-500 mt-0.5">Avg. Mastery: <span id="kpiAvgProg" class="font-semibold text-slate-700">62.6%</span></p>
+        </div>
+        <div class="w-11 h-11 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Two-Column Grid: VBA UserForm Panel (Left) + Repository & Blueprints (Right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN (5 cols): VBA-Style UserForm Control Center -->
+      <section class="lg:col-span-5 vba-window rounded-lg overflow-hidden bg-[#f0f0f0]">
+        <!-- Classic VBA UserForm Title Bar -->
+        <div class="vba-titlebar text-white px-3 py-2 flex items-center justify-between select-none">
+          <div class="flex items-center gap-2">
+            <span class="bg-white/20 text-white font-mono-tech text-[11px] px-1.5 py-0.5 rounded">VBA</span>
+            <span class="text-xs sm:text-sm font-semibold tracking-wide">frmCareerDiscovery — UserForm Control</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="w-4 h-4 bg-slate-200 text-slate-800 text-[10px] font-bold flex items-center justify-center rounded-xs">?</span>
+            <button type="button" onclick="resetForm()" title="Reset Form" class="w-4 h-4 bg-red-600 hover:bg-red-500 text-white text-[10px] font-bold flex items-center justify-center rounded-xs">✕</button>
+          </div>
+        </div>
+
+        <!-- VBA Form Interior -->
+        <div class="p-4 sm:p-5 space-y-4">
+          <!-- Header Banner inside Form -->
+          <div class="bg-white border border-slate-300 rounded p-3 flex items-start gap-3 shadow-2xs">
+            <div class="text-blue-700 shrink-0 mt-0.5">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+            </div>
+            <div>
+              <h2 class="text-xs sm:text-sm font-bold text-blue-950 leading-snug">
+                Linked Repository Network: Career Discovery &amp; Experimental Framework
+              </h2>
+              <p class="text-[11px] text-slate-500 mt-0.5" id="formModeBadge">Mode: New Module / Drawing Registration</p>
+            </div>
+          </div>
+
+          <form id="vbaRegistrationForm" class="space-y-3.5">
+            <input type="hidden" id="editRecordId" value="" />
+
+            <!-- Candidate / Author Name -->
+            <div>
+              <label for="txtAuthorName" class="block text-xs font-semibold text-slate-800 mb-1">
+                Candidate / Engineer Full Name:
+              </label>
+              <input
+                type="text"
+                id="txtAuthorName"
+                value="Tshingombe Tshitadi Fiston"
+                required
+                class="w-full bg-white border border-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 rounded px-2.5 py-1.5 text-sm text-slate-900 outline-none"
+              />
+            </div>
+
+            <!-- Domain ComboBox -->
+            <div>
+              <label for="cmbDomain" class="block text-xs font-semibold text-slate-800 mb-1">
+                Select Learning Module or Domain (ComboBox):
+              </label>
+              <select
+                id="cmbDomain"
+                onchange="handleDomainChange()"
+                class="w-full bg-white border border-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 rounded px-2.5 py-1.5 text-sm text-slate-900 outline-none"
+              >
+                <option value="Electrical Schematics: Puissance / Câblage / Commande">Electrical Schematics: Puissance / Câblage / Commande</option>
+                <option value="Electronic Circuitry / Logigram / Algorigram">Electronic Circuitry / Logigram / Algorigram</option>
+                <option value="Orthographic & 3D CAD Organ Assembly">Orthographic &amp; 3D CAD Organ Assembly</option>
+                <option value="G+4 Building Elevations N/S/E/W & Landscape Survey">G+4 Building Elevations N/S/E/W &amp; Landscape Survey</option>
+                <option value="Architecture Anatomic Organ Working View">Architecture Anatomic Organ Working View</option>
+                <option value="Cybersecurity & AI Curriculum">Cybersecurity &amp; AI Curriculum</option>
+              </select>
+            </div>
+
+            <!-- Drawing / Deliverable Classification Selector -->
+            <div>
+              <label for="cmbDeliverable" class="block text-xs font-semibold text-slate-800 mb-1">
+                Drawing / Deliverable Classification:
+              </label>
+              <select
+                id="cmbDeliverable"
+                class="w-full bg-white border border-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 rounded px-2.5 py-1.5 text-sm text-slate-900 outline-none"
+              >
+                <option value="Schéma de Puissance, Câblage & Commande (PLC)">Schéma de Puissance, Câblage &amp; Commande (PLC)</option>
+                <option value="Schéma Électronique, Logigramme & Algorigramme">Schéma Électronique, Logigramme &amp; Algorigramme</option>
+                <option value="Orthographic (Top/Left) & 3D Isometric CAD">Orthographic (Top/Left) &amp; 3D Isometric CAD</option>
+                <option value="Elevations (0°/90°/180°/270°) & Topographic Survey">Elevations (0°/90°/180°/270°) &amp; Topographic Survey</option>
+                <option value="Architecture Anatomic Cutaway & Organ Kinematics">Architecture Anatomic Cutaway &amp; Organ Kinematics</option>
+                <option value="SAQA/NQF Competency Matrix & CPD Portfolio">SAQA/NQF Competency Matrix &amp; CPD Portfolio</option>
+              </select>
+            </div>
+
+            <!-- Numeric Inputs Row: Technical Sheets, Hours Logged, Completion % -->
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label for="numSheets" class="block text-[11px] font-semibold text-slate-800 mb-1">
+                  Tech Sheets:
+                </label>
+                <input
+                  type="number"
+                  id="numSheets"
+                  min="1"
+                  max="100"
+                  value="4"
+                  required
+                  class="w-full bg-white border border-slate-400 focus:border-blue-600 rounded px-2 py-1.5 text-sm font-mono-tech text-slate-900 outline-none"
+                />
+              </div>
+              <div>
+                <label for="numHours" class="block text-[11px] font-semibold text-slate-800 mb-1">
+                  Hours Logged:
+                </label>
+                <input
+                  type="number"
+                  id="numHours"
+                  step="0.5"
+                  min="0.5"
+                  max="500"
+                  value="15.0"
+                  required
+                  class="w-full bg-white border border-slate-400 focus:border-blue-600 rounded px-2 py-1.5 text-sm font-mono-tech text-slate-900 outline-none"
+                />
+              </div>
+              <div>
+                <label for="numProgress" class="block text-[11px] font-semibold text-slate-800 mb-1">
+                  Progress (%):
+                </label>
+                <input
+                  type="number"
+                  id="numProgress"
+                  min="0"
+                  max="100"
+                  value="63"
+                  required
+                  class="w-full bg-white border border-slate-400 focus:border-blue-600 rounded px-2 py-1.5 text-sm font-mono-tech text-slate-900 outline-none"
+                />
+              </div>
+            </div>
+
+            <!-- Multi-line Framework Details TextBox -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="txtFrameworkMessage" class="block text-xs font-semibold text-slate-800">
+                  Message / Framework Details (SAQA/NQF &amp; WA-Codes):
+                </label>
+                <span class="text-[10px] font-mono-tech text-slate-500">Multi-Line</span>
+              </div>
+              <textarea
+                id="txtFrameworkMessage"
+                rows="4"
+                required
+                class="w-full bg-white border border-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 rounded p-2.5 text-xs sm:text-sm text-slate-800 leading-relaxed outline-none"
+              >Module: 3-Phase Induction Motor Power (Q1, KM1/KM2, F1), Terminal Wiring (X1), and PLC Ladder Control.
+Aligned with SAQA/NQF Exit Outcomes, WA-Codes (Calibration &amp; Fault Diagnostics), and Alison CPD Credentials.</textarea>
+            </div>
+
+            <!-- VBA Command Buttons Row -->
+            <div class="pt-2 border-t border-slate-300 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button
+                  type="submit"
+                  id="btnOkNext"
+                  class="vba-btn bg-[#e1e1e1] hover:bg-blue-50 border-2 border-blue-700 text-slate-900 font-bold text-xs sm:text-sm px-4 py-2 rounded-xs cursor-pointer"
+                >
+                  OK Next (Register)
+                </button>
+                <button
+                  type="button"
+                  onclick="resetForm()"
+                  class="vba-btn bg-[#e1e1e1] hover:bg-slate-200 border border-slate-500 text-slate-800 font-medium text-xs sm:text-sm px-3.5 py-2 rounded-xs cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onclick="exportRepositoryCSV()"
+                class="vba-btn bg-blue-900 hover:bg-blue-800 border border-blue-950 text-white font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xs cursor-pointer flex items-center gap-1.5"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                <span>Career Repository</span>
+              </button>
+            </div>
+
+            <!-- Author Signature Footer -->
+            <div class="pt-2 flex items-center justify-between text-[11px] text-slate-600 italic border-t border-slate-300/70">
+              <span>Tshingombe Tshitadi Fiston</span>
+              <span class="font-mono-tech not-italic text-slate-500">WA-CODE READY &bull; VBA-WEB BRIDGE</span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN (7 cols): Tabbed Workspace (Repository Table + Technical Blueprints Preview) -->
+      <section class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+
+        <!-- Workspace Navigation Tabs -->
+        <div class="bg-slate-50 border-b border-slate-200 px-4 pt-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex space-x-1" role="tablist">
+            <button
+              id="tabRepoBtn"
+              onclick="switchTab('repository')"
+              class="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-lg border-t border-x border-slate-200 bg-white text-blue-700 -mb-px cursor-pointer"
+            >
+              📋 Linked Repository &amp; Totals
+            </button>
+            <button
+              id="tabPreviewBtn"
+              onclick="switchTab('blueprints')"
+              class="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+            >
+              📐 Technical Schemas, CAD &amp; Elevations Preview
+            </button>
+          </div>
+          <span class="text-xs font-mono-tech text-slate-500 pb-2">Alison ID: 37876299</span>
+        </div>
+
+        <!-- TAB 1: REPOSITORY TABLE & FILTERING -->
+        <div id="viewRepository" class="p-4 sm:p-5 space-y-4">
+          <!-- Search & Filter Controls -->
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <input
+                type="text"
+                id="searchInput"
+                oninput="renderTable()"
+                placeholder="Search modules, WA-codes, schematics, or keywords..."
+                class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none"
+              />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+
+            <select
+              id="filterDomain"
+              onchange="renderTable()"
+              class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-700 focus:bg-white focus:border-blue-600 outline-none"
+            >
+              <option value="ALL">All Engineering Domains</option>
+              <option value="Electrical Schematics">Electrical Schematics</option>
+              <option value="Electronic Circuitry">Electronic &amp; Logigrams</option>
+              <option value="Orthographic & 3D CAD">Orthographic &amp; 3D CAD</option>
+              <option value="G+4 Building Elevations">G+4 Elevations &amp; Survey</option>
+              <option value="Architecture Anatomic">Anatomic Organ View</option>
+              <option value="Cybersecurity & AI">Cybersecurity &amp; AI</option>
+            </select>
+          </div>
+
+          <!-- Responsive Table Container -->
+          <div class="overflow-x-auto border border-slate-200 rounded-lg">
+            <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2.5 text-left font-semibold">#</th>
+                  <th class="px-3 py-2.5 text-left font-semibold">Module / Domain</th>
+                  <th class="px-3 py-2.5 text-left font-semibold">Deliverable Type</th>
+                  <th class="px-3 py-2.5 text-center font-semibold">Sheets</th>
+                  <th class="px-3 py-2.5 text-right font-semibold">Hours</th>
+                  <th class="px-3 py-2.5 text-center font-semibold">Progress</th>
+                  <th class="px-3 py-2.5 text-center font-semibold">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="repoTableBody" class="divide-y divide-slate-200 bg-white">
+                <!-- Dynamically populated rows -->
+              </tbody>
+              <tfoot class="bg-blue-50 font-bold text-slate-900 border-t-2 border-blue-200">
+                <tr>
+                  <td colspan="3" class="px-3 py-2.5 text-left">CONSOLIDATED REPOSITORY TOTALS</td>
+                  <td id="footSheets" class="px-3 py-2.5 text-center font-mono-tech text-indigo-700">0</td>
+                  <td id="footHours" class="px-3 py-2.5 text-right font-mono-tech text-emerald-700">0.0 h</td>
+                  <td id="footAvgProgress" class="px-3 py-2.5 text-center font-mono-tech">0%</td>
+                  <td class="px-3 py-2.5 text-center text-[11px] text-slate-500">SAQA/NQF</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- Selected Row Detail Inspector -->
+          <div id="detailInspector" class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 text-xs text-slate-700">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-bold text-slate-900 uppercase tracking-wider">Framework &amp; WA-Code Record Inspector</span>
+              <span id="inspectorCode" class="font-mono-tech text-blue-700 font-semibold">WA-ELEC-001</span>
+            </div>
+            <p id="inspectorText" class="leading-relaxed text-slate-600">
+              Click any record row or "Edit" to inspect SAQA/NQF descriptors, calibration notes, and linked Alison credentials.
+            </p>
+          </div>
+        </div>
+
+        <!-- TAB 2: TECHNICAL SCHEMAS, LOGIGRAMS, CAD & G+4 ELEVATIONS PREVIEW -->
+        <div id="viewBlueprints" class="hidden p-4 sm:p-5 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Integrated Engineering &amp; Architectural Blueprints</h3>
+              <p class="text-xs text-slate-500">Interactive interactive vector previews mapped to Tshingombe Tshitadi Fiston's curriculum modules</p>
+            </div>
+            <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-1 rounded">4 Technical Plates</span>
+          </div>
+
+          <!-- Grid of 4 Interactive Technical Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <!-- Plate 1: Electrical Schema (Puissance, Câblage, Commande) -->
+            <div class="border border-slate-200 rounded-lg p-3.5 bg-slate-50 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-blue-900">01. Electrical Power &amp; Control</span>
+                  <span class="text-[10px] font-mono-tech bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded">PUISSANCE / COMMANDE</span>
+                </div>
+                <!-- Inline SVG Schematic -->
+                <svg viewBox="0 0 300 130" class="w-full h-32 bg-white border border-slate-300 rounded p-1">
+                  <!-- 3-Phase Lines L1 L2 L3 -->
+                  <line x1="20" y1="20" x2="130" y2="20" stroke="#1e293b" stroke-width="1.5"/>
+                  <line x1="20" y1="35" x2="130" y2="35" stroke="#1e293b" stroke-width="1.5"/>
+                  <line x1="20" y1="50" x2="130" y2="50" stroke="#1e293b" stroke-width="1.5"/>
+                  <text x="6" y="23" font-size="8" fill="#0f172a" font-family="monospace">L1</text>
+                  <text x="6" y="38" font-size="8" fill="#0f172a" font-family="monospace">L2</text>
+                  <text x="6" y="53" font-size="8" fill="#0f172a" font-family="monospace">L3</text>
+                  <!-- Q1 Breaker & KM1 Contactor -->
+                  <rect x="45" y="14" width="16" height="42" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.2"/>
+                  <text x="47" y="11" font-size="7" fill="#1d4ed8" font-weight="bold">Q1</text>
+                  <rect x="78" y="14" width="18" height="42" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
+                  <text x="79" y="11" font-size="7" fill="#b45309" font-weight="bold">KM1</text>
+                  <!-- 3-Phase Motor M1 -->
+                  <circle cx="115" cy="85" r="18" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
+                  <text x="107" y="88" font-size="9" font-weight="bold" fill="#0f172a">M1~</text>
+                  <line x1="108" y1="50" x2="108" y2="68" stroke="#1e293b" stroke-width="1.2"/>
+                  <line x1="115" y1="35" x2="115" y2="67" stroke="#1e293b" stroke-width="1.2"/>
+                  <line x1="122" y1="20" x2="122" y2="68" stroke="#1e293b" stroke-width="1.2"/>
+                  <!-- PLC / LMS Block -->
+                  <rect x="165" y="22" width="115" height="82" rx="4" fill="#0f172a"/>
+                  <text x="175" y="40" font-size="8" fill="#38bdf8" font-weight="bold">PLC + ALISON LMS</text>
+                  <text x="175" y="55" font-size="7" fill="#e2e8f0">• PB1 Start / PB2 Rev</text>
+                  <text x="175" y="68" font-size="7" fill="#e2e8f0">• PB3 Emergency Stop</text>
+                  <text x="175" y="81" font-size="7" fill="#34d399">• F1 Thermal Relay OK</text>
+                  <text x="175" y="94" font-size="7" fill="#fbbf24">• WA-Code: ELEC-304</text>
+                </svg>
+                <p class="text-[11px] text-slate-600 mt-2 leading-relaxed">
+                  <strong>Schéma de Puissance, Câblage &amp; Commande:</strong> Three-phase induction motor reversing circuit (Q1, KM1/KM2, F1 thermal overload) coupled with terminal block X1 and PLC feedback to the Linked Repository.
+                </p>
+              </div>
+              <button onclick="quickSelectDomain('Electrical Schematics: Puissance / Câblage / Commande')" class="mt-3 w-full py-1.5 bg-white hover:bg-blue-50 border border-blue-300 text-blue-700 font-semibold text-xs rounded cursor-pointer">
+                Load into UserForm &rarr;
+              </button>
+            </div>
+
+            <!-- Plate 2: Electronic Circuitry, Logigram & Algorigram -->
+            <div class="border border-slate-200 rounded-lg p-3.5 bg-slate-50 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-indigo-900">02. Electronic Logic &amp; Algorigram</span>
+                  <span class="text-[10px] font-mono-tech bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded">MCU / LOGIGRAMME</span>
+                </div>
+                <svg viewBox="0 0 300 130" class="w-full h-32 bg-white border border-slate-300 rounded p-1">
+                  <!-- MCU Chip -->
+                  <rect x="20" y="25" width="65" height="75" rx="3" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+                  <text x="28" y="58" font-size="8" fill="#fff" font-weight="bold">ATmega</text>
+                  <text x="33" y="70" font-size="8" fill="#38bdf8">328P</text>
+                  <!-- Logic Gates -->
+                  <path d="M115,25 L135,25 A12,12 0 0,1 135,49 L115,49 Z" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.3"/>
+                  <text x="118" y="40" font-size="7" fill="#312e81" font-weight="bold">AND</text>
+                  <path d="M115,70 Q125,82 115,94 Q135,94 147,82 Q135,70 115,70 Z" fill="#fef3c7" stroke="#b45309" stroke-width="1.3"/>
+                  <text x="122" y="85" font-size="7" fill="#78350f" font-weight="bold">XOR</text>
+                  <line x1="85" y1="37" x2="115" y2="37" stroke="#475569" stroke-width="1.2"/>
+                  <line x1="85" y1="82" x2="118" y2="82" stroke="#475569" stroke-width="1.2"/>
+                  <!-- Flowchart / Algorigram Box -->
+                  <polygon points="225,20 265,42 225,64 185,42" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+                  <text x="205" y="45" font-size="7" fill="#14532d" font-weight="bold">OVLD?</text>
+                  <rect x="190" y="80" width="70" height="26" rx="3" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.2"/>
+                  <text x="196" y="96" font-size="7" fill="#1e3a8a" font-weight="bold">Update Repo</text>
+                  <line x1="225" y1="64" x2="225" y2="80" stroke="#15803d" stroke-width="1.2"/>
+                </svg>
+                <p class="text-[11px] text-slate-600 mt-2 leading-relaxed">
+                  <strong>Schéma Électronique &amp; Algorigramme:</strong> ATmega328P sensor acquisition, opto-isolated driver stage, combinational boolean gates (AND/OR/NAND/XOR), and real-time diagnostic control loop.
+                </p>
+              </div>
+              <button onclick="quickSelectDomain('Electronic Circuitry / Logigram / Algorigram')" class="mt-3 w-full py-1.5 bg-white hover:bg-indigo-50 border border-indigo-300 text-indigo-700 font-semibold text-xs rounded cursor-pointer">
+                Load into UserForm &rarr;
+              </button>
+            </div>
+
+            <!-- Plate 3: Orthographic & 3D CAD Organ Assembly -->
+            <div class="border border-slate-200 rounded-lg p-3.5 bg-slate-50 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-emerald-900">03. Orthographic &amp; 3D CAD Organ</span>
+                  <span class="text-[10px] font-mono-tech bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">TOP / LEFT / 3D CAD</span>
+                </div>
+                <svg viewBox="0 0 300 130" class="w-full h-32 bg-white border border-slate-300 rounded p-1">
+                  <!-- Top View Orthographic -->
+                  <rect x="18" y="22" width="110" height="75" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+                  <rect x="35" y="34" width="76" height="51" fill="#94a3b8" stroke="#1e293b" stroke-width="1"/>
+                  <line x1="73" y1="12" x2="73" y2="108" stroke="#dc2626" stroke-width="1" stroke-dasharray="4,2"/>
+                  <text x="68" y="11" font-size="7" fill="#dc2626" font-weight="bold">A-A</text>
+                  <text x="35" y="114" font-size="7" fill="#334155" font-weight="bold">TOP VIEW (360mm)</text>
+                  <!-- 3D Isometric Gearbox / Organ -->
+                  <polygon points="185,35 245,20 280,45 220,60" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1.3"/>
+                  <polygon points="185,35 220,60 220,100 185,75" fill="#60a5fa" stroke="#1e3a8a" stroke-width="1.3"/>
+                  <polygon points="220,60 280,45 280,85 220,100" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.3"/>
+                  <text x="185" y="114" font-size="7" fill="#1e3a8a" font-weight="bold">3D CAD ORGAN #R001</text>
+                </svg>
+                <p class="text-[11px] text-slate-600 mt-2 leading-relaxed">
+                  <strong>Assembling Organe &amp; Anatomic Cutaway:</strong> A36 steel housing, drive gears, linkage arms, Section A-A / B-B orthographic projections, and anatomic internal kinematic working view.
+                </p>
+              </div>
+              <button onclick="quickSelectDomain('Orthographic & 3D CAD Organ Assembly')" class="mt-3 w-full py-1.5 bg-white hover:bg-emerald-50 border border-emerald-300 text-emerald-700 font-semibold text-xs rounded cursor-pointer">
+                Load into UserForm &rarr;
+              </button>
+            </div>
+
+            <!-- Plate 4: G+4 Building Elevations (N/S/E/W) & Landscape Survey -->
+            <div class="border border-slate-200 rounded-lg p-3.5 bg-slate-50 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-amber-900">04. G+4 Elevations &amp; Survey</span>
+                  <span class="text-[10px] font-mono-tech bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">0° / 90° / 180° / 270°</span>
+                </div>
+                <svg viewBox="0 0 300 130" class="w-full h-32 bg-white border border-slate-300 rounded p-1">
+                  <!-- G+4 Building North Elevation (0°) -->
+                  <rect x="20" y="25" width="120" height="75" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+                  <line x1="20" y1="43" x2="140" y2="43" stroke="#64748b" stroke-width="1"/>
+                  <line x1="20" y1="62" x2="140" y2="62" stroke="#64748b" stroke-width="1"/>
+                  <line x1="20" y1="81" x2="140" y2="81" stroke="#64748b" stroke-width="1"/>
+                  <rect x="65" y="25" width="30" height="75" fill="#bfdbfe" stroke="#2563eb" stroke-width="1"/>
+                  <line x1="20" y1="22" x2="140" y2="22" stroke="#16a34a" stroke-width="3"/>
+                  <text x="32" y="114" font-size="7" fill="#0f172a" font-weight="bold">NORTH ELEVATION (0°)</text>
+                  <!-- Topographic Landscape Survey -->
+                  <rect x="165" y="20" width="115" height="80" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+                  <path d="M175,85 Q210,30 270,45" fill="none" stroke="#10b981" stroke-width="1.5"/>
+                  <path d="M180,95 Q220,50 275,65" fill="none" stroke="#059669" stroke-width="1" stroke-dasharray="3,2"/>
+                  <circle cx="215" cy="55" r="3" fill="#dc2626"/>
+                  <circle cx="245" cy="48" r="3" fill="#dc2626"/>
+                  <text x="172" y="114" font-size="7" fill="#065f46" font-weight="bold">LANDSCAPE SURVEY &amp; GIS</text>
+                </svg>
+                <p class="text-[11px] text-slate-600 mt-2 leading-relaxed">
+                  <strong>G+4 Construction Project Elevations:</strong> Degree-oriented North (0°), East (90°), South (180°), and West (270°) facades with green roof integration and topographic survey deviation matrix.
+                </p>
+              </div>
+              <button onclick="quickSelectDomain('G+4 Building Elevations N/S/E/W & Landscape Survey')" class="mt-3 w-full py-1.5 bg-white hover:bg-amber-50 border border-amber-300 text-amber-800 font-semibold text-xs rounded cursor-pointer">
+                Load into UserForm &rarr;
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-8 py-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+      <span>&copy; 2026 Linked Repository Network &bull; Career Discovery Framework by <strong>Tshingombe Tshitadi Fiston</strong></span>
+      <span class="font-mono-tech">SAQA/NQF &bull; WA-Codes &bull; Alison CPD Portfolio</span>
+    </div>
+  </footer>
+
+  <script>
+    // Domain presets mapping VBA ComboBox selections to technical details & deliverables
+    const domainPresets = {
+      "Electrical Schematics: Puissance / Câblage / Commande": {
+        deliverable: "Schéma de Puissance, Câblage & Commande (PLC)",
+        waCode: "WA-ELEC-304",
+        message: "Module: 3-Phase Induction Motor Power (Q1, KM1/KM2, F1), Terminal Wiring (X1), and PLC Ladder Control.\nAligned with SAQA/NQF Exit Outcomes, WA-Codes (Calibration & Fault Diagnostics), and Alison CPD Credentials."
+      },
+      "Electronic Circuitry / Logigram / Algorigram": {
+        deliverable: "Schéma Électronique, Logigramme & Algorigramme",
+        waCode: "WA-TRON-218",
+        message: "Module: ATmega328P MCU Schematic, Opto-Isolated Driver Stage, Boolean Logic Gates (AND/OR/NAND/XOR), and Controller Algorigram.\nMapped to Industrial Instrumentation & Diagnostics WA-Codes."
+      },
+      "Orthographic & 3D CAD Organ Assembly": {
+        deliverable: "Orthographic (Top/Left) & 3D Isometric CAD",
+        waCode: "WA-MECH-412",
+        message: "Module: Mechanical Assembling Organe #R001 — Top View, Left Side View (Sections A-A & B-B), and 3D CAD Isometric Assembly.\nCompliant with Engineering Drawing & Computer Graphics Diploma standards."
+      },
+      "G+4 Building Elevations N/S/E/W & Landscape Survey": {
+        deliverable: "Elevations (0°/90°/180°/270°) & Topographic Survey",
+        waCode: "WA-CIVL-509",
+        message: "Module: G+4 Structural Elevations — North (0°), East (90°), South (180°), West (270°) with Green Roof Integration and Topographic Deviation Survey.\nAligned with Structural Engineering Practice & Site Safety."
+      },
+      "Architecture Anatomic Organ Working View": {
+        deliverable: "Architecture Anatomic Cutaway & Organ Kinematics",
+        waCode: "WA-ARCH-440",
+        message: "Module: Architectural Anatomic Cutaway View & Recall Organ Internal Working Kinematics integrated with Design Wizard Synthesis.\nSupports TVET curriculum mapping and digital twin demonstration."
+      },
+      "Cybersecurity & AI Curriculum": {
+        deliverable: "SAQA/NQF Competency Matrix & CPD Portfolio",
+        waCode: "WA-CYBR-601",
+        message: "Module: Cloud Security & Cryptography (IaaS/PaaS/SaaS, IAM, SOC), Governance (ISO 37301, GDPR, NIST), and AI-Driven Threat Intelligence.\nVerified against Alison Diploma & CPD UK accreditation."
+      }
+    };
+
+    // Initial repository records compiled from Tshingombe Tshitadi Fiston's curriculum & technical plates
+    let repositoryRecords = [
+      {
+        id: 1,
+        author: "Tshingombe Tshitadi Fiston",
+        domain: "Electrical Schematics: Puissance / Câblage / Commande",
+        deliverable: "Schéma de Puissance, Câblage & Commande (PLC)",
+        sheets: 4,
+        hours: 15.0,
+        progress: 63,
+        waCode: "WA-ELEC-304",
+        details: "Three-phase induction motor power schematic (Q1, KM1, KM2, F1), terminal X1 wiring diagram, and PLC ladder logic linked to Alison LMS."
+      },
+      {
+        id: 2,
+        author: "Tshingombe Tshitadi Fiston",
+        domain: "Electronic Circuitry / Logigram / Algorigram",
+        deliverable: "Schéma Électronique, Logigramme & Algorigramme",
+        sheets: 3,
+        hours: 12.0,
+        progress: 63,
+        waCode: "WA-TRON-218",
+        details: "ATmega328P microcontroller circuit, temperature/current sensing, combinational boolean logic logigram, and controller algorigram flowchart."
+      },
+      {
+        id: 3,
+        author: "Tshingombe Tshitadi Fiston",
+        domain: "Orthographic & 3D CAD Organ Assembly",
+        deliverable: "Orthographic (Top/Left) & 3D Isometric CAD",
+        sheets: 5,
+        hours: 18.5,
+        progress: 62,
+        waCode: "WA-MECH-412",
+        details: "Assembling Organe #R001: Top View, Left Side View with Sections A-A & B-B, A36 Steel housing specs, and 3D Isometric CAD assembly."
+      },
+      {
+        id: 4,
+        author: "Tshingombe Tshitadi Fiston",
+        domain: "G+4 Building Elevations N/S/E/W & Landscape Survey",
+        deliverable: "Elevations (0°/90°/180°/270°) & Topographic Survey",
+        sheets: 6,
+        hours: 22.0,
+        progress: 64,
+        waCode: "WA-CIVL-509",
+        details: "G+4 Construction Elevations at 0° North, 90° East, 180° South, and 270° West with topographic survey coordinates and volumetric deviation curve."
+      },
+      {
+        id: 5,
+        author: "Tshingombe Tshitadi Fiston",
+        domain: "Architecture Anatomic Organ Working View",
+        deliverable: "Architecture Anatomic Cutaway & Organ Kinematics",
+        sheets: 4,
+        hours: 16.5,
+        progress: 61,
+        waCode: "WA-ARCH-440",
+        details: "Internal anatomic cutaway of Recall Organ #R001 paired with Design Wizard parameter optimization and Efficiency Matrix."
+      },
+      {
+        id: 6,
+        author: "Tshingombe Tshitadi Fiston",
+        domain: "Cybersecurity & AI Curriculum",
+        deliverable: "SAQA/NQF Competency Matrix & CPD Portfolio",
+        sheets: 6,
+        hours: 32.0,
+        progress: 63,
+        waCode: "WA-CYBR-601",
+        details: "Diploma modules covering Cloud Security, Cryptography, ISO 37301 Compliance, AI Threat Intelligence, and Software Engineering Foundations."
+      }
+    ];
+
+    let nextId = 7;
+
+    // Update form fields automatically when ComboBox domain changes
+    function handleDomainChange() {
+      const domain = document.getElementById("cmbDomain").value;
+      const preset = domainPresets[domain];
+      if (preset) {
+        document.getElementById("cmbDeliverable").value = preset.deliverable;
+        document.getElementById("txtFrameworkMessage").value = preset.message;
+      }
+    }
+
+    // Quick select from Blueprints tab into UserForm
+    function quickSelectDomain(domainName) {
+      document.getElementById("cmbDomain").value = domainName;
+      handleDomainChange();
+      switchTab("repository");
+      showToast(`Loaded "${domainName}" into VBA UserForm.`);
+      document.getElementById("txtAuthorName").focus();
+    }
+
+    // Switch between Repository Table tab and Technical Blueprints tab
+    function switchTab(tabName) {
+      const viewRepo = document.getElementById("viewRepository");
+      const viewBlue = document.getElementById("viewBlueprints");
+      const btnRepo = document.getElementById("tabRepoBtn");
+      const btnBlue = document.getElementById("tabPreviewBtn");
+
+      if (tabName === "repository") {
+        viewRepo.classList.remove("hidden");
+        viewBlue.classList.add("hidden");
+        btnRepo.className = "px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-lg border-t border-x border-slate-200 bg-white text-blue-700 -mb-px cursor-pointer";
+        btnBlue.className = "px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer";
+      } else {
+        viewRepo.classList.add("hidden");
+        viewBlue.classList.remove("hidden");
+        btnBlue.className = "px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-lg border-t border-x border-slate-200 bg-white text-blue-700 -mb-px cursor-pointer";
+        btnRepo.className = "px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer";
+      }
+    }
+
+    // Render repository table with search & domain filtering, plus live KPI updates
+    function renderTable() {
+      const query = document.getElementById("searchInput").value.toLowerCase().trim();
+      const filter = document.getElementById("filterDomain").value;
+      const tbody = document.getElementById("repoTableBody");
+      tbody.innerHTML = "";
+
+      let totalSheetsAll = 0;
+      let totalHoursAll = 0;
+      let totalProgressAll = 0;
+
+      repositoryRecords.forEach(r => {
+        totalSheetsAll += Number(r.sheets);
+        totalHoursAll += Number(r.hours);
+        totalProgressAll += Number(r.progress);
+      });
+
+      const filtered = repositoryRecords.filter(rec => {
+        const matchesFilter = filter === "ALL" || rec.domain.toLowerCase().includes(filter.toLowerCase());
+        const matchesQuery =
+          !query ||
+          rec.domain.toLowerCase().includes(query) ||
+          rec.deliverable.toLowerCase().includes(query) ||
+          rec.waCode.toLowerCase().includes(query) ||
+          rec.details.toLowerCase().includes(query) ||
+          rec.author.toLowerCase().includes(query);
+        return matchesFilter && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">No matching records found in the Linked Repository Network.</td></tr>`;
+      } else {
+        filtered.forEach((rec, idx) => {
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-blue-50/60 transition-colors cursor-pointer";
+          tr.onclick = (e) => {
+            if (e.target.closest("button")) return;
+            inspectRecord(rec);
+          };
+
+          const badgeColor = rec.progress >= 63 ? "bg-emerald-100 text-emerald-800" : "bg-blue-100 text-blue-800";
+
+          tr.innerHTML = `
+            <td class="px-3 py-2.5 font-mono-tech text-slate-500">${idx + 1}</td>
+            <td class="px-3 py-2.5">
+              <div class="font-semibold text-slate-900">${escapeHtml(rec.domain)}</div>
+              <div class="text-[11px] font-mono-tech text-blue-700">${escapeHtml(rec.waCode)} &bull; ${escapeHtml(rec.author)}</div>
+            </td>
+            <td class="px-3 py-2.5 text-slate-700">${escapeHtml(rec.deliverable)}</td>
+            <td class="px-3 py-2.5 text-center font-mono-tech font-semibold text-indigo-700">${rec.sheets}</td>
+            <td class="px-3 py-2.5 text-right font-mono-tech font-semibold text-emerald-700">${Number(rec.hours).toFixed(1)}h</td>
+            <td class="px-3 py-2.5 text-center">
+              <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeColor}">${rec.progress}%</span>
+            </td>
+            <td class="px-3 py-2.5 text-center whitespace-nowrap">
+              <button type="button" onclick="editRecord(${rec.id})" class="text-blue-600 hover:text-blue-900 font-semibold text-xs px-1.5 py-0.5 rounded hover:bg-blue-100 cursor-pointer" title="Edit Record">Edit</button>
+              <button type="button" onclick="deleteRecord(${rec.id})" class="text-red-600 hover:text-red-900 font-semibold text-xs px-1.5 py-0.5 rounded hover:bg-red-100 cursor-pointer ml-1" title="Delete Record">Del</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Update Global KPIs & Table Footer
+      const avgProg = repositoryRecords.length ? (totalProgressAll / repositoryRecords.length).toFixed(1) : "0.0";
+      const estimatedXP = 44020 + Math.max(0, repositoryRecords.length - 6) * 1250;
+
+      document.getElementById("kpiModules").textContent = repositoryRecords.length;
+      document.getElementById("kpiDrawings").textContent = totalSheetsAll;
+      document.getElementById("kpiHours").textContent = totalHoursAll.toFixed(1) + "h";
+      document.getElementById("kpiCpd").textContent = Math.max(0, totalHoursAll - 1).toFixed(1) + " CPD Credits";
+      document.getElementById("kpiXP").textContent = estimatedXP.toLocaleString();
+      document.getElementById("kpiAvgProg").textContent = avgProg + "%";
+
+      document.getElementById("footSheets").textContent = totalSheetsAll;
+      document.getElementById("footHours").textContent = totalHoursAll.toFixed(1) + " h";
+      document.getElementById("footAvgProgress").textContent = avgProg + "%";
+    }
+
+    // Inspect a record in the bottom panel
+    function inspectRecord(rec) {
+      document.getElementById("inspectorCode").textContent = `${rec.waCode} | ${rec.sheets} Sheets | ${Number(rec.hours).toFixed(1)}h`;
+      document.getElementById("inspectorText").textContent = rec.details;
+    }
+
+    // Handle Form Submission (OK Next / Register or Update)
+    document.getElementById("vbaRegistrationForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const editId = document.getElementById("editRecordId").value;
+      const author = document.getElementById("txtAuthorName").value.trim() || "Tshingombe Tshitadi Fiston";
+      const domain = document.getElementById("cmbDomain").value;
+      const deliverable = document.getElementById("cmbDeliverable").value;
+      const sheets = parseInt(document.getElementById("numSheets").value, 10) || 1;
+      const hours = parseFloat(document.getElementById("numHours").value) || 1.0;
+      const progress = Math.min(100, Math.max(0, parseInt(document.getElementById("numProgress").value, 10) || 0));
+      const details = document.getElementById("txtFrameworkMessage").value.trim();
+      const preset = domainPresets[domain];
+      const waCode = preset ? preset.waCode : "WA-GEN-101";
+
+      if (editId) {
+        const index = repositoryRecords.findIndex(r => r.id === Number(editId));
+        if (index !== -1) {
+          repositoryRecords[index] = {
+            ...repositoryRecords[index],
+            author,
+            domain,
+            deliverable,
+            sheets,
+            hours,
+            progress,
+            details
+          };
+          showToast(`Updated record #${editId} (${domain}) in Linked Repository.`);
+          inspectRecord(repositoryRecords[index]);
+        }
+      } else {
+        const newRec = {
+          id: nextId++,
+          author,
+          domain,
+          deliverable,
+          sheets,
+          hours,
+          progress,
+          waCode,
+          details
+        };
+        repositoryRecords.push(newRec);
+        showToast(`Registered "${domain}" (${sheets} sheets, ${hours.toFixed(1)}h) into Repository.`);
+        inspectRecord(newRec);
+      }
+
+      resetForm(true);
+      renderTable();
+    });
+
+    // Populate UserForm for editing an existing record
+    function editRecord(id) {
+      const rec = repositoryRecords.find(r => r.id === id);
+      if (!rec) return;
+
+      document.getElementById("editRecordId").value = rec.id;
+      document.getElementById("txtAuthorName").value = rec.author;
+      document.getElementById("cmbDomain").value = rec.domain;
+      document.getElementById("cmbDeliverable").value = rec.deliverable;
+      document.getElementById("numSheets").value = rec.sheets;
+      document.getElementById("numHours").value = rec.hours;
+      document.getElementById("numProgress").value = rec.progress;
+      document.getElementById("txtFrameworkMessage").value = rec.details;
+
+      document.getElementById("formModeBadge").textContent = `Mode: Editing Record #${rec.id} (${rec.waCode})`;
+      document.getElementById("formModeBadge").className = "text-[11px] text-amber-700 font-bold mt-0.5";
+      document.getElementById("btnOkNext").textContent = "Update Record";
+      inspectRecord(rec);
+    }
+
+    // Delete a record from the repository
+    function deleteRecord(id) {
+      const rec = repositoryRecords.find(r => r.id === id);
+      if (!rec) return;
+      repositoryRecords = repositoryRecords.filter(r => r.id !== id);
+      if (Number(document.getElementById("editRecordId").value) === id) {
+        resetForm(true);
+      }
+      renderTable();
+      showToast(`Removed "${rec.domain}" from Linked Repository.`);
+    }
+
+    // Cancel / Reset VBA UserForm
+    function resetForm(silent = false) {
+      document.getElementById("editRecordId").value = "";
+      document.getElementById("txtAuthorName").value = "Tshingombe Tshitadi Fiston";
+      document.getElementById("cmbDomain").selectedIndex = 0;
+      document.getElementById("numSheets").value = 4;
+      document.getElementById("numHours").value = "15.0";
+      document.getElementById("numProgress").value = 63;
+      handleDomainChange();
+
+      document.getElementById("formModeBadge").textContent = "Mode: New Module / Drawing Registration";
+      document.getElementById("formModeBadge").className = "text-[11px] text-slate-500 mt-0.5";
+      document.getElementById("btnOkNext").textContent = "OK Next (Register)";
+
+      if (!silent) {
+        showToast("VBA UserForm reset to default parameters.");
+      }
+    }
+
+    // Export full Linked Repository Network to CSV
+    function exportRepositoryCSV() {
+      const headers = ["ID", "Author", "Alison_ID", "WA_Code", "Module_Domain", "Deliverable_Type", "Technical_Sheets", "Hours_Logged", "Progress_Pct", "SAQA_NQF_Details"];
+      const rows = repositoryRecords.map(r => [
+        r.id,
+        `"${r.author.replace(/"/g, '""')}"`,
+        "37876299",
+        `"${r.waCode}"`,
+        `"${r.domain.replace(/"/g, '""')}"`,
+        `"${r.deliverable.replace(/"/g, '""')}"`,
+        r.sheets,
+        Number(r.hours).toFixed(1),
+        r.progress,
+        `"${r.details.replace(/\n/g, ' ').replace(/"/g, '""')}"`
+      ].join(","));
+
+      const csvContent = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "Tshingombe_Tshitadi_Fiston_Linked_Repository.csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast("Exported Linked Repository Network CSV successfully.");
+    }
+
+    // Toast notification helper
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById("toastBanner");
+      document.getElementById("toastMessage").textContent = msg;
+      banner.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 4000);
+    }
+
+    function hideToast() {
+      document.getElementById("toastBanner").classList.add("hidden");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Initialize on load
+    renderTable();
+    inspectRecord(repositoryRecords[0]);
+  </script>
+</body>
+</html>

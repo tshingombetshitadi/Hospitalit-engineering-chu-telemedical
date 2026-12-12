@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operation GENIAC | Tshingombe Tshitadi Control Wizard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Tactical Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        tactical: {
+                            950: '#060b19',
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                            cyan: '#06b6d4',
+                            emerald: '#10b981',
+                            amber: '#f59e0b',
+                            crimson: '#ef4444'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #060b19;
+            color: #f8fafc;
+        }
+        .cyber-grid {
+            background-image: linear-gradient(to right, rgba(6, 182, 212, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(6, 182, 212, 0.05) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #06b6d4; }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col cyber-grid selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- Top Command Header -->
+    <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                    <i class="fa-solid fa-shield-halved text-white text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <h1 class="text-lg md:text-xl font-black tracking-tight text-white">OPERATION GENIAC</h1>
+                        <span class="px-2 py-0.5 text-[10px] font-mono font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 rounded">WIZARD v2.6</span>
+                    </div>
+                    <p class="text-xs text-slate-400 font-mono">ARCHITECT: TSHINGOMBE TSHITADI FISTON • BRIGADE 119</p>
+                </div>
+            </div>
+
+            <!-- Live System Telemetry Bar -->
+            <div class="flex items-center space-x-4 text-xs font-mono">
+                <div class="hidden sm:flex items-center space-x-2 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="text-slate-400">GRID INDEX:</span>
+                    <span class="text-emerald-400 font-bold" id="header-grid-status">NORMAL (300 kWh)</span>
+                </div>
+                <div class="bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800 text-cyan-400" id="live-clock">
+                    00:00:00 WAT
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="max-w-7xl mx-auto px-4 flex space-x-1 overflow-x-auto border-t border-slate-800/80 pt-2">
+            <button onclick="switchTab('wizard')" id="tab-wizard" class="nav-btn active px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-lg border-b-2 border-cyan-400 text-cyan-400 bg-slate-800/50 transition-all whitespace-nowrap">
+                <i class="fa-solid fa-user-plus mr-2"></i>1. Registration Wizard
+            </button>
+            <button onclick="switchTab('drawing')" id="tab-drawing" class="nav-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-lg border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all whitespace-nowrap">
+                <i class="fa-solid fa-compass-drafting mr-2"></i>2. Linear & Collinear CAD
+            </button>
+            <button onclick="switchTab('logic')" id="tab-logic" class="nav-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-lg border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all whitespace-nowrap">
+                <i class="fa-solid fa-microchip mr-2"></i>3. Control Logic System
+            </button>
+            <button onclick="switchTab('roster')" id="tab-roster" class="nav-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-lg border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all whitespace-nowrap">
+                <i class="fa-solid fa-calendar-check mr-2"></i>4. Task Force Duty Roster
+            </button>
+        </nav>
+    </header>
+
+    <!-- Custom Notification Banner (Replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col space-y-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Main Content Workspace -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1: TSHINGOMBE TSHITADI PROJECT REGISTRATION WIZARD                -->
+        <!-- ===================================================================== -->
+        <section id="view-wizard" class="tab-view space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Multi-Step Wizard Form -->
+                <div class="lg:col-span-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                    <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-800">
+                        <div>
+                            <h2 class="text-xl font-bold text-white">Personnel & Credential Registration Wizard</h2>
+                            <p class="text-xs text-slate-400 mt-1">SAQA / NQF (N4–N6), PSIRA Grades A–E & Brigade 119 Clearance</p>
+                        </div>
+                        <span class="px-3 py-1 bg-blue-500/10 border border-blue-500/30 text-blue-400 rounded-full text-xs font-mono" id="wizard-step-badge">STEP 1 OF 3</span>
+                    </div>
+
+                    <!-- Step Progress Bar -->
+                    <div class="w-full bg-slate-800 h-2 rounded-full mb-6 overflow-hidden">
+                        <div id="wizard-progress" class="bg-gradient-to-r from-cyan-500 to-blue-600 h-full transition-all duration-300" style="width: 33.33%"></div>
+                    </div>
+
+                    <form id="registration-form" onsubmit="handleRegistrationSubmit(event)">
+                        <!-- Step 1: Identity & Division -->
+                        <div id="wizard-step-1" class="wizard-step space-y-4">
+                            <h3 class="text-sm font-mono uppercase text-cyan-400 tracking-wider">Phase I: Identity & Operational Unit</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Full Name / Operative Name *</label>
+                                    <input type="text" id="reg-name" required placeholder="e.g., Tshingombe Tshitadi Fiston" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-white focus:border-cyan-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Service / National ID Number *</label>
+                                    <input type="text" id="reg-id" required placeholder="e.g., GENIAC-2026-001" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-white font-mono focus:border-cyan-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Operational Division *</label>
+                                    <select id="reg-division" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-white focus:border-cyan-500 focus:outline-none">
+                                        <option value="Brigade 119 (Combat Eng)">Brigade 119 (Combat Engineering)</option>
+                                        <option value="GENIE POLICE (Audit)">GENIE POLICE (Regulatory Audit)</option>
+                                        <option value="GENIE SECURITY (PSIRA)">GENIE SECURITY (Control Room)</option>
+                                        <option value="S.E.E.E.I.S.U.A. Metering">S.E.E.E.I.S.U.A. Metering & Grid</option>
+                                        <option value="Edutech / Lab GWorkshop">Edutech / Lab GWorkshop</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Command Role / Rank *</label>
+                                    <select id="reg-role" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-white focus:border-cyan-500 focus:outline-none">
+                                        <option value="Systems Architect">Systems Architect</option>
+                                        <option value="Assessor & Moderator">Assessor & Moderator</option>
+                                        <option value="Commissioner">Energy Commissioner</option>
+                                        <option value="Tactical Officer">Tactical Security Officer</option>
+                                        <option value="Substation Engineer">Substation Calibration Engineer</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="pt-4 flex justify-end">
+                                <button type="button" onclick="nextWizardStep(2)" class="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white font-semibold rounded-lg text-sm transition-colors">
+                                    Next: Credentials <i class="fa-solid fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Technical Credentials & PSIRA -->
+                        <div id="wizard-step-2" class="wizard-step hidden space-y-4">
+                            <h3 class="text-sm font-mono uppercase text-cyan-400 tracking-wider">Phase II: NQF & Security Accreditation</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">NQF / Engineering Qualification</label>
+                                    <select id="reg-nqf" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-white focus:border-cyan-500 focus:outline-none">
+                                        <option value="N6 Electrical Engineering">N6 Electrical Engineering (DHET)</option>
+                                        <option value="N5 Industrial Electronics">N5 Industrial Electronics</option>
+                                        <option value="N4 Power & Metering">N4 Power & Metering</option>
+                                        <option value="Honors Eng & Edutech">Honors Degree: Eng & Edutech</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">PSIRA Security Grade</label>
+                                    <select id="reg-psira" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-white focus:border-cyan-500 focus:outline-none">
+                                        <option value="Grade A (Command)">Grade A (Command & Control)</option>
+                                        <option value="Grade B (Supervisor)">Grade B (Site Supervisor)</option>
+                                        <option value="Grade C (Patrol/Substation)">Grade C (Substation Security)</option>
+                                        <option value="MIL-STD Clearance">MIL-STD Tactical Clearance</option>
+                                    </select>
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Assigned Sector / Substation Node</label>
+                                    <input type="text" id="reg-sector" value="Sector 04 - Kinshasa / South Union Interconnect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-white focus:border-cyan-500 focus:outline-none">
+                                </div>
+                            </div>
+                            <div class="pt-4 flex justify-between">
+                                <button type="button" onclick="nextWizardStep(1)" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-lg text-sm transition-colors">
+                                    <i class="fa-solid fa-arrow-left mr-2"></i> Previous
+                                </button>
+                                <button type="button" onclick="nextWizardStep(3)" class="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white font-semibold rounded-lg text-sm transition-colors">
+                                    Next: Compliance Sign-off <i class="fa-solid fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Code of Conduct & Finalize -->
+                        <div id="wizard-step-3" class="wizard-step hidden space-y-4">
+                            <h3 class="text-sm font-mono uppercase text-cyan-400 tracking-wider">Phase III: Governance & Audit Attestation</h3>
+                            <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3 text-xs text-slate-300">
+                                <p class="font-semibold text-white">Contributor Covenant v2.1 & MIL-STD-882 Compliance:</p>
+                                <p>By registering into the Operation GENIAC Task Force database, the operative agrees to traceable metering calibration, zero-tolerance ethical enforcement, and strict adherence to S.E.E.E.I.S.U.A. dispatch protocols.</p>
+                                <label class="flex items-center space-x-2 pt-2 cursor-pointer">
+                                    <input type="checkbox" id="reg-agree" required checked class="w-4 h-4 rounded text-cyan-500 bg-slate-900 border-slate-700">
+                                    <span class="text-cyan-400 font-semibold">I validate these credentials via ElectricalDiplomaValidator</span>
+                                </label>
+                            </div>
+                            <div class="pt-4 flex justify-between">
+                                <button type="button" onclick="nextWizardStep(2)" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-lg text-sm transition-colors">
+                                    <i class="fa-solid fa-arrow-left mr-2"></i> Previous
+                                </button>
+                                <button type="submit" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-sm shadow-lg shadow-emerald-600/20 transition-all">
+                                    <i class="fa-solid fa-certificate mr-2"></i> Issue Badge & Register
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Live Digital Badge Preview & Registered Registry -->
+                <div class="space-y-6">
+                    <!-- Digital Badge Card -->
+                    <div class="bg-gradient-to-b from-slate-800 to-slate-950 border border-cyan-500/40 rounded-2xl p-5 shadow-xl relative overflow-hidden">
+                        <div class="absolute top-0 right-0 px-3 py-1 bg-cyan-500/20 text-cyan-300 font-mono text-[10px] rounded-bl-lg border-b border-l border-cyan-500/30">
+                            VERIFIED CREDENTIAL
+                        </div>
+                        <div class="flex items-center space-x-4 mb-4">
+                            <div class="w-14 h-14 rounded-xl bg-slate-900 border-2 border-amber-400 flex items-center justify-center text-amber-400 text-2xl shadow-inner">
+                                <i class="fa-solid fa-award"></i>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">Operation GENIAC</p>
+                                <h4 id="preview-name" class="text-base font-bold text-white leading-tight">Tshingombe Tshitadi</h4>
+                                <p id="preview-role" class="text-xs text-slate-400">Systems Architect</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-[11px] font-mono bg-slate-900/90 p-3 rounded-lg border border-slate-800">
+                            <div>
+                                <span class="text-slate-500 block">ID SERIAL:</span>
+                                <span id="preview-id" class="text-slate-200">GENIAC-2026-001</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 block">CLEARANCE:</span>
+                                <span id="preview-psira" class="text-emerald-400">Grade A (Command)</span>
+                            </div>
+                            <div class="col-span-2 pt-1 border-t border-slate-800">
+                                <span class="text-slate-500 block">QUALIFICATION:</span>
+                                <span id="preview-nqf" class="text-cyan-300">N6 Electrical Engineering (DHET)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Registered Operatives List -->
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-sm font-bold text-white">Active Registered Operatives</h3>
+                            <span id="operative-count" class="text-xs font-mono bg-slate-800 px-2 py-0.5 rounded text-cyan-400">4</span>
+                        </div>
+                        <div id="registered-list" class="space-y-2 max-h-60 overflow-y-auto pr-1 text-xs">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: LINEAR & COLLINEAR TACTICAL DRAWING SYSTEM (CANVAS)            -->
+        <!-- ===================================================================== -->
+        <section id="view-drawing" class="tab-view hidden space-y-6">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-4 pb-4 border-b border-slate-800">
+                    <div>
+                        <h2 class="text-xl font-bold text-white">Linear & Collinear Vector CAD System</h2>
+                        <p class="text-xs text-slate-400">Precision Substation Busbar, Transmission Line & Artillery Trajectory Alignment</p>
+                    </div>
+                    
+                    <!-- Drawing Mode Controls -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="setDrawMode('linear')" id="btn-mode-linear" class="draw-mode-btn px-3 py-2 rounded-lg text-xs font-semibold bg-cyan-600 text-white transition-all">
+                            <i class="fa-solid fa-slash mr-1"></i> Linear Segment
+                        </button>
+                        <button onclick="setDrawMode('collinear')" id="btn-mode-collinear" class="draw-mode-btn px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">
+                            <i class="fa-solid fa-ellipsis mr-1"></i> Collinear Nodes (3-Pt)
+                        </button>
+                        <button onclick="toggleSnap()" id="btn-snap" class="px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                            <i class="fa-solid fa-magnet mr-1"></i> Grid Snap: ON
+                        </button>
+                        <button onclick="clearCanvas()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-red-500/20 text-red-400 hover:bg-red-500/30 border border-red-500/30 transition-all">
+                            <i class="fa-solid fa-trash mr-1"></i> Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive Canvas Container -->
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                    <div class="lg:col-span-3 relative bg-slate-950 border border-slate-700 rounded-xl overflow-hidden" style="height: 440px;">
+                        <canvas id="tactical-canvas" class="w-full h-full cursor-crosshair block"></canvas>
+                        <div class="absolute bottom-3 left-3 bg-slate-900/90 border border-slate-700 px-3 py-1.5 rounded-lg text-[11px] font-mono text-slate-300 pointer-events-none">
+                            <span id="canvas-coords">X: 000 | Y: 000</span> • <span id="canvas-hint" class="text-cyan-400">Click two points to draw a linear vector</span>
+                        </div>
+                    </div>
+
+                    <!-- Mathematical Collinearity & Vector Telemetry -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-4">
+                        <div>
+                            <h3 class="text-xs font-mono uppercase text-cyan-400 mb-3 border-b border-slate-800 pb-2">Geometric Verification</h3>
+                            <div class="space-y-3 text-xs font-mono">
+                                <div class="bg-slate-900 p-2.5 rounded border border-slate-800">
+                                    <span class="text-slate-500 block">ACTIVE MODE:</span>
+                                    <span id="telemetry-mode" class="text-white font-bold">LINEAR VECTOR</span>
+                                </div>
+                                <div class="bg-slate-900 p-2.5 rounded border border-slate-800">
+                                    <span class="text-slate-500 block">VECTOR LENGTH / ANGLE:</span>
+                                    <span id="telemetry-length" class="text-cyan-400">0.00 m @ 0.0°</span>
+                                </div>
+                                <div class="bg-slate-900 p-2.5 rounded border border-slate-800">
+                                    <span class="text-slate-500 block">COLLINEARITY DET(A,B,C):</span>
+                                    <span id="telemetry-collinear" class="text-emerald-400">0.00 (ALIGNED)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800 text-[11px] text-slate-400 space-y-1">
+                            <p class="font-semibold text-slate-200"><i class="fa-solid fa-circle-info text-cyan-400 mr-1"></i> Collinear Rule:</p>
+                            <p>Three points $(x_1,y_1), (x_2,y_2), (x_3,y_3)$ are collinear when slope $m_{12} = m_{23}$, guaranteeing zero phase-angle deflection along high-voltage busbars.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 3: CONTROL LOGIC SYSTEM (S.E.E.E.I.S.U.A. & PLC INTERLOCKS)       -->
+        <!-- ===================================================================== -->
+        <section id="view-logic" class="tab-view hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Interactive PLC / Relay Switches -->
+                <div class="lg:col-span-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-800">
+                        <div>
+                            <h2 class="text-xl font-bold text-white">GENIAC Control Room Logic & Interlock Matrix</h2>
+                            <p class="text-xs text-slate-400">Real-Time Substation Breaker, Metering Index & MIL-STD Safety Interlocks</p>
+                        </div>
+                        <span id="system-state-badge" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                            SYSTEM NOMINAL
+                        </span>
+                    </div>
+
+                    <!-- Control Toggles Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Input A -->
+                        <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] font-mono text-cyan-400">INPUT I0.0</span>
+                                <h4 class="text-sm font-bold text-white">Main Grid Feed (50,000 MW)</h4>
+                                <p class="text-xs text-slate-500">Primary 3-Phase Busbar Energized</p>
+                            </div>
+                            <button onclick="toggleLogicInput('gridFeed')" id="btn-gridFeed" class="w-14 h-8 rounded-full bg-emerald-600 p-1 transition-colors flex items-center justify-end">
+                                <span class="w-6 h-6 rounded-full bg-white shadow"></span>
+                            </button>
+                        </div>
+
+                        <!-- Input B -->
+                        <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] font-mono text-cyan-400">INPUT I0.1</span>
+                                <h4 class="text-sm font-bold text-white">PSIRA Control Room Lock</h4>
+                                <p class="text-xs text-slate-500">Biometric & Grade A Access Verified</p>
+                            </div>
+                            <button onclick="toggleLogicInput('psiraLock')" id="btn-psiraLock" class="w-14 h-8 rounded-full bg-emerald-600 p-1 transition-colors flex items-center justify-end">
+                                <span class="w-6 h-6 rounded-full bg-white shadow"></span>
+                            </button>
+                        </div>
+
+                        <!-- Input C -->
+                        <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] font-mono text-amber-400">SENSOR S0.2</span>
+                                <h4 class="text-sm font-bold text-white">Conflict Load Surge (70k MW)</h4>
+                                <p class="text-xs text-slate-500">Simulates Substation Metering Discrepancy</p>
+                            </div>
+                            <button onclick="toggleLogicInput('conflictSurge')" id="btn-conflictSurge" class="w-14 h-8 rounded-full bg-slate-700 p-1 transition-colors flex items-center justify-start">
+                                <span class="w-6 h-6 rounded-full bg-white shadow"></span>
+                            </button>
+                        </div>
+
+                        <!-- Input D -->
+                        <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] font-mono text-red-400">SAFETY E-STOP</span>
+                                <h4 class="text-sm font-bold text-white">MIL-STD-882 Emergency Trip</h4>
+                                <p class="text-xs text-slate-500">Immediate Substation Isolation</p>
+                            </div>
+                            <button onclick="toggleLogicInput('eStop')" id="btn-eStop" class="w-14 h-8 rounded-full bg-slate-700 p-1 transition-colors flex items-center justify-start">
+                                <span class="w-6 h-6 rounded-full bg-white shadow"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Logic Gate Evaluation Diagram -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-5">
+                        <h3 class="text-xs font-mono uppercase text-slate-400 mb-4">Boolean Ladder Evaluation</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center font-mono text-xs">
+                            <div id="gate-dispatch" class="p-4 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300">
+                                <div class="text-[10px] text-slate-400 mb-1">AND GATE (I0.0 ∧ I0.1 ∧ ¬E-STOP)</div>
+                                <div class="text-sm font-bold">DISPATCH BREAKER: CLOSED</div>
+                            </div>
+                            <div id="gate-shedding" class="p-4 rounded-lg border border-slate-700 bg-slate-900 text-slate-400">
+                                <div class="text-[10px] text-slate-400 mb-1">XOR / SURGE RELAY (S0.2)</div>
+                                <div class="text-sm font-bold">LOAD SHEDDING: STANDBY</div>
+                            </div>
+                            <div id="gate-police" class="p-4 rounded-lg border border-slate-700 bg-slate-900 text-slate-400">
+                                <div class="text-[10px] text-slate-400 mb-1">GENIE POLICE AUDIT TRIGGER</div>
+                                <div class="text-sm font-bold">COMPLIANCE: VERIFIED</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Automated Event & VB Audit Log -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col">
+                    <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+                        <h3 class="text-sm font-bold text-white"><i class="fa-solid fa-terminal text-cyan-400 mr-2"></i>GENIAC Audit Log</h3>
+                        <button onclick="clearLogicLog()" class="text-xs text-slate-400 hover:text-white">Clear</button>
+                    </div>
+                    <div id="logic-audit-log" class="flex-grow bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono text-[11px] space-y-2 max-h-80 overflow-y-auto text-slate-300">
+                        <div class="text-emerald-400">[INIT] GENIAC Control Logic Kernel v2.6 Online.</div>
+                        <div class="text-cyan-400">[METERING] Daily Cell Limit set to 10 kWh | Monthly: 300 kWh.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 4: TASK FORCE DUTY SHIFT ROSTER                                   -->
+        <!-- ===================================================================== -->
+        <section id="view-roster" class="tab-view hidden space-y-6">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-800">
+                    <div>
+                        <h2 class="text-xl font-bold text-white">Task Force Guard & Engineering Duty Shift Roster</h2>
+                        <p class="text-xs text-slate-400">24/7 Rotational Deployment • PSIRA Control Rooms, Substations & Brigade 119 Checkpoints</p>
+                    </div>
+
+                    <!-- Quick Assign Form -->
+                    <form onsubmit="addRosterEntry(event)" class="flex flex-wrap items-center gap-2">
+                        <input type="date" id="roster-date" required class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none">
+                        <select id="roster-operative" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none">
+                            <!-- Synced with registered operatives -->
+                        </select>
+                        <select id="roster-shift" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none">
+                            <option value="Shift A (06:00–14:00)">Shift A (06:00–14:00)</option>
+                            <option value="Shift B (14:00–22:00)">Shift B (14:00–22:00)</option>
+                            <option value="Shift C (22:00–06:00)">Shift C (22:00–06:00)</option>
+                        </select>
+                        <select id="roster-status" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none">
+                            <option value="Active Duty">Active Duty</option>
+                            <option value="Field Audit">Field Audit</option>
+                            <option value="Overtime">Overtime</option>
+                            <option value="Training">Training</option>
+                        </select>
+                        <button type="submit" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white font-semibold rounded-lg text-xs transition-colors">
+                            <i class="fa-solid fa-plus mr-1"></i> Assign Shift
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Roster Table -->
+                <div class="overflow-x-auto rounded-xl border border-slate-800">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-950 text-slate-400 text-[11px] font-mono uppercase border-b border-slate-800">
+                                <th class="py-3 px-4">Date</th>
+                                <th class="py-3 px-4">Operative / Commander</th>
+                                <th class="py-3 px-4">Division & Grade</th>
+                                <th class="py-3 px-4">Duty Shift Window</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="roster-table-body" class="divide-y divide-slate-800/80 text-xs">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-950 py-4 px-4 text-center text-xs text-slate-500 font-mono">
+        OPERATION GENIAC & S.E.E.E.I.S.U.A. • TSHINGOMBE TSHITADI FISTON • MIL-STD / PSIRA / SAQA COMPLIANT
+    </footer>
+
+    <!-- Application JavaScript -->
+    <script>
+        // --- 1. STATE MANAGEMENT ---
+        const state = {
+            operatives: [
+                { id: 'GENIAC-2026-001', name: 'Tshingombe Tshitadi Fiston', division: 'Brigade 119 (Combat Eng)', role: 'Systems Architect', nqf: 'Honors Eng & Edutech', psira: 'Grade A (Command)' },
+                { id: 'GENIAC-2026-002', name: 'Cmdr. K. Mbeki', division: 'GENIE POLICE (Audit)', role: 'Commissioner', nqf: 'N6 Electrical Engineering', psira: 'Grade A (Command)' },
+                { id: 'GENIAC-2026-003', name: 'Lt. S. Ndlovu', division: 'GENIE SECURITY (PSIRA)', role: 'Tactical Officer', nqf: 'N5 Industrial Electronics', psira: 'Grade B (Supervisor)' },
+                { id: 'GENIAC-2026-004', name: 'Eng. M. Kabongo', division: 'S.E.E.E.I.S.U.A. Metering', role: 'Substation Engineer', nqf: 'N6 Electrical Engineering', psira: 'MIL-STD Clearance' }
+            ],
+            roster: [
+                { id: 1, date: '2026-12-04', operative: 'Tshingombe Tshitadi Fiston', division: 'Brigade 119 (Combat Eng)', shift: 'Shift A (06:00–14:00)', status: 'Active Duty' },
+                { id: 2, date: '2026-12-04', operative: 'Cmdr. K. Mbeki', division: 'GENIE POLICE (Audit)', shift: 'Shift B (14:00–22:00)', status: 'Field Audit' },
+                { id: 3, date: '2026-12-04', operative: 'Lt. S. Ndlovu', division: 'GENIE SECURITY (PSIRA)', shift: 'Shift C (22:00–06:00)', status: 'Active Duty' },
+                { id: 4, date: '2026-12-05', operative: 'Eng. M. Kabongo', division: 'S.E.E.E.I.S.U.A. Metering', shift: 'Shift A (06:00–14:00)', status: 'Training' }
+            ],
+            logic: {
+                gridFeed: true,
+                psiraLock: true,
+                conflictSurge: false,
+                eStop: false
+            },
+            drawing: {
+                mode: 'linear', // 'linear' or 'collinear'
+                snap: true,
+                gridSize: 25,
+                currentPoints: [],
+                shapes: []
+            }
+        };
+
+        // --- 2. NAVIGATION & CLOCK ---
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('border-cyan-400', 'text-cyan-400', 'bg-slate-800/50');
+                btn.classList.add('border-transparent', 'text-slate-400');
+            });
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.remove('border-transparent', 'text-slate-400');
+            activeBtn.classList.add('border-cyan-400', 'text-cyan-400', 'bg-slate-800/50');
+
+            if (tabName === 'drawing') {
+                resizeCanvas();
+            }
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('live-clock').textContent = now.toTimeString().split(' ')[0] + ' WAT';
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                info: 'border-cyan-500 bg-slate-900 text-cyan-300',
+                success: 'border-emerald-500 bg-slate-900 text-emerald-300',
+                warning: 'border-amber-500 bg-slate-900 text-amber-300',
+                danger: 'border-red-500 bg-slate-900 text-red-300'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto border-l-4 ${colors[type]} px-4 py-3 rounded-lg shadow-2xl text-xs font-medium flex items-center justify-between transition-all`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        // --- 3. REGISTRATION WIZARD LOGIC ---
+        function nextWizardStep(step) {
+            document.querySelectorAll('.wizard-step').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`wizard-step-${step}`).classList.remove('hidden');
+            document.getElementById('wizard-step-badge').textContent = `STEP ${step} OF 3`;
+            document.getElementById('wizard-progress').style.width = `${(step / 3) * 100}%`;
+        }
+
+        // Live Preview Binding
+        ['reg-name', 'reg-id', 'reg-role', 'reg-nqf', 'reg-psira'].forEach(id => {
+            const el = document.getElementById(id);
+            el.addEventListener('input', () => {
+                document.getElementById('preview-name').textContent = document.getElementById('reg-name').value || 'Tshingombe Tshitadi';
+                document.getElementById('preview-id').textContent = document.getElementById('reg-id').value || 'GENIAC-2026-001';
+                document.getElementById('preview-role').textContent = document.getElementById('reg-role').value;
+                document.getElementById('preview-nqf').textContent = document.getElementById('reg-nqf').value;
+                document.getElementById('preview-psira').textContent = document.getElementById('reg-psira').value;
+            });
+        });
+
+        function handleRegistrationSubmit(e) {
+            e.preventDefault();
+            const newOp = {
+                id: document.getElementById('reg-id').value.trim(),
+                name: document.getElementById('reg-name').value.trim(),
+                division: document.getElementById('reg-division').value,
+                role: document.getElementById('reg-role').value,
+                nqf: document.getElementById('reg-nqf').value,
+                psira: document.getElementById('reg-psira').value
+            };
+
+            state.operatives.unshift(newOp);
+            renderOperatives();
+            addLog(`[CREDENTIAL] Registered ${newOp.name} (${newOp.id}) - ${newOp.psira}`, 'text-emerald-400');
+            showToast(`Credential Badge Issued for ${newOp.name}`, 'success');
+            
+            e.target.reset();
+            nextWizardStep(1);
+        }
+
+        function renderOperatives() {
+            const listEl = document.getElementById('registered-list');
+            const selectEl = document.getElementById('roster-operative');
+            document.getElementById('operative-count').textContent = state.operatives.length;
+
+            listEl.innerHTML = state.operatives.map(op => `
+                <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-lg flex justify-between items-center">
+                    <div>
+                        <p class="font-bold text-white">${op.name}</p>
+                        <p class="text-[10px] text-slate-400">${op.division} • <span class="text-cyan-400">${op.psira}</span></p>
+                    </div>
+                    <span class="font-mono text-[10px] text-slate-500">${op.id}</span>
+                </div>
+            `).join('');
+
+            selectEl.innerHTML = state.operatives.map(op => `
+                <option value="${op.name}">${op.name} (${op.division.split(' ')[0]})</option>
+            `).join('');
+        }
+
+        // --- 4. LINEAR & COLLINEAR TACTICAL DRAWING CANVAS ---
+        const canvas = document.getElementById('tactical-canvas');
+        const ctx = canvas.getContext('2d');
+        let mousePos = { x: 0, y: 0 };
+
+        function resizeCanvas() {
+            const parent = canvas.parentElement;
+            if (!parent || parent.clientWidth === 0) return;
+            canvas.width = parent.clientWidth;
+            canvas.height = parent.clientHeight;
+            drawCanvas();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function setDrawMode(mode) {
+            state.drawing.mode = mode;
+            state.drawing.currentPoints = [];
+            document.querySelectorAll('.draw-mode-btn').forEach(b => {
+                b.classList.remove('bg-cyan-600', 'text-white');
+                b.classList.add('bg-slate-800', 'text-slate-300');
+            });
+            const active = document.getElementById(`btn-mode-${mode}`);
+            active.classList.remove('bg-slate-800', 'text-slate-300');
+            active.classList.add('bg-cyan-600', 'text-white');
+
+            document.getElementById('telemetry-mode').textContent = mode === 'linear' ? 'LINEAR VECTOR (2-PT)' : 'COLLINEAR ALIGNMENT (3-PT)';
+            document.getElementById('canvas-hint').textContent = mode === 'linear'
+                ? 'Click two points to draw a linear vector'
+                : 'Click 2 anchor points, then 3rd point auto-snaps collinearly';
+            drawCanvas();
+        }
+
+        function toggleSnap() {
+            state.drawing.snap = !state.drawing.snap;
+            const btn = document.getElementById('btn-snap');
+            btn.innerHTML = `<i class="fa-solid fa-magnet mr-1"></i> Grid Snap: ${state.drawing.snap ? 'ON' : 'OFF'}`;
+            btn.className = state.drawing.snap
+                ? 'px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+                : 'px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700';
+        }
+
+        function clearCanvas() {
+            state.drawing.shapes = [];
+            state.drawing.currentPoints = [];
+            drawCanvas();
+            showToast('CAD Workspace Cleared', 'info');
+        }
+
+        function getSnappedPoint(x, y) {
+            if (!state.drawing.snap) return { x, y };
+            const g = state.drawing.gridSize;
+            return {
+                x: Math.round(x / g) * g,
+                y: Math.round(y / g) * g
+            };
+        }
+
+        // Project point P onto infinite line defined by A and B (Enforces true collinearity)
+        function projectCollinear(A, B, P) {
+            const dx = B.x - A.x;
+            const dy = B.y - A.y;
+            const lenSq = dx * dx + dy * dy;
+            if (lenSq === 0) return P;
+            const t = ((P.x - A.x) * dx + (P.y - A.y) * dy) / lenSq;
+            return {
+                x: Math.round(A.x + t * dx),
+                y: Math.round(A.y + t * dy)
+            };
+        }
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const rawX = e.clientX - rect.left;
+            const rawY = e.clientY - rect.top;
+            let pt = getSnappedPoint(rawX, rawY);
+
+            // If in collinear mode and 2 points already placed, project 3rd point strictly onto the line
+            if (state.drawing.mode === 'collinear' && state.drawing.currentPoints.length === 2) {
+                pt = projectCollinear(state.drawing.currentPoints[0], state.drawing.currentPoints[1], pt);
+            }
+
+            mousePos = pt;
+            document.getElementById('canvas-coords').textContent = `X: ${String(pt.x).padStart(3, '0')} | Y: ${String(pt.y).padStart(3, '0')}`;
+            
+            if (state.drawing.currentPoints.length > 0) {
+                const p0 = state.drawing.currentPoints[0];
+                const dist = Math.hypot(pt.x - p0.x, pt.y - p0.y).toFixed(1);
+                const angle = (Math.atan2(pt.y - p0.y, pt.x - p0.x) * 180 / Math.PI).toFixed(1);
+                document.getElementById('telemetry-length').textContent = `${dist} m @ ${angle}°`;
+            }
+            drawCanvas();
+        });
+
+        canvas.addEventListener('click', () => {
+            state.drawing.currentPoints.push({ ...mousePos });
+
+            if (state.drawing.mode === 'linear' && state.drawing.currentPoints.length === 2) {
+                state.drawing.shapes.push({
+                    type: 'linear',
+                    points: [...state.drawing.currentPoints]
+                });
+                state.drawing.currentPoints = [];
+                showToast('Linear Busbar Vector Locked', 'success');
+            } else if (state.drawing.mode === 'collinear' && state.drawing.currentPoints.length === 3) {
+                state.drawing.shapes.push({
+                    type: 'collinear',
+                    points: [...state.drawing.currentPoints]
+                });
+                state.drawing.currentPoints = [];
+                document.getElementById('telemetry-collinear').textContent = '0.00 (100% COLLINEAR)';
+                showToast('3-Point Collinear Alignment Verified', 'success');
+            }
+            drawCanvas();
+        });
+
+        function drawCanvas() {
+            if (!canvas.width || !canvas.height) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw CAD Grid
+            const g = state.drawing.gridSize;
+            ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < canvas.width; x += g) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+            }
+            for (let y = 0; y < canvas.height; y += g) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+            }
+
+            // Draw Saved Shapes
+            state.drawing.shapes.forEach(shape => {
+                const pts = shape.points;
+                ctx.strokeStyle = shape.type === 'linear' ? '#06b6d4' : '#10b981';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(pts[0].x, pts[0].y);
+                for (let i = 1; i < pts.length; i++) {
+                    ctx.lineTo(pts[i].x, pts[i].y);
+                }
+                ctx.stroke();
+
+                // Draw Nodes
+                pts.forEach((p, idx) => {
+                    ctx.fillStyle = shape.type === 'linear' ? '#38bdf8' : '#34d399';
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.font = '10px JetBrains Mono';
+                    ctx.fillText(`P${idx + 1}`, p.x + 8, p.y - 6);
+                });
+            });
+
+            // Draw Active Preview
+            const cur = state.drawing.currentPoints;
+            if (cur.length > 0) {
+                // If 2 points placed in collinear mode, draw infinite dashed guide line
+                if (state.drawing.mode === 'collinear' && cur.length === 2) {
+                    const dx = cur[1].x - cur[0].x;
+                    const dy = cur[1].y - cur[0].y;
+                    ctx.save();
+                    ctx.setLineDash([5, 5]);
+                    ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)';
+                    ctx.beginPath();
+                    ctx.moveTo(cur[0].x - dx * 10, cur[0].y - dy * 10);
+                    ctx.lineTo(cur[1].x + dx * 10, cur[1].y + dy * 10);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(cur[0].x, cur[0].y);
+                for (let i = 1; i < cur.length; i++) ctx.lineTo(cur[i].x, cur[i].y);
+                ctx.lineTo(mousePos.x, mousePos.y);
+                ctx.stroke();
+
+                cur.forEach(p => {
+                    ctx.fillStyle = '#f59e0b';
+                    ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+                });
+            }
+
+            // Crosshair Cursor Dot
+            ctx.fillStyle = '#06b6d4';
+            ctx.beginPath();
+            ctx.arc(mousePos.x, mousePos.y, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // --- 5. CONTROL LOGIC SYSTEM ---
+        function toggleLogicInput(key) {
+            state.logic[key] = !state.logic[key];
+            const btn = document.getElementById(`btn-${key}`);
+            const isOn = state.logic[key];
+
+            const activeColor = (key === 'eStop') ? 'bg-red-600' : (key === 'conflictSurge' ? 'bg-amber-500' : 'bg-emerald-600');
+            btn.className = `w-14 h-8 rounded-full p-1 transition-colors flex items-center ${isOn ? `${activeColor} justify-end` : 'bg-slate-700 justify-start'}`;
+
+            evaluateControlLogic();
+        }
+
+        function evaluateControlLogic() {
+            const { gridFeed, psiraLock, conflictSurge, eStop } = state.logic;
+            const dispatchClosed = gridFeed && psiraLock && !eStop;
+
+            const gateDispatch = document.getElementById('gate-dispatch');
+            const gateShedding = document.getElementById('gate-shedding');
+            const gatePolice = document.getElementById('gate-police');
+            const sysBadge = document.getElementById('system-state-badge');
+            const headerStatus = document.getElementById('header-grid-status');
+
+            // 1. Dispatch Gate
+            if (dispatchClosed) {
+                gateDispatch.className = 'p-4 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300';
+                gateDispatch.innerHTML = `<div class="text-[10px] text-slate-400 mb-1">AND GATE (I0.0 ∧ I0.1 ∧ ¬E-STOP)</div><div class="text-sm font-bold">DISPATCH BREAKER: CLOSED</div>`;
+            } else {
+                gateDispatch.className = 'p-4 rounded-lg border border-red-500/40 bg-red-500/10 text-red-300';
+                gateDispatch.innerHTML = `<div class="text-[10px] text-slate-400 mb-1">AND GATE (I0.0 ∧ I0.1 ∧ ¬E-STOP)</div><div class="text-sm font-bold">DISPATCH BREAKER: OPEN (TRIPPED)</div>`;
+            }
+
+            // 2. Surge & Load Shedding
+            if (conflictSurge && !eStop) {
+                gateShedding.className = 'p-4 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-300';
+                gateShedding.innerHTML = `<div class="text-[10px] text-slate-400 mb-1">XOR / SURGE RELAY (S0.2)</div><div class="text-sm font-bold">LOAD SHEDDING: ACTIVE (10 kWh CAP)</div>`;
+                gatePolice.className = 'p-4 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-300';
+                gatePolice.innerHTML = `<div class="text-[10px] text-slate-400 mb-1">GENIE POLICE AUDIT TRIGGER</div><div class="text-sm font-bold">ALERT: 70k MW VARIANCE LOGGED</div>`;
+                addLog('[SURGE] Conflict Load 70,000 MW detected! Enforcing 10 kWh/day cell limit.', 'text-amber-400');
+            } else {
+                gateShedding.className = 'p-4 rounded-lg border border-slate-700 bg-slate-900 text-slate-400';
+                gateShedding.innerHTML = `<div class="text-[10px] text-slate-400 mb-1">XOR / SURGE RELAY (S0.2)</div><div class="text-sm font-bold">LOAD SHEDDING: STANDBY</div>`;
+                gatePolice.className = 'p-4 rounded-lg border border-slate-700 bg-slate-900 text-slate-400';
+                gatePolice.innerHTML = `<div class="text-[10px] text-slate-400 mb-1">GENIE POLICE AUDIT TRIGGER</div><div class="text-sm font-bold">COMPLIANCE: VERIFIED</div>`;
+            }
+
+            // 3. Global Status Banner
+            if (eStop) {
+                sysBadge.className = 'px-3 py-1 rounded-full text-xs font-mono font-bold bg-red-500/20 text-red-400 border border-red-500/40';
+                sysBadge.textContent = 'MIL-STD E-STOP TRIPPED';
+                headerStatus.textContent = 'OFFLINE (E-STOP)';
+                headerStatus.className = 'text-red-400 font-bold';
+                addLog('[CRITICAL] MIL-STD-882 Emergency Stop triggered! All busbars isolated.', 'text-red-400');
+            } else if (!dispatchClosed) {
+                sysBadge.className = 'px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-500/20 text-amber-400 border border-amber-500/40';
+                sysBadge.textContent = 'INTERLOCK OPEN';
+                headerStatus.textContent = 'STANDBY';
+                headerStatus.className = 'text-amber-400 font-bold';
+                addLog('[INTERLOCK] Breaker opened due to missing Grid Feed or PSIRA Lock.', 'text-amber-300');
+            } else {
+                sysBadge.className = 'px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+                sysBadge.textContent = 'SYSTEM NOMINAL';
+                headerStatus.textContent = conflictSurge ? 'THROTTLED (10 kWh)' : 'NORMAL (300 kWh)';
+                headerStatus.className = 'text-emerald-400 font-bold';
+                addLog('[LOGIC] Breaker closed. Substation operating within IEEE 1459 parameters.', 'text-emerald-400');
+            }
+        }
+
+        function addLog(msg, colorClass = 'text-slate-300') {
+            const logBox = document.getElementById('logic-audit-log');
+            const time = new Date().toTimeString().split(' ')[0];
+            const entry = document.createElement('div');
+            entry.className = colorClass;
+            entry.textContent = `[${time}] ${msg}`;
+            logBox.prepend(entry);
+        }
+
+        function clearLogicLog() {
+            document.getElementById('logic-audit-log').innerHTML = '';
+        }
+
+        // --- 6. TASK FORCE DUTY SHIFT ROSTER ---
+        function renderRoster() {
+            const tbody = document.getElementById('roster-table-body');
+            const statusBadges = {
+                'Active Duty': 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+                'Field Audit': 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30',
+                'Overtime': 'bg-amber-500/10 text-amber-400 border-amber-500/30',
+                'Training': 'bg-purple-500/10 text-purple-400 border-purple-500/30'
+            };
+
+            tbody.innerHTML = state.roster.map(item => `
+                <tr class="hover:bg-slate-800/40 transition-colors">
+                    <td class="py-3 px-4 font-mono text-slate-300">${item.date}</td>
+                    <td class="py-3 px-4 font-bold text-white">${item.operative}</td>
+                    <td class="py-3 px-4 text-slate-400">${item.division}</td>
+                    <td class="py-3 px-4 font-mono text-cyan-300">${item.shift}</td>
+                    <td class="py-3 px-4">
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${statusBadges[item.status] || statusBadges['Active Duty']}">
+                            ${item.status}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 text-right">
+                        <button onclick="removeRosterEntry(${item.id})" class="text-slate-500 hover:text-red-400 transition-colors" title="Remove Shift">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function addRosterEntry(e) {
+            e.preventDefault();
+            const opName = document.getElementById('roster-operative').value;
+            const foundOp = state.operatives.find(o => o.name === opName);
+            const newEntry = {
+                id: Date.now(),
+                date: document.getElementById('roster-date').value,
+                operative: opName,
+                division: foundOp ? foundOp.division : 'Task Force Unit',
+                shift: document.getElementById('roster-shift').value,
+                status: document.getElementById('roster-status').value
+            };
+
+            state.roster.unshift(newEntry);
+            renderRoster();
+            addLog(`[ROSTER] Assigned ${newEntry.operative} to ${newEntry.shift} on ${newEntry.date}.`, 'text-cyan-400');
+            showToast(`Shift Assigned: ${newEntry.operative}`, 'success');
+        }
+
+        function removeRosterEntry(id) {
+            state.roster = state.roster.filter(r => r.id !== id);
+            renderRoster();
+            showToast('Roster Entry Removed', 'info');
+        }
+
+        // --- INITIALIZATION ---
+        window.onload = () => {
+            document.getElementById('roster-date').value = new Date().toISOString().split('T')[0];
+            renderOperatives();
+            renderRoster();
+            resizeCanvas();
+        };
+    </script>
+</body>
+</html>
