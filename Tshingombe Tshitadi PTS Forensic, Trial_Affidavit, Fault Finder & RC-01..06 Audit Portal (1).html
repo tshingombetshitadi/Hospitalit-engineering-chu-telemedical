@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi — Portail PTS, Tribunal/Affidavit, Détection Défauts &amp; Audit RC-01..06</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .grid-canvas {
+      background-color: #071120;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900">
+  <!-- 1. Top Command Header -->
+  <header class="bg-slate-950 text-white border-b-4 border-amber-500 shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+            <span>RDC • Funa / Kinshasa</span>
+            <span>•</span>
+            <span>Loi organique n° 11/013</span>
+            <span>•</span>
+            <span>Candidat / Référent : TSHINGOMBE TSHITADI</span>
+          </div>
+          <h1 id="brandTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight text-white mt-1">
+            Portail Intégré PTS, Tribunal/Affidavit, Détection Défauts &amp; Audit RC-01..06
+          </h1>
+          <p id="brandSubtitle" class="text-xs sm:text-sm text-slate-300 mt-0.5">
+            Enquêtes PTS/Détective, Tribunal/Show-Cause Affidavit, Dossier Commandant Robert, Relevé /60 &amp; Stress, Défauts Disjoncteur/Circuit/Terre &amp; Studio Visuel
+          </p>
+        </div>
+
+        <!-- Quick Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="toggleLanguage()"
+            class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition cursor-pointer shadow"
+          >
+            FR / EN
+          </button>
+          <button
+            type="button"
+            onclick="runBulkAudit()"
+            class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white font-bold text-xs transition cursor-pointer"
+          >
+            <span id="btnBulkAudit">Audit RC-01..06</span>
+          </button>
+          <button
+            type="button"
+            onclick="exportSemicolonCsv()"
+            class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs transition cursor-pointer"
+          >
+            <span id="btnCsv">CSV (;)</span>
+          </button>
+          <button
+            type="button"
+            onclick="exportJsonSnapshot()"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-xs transition cursor-pointer"
+          >
+            <span id="btnJson">JSON</span>
+          </button>
+          <label class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs transition cursor-pointer">
+            <span id="btnImport">Import</span>
+            <input type="file" accept=".json,application/json" onchange="importJsonSnapshot(event)" class="hidden" />
+          </label>
+          <button
+            type="button"
+            onclick="resetAllState()"
+            class="px-3.5 py-2 rounded-xl bg-rose-900/80 hover:bg-rose-800 border border-rose-700 text-rose-100 font-bold text-xs transition cursor-pointer"
+          >
+            <span id="btnReset">Réinitialiser</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live KPI Summary -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+        <div class="bg-slate-900/95 border border-slate-800 rounded-xl p-3">
+          <div id="kpi1Lbl" class="text-[11px] text-slate-400 font-medium">Total Enregistrements</div>
+          <div id="kpi1Val" class="text-xl sm:text-2xl font-extrabold text-white mono mt-0.5">0</div>
+          <div id="kpi1Sub" class="text-[11px] text-sky-300 mt-0.5">PTS • Tribunaux • Dossiers • Défauts</div>
+        </div>
+
+        <div class="bg-slate-900/95 border border-slate-800 rounded-xl p-3">
+          <div id="kpi2Lbl" class="text-[11px] text-slate-400 font-medium">RC-01..06 (Erreurs / Alertes)</div>
+          <div id="kpi2Val" class="text-xl sm:text-2xl font-extrabold text-amber-300 mono mt-0.5">0 / 0</div>
+          <div id="kpi2Sub" class="text-[11px] text-slate-300 mt-0.5">Bloquants vs À vérifier</div>
+        </div>
+
+        <div class="bg-slate-900/95 border border-slate-800 rounded-xl p-3">
+          <div id="kpi3Lbl" class="text-[11px] text-slate-400 font-medium">Découvertes / Trouvé / Remb. / Perdu</div>
+          <div id="kpi3Val" class="text-xl sm:text-2xl font-extrabold text-emerald-300 mono mt-0.5">0/0/0/0</div>
+          <div id="kpi3Sub" class="text-[11px] text-slate-300 mt-0.5">Suivi scellés, fonds &amp; non-recouvrement</div>
+        </div>
+
+        <div class="bg-slate-900/95 border border-slate-800 rounded-xl p-3">
+          <div id="kpi4Lbl" class="text-[11px] text-slate-400 font-medium">Score Moyen Évaluation (/60)</div>
+          <div id="kpi4Val" class="text-xl sm:text-2xl font-extrabold text-emerald-300 mono mt-0.5">54.0 / 60</div>
+          <div id="kpi4Sub" class="text-[11px] text-slate-300 mt-0.5">20 Modules • Stress &amp; Conformité</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification Banner -->
+  <div id="alertBanner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 no-print">
+    <div id="alertBox" class="rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3 shadow-sm">
+      <span id="alertText"></span>
+      <button type="button" onclick="hideAlert()" class="text-xs font-extrabold px-2 py-1 rounded hover:bg-black/10 cursor-pointer">✕</button>
+    </div>
+  </div>
+
+  <!-- 2. Navigation Tabs -->
+  <nav class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 no-print">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
+      <button type="button" id="tab-pts" onclick="switchTab('pts')" class="px-3 py-2.5 rounded-xl text-left text-xs font-bold transition cursor-pointer bg-slate-900 text-white shadow">
+        <div>1. PTS &amp; Preuves</div>
+        <div class="text-[10px] opacity-80 font-normal">Sang/Eau/Virus/Géo/STEM</div>
+      </button>
+      <button type="button" id="tab-trial" onclick="switchTab('trial')" class="px-3 py-2.5 rounded-xl text-left text-xs font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">
+        <div>2. Tribunal &amp; Affidavit</div>
+        <div class="text-[10px] opacity-75 font-normal">Show-Cause &amp; Serment</div>
+      </button>
+      <button type="button" id="tab-docket" onclick="switchTab('docket')" class="px-3 py-2.5 rounded-xl text-left text-xs font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">
+        <div>3. Dossier &amp; Clôture</div>
+        <div class="text-[10px] opacity-75 font-normal">Cdt Robert &amp; Résultats</div>
+      </button>
+      <button type="button" id="tab-score" onclick="switchTab('score')" class="px-3 py-2.5 rounded-xl text-left text-xs font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">
+        <div>4. Relevé /60 &amp; Stress</div>
+        <div class="text-[10px] opacity-75 font-normal">20 Mod • Décès • Privé/Public</div>
+      </button>
+      <button type="button" id="tab-fault" onclick="switchTab('fault')" class="px-3 py-2.5 rounded-xl text-left text-xs font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">
+        <div>5. Défauts &amp; Labo Tech</div>
+        <div class="text-[10px] opacity-75 font-normal">Disjoncteur/Circuit/Terre</div>
+      </button>
+      <button type="button" id="tab-studio" onclick="switchTab('studio')" class="px-3 py-2.5 rounded-xl text-left text-xs font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">
+        <div>6. Studio Visuel &amp; Audit</div>
+        <div class="text-[10px] opacity-75 font-normal">SVG Scénario &amp; RC-01..06</div>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- MODULE 1: PTS INVESTIGATION PRINCIPLES & FORENSIC MATRIX -->
+    <section id="panel-pts" class="space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 border-b border-slate-100 pb-4 mb-5">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+              Principes d'Enquête PTS &amp; Matrice Criminalistique / Technique
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Chaîne de preuves, sang/eau/biomédical/décès/virus, géotechnique/pipeline, éclairage/câblage, maintenance/intervention rapide, biométrie &amp; démolition béton/ouvrage
+            </p>
+          </div>
+          <span class="mono text-xs font-bold px-3 py-1 rounded-full bg-sky-100 text-sky-900">
+            AGENT : PNC-DPST-2026-00412
+          </span>
+        </div>
+
+        <form onsubmit="addPtsRecord(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div>
+            <label for="ptsCode" class="block text-xs font-bold text-slate-700 mb-1">Code Scellé / Cas PTS *</label>
+            <input type="text" id="ptsCode" value="PTS-2026-FNA-104" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mono" />
+          </div>
+          <div>
+            <label for="ptsDiscipline" class="block text-xs font-bold text-slate-700 mb-1">Spécialité PTS / Terrain *</label>
+            <select id="ptsDiscipline" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option value="Sang / Fluides Biologiques &amp; Chaîne de Preuves" selected>Sang / Fluides Biologiques &amp; Chaîne de Preuves</option>
+              <option value="Eau / Hydrologie / Analyse Chimique &amp; Virus">Eau / Hydrologie / Analyse Chimique &amp; Virus</option>
+              <option value="Biomédical / Investigation de Décès">Biomédical / Investigation de Décès</option>
+              <option value="Géotechnique / Pipeline / Découverte &amp; STEM">Géotechnique / Pipeline / Découverte &amp; STEM</option>
+              <option value="Éclairage / Câblage Prise / Maintenance / Intervention">Éclairage / Câblage Prise / Maintenance / Intervention</option>
+              <option value="Biométrie &amp; Comparaison de Résultats">Biométrie &amp; Comparaison de Résultats</option>
+              <option value="Obstacle / Barrière / Bâtiment / Pont / Démolition Béton">Obstacle / Barrière / Bâtiment / Pont / Démolition Béton</option>
+            </select>
+          </div>
+          <div>
+            <label for="ptsPrinciple" class="block text-xs font-bold text-slate-700 mb-1">Principe d'Investigation Appliqué *</label>
+            <input type="text" id="ptsPrinciple" value="Figer la scène, préserver sans altération, sceller et documenter" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="ptsOutcome" class="block text-xs font-bold text-slate-700 mb-1">Résultat Comparatif / Constat *</label>
+            <input type="text" id="ptsOutcome" value="Concordance biométrique &amp; prélèvement eau/sang vérifié" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold cursor-pointer">
+              + Enregistrer le Constat PTS
+            </button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2.5 px-3 font-bold">Code PTS</th>
+                <th class="py-2.5 px-3 font-bold">Spécialité</th>
+                <th class="py-2.5 px-3 font-bold">Principe Clé</th>
+                <th class="py-2.5 px-3 font-bold">Résultat / Comparaison</th>
+                <th class="py-2.5 px-3 font-bold">Empreinte</th>
+              </tr>
+            </thead>
+            <tbody id="ptsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 2: TRIAL / COURT / TRIBUNAL COMPLIANCE FORM & SHOW-CAUSE ANSWER AFFIDAVIT -->
+    <section id="panel-trial" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="border-b border-slate-100 pb-4 mb-5">
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+            Formulaire de Conformité Judiciaire / Tribunal &amp; Réponse à Ordre de Justification (Show-Cause Affidavit)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Pièces de procédure, conformité d'assignation/réquisition, déclaration sous serment (Affidavit / Show-Cause Answer) et rattachement au dossier
+          </p>
+        </div>
+
+        <form onsubmit="saveTrialAffidavit(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label for="trialDocketRef" class="block text-xs font-bold text-slate-700 mb-1">N° Affaire / Dossier Tribunal *</label>
+              <input type="text" id="trialDocketRef" value="RP-TGI-FUNA-2026-778" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mono" />
+            </div>
+            <div>
+              <label for="trialJurisdiction" class="block text-xs font-bold text-slate-700 mb-1">Juridiction / Instance *</label>
+              <input type="text" id="trialJurisdiction" value="Tribunal de Grande Instance / Parquet — Kinshasa" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="trialComplianceStatus" class="block text-xs font-bold text-slate-700 mb-1">Conformité Procédurale *</label>
+              <select id="trialComplianceStatus" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="CONFORME_AU_DOSSIER" selected>CONFORME AU DOSSIER &amp; DÉLAIS</option>
+                <option value="SHOW_CAUSE_REPONDU">SHOW-CAUSE RÉPONDU SOUS SERMENT</option>
+                <option value="EN_INSTRUCTION_COMPLEMENTAIRE">EN INSTRUCTION COMPLÉMENTAIRE</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2 lg:col-span-3">
+              <label for="showCauseAnswer" class="block text-xs font-bold text-slate-700 mb-1">
+                Réponse à Ordre de Justification / Déclaration Sous Serment (Show-Cause Answer &amp; Affidavit) *
+              </label>
+              <textarea id="showCauseAnswer" rows="3" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">Je soussigné TSHINGOMBE TSHITADI déclare sous serment que les constats PTS, pièces justificatives et registres liés (Agent_ID / Poste_ID) ont été vérifiés selon les règles RC-01 à RC-06 sans altération ni dissimulation.</textarea>
+            </div>
+            <div>
+              <label for="affidavitDeponent" class="block text-xs font-bold text-slate-700 mb-1">Déposant / Comparant *</label>
+              <input type="text" id="affidavitDeponent" value="TSHINGOMBE TSHITADI" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+            </div>
+            <div>
+              <label for="affidavitPlaceDate" class="block text-xs font-bold text-slate-700 mb-1">Lieu &amp; Date de Déclaration *</label>
+              <input type="text" id="affidavitPlaceDate" value="Funa, Kinshasa — 2026-12-10" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="affidavitActeRef" class="block text-xs font-bold text-slate-700 mb-1">Référence Acte / Réquisition (RC-05)</label>
+              <input type="text" id="affidavitActeRef" value="REQ-PARQ-2026-319" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mono" />
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-bold cursor-pointer">
+              Enregistrer l'Affidavit &amp; Conformité Tribunal
+            </button>
+          </div>
+        </form>
+
+        <div class="mt-6 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2.5 px-3 font-bold">N° Affaire</th>
+                <th class="py-2.5 px-3 font-bold">Juridiction</th>
+                <th class="py-2.5 px-3 font-bold">Conformité</th>
+                <th class="py-2.5 px-3 font-bold">Déposant</th>
+                <th class="py-2.5 px-3 font-bold">Déclaration Show-Cause</th>
+                <th class="py-2.5 px-3 font-bold">Empreinte</th>
+              </tr>
+            </thead>
+            <tbody id="trialTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 3: REGISTRATION DOCKET, UNIT & OUTCOME TRACKER (COMMANDER ROBERT & YEAR-CLOSE) -->
+    <section id="panel-docket" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="border-b border-slate-100 pb-4 mb-5">
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+            Registre Dossier, Unité &amp; Résultats (Commandant Robert, Clôture Annuelle &amp; Trouvé/Remboursé/Perdu)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Suivi des dossiers d'unité, résultats opérationnels (dont Commandant Robert), statut de clôture annuelle et bilan Trouvé / Remboursé / Perdu / Non-recouvré
+          </p>
+        </div>
+
+        <form onsubmit="saveDocketOutcome(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div>
+            <label for="docId" class="block text-xs font-bold text-slate-700 mb-1">N° Dossier / Docket *</label>
+            <input type="text" id="docId" value="DCK-CMD-ROBERT-2026-01" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mono" />
+          </div>
+          <div>
+            <label for="docUnitLead" class="block text-xs font-bold text-slate-700 mb-1">Unité / Responsable / Référent *</label>
+            <input type="text" id="docUnitLead" value="Commandant Robert • Unité Opérationnelle &amp; PTS" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+          </div>
+          <div>
+            <label for="docOutcome" class="block text-xs font-bold text-slate-700 mb-1">Résultat / Issue du Dossier *</label>
+            <input type="text" id="docOutcome" value="Résultat vérifié — Scellés &amp; rapport transmis" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="docYearClose" class="block text-xs font-bold text-slate-700 mb-1">Exercice &amp; Système de Clôture *</label>
+            <select id="docYearClose" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option value="EXERCICE-2026 — CLOTURE_ARCHIVEE" selected>Exercice 2026 — Clôture Archivée</option>
+              <option value="EXERCICE-2026 — EN_COURS_VALIDATION">Exercice 2026 — En Cours de Validation</option>
+              <option value="EXERCICE-2025 — CLOTURE_DEFINITIVE">Exercice 2025 — Clôture Définitive</option>
+            </select>
+          </div>
+          <div>
+            <label for="docFound" class="block text-xs font-bold text-slate-700 mb-1">Trouvé (Found)</label>
+            <input type="number" id="docFound" value="3" min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mono" />
+          </div>
+          <div>
+            <label for="docRefund" class="block text-xs font-bold text-slate-700 mb-1">Remboursé (Refund)</label>
+            <input type="number" id="docRefund" value="1" min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mono" />
+          </div>
+          <div>
+            <label for="docLost" class="block text-xs font-bold text-slate-700 mb-1">Perdu / Non-Recouvré (Lost / Un-recovery)</label>
+            <input type="number" id="docLost" value="0" min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mono" />
+          </div>
+          <div>
+            <label for="docRelation" class="block text-xs font-bold text-slate-700 mb-1">Relation / Lien Dossier &amp; Agent *</label>
+            <input type="text" id="docRelation" value="Liaison TSHINGOMBE TSHITADI ↔ Cdt Robert ↔ RC-01..06" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-800 hover:bg-sky-700 text-white text-sm font-bold cursor-pointer">
+              + Enregistrer le Dossier &amp; Résultat
+            </button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2.5 px-3 font-bold">Docket</th>
+                <th class="py-2.5 px-3 font-bold">Unité / Commandant</th>
+                <th class="py-2.5 px-3 font-bold">Résultat</th>
+                <th class="py-2.5 px-3 font-bold">Clôture Annuelle</th>
+                <th class="py-2.5 px-3 font-bold">T / R / P</th>
+                <th class="py-2.5 px-3 font-bold">Relation</th>
+                <th class="py-2.5 px-3 font-bold">Empreinte</th>
+              </tr>
+            </thead>
+            <tbody id="docketTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 4: ASSESSMENT MARKSHEET, SCORE & FORENSIC STRESS INVESTIGATION -->
+    <section id="panel-score" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="border-b border-slate-100 pb-4 mb-5">
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+            Relevé de Notes (/60), Investigation de Stress Légale/PTS, Décès &amp; Périmètre Public / Gouvernement / Privé
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Calcul dynamique du score sur 60 points (QCM /20 + QO /24 + Cas /16), métriques d'investigation de stress et liens public / gouvernement / privé
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-900">Calculateur Relevé de Notes (20 Modules / 60 pts)</h3>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label for="scoreMcq" class="block text-xs font-bold text-slate-700 mb-1">QCM (/20)</label>
+                <input type="number" id="scoreMcq" value="18.0" min="0" max="20" step="0.5" oninput="recalcMarksheet()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mono bg-white" />
+              </div>
+              <div>
+                <label for="scoreOpen" class="block text-xs font-bold text-slate-700 mb-1">QO1..6 (/24)</label>
+                <input type="number" id="scoreOpen" value="22.0" min="0" max="24" step="0.5" oninput="recalcMarksheet()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mono bg-white" />
+              </div>
+              <div>
+                <label for="scoreCase" class="block text-xs font-bold text-slate-700 mb-1">Cas (/16)</label>
+                <input type="number" id="scoreCase" value="14.0" min="0" max="16" step="0.5" oninput="recalcMarksheet()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mono bg-white" />
+              </div>
+            </div>
+            <div id="marksheetSummaryBox" class="rounded-xl bg-slate-900 text-white p-3.5 text-xs mono"></div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-900">Investigation de Stress, Décès &amp; Périmètre Public / Gouv. / Privé</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="stressIndex" class="block text-xs font-bold text-slate-700 mb-1">Indice de Stress / Réactivité (%)</label>
+                <input type="number" id="stressIndex" value="88" min="0" max="100" oninput="recalcMarksheet()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mono bg-white" />
+              </div>
+              <div>
+                <label for="invScope" class="block text-xs font-bold text-slate-700 mb-1">Cadre d'Enquête *</label>
+                <select id="invScope" onchange="recalcMarksheet()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                  <option value="PUBLIC_GOUV_PTS_DECES" selected>Public / Gouvernement — Décès &amp; PTS</option>
+                  <option value="PRIVE_CONFORMITE_AUDIT">Enquête Privée — Conformité &amp; Preuves</option>
+                  <option value="CONJOINT_PUBLIC_PRIVE">Articulation Public / Gouvernement / Privé</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="stressDeathNotes" class="block text-xs font-bold text-slate-700 mb-1">Observations Stress, Décès &amp; Gouvernance</label>
+                <input type="text" id="stressDeathNotes" value="Protocole médico-légal &amp; PTS respecté • Stabilité sous contrainte validée" oninput="recalcMarksheet()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 5: TECHNICAL & FAULT-FINDING LAB (BREAKER / CIRCUIT / EARTH + ALL SPECIFIED SYSTEMS) -->
+    <section id="panel-fault" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="border-b border-slate-100 pb-4 mb-5">
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+            Laboratoire de Recherche de Défauts (Disjoncteur, Circuit, Terre) &amp; Systèmes Techniques / Enquête
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Éclairage, câblage prise, maintenance, intervention rapide, biométrie, pipeline/géotechnique, obstacle/barrière/bâtiment/pont/démolition béton, enquête détective/privée &amp; force publique/vente
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Breaker / Circuit / Earth Fault Finder -->
+          <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-900">Calculateur Défaut Disjoncteur / Circuit / Terre (Earth Fault)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="faultMode" class="block text-xs font-bold text-slate-700 mb-1">Mode de Défaut *</label>
+                <select id="faultMode" onchange="calculateFaults()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                  <option value="NORMAL">Normal — Aucun défaut</option>
+                  <option value="BREAKER_TRIP">Déclenchement Disjoncteur (Surcharge)</option>
+                  <option value="CIRCUIT_FAULT" selected>Défaut Circuit (Court-circuit / Ouverture)</option>
+                  <option value="EARTH_FAULT">Défaut Terre / Masse (Earth Fault)</option>
+                </select>
+              </div>
+              <div>
+                <label for="faultVoltage" class="block text-xs font-bold text-slate-700 mb-1">Tension Nominale (V)</label>
+                <input type="number" id="faultVoltage" value="230" min="12" max="1000" oninput="calculateFaults()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mono bg-white" />
+              </div>
+              <div>
+                <label for="faultImpedance" class="block text-xs font-bold text-slate-700 mb-1">Impédance Boucle / Terre (Ω)</label>
+                <input type="number" id="faultImpedance" value="1.5" min="0.1" max="500" step="0.1" oninput="calculateFaults()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mono bg-white" />
+              </div>
+              <div>
+                <label for="breakerRating" class="block text-xs font-bold text-slate-700 mb-1">Calibre Disjoncteur (A)</label>
+                <input type="number" id="breakerRating" value="20" min="2" max="400" oninput="calculateFaults()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mono bg-white" />
+              </div>
+            </div>
+            <div id="faultResultBox" class="rounded-xl bg-slate-950 text-emerald-300 p-3.5 text-xs mono"></div>
+          </div>
+
+          <!-- Domain Cross-Check Summary -->
+          <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50 space-y-2.5 text-xs text-slate-700">
+            <h3 class="text-sm font-extrabold text-slate-900">Couverture Technique, Enquête &amp; Conception</h3>
+            <p><strong>Éclairage &amp; Câblage Prise :</strong> vérification continuité, polarité, serrage bornes, protection différentielle et charge de circuit.</p>
+            <p><strong>Maintenance &amp; Intervention Rapide :</strong> levée de doute rapide, consignation/sécurisation, journalisation et transfert vers <em>PTS</em>/<em>OPJ</em> si infraction ou sinistre.</p>
+            <p><strong>Biométrie &amp; Comparaison :</strong> confrontation des empreintes/données biométriques et contrôle de concordance documentaire.</p>
+            <p><strong>Pipeline, Géotechnique &amp; STEM :</strong> intégrité des conduites, stabilité des sols, découverte/non-recouvrement et lien scientifique/technique/ingénierie/mathématiques.</p>
+            <p><strong>Obstacle, Barrière, Bâtiment, Pont &amp; Démolition Béton :</strong> évaluation structurelle, périmètre de sécurité, démolition contrôlée du béton et constat post-opération.</p>
+            <p><strong>Détective, Privé &amp; Force Publique/Vente :</strong> séparation stricte entre enquête détective/privée et prérogatives de la force publique, avec traçabilité des cessions/ventes d'actifs.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 6: INTERACTIVE SVG VISUAL PROGRAM, SCENARIO BUSTER & RC-01..06 AUDIT ENGINE -->
+    <section id="panel-studio" class="hidden space-y-6">
+      <!-- Interactive SVG Studio -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-slate-100 pb-4 mb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+              Studio Visuel : Programme Résultats, Scenario Buster / Découverte &amp; Défaut Disjoncteur/Circuit/Terre
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Visualisation interactive des résultats (Trouvé / Remboursé / Perdu / Relation), scénarios d'épreuve/découverte et défauts électriques
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            <button type="button" onclick="setVisualMode('outcome')" id="vbtn-outcome" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white cursor-pointer">
+              Résultats &amp; Relation
+            </button>
+            <button type="button" onclick="setVisualMode('scenario')" id="vbtn-scenario" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer">
+              Scenario Buster &amp; Clôture
+            </button>
+            <button type="button" onclick="setVisualMode('fault')" id="vbtn-fault" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer">
+              Disjoncteur / Circuit / Terre
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-canvas rounded-2xl border-2 border-slate-800 p-3 sm:p-4 overflow-x-auto">
+          <svg id="portalSvgCanvas" viewBox="0 0 1000 380" class="w-full h-auto min-w-[680px] select-none"></svg>
+        </div>
+      </div>
+
+      <!-- RC-01 to RC-06 Audit Records Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
+              Registre d'Audit RC-01 à RC-06 (Affectations, PTS, Clôture &amp; Cohérence)
+            </h3>
+            <p class="text-xs text-slate-500">
+              <span class="mono">RC-01</span> Clés • <span class="mono">RC-02</span> Dates • <span class="mono">RC-03</span> Chevauchement • <span class="mono">RC-04</span> Statut/Catégorie • <span class="mono">RC-05</span> Acte • <span class="mono">RC-06</span> Brevet/PTS
+            </p>
+          </div>
+          <button type="button" onclick="runBulkAudit()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer no-print">
+            Relancer l'Audit de Masse
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2.5 px-3 font-bold">Service_ID</th>
+                <th class="py-2.5 px-3 font-bold">Agent_ID</th>
+                <th class="py-2.5 px-3 font-bold">Poste_ID</th>
+                <th class="py-2.5 px-3 font-bold">Période</th>
+                <th class="py-2.5 px-3 font-bold">Statut RC</th>
+                <th class="py-2.5 px-3 font-bold">Codes</th>
+                <th class="py-2.5 px-3 font-bold">Diagnostic</th>
+                <th class="py-2.5 px-3 font-bold">Empreinte</th>
+              </tr>
+            </thead>
+            <tbody id="auditRecordsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Journal_Audit Log -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <h3 class="text-base font-extrabold text-slate-900 mb-3">Journal d'Audit (Journal_Audit)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2 px-3 font-bold">Horodatage</th>
+                <th class="py-2 px-3 font-bold">Action</th>
+                <th class="py-2 px-3 font-bold">Cible</th>
+                <th class="py-2 px-3 font-bold">Règle</th>
+                <th class="py-2 px-3 font-bold">Niveau</th>
+                <th class="py-2 px-3 font-bold">Détail</th>
+              </tr>
+            </thead>
+            <tbody id="journalAuditBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 text-xs text-slate-500 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>Tshingombe Tshitadi • PNC Loi organique n° 11/013 • PTS, Tribunal/Affidavit, Défauts &amp; Audit RC-01..06</span>
+      <span>Persistance locale automatique (localStorage)</span>
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'TSHINGOMBE_PTS_FORENSIC_PORTAL_V1';
+
+    const MASTER_AGENTS = [
+      { agentId: 'PNC-DPST-2026-00412', name: 'TSHINGOMBE TSHITADI', category: 'A1', status: 'ACTIF', hasPts: true },
+      { agentId: 'PNC-CMD-2026-00501', name: 'Commandant ROBERT', category: 'A2', status: 'ACTIF', hasPts: true },
+      { agentId: 'PNC-RET-2025-00199', name: 'Agent CLOTURE-2025', category: 'C', status: 'RETRAITE', hasPts: false }
+    ];
+
+    const MASTER_POSTES = [
+      { posteId: 'PST-DPST-LAB-01', reqCat: 'A1', ptsReq: true },
+      { posteId: 'PST-CMD-ROB-02', reqCat: 'A2', ptsReq: true },
+      { posteId: 'TER-CLOTURE-03', reqCat: 'C', ptsReq: false }
+    ];
+
+    const DEFAULT_STATE = {
+      lang: 'fr',
+      activeTab: 'pts',
+      visualMode: 'outcome',
+      ptsRecords: [
+        {
+          code: 'PTS-2026-FNA-104',
+          discipline: 'Sang / Fluides Biologiques & Chaîne de Preuves',
+          principle: 'Figer la scène, préserver sans altération, sceller et documenter',
+          outcome: 'Concordance biométrique & prélèvement eau/sang vérifié'
+        },
+        {
+          code: 'PTS-2026-GEO-209',
+          discipline: 'Géotechnique / Pipeline / Découverte & STEM',
+          principle: 'Analyse des sols, intégrité conduite & constat de découverte',
+          outcome: 'Stabilité géotechnique vérifiée • Découverte consignée'
+        }
+      ],
+      trialRecords: [
+        {
+          docketRef: 'RP-TGI-FUNA-2026-778',
+          jurisdiction: 'Tribunal de Grande Instance / Parquet — Kinshasa',
+          compliance: 'CONFORME_AU_DOSSIER',
+          deponent: 'TSHINGOMBE TSHITADI',
+          answer: 'Déclaration sous serment : registres, scellés PTS et règles RC-01 à RC-06 vérifiés sans altération.'
+        }
+      ],
+      docketRecords: [
+        {
+          docketId: 'DCK-CMD-ROBERT-2026-01',
+          unitLead: 'Commandant Robert • Unité Opérationnelle & PTS',
+          outcome: 'Résultat vérifié — Scellés & rapport transmis',
+          yearClose: 'EXERCICE-2026 — CLOTURE_ARCHIVEE',
+          found: 3,
+          refund: 1,
+          lost: 0,
+          relation: 'Liaison TSHINGOMBE TSHITADI ↔ Cdt Robert ↔ RC-01..06'
+        }
+      ],
+      services: [
+        {
+          serviceId: 'SRV-PTS-2026-101',
+          agentId: 'PNC-DPST-2026-00412',
+          posteId: 'PST-DPST-LAB-01',
+          startDate: '2026-12-01',
+          endDate: '2026-12-31',
+          acteRef: 'OS-DPST-2026-412'
+        },
+        {
+          serviceId: 'SRV-ROB-2026-102',
+          agentId: 'PNC-CMD-2026-00501',
+          posteId: 'PST-CMD-ROB-02',
+          startDate: '2026-12-15',
+          endDate: '2026-12-10',
+          acteRef: ''
+        },
+        {
+          serviceId: 'SRV-RET-2026-103',
+          agentId: 'PNC-RET-2025-00199',
+          posteId: 'TER-CLOTURE-03',
+          startDate: '2026-12-05',
+          endDate: '2026-12-20',
+          acteRef: 'CLOTURE-2025-09'
+        }
+      ],
+      scoreData: {
+        mcq: 18.0,
+        openQ: 22.0,
+        caseStudy: 14.0,
+        stressIndex: 88,
+        invScope: 'PUBLIC_GOUV_PTS_DECES',
+        notes: 'Protocole médico-légal & PTS respecté • Stabilité sous contrainte validée'
+      },
+      faultData: {
+        mode: 'CIRCUIT_FAULT',
+        voltage: 230,
+        impedance: 1.5,
+        breakerRating: 20
+      },
+      journal: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          ptsRecords: Array.isArray(parsed.ptsRecords) ? parsed.ptsRecords : structuredClone(DEFAULT_STATE.ptsRecords),
+          trialRecords: Array.isArray(parsed.trialRecords) ? parsed.trialRecords : structuredClone(DEFAULT_STATE.trialRecords),
+          docketRecords: Array.isArray(parsed.docketRecords) ? parsed.docketRecords : structuredClone(DEFAULT_STATE.docketRecords),
+          services: Array.isArray(parsed.services) ? parsed.services : structuredClone(DEFAULT_STATE.services),
+          scoreData: { ...DEFAULT_STATE.scoreData, ...(parsed.scoreData || {}) },
+          faultData: { ...DEFAULT_STATE.faultData, ...(parsed.faultData || {}) },
+          journal: Array.isArray(parsed.journal) ? parsed.journal : []
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showAlert('Erreur de sauvegarde localStorage.', 'error');
+      }
+    }
+
+    function shortHash(str) {
+      let h1 = 0xdeadbeef;
+      let h2 = 0x41c6ce57;
+      const s = String(str || '');
+      for (let i = 0; i < s.length; i++) {
+        const ch = s.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761) >>> 0;
+        h2 = Math.imul(h2 ^ ch, 1597334677) >>> 0;
+      }
+      return 'H-' + (h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0')).slice(0, 12).toUpperCase();
+    }
+
+    function logEvent(action, target, rule, level, detail) {
+      state.journal.unshift({
+        time: new Date().toISOString().replace('T', ' ').slice(0, 19),
+        action,
+        target,
+        rule,
+        level,
+        detail
+      });
+      if (state.journal.length > 150) state.journal.length = 150;
+    }
+
+    function showAlert(msg, kind = 'info') {
+      const banner = document.getElementById('alertBanner');
+      const box = document.getElementById('alertBox');
+      document.getElementById('alertText').textContent = msg;
+      box.className = 'rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3 shadow-sm ';
+      if (kind === 'error') box.className += 'bg-rose-50 border-rose-300 text-rose-950';
+      else if (kind === 'warning') box.className += 'bg-amber-50 border-amber-300 text-amber-950';
+      else box.className += 'bg-emerald-50 border-emerald-300 text-emerald-950';
+      banner.classList.remove('hidden');
+    }
+
+    function hideAlert() {
+      document.getElementById('alertBanner').classList.add('hidden');
+    }
+
+    function evaluateServiceRow(row, allRows = state.services) {
+      const blockers = [];
+      const alerts = [];
+      const codes = [];
+
+      const agent = MASTER_AGENTS.find(a => a.agentId === row.agentId);
+      const poste = MASTER_POSTES.find(p => p.posteId === row.posteId);
+
+      // RC-01
+      if (!agent || !poste) {
+        blockers.push('RC-01: Clé Agent_ID ou Poste_ID absente du référentiel');
+        codes.push('RC-01');
+      }
+
+      // RC-02
+      if (!row.startDate || (row.endDate && row.endDate < row.startDate)) {
+        blockers.push('RC-02: Chronologie invalide (Date_Fin < Date_Debut)');
+        codes.push('RC-02');
+      }
+
+      // RC-03
+      const overlap = allRows.some(other => {
+        if (other.serviceId === row.serviceId || other.agentId !== row.agentId) return false;
+        const sA = row.startDate || '0000-01-01';
+        const eA = row.endDate || '9999-12-31';
+        const sB = other.startDate || '0000-01-01';
+        const eB = other.endDate || '9999-12-31';
+        return sA <= eB && eA >= sB;
+      });
+      if (overlap) {
+        alerts.push('RC-03: Chevauchement de période à vérifier');
+        codes.push('RC-03');
+      }
+
+      // RC-04
+      if (agent && agent.status !== 'ACTIF') {
+        blockers.push(`RC-04: Statut agent non actif (${agent.status})`);
+        codes.push('RC-04');
+      } else if (agent && poste && agent.category !== poste.reqCat) {
+        alerts.push(`RC-04: Catégorie ${agent.category} vs requis ${poste.reqCat}`);
+        codes.push('RC-04');
+      }
+
+      // RC-05
+      if (!String(row.acteRef || '').trim()) {
+        alerts.push('RC-05: Pièce / acte / ordre manquant');
+        codes.push('RC-05');
+      }
+
+      // RC-06
+      if (poste && poste.ptsReq && agent && !agent.hasPts) {
+        alerts.push('RC-06: Habilitation / brevet PTS à vérifier');
+        codes.push('RC-06');
+      }
+
+      const uniqueCodes = [...new Set(codes)];
+      let status = 'CONFORME';
+      if (blockers.length > 0) status = 'ERREUR_BLOQUANTE';
+      else if (alerts.length > 0) status = 'ALERTE_A_VERIFIER';
+
+      const diag = [...blockers, ...alerts].join(' • ') || 'RC-01 à RC-06 conformes';
+      const hash = shortHash(`${row.serviceId}|${row.agentId}|${row.posteId}|${status}|${uniqueCodes.join(',')}`);
+      return { status, codes: uniqueCodes, diag, hash };
+    }
+
+    function addPtsRecord(ev) {
+      ev.preventDefault();
+      const rec = {
+        code: document.getElementById('ptsCode').value.trim().toUpperCase(),
+        discipline: document.getElementById('ptsDiscipline').value,
+        principle: document.getElementById('ptsPrinciple').value.trim(),
+        outcome: document.getElementById('ptsOutcome').value.trim()
+      };
+      state.ptsRecords.unshift(rec);
+      logEvent('ADD_PTS', rec.code, 'PTS/RC-06', 'INFO', `${rec.discipline} • ${rec.outcome}`);
+      saveState();
+      renderAll();
+      showAlert(`Constat PTS ${rec.code} enregistré.`, 'success');
+    }
+
+    function saveTrialAffidavit(ev) {
+      ev.preventDefault();
+      const rec = {
+        docketRef: document.getElementById('trialDocketRef').value.trim().toUpperCase(),
+        jurisdiction: document.getElementById('trialJurisdiction').value.trim(),
+        compliance: document.getElementById('trialComplianceStatus').value,
+        deponent: document.getElementById('affidavitDeponent').value.trim(),
+        answer: document.getElementById('showCauseAnswer').value.trim()
+      };
+      state.trialRecords.unshift(rec);
+      logEvent('SAVE_AFFIDAVIT', rec.docketRef, 'TRIBUNAL/RC-05', 'INFO', `${rec.compliance} • ${rec.deponent}`);
+      saveState();
+      renderAll();
+      showAlert(`Affidavit & conformité tribunal ${rec.docketRef} enregistrés.`, 'success');
+    }
+
+    function saveDocketOutcome(ev) {
+      ev.preventDefault();
+      const rec = {
+        docketId: document.getElementById('docId').value.trim().toUpperCase(),
+        unitLead: document.getElementById('docUnitLead').value.trim(),
+        outcome: document.getElementById('docOutcome').value.trim(),
+        yearClose: document.getElementById('docYearClose').value,
+        found: Math.max(0, Number(document.getElementById('docFound').value || 0)),
+        refund: Math.max(0, Number(document.getElementById('docRefund').value || 0)),
+        lost: Math.max(0, Number(document.getElementById('docLost').value || 0)),
+        relation: document.getElementById('docRelation').value.trim()
+      };
+      state.docketRecords.unshift(rec);
+      logEvent('SAVE_DOCKET', rec.docketId, 'DOCKET/CLOTURE', 'INFO', `${rec.unitLead} • T:${rec.found}/R:${rec.refund}/P:${rec.lost}`);
+      saveState();
+      renderAll();
+      showAlert(`Dossier ${rec.docketId} enregistré.`, 'success');
+    }
+
+    function recalcMarksheet() {
+      const mcq = Math.min(20, Math.max(0, Number(document.getElementById('scoreMcq').value || 0)));
+      const openQ = Math.min(24, Math.max(0, Number(document.getElementById('scoreOpen').value || 0)));
+      const caseStudy = Math.min(16, Math.max(0, Number(document.getElementById('scoreCase').value || 0)));
+      const stressIndex = Math.min(100, Math.max(0, Number(document.getElementById('stressIndex').value || 0)));
+      const invScope = document.getElementById('invScope').value;
+      const notes = document.getElementById('stressDeathNotes').value.trim();
+
+      state.scoreData = { mcq, openQ, caseStudy, stressIndex, invScope, notes };
+      saveState();
+
+      const total = Number((mcq + openQ + caseStudy).toFixed(1));
+      const pct = ((total / 60) * 100).toFixed(1);
+      let decision = 'Non acquis (< 24,0) — Reprise';
+      if (total >= 52) decision = 'Maîtrise experte (ME) — Validé';
+      else if (total >= 40) decision = 'Acquis (A) — Validé';
+      else if (total >= 24) decision = 'En cours d\'acquisition (ECA) — PIR ciblé';
+
+      document.getElementById('marksheetSummaryBox').innerHTML = `
+        <div>Total Évaluation : <strong class="text-emerald-300">${total.toFixed(1)} / 60 (${pct}%)</strong></div>
+        <div>Décision : <strong>${decision}</strong></div>
+        <div>Stress : <strong>${stressIndex}%</strong> • Cadre : <strong>${invScope}</strong></div>
+      `;
+      renderKpis();
+    }
+
+    function calculateFaults() {
+      const mode = document.getElementById('faultMode').value;
+      const v = Math.max(12, Number(document.getElementById('faultVoltage').value || 230));
+      const z = Math.max(0.1, Number(document.getElementById('faultImpedance').value || 1.5));
+      const br = Math.max(2, Number(document.getElementById('breakerRating').value || 20));
+
+      state.faultData = { mode, voltage: v, impedance: z, breakerRating: br };
+      saveState();
+
+      const iFault = Number((v / z).toFixed(2));
+      let diag = 'Circuit nominal stable';
+      if (mode === 'BREAKER_TRIP') diag = `Déclenchement disjoncteur (${br}A) — Courant estimé ${iFault}A`;
+      else if (mode === 'CIRCUIT_FAULT') diag = `Défaut circuit (${iFault}A) — Vérifier isolement, câble & prise`;
+      else if (mode === 'EARTH_FAULT') diag = `Défaut terre / masse (${iFault}A) — Vérifier prise de terre PE & différentiel`;
+
+      document.getElementById('faultResultBox').innerHTML = `
+        <div>Mode : <strong>${mode}</strong> • Courant défaut estimé : <strong>${iFault} A</strong></div>
+        <div>Diagnostic : <strong class="text-amber-300">${diag}</strong></div>
+      `;
+      drawVisualCanvas();
+    }
+
+    function runBulkAudit() {
+      let ok = 0, al = 0, bl = 0;
+      state.services.forEach(s => {
+        const r = evaluateServiceRow(s, state.services);
+        if (r.status === 'CONFORME') ok++;
+        else if (r.status === 'ALERTE_A_VERIFIER') al++;
+        else bl++;
+        logEvent('BULK_AUDIT', s.serviceId, r.codes.join(',') || 'OK', r.status, r.diag);
+      });
+      saveState();
+      renderAll();
+      showAlert(`Audit RC-01..06 terminé : ${ok} conformes, ${al} alertes, ${bl} bloquants.`, bl > 0 ? 'error' : (al > 0 ? 'warning' : 'success'));
+    }
+
+    function exportSemicolonCsv() {
+      const headers = ['Service_ID', 'Agent_ID', 'Poste_ID', 'Date_Debut', 'Date_Fin', 'Acte_Ref', 'Statut_RC', 'Codes_RC', 'Diagnostic', 'Empreinte'];
+      const rows = state.services.map(s => {
+        const r = evaluateServiceRow(s, state.services);
+        return [s.serviceId, s.agentId, s.posteId, s.startDate, s.endDate || '', s.acteRef || '', r.status, r.codes.join('|') || 'OK', r.diag, r.hash];
+      });
+      const csv = [headers, ...rows].map(c => c.map(v => `"${String(v ?? '').replaceAll('"', '""')}"`).join(';')).join('\r\n');
+      triggerDownload('\uFEFF' + csv, `tshingombe_pnc_audit_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+      logEvent('EXPORT_CSV', 'Formulaire_Service', 'EXPORT', 'INFO', `${rows.length} lignes exportées en CSV (;)`);
+      saveState();
+      renderJournal();
+      showAlert('Export CSV (;) téléchargé.', 'success');
+    }
+
+    function exportJsonSnapshot() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        candidate: 'TSHINGOMBE TSHITADI',
+        law: 'Loi organique n° 11/013 du 11 août 2011',
+        state
+      };
+      triggerDownload(JSON.stringify(payload, null, 2), `tshingombe_pnc_portal_${new Date().toISOString().slice(0, 10)}.json`, 'application/json;charset=utf-8;');
+      logEvent('EXPORT_JSON', 'PORTAL_STATE', 'EXPORT', 'INFO', 'Snapshot JSON exporté');
+      saveState();
+      renderJournal();
+      showAlert('Export JSON téléchargé.', 'success');
+    }
+
+    function importJsonSnapshot(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          const inc = parsed.state || parsed;
+          if (inc && Array.isArray(inc.services)) {
+            state = {
+              ...structuredClone(DEFAULT_STATE),
+              ...inc,
+              ptsRecords: Array.isArray(inc.ptsRecords) ? inc.ptsRecords : [],
+              trialRecords: Array.isArray(inc.trialRecords) ? inc.trialRecords : [],
+              docketRecords: Array.isArray(inc.docketRecords) ? inc.docketRecords : [],
+              services: inc.services,
+              scoreData: { ...DEFAULT_STATE.scoreData, ...(inc.scoreData || {}) },
+              faultData: { ...DEFAULT_STATE.faultData, ...(inc.faultData || {}) },
+              journal: Array.isArray(inc.journal) ? inc.journal : []
+            };
+            logEvent('IMPORT_JSON', file.name, 'IMPORT', 'INFO', 'Snapshot JSON importé');
+            saveState();
+            renderAll();
+            showAlert(`Fichier "${file.name}" importé.`, 'success');
+          } else {
+            showAlert('Structure JSON invalide.', 'error');
+          }
+        } catch (err) {
+          showAlert('Erreur de lecture JSON.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    }
+
+    function triggerDownload(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function resetAllState() {
+      state = structuredClone(DEFAULT_STATE);
+      logEvent('RESET_PORTAL', 'TSHINGOMBE_PORTAL', 'INIT', 'INFO', 'Réinitialisation complète');
+      saveState();
+      renderAll();
+      showAlert('Portail réinitialisé sur les données par défaut.', 'info');
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      ['pts', 'trial', 'docket', 'score', 'fault', 'studio'].forEach(k => {
+        document.getElementById(`panel-${k}`)?.classList.toggle('hidden', k !== tab);
+        const btn = document.getElementById(`tab-${k}`);
+        if (btn) {
+          btn.className = k === tab
+            ? 'px-3 py-2.5 rounded-xl text-left text-xs font-bold transition cursor-pointer bg-slate-900 text-white shadow'
+            : 'px-3 py-2.5 rounded-xl text-left text-xs font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100';
+        }
+      });
+      if (tab === 'studio') drawVisualCanvas();
+    }
+
+    function setVisualMode(mode) {
+      state.visualMode = mode;
+      saveState();
+      ['outcome', 'scenario', 'fault'].forEach(m => {
+        const b = document.getElementById(`vbtn-${m}`);
+        if (b) {
+          b.className = m === mode
+            ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white cursor-pointer'
+            : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer';
+        }
+      });
+      drawVisualCanvas();
+    }
+
+    function drawVisualCanvas() {
+      const svg = document.getElementById('portalSvgCanvas');
+      if (!svg) return;
+
+      const totals = state.docketRecords.reduce((acc, d) => {
+        acc.found += Number(d.found || 0);
+        acc.refund += Number(d.refund || 0);
+        acc.lost += Number(d.lost || 0);
+        return acc;
+      }, { found: 0, refund: 0, lost: 0 });
+
+      if (state.visualMode === 'outcome') {
+        svg.innerHTML = `
+          <text x="20" y="26" fill="#38bdf8" font-size="13" font-weight="bold" font-family="JetBrains Mono, monospace">
+            [VISUAL PROGRAM OUTCOME &amp; RELATION GRAPH — TSHINGOMBE TSHITADI / CDT ROBERT]
+          </text>
+          <rect x="30" y="55" width="210" height="110" rx="8" fill="#0f233c" stroke="#34d399" stroke-width="2"/>
+          <text x="45" y="85" fill="#34d399" font-size="12" font-weight="bold">TROUVÉ (FOUND)</text>
+          <text x="45" y="125" fill="#ffffff" font-size="24" font-weight="bold" font-family="JetBrains Mono, monospace">${totals.found}</text>
+
+          <rect x="275" y="55" width="210" height="110" rx="8" fill="#0f233c" stroke="#38bdf8" stroke-width="2"/>
+          <text x="290" y="85" fill="#38bdf8" font-size="12" font-weight="bold">REMBOURSÉ (REFUND)</text>
+          <text x="290" y="125" fill="#ffffff" font-size="24" font-weight="bold" font-family="JetBrains Mono, monospace">${totals.refund}</text>
+
+          <rect x="520" y="55" width="210" height="110" rx="8" fill="#0f233c" stroke="#fbbf24" stroke-width="2"/>
+          <text x="535" y="85" fill="#fbbf24" font-size="12" font-weight="bold">PERDU / NON-RECOUVRÉ</text>
+          <text x="535" y="125" fill="#ffffff" font-size="24" font-weight="bold" font-family="JetBrains Mono, monospace">${totals.lost}</text>
+
+          <rect x="765" y="55" width="205" height="110" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="2"/>
+          <text x="780" y="85" fill="#a7f3d0" font-size="12" font-weight="bold">RELATIONS LIÉES</text>
+          <text x="780" y="115" fill="#ffffff" font-size="11" font-family="JetBrains Mono, monospace">Agent_ID ↔ Poste_ID</text>
+          <text x="780" y="135" fill="#fde68a" font-size="11" font-family="JetBrains Mono, monospace">RC-01..06 &amp; Docket</text>
+
+          <rect x="30" y="195" width="940" height="155" rx="8" fill="#0b192d" stroke="#334155"/>
+          <text x="48" y="225" fill="#fbbf24" font-size="12" font-weight="bold">CARTOGRAPHIE RELATIONNELLE OPÉRATIONNELLE</text>
+          <text x="48" y="255" fill="#e2e8f0" font-size="11">• Dossier Commandant Robert &amp; fiches PTS liées aux preuves (sang, eau, biométrie, géotechnique, démolition béton)</text>
+          <text x="48" y="282" fill="#e2e8f0" font-size="11">• Contrôle croisé avec les déclarations sous serment (Show-Cause Affidavit) et la clôture annuelle des exercices</text>
+          <text x="48" y="312" fill="#38bdf8" font-size="11" font-family="JetBrains Mono, monospace">Référent : TSHINGOMBE TSHITADI • Loi organique n° 11/013</text>
+        `;
+      } else if (state.visualMode === 'scenario') {
+        svg.innerHTML = `
+          <text x="20" y="26" fill="#38bdf8" font-size="13" font-weight="bold" font-family="JetBrains Mono, monospace">
+            [SCENARIO BUSTER • DISCOVERY • TRIAL AFFIDAVIT &amp; YEAR-CLOSE SYSTEM]
+          </text>
+          <rect x="30" y="55" width="940" height="295" rx="8" fill="#0b192d" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="50" y="88" fill="#fbbf24" font-size="12" font-weight="bold">SÉQUENCE DE RUPTURE DE SCÉNARIO (SCENARIO BUSTER) &amp; CLÔTURE</text>
+          <text x="50" y="122" fill="#e2e8f0" font-size="11">1. Détection d'incohérence / découverte (RC-01..06, écart d'inventaire ou pièce manquante)</text>
+          <text x="50" y="150" fill="#e2e8f0" font-size="11">2. Confrontation factuelle (PTS, biométrie, essais techniques, déclaration sous serment / show-cause)</text>
+          <text x="50" y="178" fill="#e2e8f0" font-size="11">3. Qualification du résultat (Trouvé / Remboursé / Perdu / Non-recouvré) &amp; journalisation</text>
+          <text x="50" y="206" fill="#34d399" font-size="11">4. Clôture annuelle de l'exercice &amp; archivage vérifiable</text>
+          <text x="50" y="255" fill="#38bdf8" font-size="12" font-family="JetBrains Mono, monospace">Dossiers enregistrés : ${state.docketRecords.length} • Affaires tribunal : ${state.trialRecords.length}</text>
+        `;
+      } else {
+        const f = state.faultData;
+        const iEst = (Number(f.voltage || 230) / Math.max(0.1, Number(f.impedance || 1.5))).toFixed(1);
+        svg.innerHTML = `
+          <text x="20" y="26" fill="#38bdf8" font-size="13" font-weight="bold" font-family="JetBrains Mono, monospace">
+            [BREAKER • CIRCUIT • EARTH FAULT FINDER — MODE: ${f.mode} | I_FAULT ≈ ${iEst}A]
+          </text>
+          <rect x="30" y="55" width="940" height="295" rx="8" fill="#0b192d" stroke="#fbbf24" stroke-width="1.5"/>
+          <rect x="65" y="105" width="180" height="54" rx="6" fill="#173459" stroke="${f.mode === 'BREAKER_TRIP' ? '#f43f5e' : '#38bdf8'}" stroke-width="2"/>
+          <text x="78" y="137" fill="#fff" font-size="11" font-weight="bold">Disjoncteur (${f.breakerRating}A)</text>
+
+          <line x1="245" y1="132" x2="520" y2="132" stroke="${f.mode === 'CIRCUIT_FAULT' ? '#f43f5e' : '#34d399'}" stroke-width="3"/>
+          <rect x="520" y="100" width="210" height="66" rx="6" fill="#0f233c" stroke="#38bdf8" stroke-width="2"/>
+          <text x="535" y="128" fill="#bae6fd" font-size="11" font-weight="bold">Circuit / Charge (${f.voltage}V)</text>
+          <text x="535" y="148" fill="#fde68a" font-size="10" font-family="JetBrains Mono, monospace">Impédance : ${f.impedance} Ω</text>
+
+          <line x1="625" y1="166" x2="625" y2="255" stroke="${f.mode === 'EARTH_FAULT' ? '#f43f5e' : '#34d399'}" stroke-width="2.5"/>
+          <line x1="590" y1="255" x2="660" y2="255" stroke="#34d399" stroke-width="3"/>
+          <line x1="602" y1="267" x2="648" y2="267" stroke="#34d399" stroke-width="2.5"/>
+          <text x="565" y="295" fill="#34d399" font-size="11" font-weight="bold" font-family="JetBrains Mono, monospace">TERRE / EARTH (PE)</text>
+        `;
+      }
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'fr' ? 'en' : 'fr';
+      document.documentElement.lang = state.lang;
+      saveState();
+      applyLangLabels();
+    }
+
+    function applyLangLabels() {
+      const en = state.lang === 'en';
+      document.getElementById('brandTitle').textContent = en
+        ? 'Integrated PTS, Trial/Affidavit, Fault-Finding & RC-01..06 Audit Portal'
+        : 'Portail Intégré PTS, Tribunal/Affidavit, Détection Défauts & Audit RC-01..06';
+      document.getElementById('btnBulkAudit').textContent = en ? 'RC-01..06 Audit' : 'Audit RC-01..06';
+      document.getElementById('btnImport').textContent = en ? 'Import' : 'Import';
+      document.getElementById('btnReset').textContent = en ? 'Reset' : 'Réinitialiser';
+    }
+
+    function renderKpis() {
+      const totalRecs = state.ptsRecords.length + state.trialRecords.length + state.docketRecords.length + state.services.length;
+      document.getElementById('kpi1Val').textContent = String(totalRecs);
+
+      let errCount = 0, alertCount = 0;
+      state.services.forEach(s => {
+        const r = evaluateServiceRow(s, state.services);
+        if (r.status === 'ERREUR_BLOQUANTE') errCount++;
+        else if (r.status === 'ALERTE_A_VERIFIER') alertCount++;
+      });
+      document.getElementById('kpi2Val').textContent = `${errCount} / ${alertCount}`;
+
+      const t = state.docketRecords.reduce((acc, d) => {
+        acc.f += Number(d.found || 0);
+        acc.r += Number(d.refund || 0);
+        acc.l += Number(d.lost || 0);
+        return acc;
+      }, { f: 0, r: 0, l: 0 });
+      const discCount = state.ptsRecords.length;
+      document.getElementById('kpi3Val').textContent = `${discCount}/${t.f}/${t.r}/${t.l}`;
+
+      const avgScore = (Number(state.scoreData.mcq || 0) + Number(state.scoreData.openQ || 0) + Number(state.scoreData.caseStudy || 0)).toFixed(1);
+      document.getElementById('kpi4Val').textContent = `${avgScore} / 60`;
+    }
+
+    function renderTables() {
+      document.getElementById('ptsTableBody').innerHTML = state.ptsRecords.map(p => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-bold mono">${p.code}</td>
+          <td class="py-2.5 px-3 font-medium">${p.discipline}</td>
+          <td class="py-2.5 px-3 text-slate-700">${p.principle}</td>
+          <td class="py-2.5 px-3 text-emerald-900 font-semibold">${p.outcome}</td>
+          <td class="py-2.5 px-3 mono text-xs text-slate-500">${shortHash(p.code + p.discipline + p.outcome)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('trialTableBody').innerHTML = state.trialRecords.map(tr => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-bold mono">${tr.docketRef}</td>
+          <td class="py-2.5 px-3">${tr.jurisdiction}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900">${tr.compliance}</span></td>
+          <td class="py-2.5 px-3 font-semibold">${tr.deponent}</td>
+          <td class="py-2.5 px-3 text-xs text-slate-700">${tr.answer}</td>
+          <td class="py-2.5 px-3 mono text-xs text-slate-500">${shortHash(tr.docketRef + tr.deponent + tr.answer)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('docketTableBody').innerHTML = state.docketRecords.map(d => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-bold mono">${d.docketId}</td>
+          <td class="py-2.5 px-3 font-semibold">${d.unitLead}</td>
+          <td class="py-2.5 px-3 text-emerald-900">${d.outcome}</td>
+          <td class="py-2.5 px-3 mono text-xs">${d.yearClose}</td>
+          <td class="py-2.5 px-3 mono font-bold">${d.found} / ${d.refund} / ${d.lost}</td>
+          <td class="py-2.5 px-3 text-xs">${d.relation}</td>
+          <td class="py-2.5 px-3 mono text-xs text-slate-500">${shortHash(d.docketId + d.unitLead + d.outcome)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('auditRecordsBody').innerHTML = state.services.map(s => {
+        const r = evaluateServiceRow(s, state.services);
+        let badge = 'bg-emerald-100 text-emerald-800';
+        if (r.status === 'ERREUR_BLOQUANTE') badge = 'bg-rose-100 text-rose-800';
+        else if (r.status === 'ALERTE_A_VERIFIER') badge = 'bg-amber-100 text-amber-900';
+        return `<tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-bold mono">${s.serviceId}</td>
+          <td class="py-2.5 px-3 mono">${s.agentId}</td>
+          <td class="py-2.5 px-3 mono">${s.posteId}</td>
+          <td class="py-2.5 px-3 mono text-xs">${s.startDate} → ${s.endDate || '-'}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${badge}">${r.status}</span></td>
+          <td class="py-2.5 px-3 mono text-xs font-bold">${r.codes.join(', ') || 'OK'}</td>
+          <td class="py-2.5 px-3 text-xs text-slate-700">${r.diag}</td>
+          <td class="py-2.5 px-3 mono text-xs text-slate-500">${r.hash}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderJournal() {
+      const tbody = document.getElementById('journalAuditBody');
+      if (!tbody) return;
+      if (state.journal.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-400">Aucune entrée dans le journal pour le moment.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.journal.slice(0, 25).map(j => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 mono text-slate-500 whitespace-nowrap">${j.time}</td>
+          <td class="py-2 px-3 font-bold">${j.action}</td>
+          <td class="py-2 px-3 mono">${j.target}</td>
+          <td class="py-2 px-3 mono font-semibold">${j.rule}</td>
+          <td class="py-2 px-3 font-bold text-xs">${j.level}</td>
+          <td class="py-2 px-3 text-slate-700">${j.detail}</td>
+        </tr>
+      `).join('');
+    }
+
+    function syncInputsFromState() {
+      document.getElementById('scoreMcq').value = state.scoreData.mcq;
+      document.getElementById('scoreOpen').value = state.scoreData.openQ;
+      document.getElementById('scoreCase').value = state.scoreData.caseStudy;
+      document.getElementById('stressIndex').value = state.scoreData.stressIndex;
+      document.getElementById('invScope').value = state.scoreData.invScope;
+      document.getElementById('stressDeathNotes').value = state.scoreData.notes;
+
+      document.getElementById('faultMode').value = state.faultData.mode;
+      document.getElementById('faultVoltage').value = state.faultData.voltage;
+      document.getElementById('faultImpedance').value = state.faultData.impedance;
+      document.getElementById('breakerRating').value = state.faultData.breakerRating;
+    }
+
+    function renderAll() {
+      applyLangLabels();
+      syncInputsFromState();
+      renderKpis();
+      renderTables();
+      renderJournal();
+      recalcMarksheet();
+      calculateFaults();
+      setVisualMode(state.visualMode);
+      switchTab(state.activeTab);
+    }
+
+    document.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>

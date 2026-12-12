@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi — Engineering Wizard, Control Logic & Qualification Audit Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    /* Custom subtle blueprint grid for engineering panels */
+    .blueprint-bg {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Clean Single-Page Print / PDF Styling */
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #wizardShell, #registrySection, #toastBox, #confirmModal {
+        display: none !important;
+      }
+      #receiptModal {
+        position: static !important;
+        inset: auto !important;
+        background: transparent !important;
+        display: block !important;
+        padding: 0 !important;
+      }
+      #receiptCard {
+        box-shadow: none !important;
+        border: 1.5px solid #0f172a !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+      }
+      #receiptActions {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-900 min-h-screen py-5 px-3 sm:px-6 blueprint-bg">
+
+  <!-- Main Wizard & Studio Shell -->
+  <div id="wizardShell" class="max-w-7xl mx-auto space-y-6">
+
+    <!-- Top Industrial Header -->
+    <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white rounded-2xl p-5 sm:p-7 border border-blue-800/50 shadow-2xl">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-widest bg-amber-400/20 text-amber-300 border border-amber-400/40 px-2.5 py-0.5 rounded-full">
+              Multi-Step Engineering Studio
+            </span>
+            <span class="text-[11px] font-mono-code bg-blue-500/20 text-blue-200 border border-blue-400/30 px-2.5 py-0.5 rounded-full">
+              DHET • SAQA • SITA INC00002527705
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Web Registration &amp; Control Logic Studio
+          </h1>
+          <p class="text-slate-300 text-xs sm:text-sm mt-1">
+            National Trade &amp; NATED (N1–N6 / NQF 6) • Linear/Collinear Signal Flow • Drawing, Soldering, Concrete &amp; Assessment Pathways — <strong class="text-white">Tshingombe Tshitadi</strong>
+          </p>
+        </div>
+
+        <div class="bg-slate-950/70 border border-slate-700/80 rounded-xl px-4 py-3 text-xs font-mono-code space-y-1 shrink-0">
+          <div class="text-slate-300">CANDIDATE: <span class="text-amber-300 font-semibold">TSHINGOMBE TSHITADI</span></div>
+          <div class="text-slate-300">STUDENT ID: <span class="text-emerald-300 font-semibold">210002023812</span></div>
+          <div class="text-slate-300">DOCKET REF: <span class="text-sky-300 font-semibold">2023/1226</span></div>
+        </div>
+      </div>
+
+      <!-- 4-Step Wizard Progress Bar -->
+      <nav aria-label="Registration Wizard Steps" class="mt-6 pt-5 border-t border-slate-800">
+        <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <li>
+            <button type="button" data-step-nav="1"
+              class="step-nav-btn w-full text-left p-3 rounded-xl border transition flex items-start gap-3 cursor-pointer">
+              <span class="step-badge w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0">1</span>
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider">Candidate &amp; NQF</div>
+                <div class="text-[11px] opacity-80 mt-0.5">NATED N1–N6 &amp; SAQA Regulator</div>
+              </div>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-step-nav="2"
+              class="step-nav-btn w-full text-left p-3 rounded-xl border transition flex items-start gap-3 cursor-pointer">
+              <span class="step-badge w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0">2</span>
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider">Control Logic &amp; Signals</div>
+                <div class="text-[11px] opacity-80 mt-0.5">Linear/Collinear &amp; Schematic Canvas</div>
+              </div>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-step-nav="3"
+              class="step-nav-btn w-full text-left p-3 rounded-xl border transition flex items-start gap-3 cursor-pointer">
+              <span class="step-badge w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0">3</span>
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider">Drawing, Trade &amp; Case</div>
+                <div class="text-[11px] opacity-80 mt-0.5">Soldering, Concrete, Power &amp; Security</div>
+              </div>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-step-nav="4"
+              class="step-nav-btn w-full text-left p-3 rounded-xl border transition flex items-start gap-3 cursor-pointer">
+              <span class="step-badge w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0">4</span>
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider">Review &amp; Export</div>
+                <div class="text-[11px] opacity-80 mt-0.5">Receipt PDF, CSV &amp; JSON</div>
+              </div>
+            </button>
+          </li>
+        </ol>
+      </nav>
+    </header>
+
+    <!-- Wizard Step Panels -->
+    <main class="bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden">
+
+      <!-- STEP 1: Candidate & Qualification Intake -->
+      <section id="stepPanel1" data-step-panel="1" class="p-5 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-4 gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Step 1 of 4</span>
+            <h2 class="text-xl font-bold text-slate-900">Candidate, National Trade &amp; SAQA Framework Regulator</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Configure candidate profile, NATED N1–N6 progression, SAQA evaluation status, and regulatory audit identifiers.
+            </p>
+          </div>
+          <button type="button" id="presetAuditBtn"
+            class="self-start sm:self-auto text-xs font-semibold px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition cursor-pointer">
+            Apply Tshingombe Audit Defaults
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label for="fullName" class="block text-xs font-semibold text-slate-700 mb-1.5">Candidate Full Name *</label>
+            <input id="fullName" type="text" value="Tshingombe Tshitadi"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
+
+          <div>
+            <label for="studentId" class="block text-xs font-semibold text-slate-700 mb-1.5">Student / Examination ID *</label>
+            <input id="studentId" type="text" value="210002023812"
+              class="w-full rounded-xl border border-slate-300 font-mono-code px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
+
+          <div>
+            <label for="email" class="block text-xs font-semibold text-slate-700 mb-1.5">Candidate Email *</label>
+            <input id="email" type="email" value="tshingombefiston@gmail.com"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
+
+          <div>
+            <label for="institution" class="block text-xs font-semibold text-slate-700 mb-1.5">College / Host Institution *</label>
+            <input id="institution" type="text" list="collegeList" value="Shalom Technical College / St Peace College"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            <datalist id="collegeList">
+              <option value="Shalom Technical College / St Peace College">
+              <option value="City Power Johannesburg / Eskom">
+              <option value="South African Reserve Bank (SARB)">
+              <option value="Schneider Electric South Africa">
+              <option value="SAQA Foreign Qualification Evaluation">
+            </datalist>
+          </div>
+
+          <div>
+            <label for="natedTrack" class="block text-xs font-semibold text-slate-700 mb-1.5">National Trade &amp; NATED Track *</label>
+            <select id="natedTrack"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+              <option value="Electrical Engineering Heavy Current (N1–N6 -> N-Diploma)">Electrical Engineering Heavy Current (N1–N6 → N-Diploma)</option>
+              <option value="Trade Test Artisan Pathway (N2/N3 + Trade Practice)">Trade Test Artisan Pathway (N2/N3 + Trade Practice)</option>
+              <option value="Electrotechnics & Industrial Control (N4–N6)">Electrotechnics &amp; Industrial Control (N4–N6)</option>
+              <option value="Civil & Building Construction Engineering Pathway">Civil &amp; Building Construction Engineering Pathway</option>
+              <option value="ICT, Cloud & Cybersecurity Technical Pathway">ICT, Cloud &amp; Cybersecurity Technical Pathway</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="nqfRegulator" class="block text-xs font-semibold text-slate-700 mb-1.5">NQF Level &amp; SAQA Framework Regulator *</label>
+            <select id="nqfRegulator"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+              <option value="NQF Level 6 — National N-Diploma + SAQA Verification">NQF Level 6 — National N-Diploma + SAQA Verification</option>
+              <option value="NQF Level 4–5 — NATED N3–N6 Subject Combination">NQF Level 4–5 — NATED N3–N6 Subject Combination</option>
+              <option value="SAQA Foreign Qualification (DRC Diplôme d'État) Evaluation">SAQA Foreign Qualification (DRC Diplôme d'État) Evaluation</option>
+              <option value="QCTO / SETA Trade & Experiential Credit Alignment">QCTO / SETA Trade &amp; Experiential Credit Alignment</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="auditStatus" class="block text-xs font-semibold text-slate-700 mb-1.5">Audit &amp; Registration Status *</label>
+            <select id="auditStatus"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+              <option value="Pending Verification" selected>Pending Verification</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Submitted">Submitted</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="experienceMonths" class="block text-xs font-semibold text-slate-700 mb-1.5">Verified Experiential Months (Target: 24m)</label>
+            <input id="experienceMonths" type="number" min="0" max="120" value="24"
+              class="w-full rounded-xl border border-slate-300 font-mono-code px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
+
+          <div>
+            <label for="targetDate" class="block text-xs font-semibold text-slate-700 mb-1.5">Target Milestone Date *</label>
+            <input id="targetDate" type="date"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
+        </div>
+
+        <div>
+          <label for="docketRef" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Incident / Waybill / SAQA / Industry Reference Notes
+          </label>
+          <textarea id="docketRef" rows="2"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">SITA INC00002527705 | Skynet Waybill 080057034873 | Docket 2023/1226 | CSD R016921869 | Schneider Case #10758353 | Microsoft MCID 99537175 | SARB 61095446</textarea>
+        </div>
+
+        <div class="flex justify-end pt-2 border-t border-slate-100">
+          <button type="button" data-go-step="2"
+            class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+            Continue to Step 2: Control Logic &amp; Signals →
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 2: Control Logic System & Linear/Collinear Signal Outcome Designer -->
+      <section id="stepPanel2" data-step-panel="2" class="hidden p-5 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-4 gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Step 2 of 4</span>
+            <h2 class="text-xl font-bold text-slate-900">Control Logic System &amp; Linear / Collinear Signal Outcome Designer</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Tune linear transfer/summing parameters (<span class="font-mono-code">y = m·x + c</span> and collinear vectors), select control logic gates/sequences, and inspect the live schematic canvas.
+            </p>
+          </div>
+          <button type="button" id="redrawCanvasBtn"
+            class="self-start sm:self-auto text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition cursor-pointer">
+            Refresh Schematic Canvas
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Controls Column -->
+          <div class="lg:col-span-5 space-y-4 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-800">Linear &amp; Collinear Signal Parameters</h3>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="inputSignalX" class="block text-xs font-semibold text-slate-700 mb-1">Input Signal x (V / pu)</label>
+                <input id="inputSignalX" type="number" step="0.5" value="4.0"
+                  class="ctrl-param w-full rounded-lg border border-slate-300 bg-white font-mono-code px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label for="linearGainM" class="block text-xs font-semibold text-slate-700 mb-1">Linear Gain m (Transfer)</label>
+                <input id="linearGainM" type="number" step="0.25" value="2.5"
+                  class="ctrl-param w-full rounded-lg border border-slate-300 bg-white font-mono-code px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label for="offsetBiasC" class="block text-xs font-semibold text-slate-700 mb-1">Bias / Offset c</label>
+                <input id="offsetBiasC" type="number" step="0.5" value="1.0"
+                  class="ctrl-param w-full rounded-lg border border-slate-300 bg-white font-mono-code px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label for="collinearScaleK" class="block text-xs font-semibold text-slate-700 mb-1">Collinear Factor k (v₂ = k·v₁)</label>
+                <input id="collinearScaleK" type="number" step="0.25" value="1.5"
+                  class="ctrl-param w-full rounded-lg border border-slate-300 bg-white font-mono-code px-3 py-2 text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label for="logicGateType" class="block text-xs font-semibold text-slate-700 mb-1">Control Logic Gate / Sequence Mode</label>
+              <select id="logicGateType"
+                class="ctrl-param w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                <option value="AND_INTERLOCK">AND Interlock (Safety + Permissive -> Trip/Run)</option>
+                <option value="OR_REDUNDANT">OR Redundant Feed (Dual Source / Backup Relay)</option>
+                <option value="NAND_FAULT">NAND Fault Guard (Inverted Alarm Latch)</option>
+                <option value="SEQ_STEP">Sequential Step Controller (S1 -> S2 -> S3 -> S4)</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 bg-white p-2.5 rounded-lg border border-slate-200 cursor-pointer">
+                <input id="logicBitA" type="checkbox" checked class="ctrl-param rounded text-blue-600" />
+                <span>Logic Input A (1 / HIGH)</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 bg-white p-2.5 rounded-lg border border-slate-200 cursor-pointer">
+                <input id="logicBitB" type="checkbox" checked class="ctrl-param rounded text-blue-600" />
+                <span>Logic Input B (1 / HIGH)</span>
+              </label>
+            </div>
+
+            <!-- Computed Signal Outcome Readout -->
+            <div class="bg-slate-900 text-slate-100 rounded-xl p-4 font-mono-code text-xs space-y-1.5 border border-slate-800">
+              <div class="text-slate-400 uppercase tracking-wider text-[10px] font-bold">Computed Signal &amp; Logic Outcome</div>
+              <div>Linear Outcome y = m·x + c : <span id="outLinearY" class="text-emerald-400 font-bold">11.00</span></div>
+              <div>Collinear Vector Ratio k : <span id="outCollinearK" class="text-sky-400 font-bold">1.50 (Collinear)</span></div>
+              <div>Logic Gate Output Q : <span id="outLogicQ" class="text-amber-300 font-bold">1 (ACTIVE / ENERGIZED)</span></div>
+            </div>
+          </div>
+
+          <!-- Interactive HTML5 Canvas Schematic Column -->
+          <div class="lg:col-span-7 flex flex-col space-y-2">
+            <div class="flex items-center justify-between text-xs text-slate-500">
+              <span class="font-semibold text-slate-700">Interactive Control Block, Linear/Collinear Signal &amp; Schematic Symbol Diagram</span>
+              <span class="font-mono-code">Auto-Responsive Canvas</span>
+            </div>
+            <div class="relative w-full h-80 sm:h-96 rounded-2xl border border-slate-300 bg-slate-950 overflow-hidden shadow-inner">
+              <canvas id="controlCanvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-between gap-3 pt-2 border-t border-slate-100">
+          <button type="button" data-go-step="1"
+            class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition cursor-pointer">
+            ← Back to Step 1
+          </button>
+          <button type="button" data-go-step="3"
+            class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+            Continue to Step 3: Drawing, Trade &amp; Case →
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 3: Drawing Module, Assembly/Disassembly/Soldering & Material/Construction Case Study Inspector -->
+      <section id="stepPanel3" data-step-panel="3" class="hidden p-5 sm:p-8 space-y-6">
+        <div class="border-b border-slate-200 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Step 3 of 4</span>
+          <h2 class="text-xl font-bold text-slate-900">Drawing Module, Assembly/Disassembly/Soldering &amp; Case Study Inspector</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Select an engineering, construction, or assessment module to inspect standards, trade procedures, and concrete/power/security case outcomes.
+          </p>
+        </div>
+
+        <!-- Module Selector Buttons -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" role="tablist" aria-label="Technical Modules">
+          <button type="button" data-mod="elec_draw"
+            class="mod-tab-btn p-3 rounded-xl border text-left text-xs font-bold transition cursor-pointer">
+            Electrical Drawing &amp; Fundamental Control
+          </button>
+          <button type="button" data-mod="mech_solder"
+            class="mod-tab-btn p-3 rounded-xl border text-left text-xs font-bold transition cursor-pointer">
+            Mechanical Drawing, Assembly &amp; Soldering
+          </button>
+          <button type="button" data-mod="eng_logic"
+            class="mod-tab-btn p-3 rounded-xl border text-left text-xs font-bold transition cursor-pointer">
+            Engineering Science &amp; Logic System
+          </button>
+          <button type="button" data-mod="concrete_power"
+            class="mod-tab-btn p-3 rounded-xl border text-left text-xs font-bold transition cursor-pointer">
+            Building Concrete &amp; Power Case Study
+          </button>
+          <button type="button" data-mod="material_out"
+            class="mod-tab-btn p-3 rounded-xl border text-left text-xs font-bold transition cursor-pointer">
+            Material Outcome &amp; Testing
+          </button>
+          <button type="button" data-mod="police_mil"
+            class="mod-tab-btn p-3 rounded-xl border text-left text-xs font-bold transition cursor-pointer">
+            Police &amp; Defense Military Assessment
+          </button>
+          <button type="button" data-mod="trade_nqf"
+            class="mod-tab-btn p-3 rounded-xl border text-left text-xs font-bold transition cursor-pointer">
+            National Trade &amp; SAQA Framework
+          </button>
+          <button type="button" data-mod="interpreter_map"
+            class="mod-tab-btn p-3 rounded-xl border text-left text-xs font-bold transition cursor-pointer">
+            Drawing Interpreter &amp; Linear Signal Map
+          </button>
+        </div>
+
+        <!-- Active Module Inspector Card -->
+        <div id="moduleInspectorCard" class="bg-slate-50 rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <span id="modBadge" class="inline-block text-[11px] font-mono-code font-bold uppercase px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
+                MODULE CODE
+              </span>
+              <h3 id="modTitle" class="text-lg font-bold text-slate-900 mt-1">Module Title</h3>
+            </div>
+            <span id="modStandard" class="text-xs font-mono-code text-slate-600 bg-white px-3 py-1.5 rounded-lg border border-slate-200">
+              Standard Reference
+            </span>
+          </div>
+
+          <p id="modSummary" class="text-sm text-slate-700 leading-relaxed"></p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+            <div class="bg-white rounded-xl p-4 border border-slate-200">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800 mb-2">Key Technical &amp; Practical Outcomes</h4>
+              <ul id="modOutcomes" class="list-disc pl-5 text-xs sm:text-sm text-slate-700 space-y-1.5"></ul>
+            </div>
+            <div class="bg-white rounded-xl p-4 border border-slate-200">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800 mb-2">Verification &amp; Portfolio Evidence</h4>
+              <p id="modEvidence" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional Custom Notes for Step 3 -->
+        <div>
+          <label for="moduleCustomNotes" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Additional Module / Assembly / Case Notes for Registration Record
+          </label>
+          <input id="moduleCustomNotes" type="text"
+            placeholder="e.g., Panel wiring schematic verified, PCB soldering & motor starter test logged, concrete mix ratio checked..."
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+
+        <div class="flex flex-wrap justify-between gap-3 pt-2 border-t border-slate-100">
+          <button type="button" data-go-step="2"
+            class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition cursor-pointer">
+            ← Back to Step 2
+          </button>
+          <button type="button" data-go-step="4"
+            class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+            Continue to Step 4: Review &amp; Export →
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 4: Review, Submit, Printable Receipt & CSV/JSON Export -->
+      <section id="stepPanel4" data-step-panel="4" class="hidden p-5 sm:p-8 space-y-6">
+        <div class="border-b border-slate-200 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Step 4 of 4</span>
+          <h2 class="text-xl font-bold text-slate-900">Review, Register Record &amp; Export (Receipt PDF / CSV / JSON)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Verify all wizard inputs across Steps 1–3 before committing to the registry and generating your printable confirmation receipt.
+          </p>
+        </div>
+
+        <!-- Review Summary Grid -->
+        <div id="reviewSummaryGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-5 rounded-2xl border border-slate-200 text-sm"></div>
+
+        <!-- Wizard Action Controls -->
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button type="button" data-go-step="3"
+            class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition cursor-pointer">
+            ← Back to Step 3
+          </button>
+          <button type="button" id="commitWizardBtn"
+            class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-md transition cursor-pointer">
+            Save Registration &amp; Open Printable Receipt
+          </button>
+          <button type="button" id="exportCsvBtn"
+            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+            Export CSV (Excel / Tableau)
+          </button>
+          <button type="button" id="exportJsonBtn"
+            class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+            Export JSON
+          </button>
+          <button type="button" id="clearAllBtn"
+            class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-semibold transition cursor-pointer ml-auto">
+            Clear Registry
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Persistent Registry Table Section -->
+    <section id="registrySection" class="bg-white rounded-2xl border border-slate-200 shadow-xl p-5 sm:p-7 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">
+            Saved Engineering &amp; Audit Registry (<span id="filteredCount">0</span> of <span id="totalCount">0</span>)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Stored in browser <span class="font-mono-code">localStorage</span>. Filter records, update audit status inline, or view/print any official receipt.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5 w-full lg:w-auto">
+          <input id="searchInput" type="search" placeholder="Search Reg ID, NATED, Module, Notes..."
+            class="w-full sm:w-72 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          <select id="statusFilter" aria-label="Filter by Status"
+            class="w-full sm:w-48 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <option value="ALL">All Statuses</option>
+            <option value="Pending Verification">Pending Verification</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Submitted">Submitted</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-50 text-slate-700 text-xs uppercase tracking-wider border-b border-slate-200">
+              <th class="py-3 px-3.5 font-semibold">Reg ID</th>
+              <th class="py-3 px-3.5 font-semibold">Candidate &amp; ID</th>
+              <th class="py-3 px-3.5 font-semibold">Track &amp; NQF / SAQA</th>
+              <th class="py-3 px-3.5 font-semibold">Control &amp; Module</th>
+              <th class="py-3 px-3.5 font-semibold">Status</th>
+              <th class="py-3 px-3.5 font-semibold text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="registryBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+
+      <div id="emptyState" class="hidden text-center py-8 px-4">
+        <p class="text-slate-600 font-medium">No matching registration records in local storage.</p>
+        <p class="text-xs text-slate-400 mt-1">Complete Step 4 and click "Save Registration &amp; Open Printable Receipt" to add entries.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast Notification Box -->
+  <div id="toastBox" role="status" aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-2xl border border-slate-700">
+  </div>
+
+  <!-- Custom Confirmation Dialog -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 p-4" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirmTitle" class="text-lg font-bold text-slate-900">Confirm Action</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600">Are you sure you want to proceed?</p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button type="button" id="confirmCancelBtn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" id="confirmProceedBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold cursor-pointer">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable Official Registration Confirmation Receipt Modal -->
+  <div id="receiptModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/75 p-3 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="receiptHeading">
+    <div id="receiptCard" class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-300 overflow-hidden my-auto">
+      <div class="p-6 sm:p-8 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 border-b-2 border-slate-900 pb-4">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-blue-700">Official Registration &amp; Control Logic Audit Slip</p>
+            <h3 id="receiptHeading" class="text-xl font-bold text-slate-900 mt-0.5">Engineering &amp; Qualification Confirmation Receipt</h3>
+            <p class="text-xs text-slate-500 mt-0.5">National Trade • NATED N1–N6 / NQF 6 • SAQA • Control &amp; Case Study Registry</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-left sm:text-right shrink-0">
+            <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Registration Ref</span>
+            <strong id="rcptRegId" class="font-mono-code text-base font-bold text-slate-900">WIZ-2026-0001</strong>
+          </div>
+        </div>
+
+        <div class="overflow-hidden rounded-xl border border-slate-300">
+          <table class="w-full text-xs sm:text-sm border-collapse">
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <th class="w-1/3 bg-slate-50 py-2 px-3.5 text-left font-semibold text-slate-700 border-r border-slate-200">Candidate &amp; ID</th>
+                <td id="rcptCandidate" class="py-2 px-3.5 font-semibold text-slate-900"></td>
+              </tr>
+              <tr>
+                <th class="bg-slate-50 py-2 px-3.5 text-left font-semibold text-slate-700 border-r border-slate-200">Institution &amp; Email</th>
+                <td id="rcptInstitution" class="py-2 px-3.5 text-slate-800"></td>
+              </tr>
+              <tr>
+                <th class="bg-slate-50 py-2 px-3.5 text-left font-semibold text-slate-700 border-r border-slate-200">Trade Track &amp; NQF / SAQA</th>
+                <td id="rcptTrack" class="py-2 px-3.5 text-slate-900"></td>
+              </tr>
+              <tr>
+                <th class="bg-slate-50 py-2 px-3.5 text-left font-semibold text-slate-700 border-r border-slate-200">Audit Status &amp; Target Date</th>
+                <td id="rcptStatusDate" class="py-2 px-3.5 font-medium text-blue-900"></td>
+              </tr>
+              <tr>
+                <th class="bg-slate-50 py-2 px-3.5 text-left font-semibold text-slate-700 border-r border-slate-200">Linear / Collinear &amp; Logic</th>
+                <td id="rcptControl" class="py-2 px-3.5 font-mono-code text-xs text-slate-900"></td>
+              </tr>
+              <tr>
+                <th class="bg-slate-50 py-2 px-3.5 text-left font-semibold text-slate-700 border-r border-slate-200">Selected Technical Module</th>
+                <td id="rcptModule" class="py-2 px-3.5 text-slate-900"></td>
+              </tr>
+              <tr>
+                <th class="bg-slate-50 py-2 px-3.5 text-left font-semibold text-slate-700 border-r border-slate-200">References &amp; Notes</th>
+                <td id="rcptNotes" class="py-2 px-3.5 text-slate-800 leading-relaxed"></td>
+              </tr>
+              <tr>
+                <th class="bg-slate-50 py-2 px-3.5 text-left font-semibold text-slate-700 border-r border-slate-200">Logged Timestamp</th>
+                <td id="rcptTimestamp" class="py-2 px-3.5 font-mono-code text-xs text-slate-600"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pt-3 border-t border-dashed border-slate-300 text-xs text-slate-600">
+          <div class="space-y-1">
+            <div>Verification Hash: <strong id="rcptHash" class="font-mono-code text-slate-900"></strong></div>
+            <div>Retain for DHET combination requests, SAQA evaluation, trade test &amp; portfolio inspection.</div>
+          </div>
+          <div class="w-56 border-t border-slate-800 pt-1.5 text-center font-medium text-slate-800 shrink-0">
+            Candidate / Registrar Sign-Off
+          </div>
+        </div>
+      </div>
+
+      <div id="receiptActions" class="bg-slate-50 border-t border-slate-200 px-6 py-4 flex flex-wrap justify-end gap-2.5">
+        <button type="button" id="printReceiptBtn"
+          class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+          Print / Save as PDF
+        </button>
+        <button type="button" id="closeReceiptBtn"
+          class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold transition cursor-pointer">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "tshingombe_wizard_control_registry_v1";
+      const SEQ_KEY = "tshingombe_wizard_control_seq_v1";
+
+      // Technical Module Knowledge Base for Step 3
+      const MODULES = {
+        elec_draw: {
+          badge: "MOD-ED-01 • ELECTRICAL DRAWING & CONTROL",
+          title: "Electrical Drawing & Fundamental Control System",
+          standard: "IEC 60617 / SANS 10142 Wiring & Control Schematics",
+          summary: "Covers single-line/three-line power distribution schematics, motor control starter interlocks (DOL/Star-Delta/VSD), relay/contactor logic, and panel wiring diagrams for heavy-current and industrial installations.",
+          outcomes: [
+            "Interpret power distribution single-line diagrams, circuit breakers, contactors, and overload relays.",
+            "Trace fundamental control circuits (start/stop pushbuttons, holding contacts, safety interlocks).",
+            "Map linear signal conditioning and feedback loops in industrial control panels."
+          ],
+          evidence: "Aligns with electrical panel wiring logs, Schneider Electric motor starter/PLC BOM configurations, and City Power / Eskom plant operational records."
+        },
+        mech_solder: {
+          badge: "MOD-MS-02 • ASSEMBLY, DISASSEMBLY & SOLDERING",
+          title: "Mechanical Drawing, Assembly, Disassembly & Soldering",
+          standard: "First/Third Angle Projection • IPC-A-610 / Safe Bench Practice",
+          summary: "Integrates orthographic/isometric mechanical drawing reading with controlled mechanical assembly/disassembly and precision electrical/electronic soldering and desoldering.",
+          outcomes: [
+            "Read tolerances, fits, sectional views, and assembly bills of materials (BOM) on engineering drawings.",
+            "Execute safe disassembly, inspection, cleaning, and reassembly of electromechanical assemblies.",
+            "Perform clean through-hole/pad soldering and desoldering without thermal pad lifting or solder bridges."
+          ],
+          evidence: "Supports workshop trade readiness, ATM/banknote/instrumentation hardware servicing, and practical skills portfolio verification."
+        },
+        eng_logic: {
+          badge: "MOD-EL-03 • ENGINEERING SCIENCE & LOGIC SYSTEM",
+          title: "Engineering Science, Linear/Collinear Signals & Logic",
+          standard: "Boolean Logic • Linear Transfer & Vector Collinearity",
+          summary: "Connects foundational engineering science (forces, energy, circuits, measurements) with linear signal equations (y = m·x + c), collinear vector scaling, and digital logic gates/sequences.",
+          outcomes: [
+            "Evaluate linear scaling/offset outcomes and verify collinearity (v₂ = k·v₁) across signal channels.",
+            "Analyze AND, OR, NAND, and sequential step logic states for automated control permissives.",
+            "Cross-check theoretical calculations against measured instrumentation outputs."
+          ],
+          evidence: "Directly links Step 2's live canvas parameters and logic gate evaluations to N1–N6 engineering science and industrial automation."
+        },
+        concrete_power: {
+          badge: "MOD-CP-04 • BUILDING CONCRETE & POWER CASE STUDY",
+          title: "Building Engineering Construction Concrete & Power Case Study",
+          standard: "SANS 10100 / Concrete Mix Design & Power Infrastructure",
+          summary: "Examines structural concrete construction fundamentals (batching, curing, reinforcement cover, quality testing) alongside power engineering supply, switchgear, and load reliability.",
+          outcomes: [
+            "Evaluate concrete mix proportions, slump/strength consistency, curing controls, and foundation/slab interfaces.",
+            "Assess power engineering supply parameters, fault protection, and substation/feeder reliability.",
+            "Identify structural and electrical interface risks in building and industrial facilities."
+          ],
+          evidence: "Documents civil/building construction case study analysis alongside heavy-current power engineering and municipal utility observations."
+        },
+        material_out: {
+          badge: "MOD-MO-05 • MATERIAL OUTCOME & INTEGRITY",
+          title: "Material Outcome, Properties & Quality Verification",
+          standard: "Conductors, Semiconductors, Dielectrics & Structural Alloys",
+          summary: "Assesses material behavior under thermal, electrical, and mechanical stress—spanning copper/aluminum conductors, insulating dielectrics, semiconductor switching devices, and structural materials.",
+          outcomes: [
+            "Relate material conductivity, resistivity, thermal expansion, and mechanical strength to operating outcomes.",
+            "Detect material degradation, insulation breakdown, or non-conforming batch properties early.",
+            "Record auditable material test and inspection outcomes for qualification portfolios."
+          ],
+          evidence: "Backs up technical quality checks, ISO compliance discipline, and non-conformance reporting across engineering projects."
+        },
+        police_mil: {
+          badge: "MOD-PM-06 • POLICE & DEFENSE MILITARY ASSESSMENT",
+          title: "Police & Defense Military Technical Assessment Pathway",
+          standard: "Discipline, Chain of Command, Vetting & Technical Readiness",
+          summary: "Structures technical and compliance readiness for policing, security/forensic, or defense engineering environments where strict protocol, documentation integrity, and operational discipline are required.",
+          outcomes: [
+            "Demonstrate structured incident reporting, evidence chain integrity, and regulatory compliance.",
+            "Maintain high-reliability technical and communications readiness under strict operational protocols.",
+            "Map civilian engineering/ICT/security credentials to structured public-safety and defense assessments."
+          ],
+          evidence: "Consolidates security/compliance certifications, vetting/clearance records, and disciplined audit documentation."
+        },
+        trade_nqf: {
+          badge: "MOD-TN-07 • NATIONAL TRADE & SAQA REGULATOR",
+          title: "National Trade, NATED (N1–N6) & SAQA Framework Alignment",
+          standard: "DHET NATED • NQF Level 6 • SAQA Foreign Evaluation",
+          summary: "Tracks N1–N6 subject completion, examination irregularity resolutions (SITA INC00002527705), 24-month experiential learning, and SAQA evaluation of foreign qualifications.",
+          outcomes: [
+            "Verify N1–N6 subject credits, trade test requirements, and N-Diploma combination readiness.",
+            "Track resolution of examination irregularities and obtain official college confirmation letters where needed.",
+            "Align foreign credentials (such as DRC Diplôme d'État) with SAQA NQF recognition criteria."
+          ],
+          evidence: "Anchored by Student ID 210002023812, SITA incident records, Skynet waybill tracking, and SAQA evaluation documentation."
+        },
+        interpreter_map: {
+          badge: "MOD-IM-08 • DRAWING INTERPRETER & SIGNAL MAPPING",
+          title: "Drawing Interpreter & Linear / Collinear Signal Mapping",
+          standard: "Schematic Translation • Signal Scaling & Collinear Alignment",
+          summary: "Bridges visual blueprint/schematic interpretation with quantitative signal mapping so technicians translate diagrams accurately into wired, calibrated, and testable systems.",
+          outcomes: [
+            "Translate symbols, terminal designations, and signal flow arrows into physical connections.",
+            "Verify linear gain/offset calibration and collinear proportional tracking across measurement points.",
+            "Document discrepancies between as-drawn schematics and as-built installations."
+          ],
+          evidence: "Pairs Step 2's interactive HTML5 Canvas diagram with formal drawing review and commissioning checklists."
+        }
+      };
+
+      // State
+      let currentStep = 1;
+      let activeModuleKey = "elec_draw";
+      let pendingConfirmAction = null;
+
+      // DOM References
+      const stepNavBtns = Array.from(document.querySelectorAll(".step-nav-btn"));
+      const stepPanels = Array.from(document.querySelectorAll("[data-step-panel]"));
+      const modTabBtns = Array.from(document.querySelectorAll(".mod-tab-btn"));
+
+      const canvas = document.getElementById("controlCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const registryBody = document.getElementById("registryBody");
+      const emptyState = document.getElementById("emptyState");
+      const searchInput = document.getElementById("searchInput");
+      const statusFilter = document.getElementById("statusFilter");
+      const filteredCountEl = document.getElementById("filteredCount");
+      const totalCountEl = document.getElementById("totalCount");
+
+      const receiptModal = document.getElementById("receiptModal");
+      const toastBox = document.getElementById("toastBox");
+      const confirmModal = document.getElementById("confirmModal");
+
+      // Initialize default target date (+45 days)
+      const initDate = new Date();
+      initDate.setDate(initDate.getDate() + 45);
+      document.getElementById("targetDate").value = initDate.toISOString().slice(0, 10);
+
+      // HTML Escape Helper
+      function esc(val) {
+        return String(val ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      // Toast Notification (replaces alert)
+      let toastTimeout = null;
+      function notify(msg) {
+        toastBox.textContent = msg;
+        toastBox.classList.remove("hidden");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toastBox.classList.add("hidden");
+        }, 3500);
+      }
+
+      // Confirm Dialog (replaces confirm)
+      function openConfirm(title, message, onYes) {
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmMessage").textContent = message;
+        pendingConfirmAction = onYes;
+        confirmModal.classList.remove("hidden");
+        confirmModal.classList.add("flex");
+      }
+
+      function closeConfirm() {
+        confirmModal.classList.add("hidden");
+        confirmModal.classList.remove("flex");
+        pendingConfirmAction = null;
+      }
+
+      document.getElementById("confirmCancelBtn").addEventListener("click", closeConfirm);
+      document.getElementById("confirmProceedBtn").addEventListener("click", () => {
+        if (typeof pendingConfirmAction === "function") pendingConfirmAction();
+        closeConfirm();
+      });
+
+      // Compute Linear, Collinear & Control Logic State
+      function getControlMetrics() {
+        const x = parseFloat(document.getElementById("inputSignalX").value) || 0;
+        const m = parseFloat(document.getElementById("linearGainM").value) || 0;
+        const c = parseFloat(document.getElementById("offsetBiasC").value) || 0;
+        const k = parseFloat(document.getElementById("collinearScaleK").value) || 0;
+        const gate = document.getElementById("logicGateType").value;
+        const a = document.getElementById("logicBitA").checked ? 1 : 0;
+        const b = document.getElementById("logicBitB").checked ? 1 : 0;
+
+        const y = m * x + c;
+        const collinearX2 = k * x;
+        const isCollinear = Math.abs(k) > 0;
+
+        let q = 0;
+        let gateLabel = "AND";
+        if (gate === "AND_INTERLOCK") {
+          q = (a && b) ? 1 : 0;
+          gateLabel = "AND";
+        } else if (gate === "OR_REDUNDANT") {
+          q = (a || b) ? 1 : 0;
+          gateLabel = "OR";
+        } else if (gate === "NAND_FAULT") {
+          q = !(a && b) ? 1 : 0;
+          gateLabel = "NAND";
+        } else if (gate === "SEQ_STEP") {
+          q = a ? 1 : 0;
+          gateLabel = "SEQ";
+        }
+
+        return { x, m, c, k, y, collinearX2, isCollinear, gate, gateLabel, a, b, q };
+      }
+
+      function syncControlReadouts() {
+        const st = getControlMetrics();
+        document.getElementById("outLinearY").textContent = st.y.toFixed(2);
+        document.getElementById("outCollinearK").textContent =
+          `${st.k.toFixed(2)} (x₂=${st.collinearX2.toFixed(2)} • ${st.isCollinear ? "Collinear" : "Zero Vector"})`;
+        document.getElementById("outLogicQ").textContent =
+          `${st.q} (${st.q === 1 ? "ACTIVE / HIGH" : "INACTIVE / LOW"})`;
+        drawControlCanvas(st);
+      }
+
+      // Draw Interactive HTML5 Canvas Schematic & Signal Diagram
+      function drawControlCanvas(st) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const width = Math.max(300, Math.floor(rect.width));
+        const height = Math.max(240, Math.floor(rect.height));
+
+        if (canvas.width !== width * dpr || canvas.height !== height * dpr) {
+          canvas.width = width * dpr;
+          canvas.height = height * dpr;
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, width, height);
+
+        // Background grid
+        ctx.fillStyle = "#020617";
+        ctx.fillRect(0, 0, width, height);
+        ctx.strokeStyle = "rgba(51, 65, 85, 0.45)";
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx < width; gx += 24) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, height);
+          ctx.stroke();
+        }
+        for (let gy = 0; gy < height; gy += 24) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(width, gy);
+          ctx.stroke();
+        }
+
+        // Top Title Bar inside Canvas
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "bold 12px 'JetBrains Mono', monospace";
+        ctx.fillText(
+          `SIGNAL & CONTROL SCHEMATIC | y = ${st.m}x + ${st.c} = ${st.y.toFixed(2)} | ${st.gateLabel}(A=${st.a},B=${st.b}) -> Q=${st.q}`,
+          14,
+          22
+        );
+
+        // Upper Half: Linear & Collinear Signal Flow + Control Blocks
+        const blockY = 56;
+        const blockH = 54;
+        const marginX = 18;
+        const usableW = width - marginX * 2;
+        const boxW = Math.min(138, Math.max(92, usableW * 0.2));
+        const gap = Math.max(16, (usableW - boxW * 3) / 2);
+
+        const b1X = marginX;
+        const b2X = b1X + boxW + gap;
+        const b3X = b2X + boxW + gap;
+
+        function drawBlock(x, y, w, h, title, sub, strokeCol) {
+          ctx.fillStyle = "#0f172a";
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.roundRect(x, y, w, h, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "bold 11px 'Inter', sans-serif";
+          ctx.fillText(title, x + 10, y + 21);
+
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "10.5px 'JetBrains Mono', monospace";
+          ctx.fillText(sub, x + 10, y + 39);
+        }
+
+        function drawArrow(x1, y1, x2, y2, col) {
+          ctx.strokeStyle = col;
+          ctx.fillStyle = col;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          const angle = Math.atan2(y2 - y1, x2 - x1);
+          ctx.beginPath();
+          ctx.moveTo(x2, y2);
+          ctx.lineTo(x2 - 8 * Math.cos(angle - Math.PI / 6), y2 - 8 * Math.sin(angle - Math.PI / 6));
+          ctx.lineTo(x2 - 8 * Math.cos(angle + Math.PI / 6), y2 - 8 * Math.sin(angle + Math.PI / 6));
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        drawBlock(b1X, blockY, boxW, blockH, "Input / Sensor", `x = ${st.x.toFixed(2)}`, "#38bdf8");
+        drawBlock(b2X, blockY, boxW, blockH, "Linear Transfer", `m·x + c`, "#a78bfa");
+        drawBlock(b3X, blockY, boxW, blockH, "Actuator / Coil", `Q = ${st.q ? "ON (1)" : "OFF (0)"}`, st.q ? "#34d399" : "#f87171");
+
+        drawArrow(b1X + boxW, blockY + blockH / 2, b2X, blockY + blockH / 2, "#38bdf8");
+        drawArrow(b2X + boxW, blockY + blockH / 2, b3X, blockY + blockH / 2, st.q ? "#34d399" : "#fbbf24");
+
+        // Lower Half: Collinear Vector Line & Electrical/Mechanical Schematic Symbols
+        const lowerTop = 136;
+        const lowerH = Math.max(95, height - lowerTop - 14);
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(marginX, lowerTop, usableW, lowerH, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // Collinear Vector Axis inside left of lower panel
+        const vecAxisX = marginX + 18;
+        const vecAxisY = lowerTop + lowerH * 0.56;
+        const vecLen = Math.min(usableW * 0.44, 240);
+
+        ctx.strokeStyle = "#475569";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(vecAxisX, vecAxisY);
+        ctx.lineTo(vecAxisX + vecLen, vecAxisY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Primary vector v1 and collinear vector v2 = k * v1
+        const norm = Math.min(1, Math.max(0.25, Math.abs(st.x) / 10));
+        const v1End = vecAxisX + vecLen * 0.55 * norm;
+        const scaleRatio = Math.min(1.6, Math.max(0.3, Math.abs(st.k) * 0.65));
+        const v2End = Math.min(vecAxisX + vecLen, vecAxisX + (v1End - vecAxisX) * scaleRatio);
+
+        drawArrow(vecAxisX, vecAxisY - 10, v1End, vecAxisY - 10, "#38bdf8");
+        drawArrow(vecAxisX, vecAxisY + 10, v2End, vecAxisY + 10, "#fbbf24");
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "10.5px 'JetBrains Mono', monospace";
+        ctx.fillText("Collinear Vectors (v₂ = k·v₁)", vecAxisX, lowerTop + 20);
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillText(`v₁ (x=${st.x.toFixed(1)})`, vecAxisX, vecAxisY - 16);
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillText(`v₂ (k=${st.k.toFixed(2)})`, vecAxisX, vecAxisY + 26);
+
+        // Right side of lower panel: Schematic Symbols (Resistor/Coil & Contact/Gate)
+        const symX = marginX + Math.max(vecLen + 48, usableW * 0.58);
+        const symY = lowerTop + lowerH * 0.54;
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "10.5px 'JetBrains Mono', monospace";
+        ctx.fillText(`Schematic & ${st.gateLabel} Logic`, symX, lowerTop + 20);
+
+        // Resistor zig-zag symbol
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(symX, symY);
+        ctx.lineTo(symX + 14, symY);
+        ctx.lineTo(symX + 19, symY - 9);
+        ctx.lineTo(symX + 27, symY + 9);
+        ctx.lineTo(symX + 35, symY - 9);
+        ctx.lineTo(symX + 43, symY + 9);
+        ctx.lineTo(symX + 48, symY);
+        ctx.lineTo(symX + 62, symY);
+        ctx.stroke();
+
+        // Contactor / Coil indicator circle
+        const coilX = symX + 92;
+        ctx.strokeStyle = st.q ? "#34d399" : "#94a3b8";
+        ctx.fillStyle = st.q ? "rgba(52, 211, 153, 0.18)" : "rgba(148, 163, 184, 0.08)";
+        ctx.beginPath();
+        ctx.arc(coilX, symY, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = st.q ? "#34d399" : "#94a3b8";
+        ctx.font = "bold 10px 'JetBrains Mono', monospace";
+        ctx.fillText(st.gateLabel, coilX - 10, symY + 3);
+
+        ctx.restore();
+      }
+
+      // Module Inspector Rendering (Step 3)
+      function selectModule(key) {
+        activeModuleKey = MODULES[key] ? key : "elec_draw";
+        const mod = MODULES[activeModuleKey];
+
+        modTabBtns.forEach(btn => {
+          const isSelected = btn.dataset.mod === activeModuleKey;
+          btn.className = "mod-tab-btn p-3 rounded-xl border text-left text-xs font-bold transition cursor-pointer " + (
+            isSelected
+              ? "bg-blue-950 text-white border-blue-950 shadow-md"
+              : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+          );
+        });
+
+        document.getElementById("modBadge").textContent = mod.badge;
+        document.getElementById("modTitle").textContent = mod.title;
+        document.getElementById("modStandard").textContent = mod.standard;
+        document.getElementById("modSummary").textContent = mod.summary;
+        document.getElementById("modEvidence").textContent = mod.evidence;
+
+        const ul = document.getElementById("modOutcomes");
+        ul.innerHTML = mod.outcomes.map(item => `<li>${esc(item)}</li>`).join("");
+      }
+
+      // Build Step 4 Review Summary
+      function renderReviewSummary() {
+        const st = getControlMetrics();
+        const mod = MODULES[activeModuleKey];
+        const extraNotes = document.getElementById("moduleCustomNotes").value.trim();
+        const baseNotes = document.getElementById("docketRef").value.trim();
+
+        const rows = [
+          ["Candidate & Student ID", `${document.getElementById("fullName").value.trim()} (${document.getElementById("studentId").value.trim()})`],
+          ["Institution & Email", `${document.getElementById("institution").value.trim()} • ${document.getElementById("email").value.trim()}`],
+          ["Trade Track & NQF / SAQA", `${document.getElementById("natedTrack").value} | ${document.getElementById("nqfRegulator").value}`],
+          ["Status, Experience & Target", `${document.getElementById("auditStatus").value} | ${document.getElementById("experienceMonths").value}m exp | Target: ${document.getElementById("targetDate").value}`],
+          ["Linear / Collinear Outcome", `y = ${st.m}·(${st.x}) + ${st.c} = ${st.y.toFixed(2)} | Collinear k = ${st.k.toFixed(2)} (x₂=${st.collinearX2.toFixed(2)})`],
+          ["Control Logic Output", `${st.gateLabel} (A=${st.a}, B=${st.b}) -> Output Q = ${st.q}`],
+          ["Selected Technical Module", `${mod.title} (${mod.standard})`],
+          ["Combined Reference Notes", `${baseNotes}${extraNotes ? " | Module Note: " + extraNotes : ""}`]
+        ];
+
+        document.getElementById("reviewSummaryGrid").innerHTML = rows.map(([k, v]) => `
+          <div class="bg-white rounded-xl p-3.5 border border-slate-200">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${esc(k)}</div>
+            <div class="text-xs sm:text-sm font-medium text-slate-900 mt-1 break-words">${esc(v)}</div>
+          </div>
+        `).join("");
+      }
+
+      // Wizard Step Navigation
+      function goToStep(stepNum) {
+        const clamped = Math.min(4, Math.max(1, Number(stepNum) || 1));
+        currentStep = clamped;
+
+        stepPanels.forEach(panel => {
+          const isTarget = Number(panel.dataset.stepPanel) === currentStep;
+          panel.classList.toggle("hidden", !isTarget);
+        });
+
+        stepNavBtns.forEach(btn => {
+          const s = Number(btn.dataset.stepNav);
+          const badge = btn.querySelector(".step-badge");
+          if (s === currentStep) {
+            btn.className = "step-nav-btn w-full text-left p-3 rounded-xl border transition flex items-start gap-3 cursor-pointer bg-blue-600/20 border-blue-400 text-white shadow-md";
+            badge.className = "step-badge w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 bg-blue-500 text-white";
+          } else if (s < currentStep) {
+            btn.className = "step-nav-btn w-full text-left p-3 rounded-xl border transition flex items-start gap-3 cursor-pointer bg-emerald-500/10 border-emerald-500/40 text-emerald-100 hover:bg-emerald-500/20";
+            badge.className = "step-badge w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 bg-emerald-600 text-white";
+          } else {
+            btn.className = "step-nav-btn w-full text-left p-3 rounded-xl border transition flex items-start gap-3 cursor-pointer bg-slate-900/60 border-slate-800 text-slate-300 hover:bg-slate-800/80";
+            badge.className = "step-badge w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 bg-slate-800 text-slate-300";
+          }
+        });
+
+        if (currentStep === 2) {
+          requestAnimationFrame(() => syncControlReadouts());
+        } else if (currentStep === 4) {
+          renderReviewSummary();
+        }
+      }
+
+      // Storage Helpers
+      function loadRecords() {
+        try {
+          const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          return Array.isArray(data) ? data : [];
+        } catch (err) {
+          console.error("Error reading localStorage:", err);
+          return [];
+        }
+      }
+
+      function saveRecords(records) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (err) {
+          console.error("Error writing localStorage:", err);
+          notify("Storage limit reached; unable to persist record.");
+        }
+      }
+
+      function nextRegId(records) {
+        let seq = Number(localStorage.getItem(SEQ_KEY) || 0) + 1;
+        records.forEach(r => {
+          const m = String(r.regId || "").match(/WIZ-\d{4}-(\d+)/);
+          if (m && Number(m[1]) >= seq) seq = Number(m[1]) + 1;
+        });
+        localStorage.setItem(SEQ_KEY, String(seq));
+        return `WIZ-2026-${String(seq).padStart(4, "0")}`;
+      }
+
+      function makeVerificationHash(rec) {
+        const raw = `${rec.regId}|${rec.studentId}|${rec.natedTrack}|${rec.timestamp}`;
+        let h = 0x811c9dc5;
+        for (let i = 0; i < raw.length; i++) {
+          h ^= raw.charCodeAt(i);
+          h = Math.imul(h, 0x01000193);
+        }
+        return `HASH-${(h >>> 0).toString(16).toUpperCase().padStart(8, "0")}`;
+      }
+
+      function statusBadgeClass(st) {
+        switch (st) {
+          case "Completed":
+            return "bg-emerald-50 text-emerald-800 border-emerald-300";
+          case "In Progress":
+            return "bg-blue-50 text-blue-800 border-blue-300";
+          case "Pending Verification":
+            return "bg-amber-50 text-amber-800 border-amber-300";
+          default:
+            return "bg-slate-100 text-slate-800 border-slate-300";
+        }
+      }
+
+      // Render Registry Table
+      function renderRegistry() {
+        const all = loadRecords();
+        totalCountEl.textContent = all.length;
+
+        const q = searchInput.value.trim().toLowerCase();
+        const stFilter = statusFilter.value;
+
+        const list = all.filter(r => {
+          if (stFilter !== "ALL" && r.status !== stFilter) return false;
+          if (!q) return true;
+          const blob = [
+            r.regId, r.fullName, r.studentId, r.institution,
+            r.natedTrack, r.nqfRegulator, r.moduleTitle, r.controlSummary, r.notes
+          ].join(" ").toLowerCase();
+          return blob.includes(q);
+        });
+
+        filteredCountEl.textContent = list.length;
+
+        if (!list.length) {
+          registryBody.innerHTML = "";
+          emptyState.classList.remove("hidden");
+          return;
+        }
+
+        emptyState.classList.add("hidden");
+        registryBody.innerHTML = list.map(r => `
+          <tr class="hover:bg-slate-50/90 transition">
+            <td class="py-3 px-3.5 align-top whitespace-nowrap">
+              <div class="font-mono-code font-bold text-slate-900">${esc(r.regId)}</div>
+              <div class="font-mono-code text-[11px] text-slate-400">${esc(r.verificationCode)}</div>
+            </td>
+            <td class="py-3 px-3.5 align-top">
+              <div class="font-semibold text-slate-900">${esc(r.fullName)}</div>
+              <div class="font-mono-code text-xs text-slate-500">${esc(r.studentId)}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${esc(r.institution)}</div>
+            </td>
+            <td class="py-3 px-3.5 align-top">
+              <div class="font-medium text-slate-800">${esc(r.natedTrack)}</div>
+              <div class="text-xs text-blue-700 font-medium mt-0.5">${esc(r.nqfRegulator)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Exp: ${esc(r.experienceMonths)}m • Target: ${esc(r.targetDate)}</div>
+            </td>
+            <td class="py-3 px-3.5 align-top">
+              <div class="font-semibold text-slate-800 text-xs">${esc(r.moduleTitle)}</div>
+              <div class="font-mono-code text-[11px] text-indigo-700 mt-0.5">${esc(r.controlSummary)}</div>
+            </td>
+            <td class="py-3 px-3.5 align-top whitespace-nowrap">
+              <select data-row-status="${esc(r.regId)}" aria-label="Status for ${esc(r.regId)}"
+                class="rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${statusBadgeClass(r.status)}">
+                <option value="Pending Verification" ${r.status === "Pending Verification" ? "selected" : ""}>Pending Verification</option>
+                <option value="In Progress" ${r.status === "In Progress" ? "selected" : ""}>In Progress</option>
+                <option value="Submitted" ${r.status === "Submitted" ? "selected" : ""}>Submitted</option>
+                <option value="Completed" ${r.status === "Completed" ? "selected" : ""}>Completed</option>
+              </select>
+            </td>
+            <td class="py-3 px-3.5 align-top whitespace-nowrap text-right space-x-1.5">
+              <button type="button" data-row-receipt="${esc(r.regId)}"
+                class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold transition cursor-pointer">
+                Receipt / PDF
+              </button>
+              <button type="button" data-row-delete="${esc(r.regId)}"
+                class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer">
+                Delete
+              </button>
+            </td>
+          </tr>
+        `).join("");
+      }
+
+      // Open Printable Receipt Modal
+      function openReceipt(rec) {
+        document.getElementById("rcptRegId").textContent = rec.regId;
+        document.getElementById("rcptCandidate").textContent = `${rec.fullName} — ID: ${rec.studentId}`;
+        document.getElementById("rcptInstitution").textContent = `${rec.institution} (${rec.email})`;
+        document.getElementById("rcptTrack").textContent = `${rec.natedTrack} | ${rec.nqfRegulator}`;
+        document.getElementById("rcptStatusDate").textContent = `${rec.status} | Experience: ${rec.experienceMonths} months | Target Date: ${rec.targetDate}`;
+        document.getElementById("rcptControl").textContent = rec.controlSummary;
+        document.getElementById("rcptModule").textContent = `${rec.moduleTitle} — ${rec.moduleStandard}`;
+        document.getElementById("rcptNotes").textContent = rec.notes || "None";
+        document.getElementById("rcptTimestamp").textContent = rec.timestamp;
+        document.getElementById("rcptHash").textContent = rec.verificationCode;
+
+        receiptModal.classList.remove("hidden");
+        receiptModal.classList.add("flex");
+      }
+
+      function closeReceipt() {
+        receiptModal.classList.add("hidden");
+        receiptModal.classList.remove("flex");
+      }
+
+      // Commit Wizard Entry
+      document.getElementById("commitWizardBtn").addEventListener("click", () => {
+        const fullName = document.getElementById("fullName").value.trim();
+        const studentId = document.getElementById("studentId").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const institution = document.getElementById("institution").value.trim();
+
+        if (!fullName || !studentId || !email || !institution) {
+          notify("Please complete required Candidate & Institution fields in Step 1.");
+          goToStep(1);
+          return;
+        }
+
+        const records = loadRecords();
+        const regId = nextRegId(records);
+        const timestamp = new Date().toISOString().replace("T", " ").slice(0, 19);
+        const st = getControlMetrics();
+        const mod = MODULES[activeModuleKey];
+        const extra = document.getElementById("moduleCustomNotes").value.trim();
+        const base = document.getElementById("docketRef").value.trim();
+
+        const entry = {
+          regId,
+          timestamp,
+          fullName,
+          studentId,
+          email,
+          institution,
+          natedTrack: document.getElementById("natedTrack").value,
+          nqfRegulator: document.getElementById("nqfRegulator").value,
+          status: document.getElementById("auditStatus").value,
+          experienceMonths: Number(document.getElementById("experienceMonths").value) || 0,
+          targetDate: document.getElementById("targetDate").value,
+          moduleKey: activeModuleKey,
+          moduleTitle: mod.title,
+          moduleStandard: mod.standard,
+          controlSummary: `y=${st.y.toFixed(2)} (m=${st.m},x=${st.x},c=${st.c}) | k=${st.k} | ${st.gateLabel}->Q=${st.q}`,
+          notes: `${base}${extra ? " | Note: " + extra : ""}`,
+          rawParams: st
+        };
+        entry.verificationCode = makeVerificationHash(entry);
+
+        records.unshift(entry);
+        saveRecords(records);
+        renderRegistry();
+        notify(`Saved ${entry.regId} (${entry.verificationCode})`);
+        openReceipt(entry);
+      });
+
+      // Event Listeners: Step Navigation
+      stepNavBtns.forEach(btn => {
+        btn.addEventListener("click", () => goToStep(btn.dataset.stepNav));
+      });
+      document.querySelectorAll("[data-go-step]").forEach(btn => {
+        btn.addEventListener("click", () => goToStep(btn.dataset.goStep));
+      });
+
+      // Step 1 Audit Defaults Helper
+      document.getElementById("presetAuditBtn").addEventListener("click", () => {
+        document.getElementById("fullName").value = "Tshingombe Tshitadi";
+        document.getElementById("studentId").value = "210002023812";
+        document.getElementById("email").value = "tshingombefiston@gmail.com";
+        document.getElementById("institution").value = "Shalom Technical College / St Peace College";
+        document.getElementById("experienceMonths").value = "24";
+        document.getElementById("docketRef").value =
+          "SITA INC00002527705 | Skynet Waybill 080057034873 | Docket 2023/1226 | CSD R016921869 | Schneider Case #10758353 | Microsoft MCID 99537175 | SARB 61095446";
+        notify("Applied Tshingombe Tshitadi audit defaults.");
+      });
+
+      // Step 2 Control & Canvas Listeners
+      document.querySelectorAll(".ctrl-param").forEach(el => {
+        el.addEventListener("input", syncControlReadouts);
+        el.addEventListener("change", syncControlReadouts);
+      });
+      document.getElementById("redrawCanvasBtn").addEventListener("click", syncControlReadouts);
+      window.addEventListener("resize", () => {
+        if (currentStep === 2) syncControlReadouts();
+      });
+
+      // Step 3 Module Selector Listeners
+      modTabBtns.forEach(btn => {
+        btn.addEventListener("click", () => selectModule(btn.dataset.mod));
+      });
+
+      // Registry Table Inline Status & Row Actions
+      registryBody.addEventListener("change", e => {
+        const sel = e.target.closest("select[data-row-status]");
+        if (!sel) return;
+        const regId = sel.dataset.rowStatus;
+        const records = loadRecords();
+        const item = records.find(r => r.regId === regId);
+        if (item) {
+          item.status = sel.value;
+          saveRecords(records);
+          renderRegistry();
+          notify(`Updated ${regId} status to ${sel.value}.`);
+        }
+      });
+
+      registryBody.addEventListener("click", e => {
+        const recBtn = e.target.closest("button[data-row-receipt]");
+        if (recBtn) {
+          const records = loadRecords();
+          const item = records.find(r => r.regId === recBtn.dataset.rowReceipt);
+          if (item) openReceipt(item);
+          return;
+        }
+        const delBtn = e.target.closest("button[data-row-delete]");
+        if (delBtn) {
+          const regId = delBtn.dataset.rowDelete;
+          openConfirm(
+            "Delete Record",
+            `Delete registration entry ${regId} from browser storage?`,
+            () => {
+              const updated = loadRecords().filter(r => r.regId !== regId);
+              saveRecords(updated);
+              renderRegistry();
+              notify(`Deleted ${regId}.`);
+            }
+          );
+        }
+      });
+
+      searchInput.addEventListener("input", renderRegistry);
+      statusFilter.addEventListener("change", renderRegistry);
+
+      // Receipt Modal Controls
+      document.getElementById("printReceiptBtn").addEventListener("click", () => window.print());
+      document.getElementById("closeReceiptBtn").addEventListener("click", closeReceipt);
+      receiptModal.addEventListener("click", e => {
+        if (e.target === receiptModal) closeReceipt();
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          if (!receiptModal.classList.contains("hidden")) closeReceipt();
+          if (!confirmModal.classList.contains("hidden")) closeConfirm();
+        }
+      });
+
+      // Export CSV (Excel / Tableau)
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const records = loadRecords();
+        if (!records.length) {
+          notify("No records in registry to export as CSV.");
+          return;
+        }
+        const headers = [
+          "Reg ID", "Verification Code", "Timestamp", "Full Name", "Student ID",
+          "Email", "Institution", "Trade Track", "NQF Regulator", "Status",
+          "Experience Months", "Target Date", "Technical Module", "Control Logic Summary", "Notes"
+        ];
+        const rows = records.map(r => [
+          r.regId, r.verificationCode, r.timestamp, r.fullName, r.studentId,
+          r.email, r.institution, r.natedTrack, r.nqfRegulator, r.status,
+          r.experienceMonths, r.targetDate, r.moduleTitle, r.controlSummary, r.notes
+        ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+
+        const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `tshingombe_wizard_registry_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        notify(`Exported ${records.length} record(s) to CSV.`);
+      });
+
+      // Export JSON
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const records = loadRecords();
+        if (!records.length) {
+          notify("No records in registry to export as JSON.");
+          return;
+        }
+        const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `tshingombe_wizard_registry_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        notify(`Exported ${records.length} record(s) to JSON.`);
+      });
+
+      // Clear Registry
+      document.getElementById("clearAllBtn").addEventListener("click", () => {
+        const records = loadRecords();
+        if (!records.length) {
+          notify("Registry is already empty.");
+          return;
+        }
+        openConfirm(
+          "Clear Entire Registry",
+          `Remove all ${records.length} saved registration entry/entries from local storage?`,
+          () => {
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(SEQ_KEY);
+            renderRegistry();
+            notify("Cleared all registry records.");
+          }
+        );
+      });
+
+      // Initial Setup
+      selectModule(activeModuleKey);
+      goToStep(1);
+      renderRegistry();
+    })();
+  </script>
+</body>
+</html>

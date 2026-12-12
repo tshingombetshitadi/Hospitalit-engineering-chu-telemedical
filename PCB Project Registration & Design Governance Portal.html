@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PCB Project Registration &amp; Design Governance Portal — Kinshasa (1F–6F)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate950: '#090d16',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom subtle engineering grid & scrollbar polish */
+    .pcb-grid {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .dark .pcb-grid {
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate950 dark:text-slate-100 min-h-screen font-sans antialiased selection:bg-cyan-500/20 selection:text-cyan-700 dark:selection:text-cyan-200">
+  <!-- Top Engineering Header Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/90 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-cyan-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <!-- Inline SVG PCB & Governance Emblem -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="2" />
+            <rect x="9" y="9" width="6" height="6" rx="1" />
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 15h3M1 9h3M1 15h3" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate">
+              PCB Project Registration &amp; Design Governance Portal
+            </h1>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-cyan-50 text-cyan-800 border border-cyan-200 dark:bg-cyan-950/70 dark:text-cyan-300 dark:border-cyan-800">
+              KINSHASA · 1F–6F
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+            Théorie → Vérification physique → Télémétrie (<code>Modbus</code> / <code>log activité</code>) → <code>RCA/CAPA</code> · IEC 60364-7-710 · TN-S · ≤ 0,2 Ω
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="btnThemeToggle"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer"
+          aria-label="Basculer thème clair/sombre"
+        >
+          <span id="themeIcon" class="font-mono">☾</span>
+          <span id="themeLabel">Thème</span>
+        </button>
+        <button
+          id="btnPrintSummary"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer"
+        >
+          <span>Imprimer / PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Status Banner Container -->
+  <div id="statusBannerContainer" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 no-print hidden">
+    <div id="statusBanner" class="rounded-xl border px-4 py-3 text-sm flex items-start justify-between gap-3">
+      <div id="statusBannerText" class="font-medium"></div>
+      <button id="btnDismissBanner" type="button" class="text-xs font-mono opacity-75 hover:opacity-100 px-2 py-0.5 rounded cursor-pointer">
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+    <!-- Top KPI & Governance Gate Strip -->
+    <section aria-label="Indicateurs de gouvernance" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+        <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Cartes PCB Enregistrées</div>
+        <div id="kpiTotalProjects" class="mt-1 text-2xl font-bold font-mono text-slate-900 dark:text-white">4</div>
+        <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">Périmètre <code>1F</code>–<code>6F</code> &amp; utilités critiques</div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+        <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Conformité Seuil ≥ 75/100</div>
+        <div id="kpiQualifiedCount" class="mt-1 text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400">3 / 4</div>
+        <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">Pratique <span class="font-mono">≥ 70/100</span> · 0 manquement sécurité</div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+        <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Quarantaine / En Révision</div>
+        <div id="kpiQuarantineCount" class="mt-1 text-2xl font-bold font-mono text-amber-600 dark:text-amber-400">1</div>
+        <div class="mt-1 text-xs font-mono text-slate-500 dark:text-slate-400">DO NOT OPERATE / HORS SERVICE</div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+        <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Équipotentialité Cible</div>
+        <div class="mt-1 text-2xl font-bold font-mono text-cyan-600 dark:text-cyan-400">≤ 0,20 Ω</div>
+        <div class="mt-1 text-xs text-slate-500 dark:text-slate-400"><strong>IEC 60364-7-710</strong> · Régime <strong>TN-S</strong></div>
+      </div>
+    </section>
+
+    <!-- Primary Workspace: Left Wizard (7 cols) + Right Live Inspector & Simulator (5 cols) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- 1. Multi-Step Interactive Registration Wizard -->
+      <section aria-label="Assistant d'enregistrement PCB" class="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-900/60">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-700 dark:text-cyan-400 font-semibold">
+              PCB Project Registration &amp; Verification Wizard
+            </span>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+              Enregistrement d&#39;une Carte PCB &amp; Gouvernance de Conception
+            </h2>
+          </div>
+          <span id="wizardStepBadge" class="px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-cyan-100 text-cyan-900 dark:bg-cyan-900/60 dark:text-cyan-200">
+            Étape 1 / 4
+          </span>
+        </div>
+
+        <!-- Stepper Navigation Tabs -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 border-b border-slate-200 dark:border-slate-800 text-xs no-print" role="tablist">
+          <button type="button" data-step-tab="1" class="wizard-tab p-3 text-left border-b-2 border-cyan-600 bg-cyan-50/50 dark:bg-cyan-950/30 font-semibold text-cyan-900 dark:text-cyan-300 transition cursor-pointer">
+            <div class="font-mono text-[10px] opacity-75">01 · IDENTITÉ</div>
+            <div class="truncate">Projet, Pôle &amp; Étage</div>
+          </button>
+          <button type="button" data-step-tab="2" class="wizard-tab p-3 text-left border-b-2 border-transparent hover:bg-slate-50 dark:hover:bg-slate-800/50 text-slate-600 dark:text-slate-400 transition cursor-pointer">
+            <div class="font-mono text-[10px] opacity-75">02 · SÉCURITÉ &amp; CAD</div>
+            <div class="truncate">IEC 60364 &amp; KiCad BOM</div>
+          </button>
+          <button type="button" data-step-tab="3" class="wizard-tab p-3 text-left border-b-2 border-transparent hover:bg-slate-50 dark:hover:bg-slate-800/50 text-slate-600 dark:text-slate-400 transition cursor-pointer">
+            <div class="font-mono text-[10px] opacity-75">03 · TÉLÉMÉTRIE &amp; LOGS</div>
+            <div class="truncate">Modbus, FEFO &amp; Quarantaine</div>
+          </button>
+          <button type="button" data-step-tab="4" class="wizard-tab p-3 text-left border-b-2 border-transparent hover:bg-slate-50 dark:hover:bg-slate-800/50 text-slate-600 dark:text-slate-400 transition cursor-pointer">
+            <div class="font-mono text-[10px] opacity-75">04 · SCORE &amp; RCA/CAPA</div>
+            <div class="truncate">100 Pts &amp; Validation</div>
+          </button>
+        </div>
+
+        <form id="pcbWizardForm" class="p-5 space-y-5">
+          <!-- STEP 1 -->
+          <div id="wizardStep1" class="wizard-panel space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="pcbCode" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Code Carte / Référence PCB *
+                </label>
+                <input
+                  id="pcbCode"
+                  name="pcbCode"
+                  type="text"
+                  required
+                  placeholder="Ex: PCB-ATS-LOCK-05"
+                  value="PCB-ATS-LOCK-05"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                />
+              </div>
+              <div>
+                <label for="pcbName" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Intitulé du Projet PCB *
+                </label>
+                <input
+                  id="pcbName"
+                  name="pcbName"
+                  type="text"
+                  required
+                  placeholder="Ex: Carte Verrouillage Défaut ATS & Relais"
+                  value="Carte Verrouillage Défaut ATS &amp; Relais Secours"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="pcbFloor" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Niveau / Zone (<code>1F</code>–<code>6F</code>) *
+                </label>
+                <select
+                  id="pcbFloor"
+                  name="pcbFloor"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                >
+                  <option value="1F — Urgences &amp; Énergie/Eau">1F — Urgences &amp; Énergie/Eau</option>
+                  <option value="2F — Bloc Opératoire (DB-OR)" selected>2F — Bloc Opératoire (DB-OR)</option>
+                  <option value="3F — Soins Continus &amp; Chirurgie">3F — Soins Continus &amp; Chirurgie</option>
+                  <option value="4F — Hospitalisation &amp; Chaîne Froide">4F — Hospitalisation &amp; Chaîne Froide</option>
+                  <option value="5F — Biomédical &amp; Formation">5F — Biomédical &amp; Formation</option>
+                  <option value="6F — Gouvernance, TGBT &amp; Ascenseurs">6F — Gouvernance, TGBT &amp; Ascenseurs</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="pcbPole" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Pôle Opérationnel *
+                </label>
+                <select
+                  id="pcbPole"
+                  name="pcbPole"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                >
+                  <option value="Énergie, ATS/UPS &amp; TGBT" selected>Énergie, ATS/UPS &amp; TGBT</option>
+                  <option value="Biomédical &amp; Sécurité Lit Patient">Biomédical &amp; Sécurité Lit Patient</option>
+                  <option value="Eau RO/UV-C (~3 000 L/j) &amp; Fluides">Eau RO/UV-C (~3 000 L/j) &amp; Fluides</option>
+                  <option value="Télémétrie Modbus &amp; Supervision">Télémétrie Modbus &amp; Supervision</option>
+                  <option value="Ascenseurs &amp; Variateurs (1F–6F)">Ascenseurs &amp; Variateurs (1F–6F)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="pcbOwnerRole" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Responsable / Rôle Désigné *
+                </label>
+                <input
+                  id="pcbOwnerRole"
+                  name="pcbOwnerRole"
+                  type="text"
+                  required
+                  value="Ingénieur Énergie &amp; Coordinateur QC"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="pcbSummary" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Fonction Critique &amp; Lien Clinico-Technique
+              </label>
+              <textarea
+                id="pcbSummary"
+                name="pcbSummary"
+                rows="2"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              >Verrouillage positif des relais de transfert ATS/secours et remontée d'état vers le tableau DB-OR afin d'éviter toute coupure non tracée pendant les interventions chirurgicales.</textarea>
+            </div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div id="wizardStep2" class="wizard-panel space-y-4 hidden">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="earthingSystem" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Régime de Neutre &amp; Norme
+                </label>
+                <select
+                  id="earthingSystem"
+                  name="earthingSystem"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                >
+                  <option value="IEC 60364-7-710 · TN-S" selected>IEC 60364-7-710 · TN-S</option>
+                  <option value="IEC 60364-7-710 · IT Médical">IEC 60364-7-710 · IT Médical</option>
+                  <option value="IEC 60617 / TN-S Industriel">IEC 60617 / TN-S Industriel</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="bondingOhm" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Équipotentialité Mesurée (Ω) *
+                </label>
+                <input
+                  id="bondingOhm"
+                  name="bondingOhm"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="10"
+                  value="0.11"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                />
+                <p id="bondingStatusHint" class="mt-1 text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
+                  ✓ Conforme seuil ≤ 0,20 Ω
+                </p>
+              </div>
+
+              <div>
+                <label for="kicadRev" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Révision KiCad &amp; Couches PCB
+                </label>
+                <input
+                  id="kicadRev"
+                  name="kicadRev"
+                  type="text"
+                  value="KiCad 8.0 · Rev C2 (4-Layer FR4)"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="ercDrcStatus" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Vérification KiCad ERC / DRC &amp; BOM
+                </label>
+                <select
+                  id="ercDrcStatus"
+                  name="ercDrcStatus"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                >
+                  <option value="ERC 0 err · DRC 0 err · BOM Vérifiée" selected>ERC 0 err · DRC 0 err · BOM Vérifiée</option>
+                  <option value="ERC 0 err · DRC 1 avertissement clairance">ERC 0 err · DRC 1 avertissement clairance</option>
+                  <option value="ERC/DRC En cours de revue">ERC/DRC En cours de revue</option>
+                </select>
+              </div>
+              <div>
+                <label for="bomCriticalParts" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Composants Critiques (Relais / Isolation / TVS)
+                </label>
+                <input
+                  id="bomCriticalParts"
+                  name="bomCriticalParts"
+                  type="text"
+                  value="Relais verrouillage 24VDC/230VAC · Opto-isolation 5kV · TVS SMBJ"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3 -->
+          <div id="wizardStep3" class="wizard-panel space-y-4 hidden">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="modbusRegister" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Registre / Bus Télémétrie <code>Modbus</code>
+                </label>
+                <input
+                  id="modbusRegister"
+                  name="modbusRegister"
+                  type="text"
+                  value="Modbus RTU/TCP · Reg 40101–40120 (L1/L2/L3, V, I, kW)"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                />
+              </div>
+              <div>
+                <label for="logSyncStatus" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Concordance <code>log activité</code> vs <code>Modbus</code>
+                </label>
+                <select
+                  id="logSyncStatus"
+                  name="logSyncStatus"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                >
+                  <option value="Synchronisé (écart < 1%)" selected>Synchronisé (écart &lt; 1%)</option>
+                  <option value="Écart détecté — Investigation ouverte">Écart détecté — Investigation ouverte</option>
+                  <option value="En attente de calibrage capteur">En attente de calibrage capteur</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="stockRotationRule" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Rotation Stock Composants / Pièces
+                </label>
+                <select
+                  id="stockRotationRule"
+                  name="stockRotationRule"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                >
+                  <option value="FIFO (Composants / Pièces)" selected>FIFO (Composants / Pièces)</option>
+                  <option value="FEFO (Pâte / Gel / Réactifs péremption)">FEFO (Pâte / Gel / Réactifs péremption)</option>
+                  <option value="FEFO + FIFO Mixte">FEFO + FIFO Mixte</option>
+                </select>
+              </div>
+              <div>
+                <label for="quarantineTagState" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Statut Quarantaine / Mise en Service
+                </label>
+                <select
+                  id="quarantineTagState"
+                  name="quarantineTagState"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                >
+                  <option value="ACTIF — Vérifié en boucle fermée" selected>ACTIF — Vérifié en boucle fermée</option>
+                  <option value="DO NOT OPERATE / HORS SERVICE">DO NOT OPERATE / HORS SERVICE</option>
+                  <option value="ESSAI SAT / EN SUPERVISION">ESSAI SAT / EN SUPERVISION</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 4 -->
+          <div id="wizardStep4" class="wizard-panel space-y-4 hidden">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="scoreOverall" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Score Global (/ 100) · Min 75
+                </label>
+                <input
+                  id="scoreOverall"
+                  name="scoreOverall"
+                  type="number"
+                  min="0"
+                  max="100"
+                  value="90"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                />
+              </div>
+
+              <div>
+                <label for="scorePractical" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Score Pratique (/ 100) · Min 70
+                </label>
+                <input
+                  id="scorePractical"
+                  name="scorePractical"
+                  type="number"
+                  min="0"
+                  max="100"
+                  value="88"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                />
+              </div>
+
+              <div>
+                <label for="safetyBreaches" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Manquements Sécurité Critiques *
+                </label>
+                <select
+                  id="safetyBreaches"
+                  name="safetyBreaches"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                >
+                  <option value="0" selected>0 (Zéro manquement — Gate OK)</option>
+                  <option value="1">1 (Manquement critique — Blocage)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Live Validation Gate Card -->
+            <div id="wizardGatePreview" class="rounded-xl border p-3.5 text-xs font-mono transition"></div>
+
+            <div>
+              <label for="rcaCapaNote" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Action <code>RCA / CAPA</code> &amp; Critère de Clôture
+              </label>
+              <textarea
+                id="rcaCapaNote"
+                name="rcaCapaNote"
+                rows="2"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              >CAPA-012 : Contrôle d'impédance ≤ 0,20 Ω sur tous les points de masse + comparaison horodatée log activité / Modbus pendant 72 h avant clôture formelle.</textarea>
+            </div>
+          </div>
+
+          <!-- Wizard Footer Actions -->
+          <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 no-print">
+            <div class="flex items-center gap-2">
+              <button
+                id="btnPrevStep"
+                type="button"
+                class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 transition cursor-pointer"
+                disabled
+              >
+                ← Précédent
+              </button>
+              <button
+                id="btnNextStep"
+                type="button"
+                class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-cyan-600 text-white hover:bg-slate-800 dark:hover:bg-cyan-500 transition cursor-pointer"
+              >
+                Suivant →
+              </button>
+            </div>
+
+            <button
+              id="btnRegisterPcb"
+              type="submit"
+              class="px-5 py-2 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white shadow-sm transition cursor-pointer"
+            >
+              Enregistrer la Carte PCB dans le Registre
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 2. Interactive PCB Inspector & Live Readiness / Telemetry Simulator -->
+      <aside aria-label="Inspecteur PCB et simulateur de conformité" class="lg:col-span-5 space-y-6">
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-700 dark:text-cyan-400 font-semibold">
+                Inspecteur Couches &amp; Points de Test
+              </span>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">
+                Simulateur de Readiness &amp; Télémétrie
+              </h2>
+            </div>
+            <span id="simScoreBadge" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-100 text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-200">
+              92 / 100
+            </span>
+          </div>
+
+          <div class="p-5 space-y-4">
+            <!-- Layer Selector -->
+            <div>
+              <label for="layerSelector" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                Couche PCB / Vue d&#39;Inspection Interactive
+              </label>
+              <select
+                id="layerSelector"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              >
+                <option value="top_silk" selected>F.SilkS / F.Cu — Entrée Alimentation, Isolation &amp; TP1 (≤ 0,2 Ω)</option>
+                <option value="gnd_tns">In1.Cu — Plan de Masse TN-S, Garde Équipotentielle &amp; LOTO/VAT</option>
+                <option value="modbus_io">B.Cu / Bus — Sorties Relais, Entrées Capteurs &amp; Trame Modbus</option>
+              </select>
+            </div>
+
+            <!-- Interactive SVG PCB & Test Point Canvas -->
+            <div class="rounded-xl border border-slate-200 dark:border-slate-800 pcb-grid bg-slate-900 text-slate-100 p-3">
+              <div class="flex items-center justify-between text-[11px] font-mono text-cyan-300 mb-2">
+                <span id="inspectorLayerCaption">TP1: Masse ≤ 0,20 Ω · TP2: LOTO/VAT · TP3: Modbus Sync</span>
+                <span id="inspectorGateTag" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                  GATE VALIDÉ
+                </span>
+              </div>
+
+              <svg id="pcbInspectionSvg" viewBox="0 0 420 175" class="w-full h-auto rounded-lg bg-slate-950/80 border border-slate-800" role="img" aria-label="Schéma interactif de points de test PCB">
+                <!-- PCB Board Outline -->
+                <rect x="14" y="12" width="392" height="150" rx="10" fill="#062826" stroke="#14b8a6" stroke-width="2" />
+                <!-- Mounting Holes -->
+                <circle cx="28" cy="26" r="5" fill="#0f172a" stroke="#eab308" stroke-width="1.5" />
+                <circle cx="392" cy="26" r="5" fill="#0f172a" stroke="#eab308" stroke-width="1.5" />
+                <circle cx="28" cy="148" r="5" fill="#0f172a" stroke="#eab308" stroke-width="1.5" />
+                <circle cx="392" cy="148" r="5" fill="#0f172a" stroke="#eab308" stroke-width="1.5" />
+
+                <!-- Traces -->
+                <path d="M 65 55 H 155 V 85 H 195" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+                <path d="M 65 115 H 155 V 105 H 195" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" />
+                <path d="M 245 85 H 310 V 55 H 355" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" />
+                <path d="M 245 105 H 310 V 115 H 355" fill="none" stroke="#a78bfa" stroke-width="2.5" stroke-linecap="round" />
+
+                <!-- Central MCU / Isolation Block -->
+                <rect x="192" y="62" width="56" height="62" rx="6" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5" />
+                <text x="220" y="90" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="JetBrains Mono, monospace">MCU /</text>
+                <text x="220" y="104" text-anchor="middle" fill="#38bdf8" font-size="10" font-family="JetBrains Mono, monospace">ISO-5kV</text>
+
+                <!-- Interactive Test Points -->
+                <g id="tpBonding" class="cursor-pointer" data-tp-key="bonding">
+                  <circle cx="65" cy="55" r="11" fill="#10b981" fill-opacity="0.25" stroke="#34d399" stroke-width="2" />
+                  <text x="65" y="58" text-anchor="middle" fill="#ffffff" font-size="9" font-family="JetBrains Mono, monospace">TP1</text>
+                  <text x="65" y="40" text-anchor="middle" fill="#a7f3d0" font-size="8.5" font-family="JetBrains Mono, monospace">≤0.2Ω</text>
+                </g>
+
+                <g id="tpLoto" class="cursor-pointer" data-tp-key="loto">
+                  <circle cx="65" cy="115" r="11" fill="#10b981" fill-opacity="0.25" stroke="#34d399" stroke-width="2" />
+                  <text x="65" y="118" text-anchor="middle" fill="#ffffff" font-size="9" font-family="JetBrains Mono, monospace">TP2</text>
+                  <text x="65" y="136" text-anchor="middle" fill="#fde68a" font-size="8.5" font-family="JetBrains Mono, monospace">LOTO/VAT</text>
+                </g>
+
+                <g id="tpModbus" class="cursor-pointer" data-tp-key="modbus">
+                  <circle cx="355" cy="55" r="11" fill="#10b981" fill-opacity="0.25" stroke="#34d399" stroke-width="2" />
+                  <text x="355" y="58" text-anchor="middle" fill="#ffffff" font-size="9" font-family="JetBrains Mono, monospace">TP3</text>
+                  <text x="355" y="40" text-anchor="middle" fill="#bae6fd" font-size="8.5" font-family="JetBrains Mono, monospace">MODBUS</text>
+                </g>
+
+                <g id="tpErc" class="cursor-pointer" data-tp-key="erc">
+                  <circle cx="355" cy="115" r="11" fill="#10b981" fill-opacity="0.25" stroke="#34d399" stroke-width="2" />
+                  <text x="355" y="118" text-anchor="middle" fill="#ffffff" font-size="9" font-family="JetBrains Mono, monospace">TP4</text>
+                  <text x="355" y="136" text-anchor="middle" fill="#ddd6fe" font-size="8.5" font-family="JetBrains Mono, monospace">ERC/BOM</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Interactive Check Toggles -->
+            <div class="space-y-2 text-xs">
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer">
+                <span class="font-medium">TP1 · Liaison équipotentielle ≤ 0,20 Ω (IEC 60364-7-710 / TN-S)</span>
+                <input id="simCheckBonding" type="checkbox" checked class="sim-toggle w-4 h-4 accent-cyan-600 cursor-pointer" />
+              </label>
+
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer">
+                <span class="font-medium">TP2 · Consignation LOTO / VAT &amp; zéro manquement sécurité</span>
+                <input id="simCheckLoto" type="checkbox" checked class="sim-toggle w-4 h-4 accent-cyan-600 cursor-pointer" />
+              </label>
+
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer">
+                <span class="font-medium">TP3 · Télémétrie Modbus synchronisée avec <code>log activité</code></span>
+                <input id="simCheckModbus" type="checkbox" checked class="sim-toggle w-4 h-4 accent-cyan-600 cursor-pointer" />
+              </label>
+
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer">
+                <span class="font-medium">TP4 · KiCad ERC/DRC validé &amp; BOM / FEFO-FIFO conformes</span>
+                <input id="simCheckErc" type="checkbox" checked class="sim-toggle w-4 h-4 accent-cyan-600 cursor-pointer" />
+              </label>
+            </div>
+
+            <!-- Live Simulated Telemetry Reconciliation Readout -->
+            <div id="simReadoutBox" class="rounded-xl bg-slate-900 text-slate-100 p-3.5 font-mono text-xs space-y-1.5 border border-slate-800">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Score Pratique Normalisé :</span>
+                <span id="simPracticalScore" class="font-bold text-emerald-400">92,5 / 100</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">État Boucle Fermée :</span>
+                <span id="simLoopStatus" class="text-cyan-300">Théorie → Phys → Télémétrie → RCA/CAPA</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Quarantaine Tag :</span>
+                <span id="simQuarantineTag" class="text-emerald-400">NON REQUIS (CONFORME)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 3. Registered PCB Projects Registry Table -->
+    <section aria-label="Registre des cartes PCB enregistrées" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-700 dark:text-cyan-400 font-semibold">
+            Registre Centralisé · Traçabilité &amp; Audit
+          </span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+            Cartes PCB Enregistrées (<code>1F</code>–<code>6F</code>)
+          </h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button
+            id="btnExportJson"
+            type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+          >
+            Export JSON
+          </button>
+          <button
+            id="btnExportCsv"
+            type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+          >
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/50 grid grid-cols-1 sm:grid-cols-3 gap-3 no-print">
+        <div>
+          <label for="searchRegistry" class="sr-only">Rechercher une carte PCB</label>
+          <input
+            id="searchRegistry"
+            type="search"
+            placeholder="Rechercher code, nom, pôle, Modbus..."
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          />
+        </div>
+        <div>
+          <label for="filterFloor" class="sr-only">Filtrer par étage</label>
+          <select
+            id="filterFloor"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          >
+            <option value="ALL">Tous les niveaux (1F–6F)</option>
+            <option value="1F">1F — Urgences &amp; Énergie/Eau</option>
+            <option value="2F">2F — Bloc Opératoire (DB-OR)</option>
+            <option value="3F">3F — Soins Continus &amp; Chirurgie</option>
+            <option value="4F">4F — Hospitalisation &amp; Chaîne Froide</option>
+            <option value="5F">5F — Biomédical &amp; Formation</option>
+            <option value="6F">6F — Gouvernance, TGBT &amp; Ascenseurs</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterStatus" class="sr-only">Filtrer par conformité</label>
+          <select
+            id="filterStatus"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          >
+            <option value="ALL">Tous statuts (Validé / Quarantaine)</option>
+            <option value="VALIDATED">Validé (≥ 75/100 · 0 manquement)</option>
+            <option value="QUARANTINE">DO NOT OPERATE / HORS SERVICE</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Responsive Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-slate-600 dark:text-slate-400 font-mono uppercase text-[11px]">
+              <th class="py-3 px-4">Code &amp; Projet PCB</th>
+              <th class="py-3 px-4">Étage &amp; Pôle</th>
+              <th class="py-3 px-4">Sécurité &amp; KiCad</th>
+              <th class="py-3 px-4">Télémétrie &amp; Rotation</th>
+              <th class="py-3 px-4">Score / 100</th>
+              <th class="py-3 px-4">Statut</th>
+              <th class="py-3 px-4 text-right no-print">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="registryTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+
+      <!-- Selected PCB Detail Drawer / Panel -->
+      <div id="selectedPcbDetail" class="p-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/50 hidden">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-700 dark:text-cyan-400 font-semibold">
+              Fiche Technique Détaillée · Boucle Fermée
+            </span>
+            <h3 id="detailTitle" class="text-base font-bold text-slate-900 dark:text-white mt-0.5"></h3>
+          </div>
+          <button
+            id="btnCloseDetail"
+            type="button"
+            class="px-3 py-1 rounded-lg text-xs font-mono border border-slate-300 dark:border-slate-700 hover:bg-slate-200/60 dark:hover:bg-slate-800 cursor-pointer no-print"
+          >
+            Fermer la fiche
+          </button>
+        </div>
+        <div id="detailContent" class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Initial realistic sample PCB projects aligned with Kinshasa 1F-6F governance
+      const initialProjects = [
+        {
+          id: 'pcb-01',
+          code: 'PCB-RELAY-ATS-01',
+          name: 'Relay Recall & ATS Fault Lockout Board',
+          floor: '6F — Gouvernance, TGBT & Ascenseurs',
+          pole: 'Énergie, ATS/UPS & TGBT',
+          owner: 'Ingénieur Énergie & Inspecteur QC',
+          summary: 'Interverrouillage matériel des relais de transfert ATS/secours et détection de rappel lot relais avec signalisation d’état.',
+          earthingSystem: 'IEC 60364-7-710 · TN-S',
+          bondingOhm: 0.09,
+          kicadRev: 'KiCad 8.0 · Rev B4 (2-Layer Heavy Cu)',
+          ercDrcStatus: 'ERC 0 err · DRC 0 err · BOM Vérifiée',
+          bomCriticalParts: 'Relais sécurisé 24VDC · Diode roue libre · Bornier TN-S',
+          modbusRegister: 'Modbus RTU · Reg 40010–40018 (ATS State / L1-L3)',
+          logSyncStatus: 'Synchronisé (écart < 1%)',
+          stockRotationRule: 'FIFO (Composants / Pièces)',
+          quarantineTagState: 'ACTIF — Vérifié en boucle fermée',
+          scoreOverall: 92,
+          scorePractical: 90,
+          safetyBreaches: 0,
+          rcaCapaNote: 'CAPA-004 : Remplacement des lots de relais suspects + test d’isolement et continuité ≤ 0,20 Ω validé sur site.'
+        },
+        {
+          id: 'pcb-02',
+          code: 'PCB-MODBUS-GPRS-02',
+          name: 'Clinical/Telecom Modbus & GPRS Gateway Board',
+          floor: '5F — Biomédical & Formation',
+          pole: 'Télémétrie Modbus & Supervision',
+          owner: 'Coordinateur QC & Technicien Systèmes',
+          summary: 'Acquisition RS-485 Modbus (V, I L1/L2/L3, kW, kVA, cos φ, kWh/jour) et passerelle GPRS horodatée vers le registre log activité.',
+          earthingSystem: 'IEC 60364-7-710 · TN-S',
+          bondingOhm: 0.14,
+          kicadRev: 'KiCad 8.0 · Rev A3 (4-Layer Controlled Imp.)',
+          ercDrcStatus: 'ERC 0 err · DRC 0 err · BOM Vérifiée',
+          bomCriticalParts: 'ADM2587E Isolé 2,5kV · Module GPRS · RTC Batterie',
+          modbusRegister: 'Modbus TCP/RTU · Reg 40200–40260 (Puissance & Énergie)',
+          logSyncStatus: 'Synchronisé (écart < 1%)',
+          stockRotationRule: 'FIFO (Composants / Pièces)',
+          quarantineTagState: 'ACTIF — Vérifié en boucle fermée',
+          scoreOverall: 87,
+          scorePractical: 85,
+          safetyBreaches: 0,
+          rcaCapaNote: 'CAPA-008 : Ajout d’un tampon horodaté local et alarme d’écart log activité / Modbus > 2%.'
+        },
+        {
+          id: 'pcb-03',
+          code: 'PCB-EQP-ISO-03',
+          name: 'Medical Equipotential & Isolation Monitor Interface',
+          floor: '2F — Bloc Opératoire (DB-OR)',
+          pole: 'Biomédical & Sécurité Lit Patient',
+          owner: 'Infirmier Référent & Évaluateur Compétences',
+          summary: 'Surveillance de la continuité d’équipotentialité supplémentaire (cible ≤ 0,20 Ω) et alarme locale au bloc opératoire DB-OR.',
+          earthingSystem: 'IEC 60364-7-710 · TN-S',
+          bondingOhm: 0.34,
+          kicadRev: 'KiCad 8.0 · Rev D1 (4-Layer Medical Creepage)',
+          ercDrcStatus: 'ERC 0 err · DRC 1 avertissement clairance',
+          bomCriticalParts: 'Source 4-fils Kelvin · Ampli différentiel · Alarme sonore',
+          modbusRegister: 'Modbus RTU · Reg 40301–40310 (R_eq mΩ & Alarme)',
+          logSyncStatus: 'Écart détecté — Investigation ouverte',
+          stockRotationRule: 'FEFO + FIFO Mixte',
+          quarantineTagState: 'DO NOT OPERATE / HORS SERVICE',
+          scoreOverall: 68,
+          scorePractical: 65,
+          safetyBreaches: 0,
+          rcaCapaNote: 'CAPA-015 : Mesure relevée à 0,34 Ω (> 0,20 Ω) — Mise en quarantaine DO NOT OPERATE / HORS SERVICE et reprise serrage barre d’équipotentialité DB-OR.'
+        },
+        {
+          id: 'pcb-04',
+          code: 'PCB-RO-COLD-04',
+          name: 'RO/UV-C Water & Cold-Chain Sensor Node',
+          floor: '1F — Urgences & Énergie/Eau',
+          pole: 'Eau RO/UV-C (~3 000 L/j) & Fluides',
+          owner: 'Technicien Utilités & Logistique FEFO',
+          summary: 'Suivi de la boucle eau RO/UV-C (~3 000 L/jour, ~1 200 mg/L TDS amont) et capteurs thermiques chaîne du froid (2–8 °C).',
+          earthingSystem: 'IEC 60364-7-710 · TN-S',
+          bondingOhm: 0.16,
+          kicadRev: 'KiCad 8.0 · Rev C0 (2-Layer Conformal Coated)',
+          ercDrcStatus: 'ERC 0 err · DRC 0 err · BOM Vérifiée',
+          bomCriticalParts: 'Entrée TDS/Débit · PT1000 2–8 °C · Vernis tropicalisé',
+          modbusRegister: 'Modbus RTU · Reg 40401–40420 (Débit L/h, TDS, °C)',
+          logSyncStatus: 'Synchronisé (écart < 1%)',
+          stockRotationRule: 'FEFO + FIFO Mixte',
+          quarantineTagState: 'ACTIF — Vérifié en boucle fermée',
+          scoreOverall: 84,
+          scorePractical: 81,
+          safetyBreaches: 0,
+          rcaCapaNote: 'CAPA-019 : Double relevé journalier 2–8 °C + contrôle UV-C et étalonnage sonde TDS validés.'
+        }
+      ];
+
+      let projects = initialProjects.map((p) => ({ ...p }));
+      let currentStep = 1;
+      let selectedProjectId = null;
+
+      // DOM elements
+      const wizardTabs = Array.from(document.querySelectorAll('.wizard-tab'));
+      const wizardPanels = [
+        document.getElementById('wizardStep1'),
+        document.getElementById('wizardStep2'),
+        document.getElementById('wizardStep3'),
+        document.getElementById('wizardStep4')
+      ];
+      const wizardStepBadge = document.getElementById('wizardStepBadge');
+      const btnPrevStep = document.getElementById('btnPrevStep');
+      const btnNextStep = document.getElementById('btnNextStep');
+      const pcbWizardForm = document.getElementById('pcbWizardForm');
+
+      const bondingOhmInput = document.getElementById('bondingOhm');
+      const bondingStatusHint = document.getElementById('bondingStatusHint');
+      const scoreOverallInput = document.getElementById('scoreOverall');
+      const scorePracticalInput = document.getElementById('scorePractical');
+      const safetyBreachesInput = document.getElementById('safetyBreaches');
+      const wizardGatePreview = document.getElementById('wizardGatePreview');
+
+      const simCheckBonding = document.getElementById('simCheckBonding');
+      const simCheckLoto = document.getElementById('simCheckLoto');
+      const simCheckModbus = document.getElementById('simCheckModbus');
+      const simCheckErc = document.getElementById('simCheckErc');
+      const simScoreBadge = document.getElementById('simScoreBadge');
+      const simPracticalScore = document.getElementById('simPracticalScore');
+      const simLoopStatus = document.getElementById('simLoopStatus');
+      const simQuarantineTag = document.getElementById('simQuarantineTag');
+      const inspectorLayerCaption = document.getElementById('inspectorLayerCaption');
+      const inspectorGateTag = document.getElementById('inspectorGateTag');
+      const layerSelector = document.getElementById('layerSelector');
+
+      const registryTableBody = document.getElementById('registryTableBody');
+      const searchRegistry = document.getElementById('searchRegistry');
+      const filterFloor = document.getElementById('filterFloor');
+      const filterStatus = document.getElementById('filterStatus');
+
+      const selectedPcbDetail = document.getElementById('selectedPcbDetail');
+      const detailTitle = document.getElementById('detailTitle');
+      const detailContent = document.getElementById('detailContent');
+      const btnCloseDetail = document.getElementById('btnCloseDetail');
+
+      const statusBannerContainer = document.getElementById('statusBannerContainer');
+      const statusBanner = document.getElementById('statusBanner');
+      const statusBannerText = document.getElementById('statusBannerText');
+      const btnDismissBanner = document.getElementById('btnDismissBanner');
+
+      function showBanner(message, type = 'info') {
+        statusBannerContainer.classList.remove('hidden');
+        statusBanner.className = 'rounded-xl border px-4 py-3 text-sm flex items-start justify-between gap-3';
+        if (type === 'success') {
+          statusBanner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'dark:bg-emerald-950/70', 'dark:border-emerald-800', 'dark:text-emerald-200');
+        } else if (type === 'warning') {
+          statusBanner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900', 'dark:bg-amber-950/70', 'dark:border-amber-800', 'dark:text-amber-200');
+        } else {
+          statusBanner.classList.add('bg-cyan-50', 'border-cyan-200', 'text-cyan-900', 'dark:bg-cyan-950/70', 'dark:border-cyan-800', 'dark:text-cyan-200');
+        }
+        statusBannerText.textContent = message;
+      }
+
+      btnDismissBanner.addEventListener('click', () => {
+        statusBannerContainer.classList.add('hidden');
+      });
+
+      function evaluateProjectGate(proj) {
+        const overall = Number(proj.scoreOverall) || 0;
+        const practical = Number(proj.scorePractical) || 0;
+        const breaches = Number(proj.safetyBreaches) || 0;
+        const ohm = Number(proj.bondingOhm);
+        const bondingOk = !Number.isNaN(ohm) && ohm <= 0.2;
+        const isQuarantine =
+          breaches > 0 ||
+          overall < 75 ||
+          practical < 70 ||
+          String(proj.quarantineTagState || '').includes('DO NOT OPERATE');
+        return {
+          overall,
+          practical,
+          breaches,
+          bondingOk,
+          validated: !isQuarantine && bondingOk
+        };
+      }
+
+      function setWizardStep(step) {
+        currentStep = Math.max(1, Math.min(4, step));
+        wizardPanels.forEach((panel, idx) => {
+          panel.classList.toggle('hidden', idx + 1 !== currentStep);
+        });
+        wizardTabs.forEach((tab, idx) => {
+          const active = idx + 1 === currentStep;
+          tab.classList.toggle('border-cyan-600', active);
+          tab.classList.toggle('border-transparent', !active);
+          tab.classList.toggle('bg-cyan-50/50', active);
+          tab.classList.toggle('dark:bg-cyan-950/30', active);
+          tab.classList.toggle('font-semibold', active);
+          tab.classList.toggle('text-cyan-900', active);
+          tab.classList.toggle('dark:text-cyan-300', active);
+          tab.classList.toggle('text-slate-600', !active);
+          tab.classList.toggle('dark:text-slate-400', !active);
+        });
+        wizardStepBadge.textContent = `Étape ${currentStep} / 4`;
+        btnPrevStep.disabled = currentStep === 1;
+        btnNextStep.disabled = currentStep === 4;
+      }
+
+      wizardTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const stepNum = Number(tab.getAttribute('data-step-tab'));
+          setWizardStep(stepNum);
+        });
+      });
+
+      btnPrevStep.addEventListener('click', () => setWizardStep(currentStep - 1));
+      btnNextStep.addEventListener('click', () => setWizardStep(currentStep + 1));
+
+      function updateBondingHint() {
+        const val = parseFloat(bondingOhmInput.value);
+        if (Number.isNaN(val)) {
+          bondingStatusHint.textContent = 'Valeur Ω à saisir (cible ≤ 0,20 Ω)';
+          bondingStatusHint.className = 'mt-1 text-[11px] font-mono text-slate-500';
+          return;
+        }
+        if (val <= 0.2) {
+          bondingStatusHint.textContent = `✓ Conforme seuil ≤ 0,20 Ω (${val.toFixed(2)} Ω)`;
+          bondingStatusHint.className = 'mt-1 text-[11px] font-mono text-emerald-600 dark:text-emerald-400';
+        } else {
+          bondingStatusHint.textContent = `⚠ Hors seuil > 0,20 Ω (${val.toFixed(2)} Ω) — Quarantaine requise`;
+          bondingStatusHint.className = 'mt-1 text-[11px] font-mono text-rose-600 dark:text-rose-400';
+        }
+      }
+
+      function updateWizardGatePreview() {
+        updateBondingHint();
+        const overall = Number(scoreOverallInput.value) || 0;
+        const practical = Number(scorePracticalInput.value) || 0;
+        const breaches = Number(safetyBreachesInput.value) || 0;
+        const ohm = parseFloat(bondingOhmInput.value);
+        const ohmOk = !Number.isNaN(ohm) && ohm <= 0.2;
+
+        const pass = overall >= 75 && practical >= 70 && breaches === 0 && ohmOk;
+        wizardGatePreview.className = 'rounded-xl border p-3.5 text-xs font-mono transition ' + (pass
+          ? 'bg-emerald-50 border-emerald-200 text-emerald-900 dark:bg-emerald-950/50 dark:border-emerald-800 dark:text-emerald-200'
+          : 'bg-amber-50 border-amber-200 text-amber-900 dark:bg-amber-950/50 dark:border-amber-800 dark:text-amber-200');
+
+        const reasons = [];
+        if (overall < 75) reasons.push(`Global ${overall}/100 < 75`);
+        if (practical < 70) reasons.push(`Pratique ${practical}/100 < 70`);
+        if (breaches > 0) reasons.push('Manquement sécurité > 0');
+        if (!ohmOk) reasons.push(`Équipotentialité ${Number.isNaN(ohm) ? '?' : ohm.toFixed(2)} Ω > 0,20 Ω`);
+
+        wizardGatePreview.innerHTML = pass
+          ? `<div><strong>GATE VALIDÉ :</strong> Global ${overall}/100 (≥75) · Pratique ${practical}/100 (≥70) · 0 manquement sécurité · ≤0,20 Ω OK</div>`
+          : `<div><strong>ATTENTION GATE / QUARANTAINE :</strong> ${reasons.join(' · ')} → Statut orienté DO NOT OPERATE / HORS SERVICE ou remédiation.</div>`;
+      }
+
+      [bondingOhmInput, scoreOverallInput, scorePracticalInput, safetyBreachesInput].forEach((el) => {
+        el.addEventListener('input', updateWizardGatePreview);
+        el.addEventListener('change', updateWizardGatePreview);
+      });
+
+      // Live PCB Simulator Logic
+      function updateSimulator() {
+        const cBond = simCheckBonding.checked;
+        const cLoto = simCheckLoto.checked;
+        const cModbus = simCheckModbus.checked;
+        const cErc = simCheckErc.checked;
+
+        // Score calculation out of 100
+        let score = 20; // Base Theory / IEC 60617 & TN-S alignment
+        if (cBond) score += 25;
+        if (cLoto) score += 25;
+        if (cModbus) score += 15;
+        if (cErc) score += 15;
+
+        const practicalNorm = Math.round(((cBond ? 26 : 6) + (cLoto ? 20 : 0) + (cModbus ? 14 : 4) + (cErc ? 14 : 5)) / 80 * 1000) / 10;
+        const gateOk = cBond && cLoto && cModbus && cErc && score >= 75 && practicalNorm >= 70;
+
+        simScoreBadge.textContent = `${score} / 100`;
+        simScoreBadge.className = 'px-3 py-1 rounded-full text-xs font-mono font-bold ' + (gateOk
+          ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-200'
+          : 'bg-rose-100 text-rose-900 dark:bg-rose-900/60 dark:text-rose-200');
+
+        simPracticalScore.textContent = `${practicalNorm.toFixed(1)} / 100`;
+        simPracticalScore.className = 'font-bold ' + (practicalNorm >= 70 ? 'text-emerald-400' : 'text-rose-400');
+
+        if (!cLoto || !cBond) {
+          simLoopStatus.textContent = 'ARRÊT / QUARANTAINE SÉCURITÉ';
+          simLoopStatus.className = 'text-rose-400 font-bold';
+          simQuarantineTag.textContent = 'DO NOT OPERATE / HORS SERVICE';
+          simQuarantineTag.className = 'text-rose-400 font-bold';
+          inspectorGateTag.textContent = 'QUARANTAINE';
+          inspectorGateTag.className = 'px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        } else if (!cModbus || !cErc) {
+          simLoopStatus.textContent = 'RCA / CAPA REQUIS (ÉCART)';
+          simLoopStatus.className = 'text-amber-300 font-bold';
+          simQuarantineTag.textContent = 'VÉRIFICATION CAPA REQUISE';
+          simQuarantineTag.className = 'text-amber-300';
+          inspectorGateTag.textContent = 'CAPA À CLÔTURER';
+          inspectorGateTag.className = 'px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        } else {
+          simLoopStatus.textContent = 'Théorie → Phys → Télémétrie → RCA/CAPA';
+          simLoopStatus.className = 'text-cyan-300';
+          simQuarantineTag.textContent = 'NON REQUIS (CONFORME)';
+          simQuarantineTag.className = 'text-emerald-400';
+          inspectorGateTag.textContent = 'GATE VALIDÉ';
+          inspectorGateTag.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        }
+
+        // Update SVG test point colors
+        const tpMap = [
+          { id: 'tpBonding', ok: cBond },
+          { id: 'tpLoto', ok: cLoto },
+          { id: 'tpModbus', ok: cModbus },
+          { id: 'tpErc', ok: cErc }
+        ];
+        tpMap.forEach(({ id, ok }) => {
+          const g = document.getElementById(id);
+          if (!g) return;
+          const circle = g.querySelector('circle');
+          if (circle) {
+            circle.setAttribute('fill', ok ? '#10b981' : '#ef4444');
+            circle.setAttribute('stroke', ok ? '#34d399' : '#fca5a5');
+          }
+        });
+      }
+
+      [simCheckBonding, simCheckLoto, simCheckModbus, simCheckErc].forEach((chk) => {
+        chk.addEventListener('change', updateSimulator);
+      });
+
+      // Clicking a test point inside SVG toggles its corresponding check
+      document.querySelectorAll('[data-tp-key]').forEach((node) => {
+        node.addEventListener('click', () => {
+          const key = node.getAttribute('data-tp-key');
+          if (key === 'bonding') simCheckBonding.checked = !simCheckBonding.checked;
+          if (key === 'loto') simCheckLoto.checked = !simCheckLoto.checked;
+          if (key === 'modbus') simCheckModbus.checked = !simCheckModbus.checked;
+          if (key === 'erc') simCheckErc.checked = !simCheckErc.checked;
+          updateSimulator();
+        });
+      });
+
+      layerSelector.addEventListener('change', () => {
+        const v = layerSelector.value;
+        if (v === 'top_silk') {
+          inspectorLayerCaption.textContent = 'F.SilkS / F.Cu : Entrée Alimentation, Isolation & TP1 (≤ 0,2 Ω)';
+        } else if (v === 'gnd_tns') {
+          inspectorLayerCaption.textContent = 'In1.Cu : Plan de Masse TN-S, Garde Équipotentielle & LOTO/VAT';
+        } else {
+          inspectorLayerCaption.textContent = 'B.Cu / Bus : Sorties Relais, Entrées Capteurs & Trame Modbus';
+        }
+      });
+
+      function updateKpis() {
+        const total = projects.length;
+        const qualified = projects.filter((p) => evaluateProjectGate(p).validated).length;
+        const quarantine = total - qualified;
+        document.getElementById('kpiTotalProjects').textContent = String(total);
+        document.getElementById('kpiQualifiedCount').textContent = `${qualified} / ${total}`;
+        document.getElementById('kpiQuarantineCount').textContent = String(quarantine);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderRegistry() {
+        const query = (searchRegistry.value || '').trim().toLowerCase();
+        const floorFilter = filterFloor.value;
+        const statusFilter = filterStatus.value;
+
+        const filtered = projects.filter((p) => {
+          const gate = evaluateProjectGate(p);
+          const matchesQuery =
+            !query ||
+            [p.code, p.name, p.pole, p.floor, p.owner, p.modbusRegister, p.kicadRev]
+              .some((field) => String(field || '').toLowerCase().includes(query));
+          const matchesFloor = floorFilter === 'ALL' || String(p.floor || '').startsWith(floorFilter);
+          const matchesStatus =
+            statusFilter === 'ALL' ||
+            (statusFilter === 'VALIDATED' && gate.validated) ||
+            (statusFilter === 'QUARANTINE' && !gate.validated);
+          return matchesQuery && matchesFloor && matchesStatus;
+        });
+
+        if (filtered.length === 0) {
+          registryTableBody.innerHTML = `
+            <tr>
+              <td colspan="7" class="py-8 px-4 text-center text-slate-500 dark:text-slate-400 font-mono">
+                Aucune carte PCB ne correspond aux filtres sélectionnés.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        registryTableBody.innerHTML = filtered
+          .map((p) => {
+            const gate = evaluateProjectGate(p);
+            const statusBadge = gate.validated
+              ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-100 text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-200">VALIDÉ</span>`
+              : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-rose-100 text-rose-900 dark:bg-rose-900/60 dark:text-rose-200">DO NOT OPERATE / HORS SERVICE</span>`;
+
+            const ohmBadge = gate.bondingOk
+              ? `<span class="text-emerald-600 dark:text-emerald-400 font-mono">${Number(p.bondingOhm).toFixed(2)} Ω</span>`
+              : `<span class="text-rose-600 dark:text-rose-400 font-mono font-bold">${Number(p.bondingOhm).toFixed(2)} Ω</span>`;
+
+            return `
+              <tr class="hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition">
+                <td class="py-3 px-4">
+                  <div class="font-mono font-bold text-slate-900 dark:text-white">${escapeHtml(p.code)}</div>
+                  <div class="text-slate-700 dark:text-slate-300 font-medium">${escapeHtml(p.name)}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Resp.: ${escapeHtml(p.owner)}</div>
+                </td>
+                <td class="py-3 px-4">
+                  <div class="font-mono text-cyan-800 dark:text-cyan-300 font-medium">${escapeHtml(p.floor)}</div>
+                  <div class="text-slate-600 dark:text-slate-400">${escapeHtml(p.pole)}</div>
+                </td>
+                <td class="py-3 px-4">
+                  <div>${escapeHtml(p.earthingSystem)} · ${ohmBadge}</div>
+                  <div class="font-mono text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(p.kicadRev)}</div>
+                  <div class="text-[11px] text-slate-600 dark:text-slate-400">${escapeHtml(p.ercDrcStatus)}</div>
+                </td>
+                <td class="py-3 px-4">
+                  <div class="font-mono text-[11px] text-slate-700 dark:text-slate-300">${escapeHtml(p.modbusRegister)}</div>
+                  <div class="text-[11px] text-slate-600 dark:text-slate-400">${escapeHtml(p.logSyncStatus)} · ${escapeHtml(p.stockRotationRule)}</div>
+                </td>
+                <td class="py-3 px-4 font-mono">
+                  <div class="font-bold text-slate-900 dark:text-white">${gate.overall} / 100</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Prat. ${gate.practical}/100 · Sécu ${gate.breaches}</div>
+                </td>
+                <td class="py-3 px-4">
+                  ${statusBadge}
+                </td>
+                <td class="py-3 px-4 text-right whitespace-nowrap no-print">
+                  <button
+                    type="button"
+                    data-inspect-id="${escapeHtml(p.id)}"
+                    class="btn-inspect px-2.5 py-1 rounded-lg text-[11px] font-mono font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer mr-1"
+                  >
+                    Détails
+                  </button>
+                  <button
+                    type="button"
+                    data-toggle-q-id="${escapeHtml(p.id)}"
+                    class="btn-toggle-q px-2.5 py-1 rounded-lg text-[11px] font-mono font-medium border border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 cursor-pointer"
+                  >
+                    Quarantaine
+                  </button>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        // Bind row actions
+        document.querySelectorAll('.btn-inspect').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openProjectDetail(btn.getAttribute('data-inspect-id'));
+          });
+        });
+
+        document.querySelectorAll('.btn-toggle-q').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-toggle-q-id');
+            const target = projects.find((item) => item.id === id);
+            if (!target) return;
+            const currentlyQuarantined = String(target.quarantineTagState).includes('DO NOT OPERATE');
+            if (currentlyQuarantined) {
+              target.quarantineTagState = 'ACTIF — Vérifié en boucle fermée';
+              if (target.scoreOverall < 75) target.scoreOverall = 78;
+              if (target.scorePractical < 70) target.scorePractical = 74;
+              if (Number(target.bondingOhm) > 0.2) target.bondingOhm = 0.14;
+              showBanner(`Quarantaine levée pour ${target.code} après vérification et seuil ≤ 0,20 Ω.`, 'success');
+            } else {
+              target.quarantineTagState = 'DO NOT OPERATE / HORS SERVICE';
+              showBanner(`Carte ${target.code} placée sous étiquette DO NOT OPERATE / HORS SERVICE.`, 'warning');
+            }
+            updateKpis();
+            renderRegistry();
+            if (selectedProjectId === id) openProjectDetail(id);
+          });
+        });
+      }
+
+      function openProjectDetail(id) {
+        const proj = projects.find((item) => item.id === id);
+        if (!proj) return;
+        selectedProjectId = id;
+        const gate = evaluateProjectGate(proj);
+        selectedPcbDetail.classList.remove('hidden');
+        detailTitle.textContent = `${proj.code} — ${proj.name} (${proj.floor})`;
+        detailContent.innerHTML = `
+          <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-1">
+            <div class="font-mono font-bold text-cyan-700 dark:text-cyan-400">1. IDENTITÉ &amp; SÉCURITÉ</div>
+            <div><span class="text-slate-500">Pôle :</span> ${escapeHtml(proj.pole)}</div>
+            <div><span class="text-slate-500">Norme :</span> ${escapeHtml(proj.earthingSystem)}</div>
+            <div><span class="text-slate-500">Équipotentialité :</span> <span class="font-mono">${Number(proj.bondingOhm).toFixed(2)} Ω</span> (${gate.bondingOk ? '≤ 0,20 Ω OK' : '> 0,20 Ω'})</div>
+            <div><span class="text-slate-500">KiCad / BOM :</span> ${escapeHtml(proj.kicadRev)} · ${escapeHtml(proj.bomCriticalParts)}</div>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-1">
+            <div class="font-mono font-bold text-cyan-700 dark:text-cyan-400">2. TÉLÉMÉTRIE &amp; ROTATION</div>
+            <div><span class="text-slate-500">Bus :</span> <span class="font-mono">${escapeHtml(proj.modbusRegister)}</span></div>
+            <div><span class="text-slate-500">Log activité :</span> ${escapeHtml(proj.logSyncStatus)}</div>
+            <div><span class="text-slate-500">Rotation :</span> <span class="font-mono">${escapeHtml(proj.stockRotationRule)}</span></div>
+            <div><span class="text-slate-500">État :</span> <span class="font-mono">${escapeHtml(proj.quarantineTagState)}</span></div>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-1">
+            <div class="font-mono font-bold text-cyan-700 dark:text-cyan-400">3. SCORE 100 PTS &amp; RCA/CAPA</div>
+            <div><span class="text-slate-500">Score global :</span> <span class="font-mono font-bold">${gate.overall} / 100</span> (Min 75)</div>
+            <div><span class="text-slate-500">Score pratique :</span> <span class="font-mono font-bold">${gate.practical} / 100</span> (Min 70)</div>
+            <div><span class="text-slate-500">Manquements sécurité :</span> <span class="font-mono font-bold">${gate.breaches}</span></div>
+            <div><span class="text-slate-500">RCA / CAPA :</span> ${escapeHtml(proj.rcaCapaNote)}</div>
+          </div>
+        `;
+      }
+
+      btnCloseDetail.addEventListener('click', () => {
+        selectedPcbDetail.classList.add('hidden');
+        selectedProjectId = null;
+      });
+
+      // Wizard form submit -> add new project to registry
+      pcbWizardForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(pcbWizardForm);
+        const code = String(fd.get('pcbCode') || '').trim() || `PCB-GEN-${projects.length + 1}`;
+        const name = String(fd.get('pcbName') || '').trim() || 'Carte PCB Sans Titre';
+        const ohm = parseFloat(fd.get('bondingOhm'));
+        const safeOhm = Number.isNaN(ohm) ? 0.15 : ohm;
+        const overall = Number(fd.get('scoreOverall')) || 0;
+        const practical = Number(fd.get('scorePractical')) || 0;
+        const breaches = Number(fd.get('safetyBreaches')) || 0;
+
+        let quarantineState = String(fd.get('quarantineTagState') || 'ACTIF — Vérifié en boucle fermée');
+        if (breaches > 0 || overall < 75 || practical < 70 || safeOhm > 0.2) {
+          quarantineState = 'DO NOT OPERATE / HORS SERVICE';
+        }
+
+        const newProj = {
+          id: 'pcb-' + Date.now(),
+          code,
+          name,
+          floor: String(fd.get('pcbFloor') || '2F — Bloc Opératoire (DB-OR)'),
+          pole: String(fd.get('pcbPole') || 'Énergie, ATS/UPS & TGBT'),
+          owner: String(fd.get('pcbOwnerRole') || 'Responsable Qualité & Technique').trim(),
+          summary: String(fd.get('pcbSummary') || '').trim(),
+          earthingSystem: String(fd.get('earthingSystem') || 'IEC 60364-7-710 · TN-S'),
+          bondingOhm: safeOhm,
+          kicadRev: String(fd.get('kicadRev') || 'KiCad 8.0 · Rev A1').trim(),
+          ercDrcStatus: String(fd.get('ercDrcStatus') || 'ERC 0 err · DRC 0 err · BOM Vérifiée'),
+          bomCriticalParts: String(fd.get('bomCriticalParts') || '').trim(),
+          modbusRegister: String(fd.get('modbusRegister') || 'Modbus RTU').trim(),
+          logSyncStatus: String(fd.get('logSyncStatus') || 'Synchronisé (écart < 1%)'),
+          stockRotationRule: String(fd.get('stockRotationRule') || 'FIFO (Composants / Pièces)'),
+          quarantineTagState: quarantineState,
+          scoreOverall: overall,
+          scorePractical: practical,
+          safetyBreaches: breaches,
+          rcaCapaNote: String(fd.get('rcaCapaNote') || '').trim()
+        };
+
+        projects.unshift(newProj);
+        updateKpis();
+        renderRegistry();
+        openProjectDetail(newProj.id);
+
+        const gate = evaluateProjectGate(newProj);
+        showBanner(
+          gate.validated
+            ? `Carte ${newProj.code} enregistrée et VALIDÉE (${gate.overall}/100 global, ${gate.practical}/100 pratique, 0 manquement sécurité).`
+            : `Carte ${newProj.code} enregistrée sous statut DO NOT OPERATE / HORS SERVICE (vérifier seuils ≥75/100, ≥70/100 pratique, ≤0,20 Ω et 0 manquement).`,
+          gate.validated ? 'success' : 'warning'
+        );
+      });
+
+      // Filters
+      [searchRegistry, filterFloor, filterStatus].forEach((el) => {
+        el.addEventListener('input', renderRegistry);
+        el.addEventListener('change', renderRegistry);
+      });
+
+      // Export JSON & CSV
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(projects, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'pcb_projects_registry_kinshasa.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showBanner('Registre PCB exporté au format JSON.', 'info');
+      });
+
+      document.getElementById('btnExportCsv').addEventListener('click', () => {
+        const headers = [
+          'code', 'name', 'floor', 'pole', 'owner', 'earthingSystem',
+          'bondingOhm', 'kicadRev', 'ercDrcStatus', 'modbusRegister',
+          'logSyncStatus', 'stockRotationRule', 'quarantineTagState',
+          'scoreOverall', 'scorePractical', 'safetyBreaches'
+        ];
+        const lines = [
+          headers.join(','),
+          ...projects.map((p) =>
+            headers
+              .map((h) => `"${String(p[h] ?? '').replace(/"/g, '""')}"`)
+              .join(',')
+          )
+        ];
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'pcb_projects_registry_kinshasa.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showBanner('Registre PCB exporté au format CSV.', 'info');
+      });
+
+      // Print button
+      document.getElementById('btnPrintSummary').addEventListener('click', () => {
+        window.print();
+      });
+
+      // Theme toggle (light/dark)
+      const btnThemeToggle = document.getElementById('btnThemeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      function syncThemeLabel() {
+        const isDark = document.documentElement.classList.contains('dark');
+        themeIcon.textContent = isDark ? '☀' : '☾';
+      }
+      btnThemeToggle.addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        syncThemeLabel();
+      });
+
+      // Initial render
+      setWizardStep(1);
+      updateWizardGatePreview();
+      updateSimulator();
+      updateKpis();
+      renderRegistry();
+      syncThemeLabel();
+    })();
+  </script>
+</body>
+</html>

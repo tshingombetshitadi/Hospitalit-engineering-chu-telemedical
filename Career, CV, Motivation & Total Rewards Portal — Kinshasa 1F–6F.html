@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Career, CV, Motivation &amp; Total Rewards Portal — Kinshasa 1F–6F</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            midnight: '#070b14',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .grid-blueprint {
+      background-image:
+        linear-gradient(to right, rgba(14, 165, 233, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(14, 165, 233, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .dark .grid-blueprint {
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-midnight dark:text-slate-100 min-h-screen font-sans antialiased selection:bg-sky-500/20 selection:text-sky-700 dark:selection:text-sky-200">
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-600 to-teal-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2L2 7l10 5 10-5-10-5z" />
+            <path d="M2 17l10 5 10-5" />
+            <path d="M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 id="appTitle" class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white truncate">
+              Career, CV, Motivation &amp; Total Rewards Portal — Kinshasa 1F–6F
+            </h1>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-sky-50 text-sky-800 border border-sky-200 dark:bg-sky-950/70 dark:text-sky-300 dark:border-sky-800">
+              IEC 60364-7-710 · TN-S · ≤ 0,2 Ω
+            </span>
+          </div>
+          <p id="appSubtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate">
+            Théorie → Vérification physique → Télémétrie (Modbus / log activité) → RCA/CAPA · Seuil ≥ 75/100 global, ≥ 70/100 pratique, 0 manquement sécurité
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Bilingual Toggle (FR / EN) -->
+        <div class="inline-flex rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 p-0.5 text-xs font-mono font-semibold">
+          <button id="btnLangFr" type="button" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-sky-700 dark:text-sky-300 shadow-sm transition cursor-pointer">
+            FR
+          </button>
+          <button id="btnLangEn" type="button" class="px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">
+            EN
+          </button>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button
+          id="btnThemeToggle"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer"
+          aria-label="Toggle theme"
+        >
+          <span id="themeIcon" class="font-mono">☾</span>
+          <span id="themeText" class="hidden sm:inline">Mode</span>
+        </button>
+
+        <!-- Reset LocalStorage -->
+        <button
+          id="btnResetState"
+          type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-mono font-medium border border-rose-200 dark:border-rose-900/70 text-rose-700 dark:text-rose-300 bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/60 transition cursor-pointer"
+        >
+          Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification Banner -->
+  <div id="toastBar" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 no-print hidden">
+    <div id="toastInner" class="rounded-xl border px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3">
+      <span id="toastMessage" class="font-medium"></span>
+      <button id="btnCloseToast" type="button" class="font-mono text-xs px-2 py-0.5 rounded opacity-75 hover:opacity-100 cursor-pointer">✕</button>
+    </div>
+  </div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+    <!-- Hero Role Selector & Governance Bar -->
+    <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 grid-blueprint p-5 sm:p-6 shadow-sm">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div class="lg:col-span-7 space-y-2">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-teal-50 text-teal-800 border border-teal-200 dark:bg-teal-950/70 dark:text-teal-300 dark:border-teal-800">
+            <span id="heroBadgeText">KINSHASA 1F–6F · GOUVERNANCE EN BOUCLE FERMÉE</span>
+          </div>
+          <h2 id="heroHeading" class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            Portail Carrière, CV, Lettre de Motivation &amp; Rémunération Globale
+          </h2>
+          <p id="heroDescription" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Sélectionnez un rôle cible pour synchroniser automatiquement votre CV (avec cadrage DRC/SAQA), votre lettre de motivation personnalisée, la matrice des rémunérations/KPIs/Talent Awards et l&#39;audit interactif de sécurité et gouvernance.
+          </p>
+        </div>
+
+        <div class="lg:col-span-5 space-y-3 bg-white/90 dark:bg-slate-950/80 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+          <label id="roleSelectorLabel" for="roleSelector" class="block text-xs font-mono font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">
+            Rôle Cible / Target Role
+          </label>
+          <select
+            id="roleSelector"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer"
+          ></select>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+            <span id="roleDepartmentTag" class="truncate">Département : QA/QC &amp; Gouvernance</span>
+            <span id="roleThresholdTag" class="text-emerald-700 dark:text-emerald-400 font-semibold">Gate: ≥75/100 · ≥70/100 Prat. · 0 Sécu</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Module Tabs -->
+      <nav aria-label="Sections du portail" class="mt-5 pt-4 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap gap-2 no-print">
+        <button type="button" data-nav-tab="cv" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white shadow-sm transition cursor-pointer">
+          1. CV / Resume Builder
+        </button>
+        <button type="button" data-nav-tab="letter" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
+          2. Lettre de Motivation
+        </button>
+        <button type="button" data-nav-tab="rewards" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
+          3. Rémunération, KPIs &amp; Talent Awards
+        </button>
+        <button type="button" data-nav-tab="awareness" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
+          4. Sécurité &amp; Gouvernance (Audit)
+        </button>
+      </nav>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 1: INTERACTIVE CV / RESUME BUILDER & LIVE PRINTABLE PREVIEW     -->
+    <!-- ===================================================================== -->
+    <section id="sectionCv" class="portal-section space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- CV Form Controls (Left 6 cols) -->
+        <div class="lg:col-span-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4 no-print">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-sky-700 dark:text-sky-400 font-semibold">DRC / SAQA Qualification Framing</span>
+              <h3 id="cvFormHeading" class="text-base font-bold text-slate-900 dark:text-white">Éditeur de CV / Curriculum Vitae</h3>
+            </div>
+            <button id="btnSyncRoleCv" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800 hover:bg-sky-100 transition cursor-pointer">
+              Adapter au rôle
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="cvFullName" class="block text-xs font-semibold mb-1">Nom Complet / Full Name</label>
+              <input id="cvFullName" type="text" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label for="cvLocationContact" class="block text-xs font-semibold mb-1">Localisation &amp; Contact</label>
+              <input id="cvLocationContact" type="text" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="cvQualificationLevel" class="block text-xs font-semibold mb-1">Diplôme &amp; Cadrage DRC / SAQA</label>
+              <select id="cvQualificationLevel" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <option value="Graduat (B+3 / Bac+3 — Cadrage DRC / SAQA NQF L6-7)">Graduat (Bac+3 — DRC / SAQA NQF L6-7)</option>
+                <option value="Licence (B+5 / Bac+5 — Cadrage DRC / SAQA NQF L7-8)">Licence (Bac+5 — DRC / SAQA NQF L7-8)</option>
+                <option value="Docteur en Médecine / Interne Clinique (DRC / SAQA)">Docteur en Médecine / Interne Clinique</option>
+                <option value="Diplôme d'État &amp; Certification INPP / Technique">Diplôme d'État &amp; Certification INPP / Technique</option>
+              </select>
+            </div>
+            <div>
+              <label for="cvLanguages" class="block text-xs font-semibold mb-1">Langues &amp; Niveau</label>
+              <input id="cvLanguages" type="text" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="cvSummary" class="block text-xs font-semibold mb-1">Profil Professionnel &amp; Boucle Fermée</label>
+            <textarea id="cvSummary" rows="3" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+          </div>
+
+          <div>
+            <label for="cvTechSkills" class="block text-xs font-semibold mb-1">Compétences Techniques, Électriques, Biomédicales &amp; MIS</label>
+            <textarea id="cvTechSkills" rows="2" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+          </div>
+
+          <div>
+            <label for="cvExperience" class="block text-xs font-semibold mb-1">Expérience Opérationnelle, Projets &amp; Audits (1F–6F)</label>
+            <textarea id="cvExperience" rows="3" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-2">
+            <button id="btnPrintCv" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-sky-600 text-white hover:bg-slate-800 dark:hover:bg-sky-500 transition cursor-pointer">
+              Imprimer / Exporter CV (PDF)
+            </button>
+            <button id="btnCopyCvText" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+              Copier le CV (Texte)
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Printable CV Preview (Right 6 cols) -->
+        <div class="lg:col-span-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm print-card space-y-5">
+          <div class="border-b-2 border-sky-700 pb-4 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-mono uppercase tracking-wider text-teal-700 dark:text-teal-400 font-bold">
+                CURRICULUM VITAE · KINSHASA (1F–6F)
+              </div>
+              <h3 id="previewCvName" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5"></h3>
+              <p id="previewCvRole" class="text-sm font-semibold text-sky-700 dark:text-sky-400 mt-0.5"></p>
+              <p id="previewCvContact" class="text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono"></p>
+            </div>
+            <div class="text-right text-[11px] font-mono space-y-1">
+              <div id="previewCvQual" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold"></div>
+              <div id="previewCvLangs" class="text-slate-500 dark:text-slate-400"></div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">Profil &amp; Gouvernance</h4>
+            <p id="previewCvSummary" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+          </div>
+
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">Compétences Techniques, Sécurité &amp; MIS</h4>
+            <p id="previewCvSkills" class="text-xs font-mono text-slate-800 dark:text-slate-200 bg-slate-50 dark:bg-slate-950/70 p-3 rounded-xl border border-slate-200 dark:border-slate-800 leading-relaxed"></p>
+          </div>
+
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">Expérience Opérationnelle &amp; Réalisations</h4>
+            <p id="previewCvExp" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line"></p>
+          </div>
+
+          <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+            <span>Boucle : Théorie → Vérif. Physique → Télémétrie → RCA/CAPA</span>
+            <span>Gate : ≥75/100 · ≥70/100 · 0 Sécu</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 2: DYNAMIC MOTIVATION LETTER GENERATOR                        -->
+    <!-- ===================================================================== -->
+    <section id="sectionLetter" class="portal-section space-y-6 hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4 no-print">
+          <div class="border-b border-slate-200 dark:border-slate-800 pb-3">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-teal-700 dark:text-teal-400 font-semibold">Générateur Dynamique</span>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Paramètres de la Lettre de Motivation</h3>
+          </div>
+
+          <div>
+            <label for="letterOrgName" class="block text-xs font-semibold mb-1">Organisation / Établissement Cible</label>
+            <input id="letterOrgName" type="text" value="Direction Générale &amp; Comité de Gouvernance — Kinshasa (1F–6F)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+
+          <div>
+            <label for="letterRecipient" class="block text-xs font-semibold mb-1">Destinataire</label>
+            <input id="letterRecipient" type="text" value="Madame / Monsieur le Directeur Technique, Directeur Médical &amp; Responsable RH" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+
+          <div>
+            <label for="letterStrengths" class="block text-xs font-semibold mb-1">Forces Clés &amp; KPIs Mis en Avant</label>
+            <textarea id="letterStrengths" rows="3" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">Maîtrise de la boucle fermée (Théorie → Vérification physique → Télémétrie → RCA/CAPA), conformité IEC 60364-7-710 / TN-S / ≤ 0,2 Ω, recoupement log activité vs Modbus et rigueur sur la grille d'évaluation sur 100 points (≥ 75/100 global, ≥ 70/100 pratique, 0 manquement sécurité).</textarea>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-2">
+            <button id="btnRegenLetter" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition cursor-pointer">
+              Actualiser la Lettre
+            </button>
+            <button id="btnCopyLetter" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+              Copier en 1 Clic
+            </button>
+            <button id="btnPrintLetter" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+              Imprimer / PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm print-card">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
+            <span class="text-xs font-mono font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">
+              Aperçu de la Lettre de Motivation
+            </span>
+            <span id="letterRolePill" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-sky-50 text-sky-800 dark:bg-sky-950 dark:text-sky-300"></span>
+          </div>
+          <div id="letterOutput" class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 3: TOTAL REWARDS, KEY KPIs & TALENT AWARD ELIGIBILITY MATRIX   -->
+    <!-- ===================================================================== -->
+    <section id="sectionRewards" class="portal-section space-y-6 hidden">
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-teal-700 dark:text-teal-400 font-semibold">
+              Gouvernance RH · Rémunération Globale · KPIs · Talent Awards
+            </span>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+              Matrice Rémunération Globale, KPIs Clés &amp; Éligibilité Talent Awards
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+              Toute distinction (<em>Talent Award</em>), prime ou progression au mérite exige la grille sur 100 points (<span class="font-mono">≥ 75/100</span> global, <span class="font-mono">≥ 70/100</span> pratique) et un <strong>filtre strict de zéro manquement sécurité</strong>.
+            </p>
+          </div>
+
+          <!-- Interactive Talent Award Eligibility Checker -->
+          <div class="w-full sm:w-80 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 space-y-2.5 text-xs font-mono no-print">
+            <div class="font-bold text-sky-700 dark:text-sky-400">TEST D&#39;ÉLIGIBILITÉ TALENT AWARD</div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="awardOverallInput" class="block text-[10px] text-slate-500">Global</label>
+                <input id="awardOverallInput" type="number" min="0" max="100" value="88" class="w-full mt-0.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" />
+              </div>
+              <div>
+                <label for="awardPracticalInput" class="block text-[10px] text-slate-500">Pratique</label>
+                <input id="awardPracticalInput" type="number" min="0" max="100" value="85" class="w-full mt-0.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" />
+              </div>
+              <div>
+                <label for="awardBreachInput" class="block text-[10px] text-slate-500">Sécu Err</label>
+                <select id="awardBreachInput" class="w-full mt-0.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs">
+                  <option value="0" selected>0</option>
+                  <option value="1">1+</option>
+                </select>
+              </div>
+            </div>
+            <div id="awardEligibilityResult" class="p-2 rounded-lg font-semibold"></div>
+          </div>
+        </div>
+
+        <!-- Rewards & KPI Matrix Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 font-mono uppercase text-[11px] text-slate-600 dark:text-slate-400">
+                <th class="py-3 px-4">Rôle / Filière</th>
+                <th class="py-3 px-4">Structure Rémunération Globale</th>
+                <th class="py-3 px-4">KPIs Clés &amp; Cibles</th>
+                <th class="py-3 px-4">Catégorie Talent Award &amp; Gate</th>
+              </tr>
+            </thead>
+            <tbody id="rewardsMatrixBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 4: SAFETY & GOVERNANCE AWARENESS HUB (INTERACTIVE AUDIT)       -->
+    <!-- ===================================================================== -->
+    <section id="sectionAwareness" class="portal-section space-y-6 hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-sky-700 dark:text-sky-400 font-semibold">
+                Boucle Fermée · Vérification Physique &amp; Télémétrie
+              </span>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                Check-list Interactive de Sécurité &amp; Gouvernance (1F–6F)
+              </h3>
+            </div>
+            <span id="awarenessScorePill" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-100 text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-200">
+              100% Conforme
+            </span>
+          </div>
+
+          <div id="awarenessChecklist" class="space-y-2.5 text-xs sm:text-sm"></div>
+        </div>
+
+        <div class="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="border-b border-slate-200 dark:border-slate-800 pb-3">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-teal-700 dark:text-teal-400 font-semibold">
+              Simulation d&#39;Écart Terrain
+            </span>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">
+              Diagnostic <code>log activité</code> vs <code>Modbus</code> &amp; ≤ 0,20 Ω
+            </h3>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div>
+              <label for="simOhmSlider" class="block font-mono font-semibold mb-1">
+                Mesure Équipotentialité Supplémentaire : <span id="simOhmValueLabel" class="text-sky-600 dark:text-sky-400">0.12 Ω</span>
+              </label>
+              <input id="simOhmSlider" type="range" min="0.02" max="0.60" step="0.01" value="0.12" class="w-full accent-sky-600 cursor-pointer" />
+              <div class="flex justify-between font-mono text-[10px] text-slate-500">
+                <span>0.02 Ω</span>
+                <span class="text-emerald-600 dark:text-emerald-400 font-bold">Seuil ≤ 0.20 Ω</span>
+                <span>0.60 Ω</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="simLogDeltaInput" class="block font-mono font-semibold mb-1">
+                Écart <code>log activité</code> vs <code>Modbus</code> (%) : <span id="simDeltaValueLabel" class="text-sky-600 dark:text-sky-400">0.8%</span>
+              </label>
+              <input id="simLogDeltaInput" type="range" min="0" max="15" step="0.2" value="0.8" class="w-full accent-sky-600 cursor-pointer" />
+            </div>
+
+            <div id="simDiagnosticBox" class="rounded-xl p-4 font-mono text-xs border space-y-2 bg-slate-900 text-slate-100 border-slate-800"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'kinshasa_1f6f_career_portal_v1';
+
+      const ROLES = [
+        {
+          id: 'qc_coord',
+          frTitle: 'Coordinateur(trice) & Administrateur(trice) du Contrôle Qualité',
+          enTitle: 'Quality Control Coordinator & Administrator',
+          frDept: 'QA/QC, Gouvernance & Conformité (1F–6F)',
+          enDept: 'QA/QC, Governance & Compliance (1F–6F)',
+          frReward: 'Grade S4 · Salaire de base + Prime de gouvernance & audit + Couverture santé/EPI',
+          enReward: 'Grade S4 · Base salary + Governance & audit allowance + Health/PPE cover',
+          frKpis: 'Planning audit ≥98% · Clôture CAPA ≥95% · Registres 100% · ≥75/100 global & 0 sécu',
+          enKpis: 'Audit plan ≥98% · CAPA closure ≥95% · Records 100% · ≥75/100 overall & 0 safety breach',
+          frAward: 'Prix "Boucle Fermée & Intégrité Preuves" (Gate ≥75/100, ≥70/100 prat., 0 manquement)',
+          enAward: 'Closed-Loop & Evidence Integrity Award (Gate ≥75/100, ≥70/100 prac., 0 breach)',
+          frSkills: 'IEC 60364-7-710, TN-S, ≤0,2 Ω, Modbus vs log activité, RCA/CAPA, FEFO/FIFO, DO NOT OPERATE / HORS SERVICE, Audit KPIs',
+          enSkills: 'IEC 60364-7-710, TN-S, ≤0.2 Ω, Modbus vs log activité, RCA/CAPA, FEFO/FIFO, DO NOT OPERATE / HORS SERVICE, KPI Audits',
+          frSummary: 'Coordonne et audite le contrôle qualité clinique, chirurgical, biomédical, énergie, eau RO/UV-C (~3 000 L/j) et logistique selon Théorie → Vérification physique → Télémétrie → RCA/CAPA.',
+          enSummary: 'Coordinates and audits clinical, surgical, biomedical, power, RO/UV-C (~3,000 L/day) water, and logistics QC under Theory → Physical Verification → Telemetry → RCA/CAPA.'
+        },
+        {
+          id: 'hr_rewards',
+          frTitle: 'Responsable Rémunération Globale, Gestion des Talents & Distinctions RH',
+          enTitle: 'Total Rewards, Talent & Recognition HR Lead',
+          frDept: 'Ressources Humaines, Talents & Gouvernance',
+          enDept: 'Human Resources, Talent & Governance',
+          frReward: 'Grade S4 · Rémunération structurée + Prime de performance RH/conformité',
+          enReward: 'Grade S4 · Structured compensation + HR/compliance performance bonus',
+          frKpis: '100% prix/promotions avec preuves & 0 manquement sécu · ≥90% postes critiques · Paie ≥99%',
+          enKpis: '100% awards/promotions evidence-backed & 0 safety breach · ≥90% critical roles · ≥99% payroll',
+          frAward: 'Prix "Gouvernance Humaine & Mérite Vérifié" (Filtre strict 0 manquement sécurité)',
+          enAward: 'Human Governance & Verified Merit Award (Strict 0 safety breach gate)',
+          frSkills: 'Classification des emplois, Rémunération globale, IDP, Mentorat, Talent Awards, Cadre DRC/SAQA, Audit RH, FR/EN',
+          enSkills: 'Job Grading, Total Rewards, IDPs, Mentorship, Talent Awards, DRC/SAQA Framing, HR Audit, FR/EN',
+          frSummary: 'Pilote la rémunération globale, les plans de développement (IDP), la relève et les Talent Awards reliés à la notation sur 100 points et au filtre zéro manquement sécurité.',
+          enSummary: 'Leads total rewards, Individual Development Plans (IDPs), succession, and Talent Awards tied to the 100-point rubric and strict zero-safety-breach gate.'
+        },
+        {
+          id: 'trainer',
+          frTitle: 'Formateur Technique & Sécurité Opérationnelle',
+          enTitle: 'Technical & Clinical-Safety Trainer',
+          frDept: 'Formation Technique & Préparation Opérationnelle',
+          enDept: 'Technical Training & Operational Readiness',
+          frReward: 'Grade S3 · Salaire de base + Indemnité d’animation d’ateliers & exercices sécurité',
+          enReward: 'Grade S3 · Base salary + Practical workshop & safety drill allowance',
+          frKpis: '100% exercices LOTO/VAT & quarantaine tracés · Hausse scores pratiques ≥70/100 · 0 accident',
+          enKpis: '100% LOTO/VAT & quarantine drills logged · Practical ≥70/100 uplift · 0 accidents',
+          frAward: 'Prix "Maîtrise du Geste Sûr" (Simulation & LOTO/VAT/EPI)',
+          enAward: 'Safe Execution Mastery Award (Simulation & LOTO/VAT/PPE)',
+          frSkills: 'IEC 60617, TGBT/DB-OR/DB, ATS/UPS, IEC 60364-7-710 / TN-S / ≤0,2 Ω, RO/UV-C, LOTO/VAT, EPI, Chevet patient',
+          enSkills: 'IEC 60617, TGBT/DB-OR/DB, ATS/UPS, IEC 60364-7-710 / TN-S / ≤0.2 Ω, RO/UV-C, LOTO/VAT, PPE, Bedside Safety',
+          frSummary: 'Anime des ateliers pratiques et exercices de sécurité sur les 40 modules afin d’ancrer les gestes sûrs et la boucle fermée sur le terrain.',
+          enSummary: 'Delivers hands-on skill workshops and safety drills across the 40-module curriculum to anchor safe field execution and closed-loop habits.'
+        },
+        {
+          id: 'assessor',
+          frTitle: 'Évaluateur de Compétences',
+          enTitle: 'Competency Assessor',
+          frDept: 'QA/QC · Certification des Compétences',
+          enDept: 'QA/QC · Competency Certification',
+          frReward: 'Grade S3 · Salaire de base + Prime d’évaluation & calibration certifiée',
+          enReward: 'Grade S3 · Base salary + Certified assessment & calibration allowance',
+          frKpis: '100% épreuves notées sur 100 pts (≥75 global, ≥70 prat., 0 sécu) · Plans remédiation suivis',
+          enKpis: '100% assessments scored /100 (≥75 overall, ≥70 prac., 0 breach) · Remediation tracked',
+          frAward: 'Prix "Objectivité & Rigueur de Certification"',
+          enAward: 'Certification Objectivity & Rigor Award',
+          frSkills: 'Grille sur 100 points, Observation pratique terrain, LOTO/VAT, ≤0,2 Ω, log activité vs Modbus, RCA/CAPA',
+          enSkills: '100-Point Rubric, Observed Field Practicals, LOTO/VAT, ≤0.2 Ω, log activité vs Modbus, RCA/CAPA',
+          frSummary: 'Évalue objectivement les équipes et stagiaires sur la grille de 100 points avec arrêt immédiat en cas de manquement sécurité.',
+          enSummary: 'Objectively assesses staff and interns against the 100-point rubric with immediate stop-work on any safety breach.'
+        },
+        {
+          id: 'inspector',
+          frTitle: 'Inspecteur Technique & Conformité',
+          enTitle: 'Compliance & Technical Inspector',
+          frDept: 'QA/QC · Inspection de Sécurité & Conformité',
+          enDept: 'QA/QC · Safety Inspection & Compliance',
+          frReward: 'Grade S3 · Salaire de base + Prime d’inspection terrain & vérification CAPA',
+          enReward: 'Grade S3 · Base salary + Field inspection & CAPA verification allowance',
+          frKpis: '100% rondes 1F–6F avec preuves · Quarantaine DO NOT OPERATE vérifiée · Efficacité CAPA contrôlée',
+          enKpis: '100% 1F–6F rounds with evidence · DO NOT OPERATE verified · CAPA effectiveness checked',
+          frAward: 'Prix "Vigilance Terrain & Zéro Non-Conformité Cachée"',
+          enAward: 'Field Vigilance & Zero Hidden Non-Conformance Award',
+          frSkills: 'Inspection TGBT/DB-OR/DB, TN-S / ≤0,2 Ω, RO/UV-C (~3 000 L/j, ~1 200 mg/L TDS), 2–8 °C, FEFO/FIFO, Modbus',
+          enSkills: 'TGBT/DB-OR/DB Inspection, TN-S / ≤0.2 Ω, RO/UV-C (~3,000 L/day, ~1,200 mg/L TDS), 2–8 °C, FEFO/FIFO, Modbus',
+          frSummary: 'Conduit des inspections indépendantes fondées sur les preuves physiques et télémétriques sur l’ensemble des niveaux 1F–6F.',
+          enSummary: 'Conducts independent physical and telemetry evidence-based inspections across hospital floors 1F–6F.'
+        },
+        {
+          id: 'graduat_intern',
+          frTitle: 'Stagiaire Universitaire — Niveau Graduat (Énergie, Biomédical ou Systèmes)',
+          enTitle: 'University Graduat Intern (Energy, Biomedical or Systems)',
+          frDept: 'Services Techniques, Énergie, Biomédical & Télémétrie',
+          enDept: 'Technical Services, Power, Biomedical & Telemetry',
+          frReward: 'Indemnité de stage Graduat + Mentorat IDP + Attestation de compétences sur 100 pts',
+          enReward: 'Graduat internship stipend + IDP mentorship + 100-point competency record',
+          frKpis: 'Rotation 12 semaines · Jalons S3≥45, S6≥60, S9≥70, S12≥75/100 (≥70 prat.) · 0 manquement sécu',
+          enKpis: '12-week rotation · Milestones W3≥45, W6≥60, W9≥70, W12≥75/100 (≥70 prac.) · 0 safety breach',
+          frAward: 'Distinction "Meilleur Stagiaire Graduat — Boucle Fermée"',
+          enAward: 'Top Graduat Intern — Closed-Loop Recognition',
+          frSkills: 'Schémas IEC 60617, L1/L2/L3 V/I/kW/kVA/cos φ/kWh, log activité vs Modbus, FEFO/FIFO, LOTO/EPI encadré',
+          enSkills: 'IEC 60617 Schematics, L1/L2/L3 V/I/kW/kVA/cos φ/kWh, log activité vs Modbus, FEFO/FIFO, Supervised LOTO/PPE',
+          frSummary: 'Relie la théorie du cycle Graduat à la vérification physique encadrée, aux relevés L1/L2/L3 et au recoupement télémétrique Modbus.',
+          enSummary: 'Bridges Graduat theory with supervised physical checks, L1/L2/L3 readings, and Modbus telemetry reconciliation.'
+        },
+        {
+          id: 'med_intern',
+          frTitle: 'Médecin Stagiaire — Clinique, Chirurgie Périopératoire & Sécurité Énergie/Biomédical',
+          enTitle: 'Medical Intern — Clinical, Perioperative Surgery & Power/Biomedical Safety',
+          frDept: 'Services Cliniques, Chirurgie & Soins (1F–6F)',
+          enDept: 'Clinical Services, Surgery & Wards (1F–6F)',
+          frReward: 'Indemnité d’internat clinique + Encadrement sénior + Validation compétences clinico-techniques',
+          enReward: 'Clinical internship allowance + Senior supervision + Clinical-technical skill validation',
+          frKpis: 'Suivi périopératoire (dont goitres >500 g) · Sécurité lit patient (potence/rail, UPS) · FEFO & log activité',
+          enKpis: 'Perioperative care (incl. goiters >500 g) · Bedside safety (pole/rail, UPS) · FEFO & log activité',
+          frAward: 'Prix "Sécurité Périopératoire & Vigilance Clinico-Technique"',
+          enAward: 'Perioperative Safety & Clinical-Technical Vigilance Award',
+          frSkills: 'Chirurgie périopératoire (goitres >500 g), Chaîne du froid 2–8 °C, Prises UPS, Quarantaine DO NOT OPERATE, FEFO, RCA',
+          enSkills: 'Perioperative Surgery (Goiters >500 g), 2–8 °C Cold Chain, UPS Outlets, DO NOT OPERATE Quarantine, FEFO, RCA',
+          frSummary: 'Développe la pratique clinique et périopératoire sous supervision sénior tout en sécurisant les équipements au lit du patient et la chaîne du froid.',
+          enSummary: 'Builds clinical and perioperative competence under senior supervision while safeguarding bedside equipment and cold chain.'
+        },
+        {
+          id: 'career_mentor',
+          frTitle: 'Mentor de Carrière — Ingénierie, Santé & Parcours Académique',
+          enTitle: 'Career Mentor — Engineering, Health & Academic Pathways',
+          frDept: 'Mentorat Transversal, IDP & Orientation Académique',
+          enDept: 'Cross-Pillar Mentorship, IDPs & Academic Guidance',
+          frReward: 'Grade S4 · Indemnité de mentorat & accompagnement académique/certification',
+          enReward: 'Grade S4 · Mentorship & academic/certification guidance stipend',
+          frKpis: '≥95% mentorés avec IDP actif & jalons suivis · Préparation Graduat→Licence / soutenance & 100 pts',
+          enKpis: '≥95% mentees with active IDP & milestones · Graduat→Licence / defense & 100-pt readiness',
+          frAward: 'Prix "Mentorat d’Excellence & Transmission"',
+          enAward: 'Mentorship & Capability Transfer Excellence Award',
+          frSkills: 'Plans IDP, Coaching RCA/CAPA, Passerelles Graduat/Licence & SAQA, Portfolio technique, Pédagogie FR/EN',
+          enSkills: 'IDP Planning, RCA/CAPA Coaching, Graduat/Licence & SAQA Pathways, Technical Portfolio, FR/EN Coaching',
+          frSummary: 'Guide les stagiaires et jeunes professionnels sur les plans IDP, l’analyse RCA et les parcours académiques ou certifications.',
+          enSummary: 'Guides interns and early-career professionals through IDPs, RCA analysis, and academic or certification pathways.'
+        },
+        {
+          id: 'energy_bio_role',
+          frTitle: 'Spécialiste Énergie, Biomédical & Installations (1F–6F)',
+          enTitle: 'Power, Biomedical & Facility Specialist (1F–6F)',
+          frDept: 'Ingénierie Énergie, Biomédical, Eau & Ascenseurs',
+          enDept: 'Power Engineering, Biomedical, Water & Elevators',
+          frReward: 'Grade S3/S4 · Salaire de base + Prime de continuité critique & astreinte',
+          enReward: 'Grade S3/S4 · Base salary + Critical continuity & on-call allowance',
+          frKpis: 'Continuité TGBT/DB-OR/ATS/UPS · ≤0,2 Ω · RO/UV-C (~3 000 L/j) · Variateurs 15 kW / 36,0 A (CA-NICE3000-W / KT-1)',
+          enKpis: 'TGBT/DB-OR/ATS/UPS continuity · ≤0.2 Ω · RO/UV-C (~3,000 L/day) · 15 kW / 36.0 A drives (CA-NICE3000-W / KT-1)',
+          frAward: 'Prix "Continuité Énergétique & Sécurité Biomédicale"',
+          enAward: 'Power Continuity & Biomedical Safety Award',
+          frSkills: 'IEC 60364-7-710, TN-S, ≤0,2 Ω, LOTO/VAT, Groupes/ATS/UPS, RO/UV-C, CA-NICE3000-W / KT-1, Modbus, FIFO',
+          enSkills: 'IEC 60364-7-710, TN-S, ≤0.2 Ω, LOTO/VAT, Gen/ATS/UPS, RO/UV-C, CA-NICE3000-W / KT-1, Modbus, FIFO',
+          frSummary: 'Assure la fiabilité électrique, fluidique, verticale et biomédicale des étages 1F–6F sous contrôle télémétrique et sécurité stricte.',
+          enSummary: 'Ensures electrical, fluid, vertical, and biomedical reliability across floors 1F–6F under strict safety and telemetry control.'
+        }
+      ];
+
+      const AWARENESS_ITEMS = [
+        {
+          id: 'chk_tns',
+          frLabel: 'Régime TN-S et liaison équipotentielle supplémentaire vérifiés à ≤ 0,20 Ω en zone médicale (IEC 60364-7-710).',
+          enLabel: 'TN-S earthing and supplementary equipotential bonding verified ≤ 0.20 Ω in medical areas (IEC 60364-7-710).'
+        },
+        {
+          id: 'chk_loto',
+          frLabel: 'Consignation LOTO, Vérification d’Absence de Tension (VAT) et port des EPI obligatoires avant toute intervention.',
+          enLabel: 'LOTO isolation, absence-of-voltage check (VAT), and mandatory PPE enforced prior to any physical work.'
+        },
+        {
+          id: 'chk_quarantine',
+          frLabel: 'Tout équipement défectueux ou non étalonné est étiqueté DO NOT OPERATE / HORS SERVICE et isolé.',
+          enLabel: 'Any faulty or uncalibrated equipment is tagged DO NOT OPERATE / HORS SERVICE and quarantined.'
+        },
+        {
+          id: 'chk_bedside',
+          frLabel: 'Pompes et moniteurs fixés sur potence/rail (jamais sur tabouret), câbles hors sol et prises UPS dédiées.',
+          enLabel: 'Pumps and monitors mounted on pole/rail (never stools), cords clear of walkways, dedicated UPS outlets used.'
+        },
+        {
+          id: 'chk_fefo_fifo',
+          frLabel: 'Rotation FEFO appliquée aux produits/consommables périssables (2–8 °C) et FIFO aux pièces/stocks généraux.',
+          enLabel: 'FEFO applied to expiry-sensitive/cold-chain (2–8 °C) items and FIFO to spares/general stock.'
+        },
+        {
+          id: 'chk_modbus',
+          frLabel: 'Recoupement systématique du log activité avec la télémétrie Modbus (L1/L2/L3, V, I, kW, kVA, cos φ, kWh) et suivi RCA/CAPA.',
+          enLabel: 'Systematic reconciliation of log activité against Modbus telemetry (L1/L2/L3, V, I, kW, kVA, cos φ, kWh) & RCA/CAPA.'
+        }
+      ];
+
+      const defaultState = {
+        lang: 'fr',
+        dark: false,
+        roleId: 'qc_coord',
+        cv: {
+          fullName: 'Dr. / Ing. Patrick KABASELE',
+          locationContact: 'Kinshasa, RDC · +243 81 000 0000 · patrick.kabasele@kinshasa-1f6f.cd',
+          qualificationLevel: 'Licence (B+5 / Bac+5 — Cadrage DRC / SAQA NQF L7-8)',
+          languages: 'Français (Courant / Technique) · Anglais (Technique / Audit)',
+          summary: 'Professionnel pluridisciplinaire orienté gouvernance en boucle fermée (Théorie → Vérification physique → Télémétrie → RCA/CAPA), sécurité électrique médicale IEC 60364-7-710 / TN-S (≤ 0,2 Ω), contrôle qualité et accompagnement des talents sur les infrastructures 1F–6F.',
+          techSkills: 'IEC 60364-7-710 · TN-S · ≤ 0,2 Ω · IEC 60617 · LOTO/VAT/EPI · Modbus & log activité · RO/UV-C (~3 000 L/j) · FEFO/FIFO · RCA/CAPA · Grille 100 pts',
+          experience: '• Coordination QA/QC & audits transversaux (1F–6F) : rapprochement log activité vs télémétrie Modbus et suivi d’efficacité CAPA.\n• Sécurité électrique & biomédicale : contrôle équipotentialité ≤ 0,2 Ω, prises UPS, sécurité au lit du patient et quarantaine DO NOT OPERATE / HORS SERVICE.\n• Formation, mentorat & RH : rotations 12 semaines (Graduat & Médecins Stagiaires), IDP et critères Talent Awards liés au zéro manquement sécurité.'
+        },
+        letter: {
+          orgName: 'Direction Générale & Comité de Gouvernance — Kinshasa (1F–6F)',
+          recipient: 'Madame / Monsieur le Directeur Technique, Directeur Médical & Responsable RH',
+          strengths: 'Maîtrise de la boucle fermée (Théorie → Vérification physique → Télémétrie → RCA/CAPA), conformité IEC 60364-7-710 / TN-S / ≤ 0,2 Ω, recoupement log activité vs Modbus et rigueur sur la grille d’évaluation sur 100 points (≥ 75/100 global, ≥ 70/100 pratique, 0 manquement sécurité).'
+        },
+        awarenessChecks: {
+          chk_tns: true,
+          chk_loto: true,
+          chk_quarantine: true,
+          chk_bedside: true,
+          chk_fefo_fifo: true,
+          chk_modbus: true
+        },
+        simOhm: 0.12,
+        simDelta: 0.8
+      };
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(defaultState));
+          const parsed = JSON.parse(raw);
+          return {
+            ...JSON.parse(JSON.stringify(defaultState)),
+            ...parsed,
+            cv: { ...defaultState.cv, ...(parsed.cv || {}) },
+            letter: { ...defaultState.letter, ...(parsed.letter || {}) },
+            awarenessChecks: { ...defaultState.awarenessChecks, ...(parsed.awarenessChecks || {}) }
+          };
+        } catch (err) {
+          return JSON.parse(JSON.stringify(defaultState));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore storage quota errors
+        }
+      }
+
+      function showToast(msg, variant = 'info') {
+        const bar = document.getElementById('toastBar');
+        const inner = document.getElementById('toastInner');
+        const text = document.getElementById('toastMessage');
+        bar.classList.remove('hidden');
+        inner.className = 'rounded-xl border px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3';
+        if (variant === 'success') {
+          inner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'dark:bg-emerald-950/70', 'dark:border-emerald-800', 'dark:text-emerald-200');
+        } else if (variant === 'warning') {
+          inner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900', 'dark:bg-amber-950/70', 'dark:border-amber-800', 'dark:text-amber-200');
+        } else {
+          inner.classList.add('bg-sky-50', 'border-sky-200', 'text-sky-900', 'dark:bg-sky-950/70', 'dark:border-sky-800', 'dark:text-sky-200');
+        }
+        text.textContent = msg;
+      }
+
+      document.getElementById('btnCloseToast').addEventListener('click', () => {
+        document.getElementById('toastBar').classList.add('hidden');
+      });
+
+      function copyToClipboardFallback(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (err) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function getActiveRole() {
+        return ROLES.find((r) => r.id === state.roleId) || ROLES[0];
+      }
+
+      function populateRoleSelect() {
+        const sel = document.getElementById('roleSelector');
+        sel.innerHTML = ROLES.map((r) => {
+          const label = state.lang === 'fr' ? r.frTitle : r.enTitle;
+          return `<option value="${r.id}" ${r.id === state.roleId ? 'selected' : ''}>${label}</option>`;
+        }).join('');
+      }
+
+      function applyLanguageChrome() {
+        const isFr = state.lang === 'fr';
+        document.documentElement.lang = isFr ? 'fr' : 'en';
+        document.getElementById('btnLangFr').className = isFr
+          ? 'px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-sky-700 dark:text-sky-300 shadow-sm transition cursor-pointer'
+          : 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+        document.getElementById('btnLangEn').className = !isFr
+          ? 'px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-sky-700 dark:text-sky-300 shadow-sm transition cursor-pointer'
+          : 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+
+        document.getElementById('heroBadgeText').textContent = isFr
+          ? 'KINSHASA 1F–6F · GOUVERNANCE EN BOUCLE FERMÉE'
+          : 'KINSHASA 1F–6F · CLOSED-LOOP GOVERNANCE';
+        document.getElementById('heroHeading').textContent = isFr
+          ? 'Portail Carrière, CV, Lettre de Motivation & Rémunération Globale'
+          : 'Career, CV, Motivation & Total Rewards Portal';
+        document.getElementById('heroDescription').textContent = isFr
+          ? 'Sélectionnez un rôle cible pour synchroniser automatiquement votre CV (avec cadrage DRC/SAQA), votre lettre de motivation personnalisée, la matrice des rémunérations/KPIs/Talent Awards et l’audit interactif de sécurité et gouvernance.'
+          : 'Select a target role to synchronize your CV (with DRC/SAQA qualification framing), tailored motivation letter, Total Rewards/KPIs/Talent Awards matrix, and interactive safety & governance audit.';
+      }
+
+      function syncRoleHeader() {
+        const role = getActiveRole();
+        const isFr = state.lang === 'fr';
+        document.getElementById('roleDepartmentTag').textContent =
+          (isFr ? 'Département : ' : 'Department: ') + (isFr ? role.frDept : role.enDept);
+        document.getElementById('roleThresholdTag').textContent = isFr
+          ? 'Gate: ≥75/100 · ≥70/100 Prat. · 0 Sécu'
+          : 'Gate: ≥75/100 · ≥70/100 Prac. · 0 Breach';
+      }
+
+      function syncCvInputsAndPreview() {
+        const role = getActiveRole();
+        const isFr = state.lang === 'fr';
+        document.getElementById('cvFullName').value = state.cv.fullName;
+        document.getElementById('cvLocationContact').value = state.cv.locationContact;
+        document.getElementById('cvQualificationLevel').value = state.cv.qualificationLevel;
+        document.getElementById('cvLanguages').value = state.cv.languages;
+        document.getElementById('cvSummary').value = state.cv.summary;
+        document.getElementById('cvTechSkills').value = state.cv.techSkills;
+        document.getElementById('cvExperience').value = state.cv.experience;
+
+        document.getElementById('previewCvName').textContent = state.cv.fullName;
+        document.getElementById('previewCvRole').textContent =
+          (isFr ? 'Poste visé : ' : 'Target Role: ') + (isFr ? role.frTitle : role.enTitle);
+        document.getElementById('previewCvContact').textContent = state.cv.locationContact;
+        document.getElementById('previewCvQual').textContent = state.cv.qualificationLevel;
+        document.getElementById('previewCvLangs').textContent = state.cv.languages;
+        document.getElementById('previewCvSummary').textContent = state.cv.summary;
+        document.getElementById('previewCvSkills').textContent = state.cv.techSkills;
+        document.getElementById('previewCvExp').textContent = state.cv.experience;
+      }
+
+      function buildMotivationLetterText() {
+        const role = getActiveRole();
+        const isFr = state.lang === 'fr';
+        const roleTitle = isFr ? role.frTitle : role.enTitle;
+        const roleSummary = isFr ? role.frSummary : role.enSummary;
+        const roleKpis = isFr ? role.frKpis : role.enKpis;
+
+        if (isFr) {
+          return `${state.cv.fullName}\n${state.cv.locationContact}\nCadrage académique : ${state.cv.qualificationLevel}\n\nÀ l'attention de ${state.letter.recipient}\nOrganisation : ${state.letter.orgName}\nDate : 10 décembre 2026 · Kinshasa (1F–6F)\n\nObjet : Candidature au poste de ${roleTitle}\n\nMadame, Monsieur,\n\nJe vous soumets ma candidature pour le poste de ${roleTitle} au sein de votre organisation à Kinshasa (niveaux 1F–6F). Mon approche s'inscrit directement dans votre gouvernance en boucle fermée (Théorie → Vérification physique → Télémétrie → RCA/CAPA) et dans la sécurisation des opérations cliniques, chirurgicales, techniques et logistiques.\n\n${roleSummary}\n\nPoints forts et repères de performance :\n• ${state.letter.strengths}\n• Cibles KPIs associées au rôle : ${roleKpis}.\n• Engagement strict : respect absolu de la norme IEC 60364-7-710, du régime TN-S, de la liaison équipotentielle ≤ 0,2 Ω, des règles LOTO/VAT/EPI, de la rotation FEFO/FIFO, de la quarantaine DO NOT OPERATE / HORS SERVICE et du seuil de compétence ≥ 75/100 global (≥ 70/100 pratique, zéro manquement sécurité).\n\nJe me tiens à votre disposition pour un entretien ou une mise en situation pratique. Je vous prie d'agréer, Madame, Monsieur, l'expression de ma considération distinguée.\n\n${state.cv.fullName}`;
+        }
+
+        return `${state.cv.fullName}\n${state.cv.locationContact}\nQualification Framing: ${state.cv.qualificationLevel}\n\nTo: ${state.letter.recipient}\nOrganization: ${state.letter.orgName}\nDate: December 10, 2026 · Kinshasa (1F–6F)\n\nSubject: Application for ${roleTitle}\n\nDear Hiring & Governance Committee,\n\nI am writing to apply for the position of ${roleTitle} in Kinshasa (floors 1F–6F). My work is anchored in closed-loop governance (Theory → Physical Verification → Telemetry → RCA/CAPA) and rigorous operational discipline across clinical, surgical, technical, and supply-chain environments.\n\n${roleSummary}\n\nCore Strengths & KPI Alignment:\n• ${state.letter.strengths}\n• Role KPI targets: ${roleKpis}.\n• Strict safety commitment: full alignment with IEC 60364-7-710, TN-S earthing, ≤ 0.2 Ω equipotential bonding, LOTO/VAT/PPE discipline, FEFO/FIFO stock control, DO NOT OPERATE / HORS SERVICE quarantine, and the 100-point competency gate (≥ 75/100 overall, ≥ 70/100 practical, zero safety breaches).\n\nThank you for your time and consideration. I welcome the opportunity to demonstrate my practical and analytical readiness.\n\nSincerely,\n\n${state.cv.fullName}`;
+      }
+
+      function renderMotivationLetter() {
+        const role = getActiveRole();
+        const isFr = state.lang === 'fr';
+        document.getElementById('letterOrgName').value = state.letter.orgName;
+        document.getElementById('letterRecipient').value = state.letter.recipient;
+        document.getElementById('letterStrengths').value = state.letter.strengths;
+        document.getElementById('letterRolePill').textContent = isFr ? role.frTitle : role.enTitle;
+        document.getElementById('letterOutput').textContent = buildMotivationLetterText();
+      }
+
+      function updateAwardEligibility() {
+        const overall = Number(document.getElementById('awardOverallInput').value) || 0;
+        const practical = Number(document.getElementById('awardPracticalInput').value) || 0;
+        const breaches = Number(document.getElementById('awardBreachInput').value) || 0;
+        const box = document.getElementById('awardEligibilityResult');
+        const isFr = state.lang === 'fr';
+
+        const ok = overall >= 75 && practical >= 70 && breaches === 0;
+        if (ok) {
+          box.className = 'p-2 rounded-lg font-semibold bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300';
+          box.textContent = isFr
+            ? `✓ ÉLIGIBLE TALENT AWARD (${overall}/100 · Prat. ${practical}/100 · 0 sécu)`
+            : `✓ TALENT AWARD ELIGIBLE (${overall}/100 · Prac. ${practical}/100 · 0 breach)`;
+        } else {
+          box.className = 'p-2 rounded-lg font-semibold bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-300';
+          box.textContent = isFr
+            ? `✕ NON ÉLIGIBLE (Requis: ≥75 global, ≥70 prat., 0 sécu)`
+            : `✕ INELIGIBLE (Req: ≥75 overall, ≥70 prac., 0 breach)`;
+        }
+      }
+
+      function renderRewardsMatrix() {
+        const isFr = state.lang === 'fr';
+        const tbody = document.getElementById('rewardsMatrixBody');
+        tbody.innerHTML = ROLES.map((r) => {
+          const isCurrent = r.id === state.roleId;
+          return `
+            <tr class="${isCurrent ? 'bg-sky-50/70 dark:bg-sky-950/30' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'} transition">
+              <td class="py-3 px-4">
+                <div class="font-bold text-slate-900 dark:text-white">${isFr ? r.frTitle : r.enTitle}</div>
+                <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${isFr ? r.frDept : r.enDept}</div>
+              </td>
+              <td class="py-3 px-4 text-slate-700 dark:text-slate-300">${isFr ? r.frReward : r.enReward}</td>
+              <td class="py-3 px-4 font-mono text-[11px] text-slate-700 dark:text-slate-300">${isFr ? r.frKpis : r.enKpis}</td>
+              <td class="py-3 px-4">
+                <span class="inline-block px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-teal-50 text-teal-800 border border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800">
+                  ${isFr ? r.frAward : r.enAward}
+                </span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderAwarenessChecklist() {
+        const isFr = state.lang === 'fr';
+        const container = document.getElementById('awarenessChecklist');
+        container.innerHTML = AWARENESS_ITEMS.map((item) => {
+          const checked = Boolean(state.awarenessChecks[item.id]);
+          return `
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer transition">
+              <input type="checkbox" data-chk-id="${item.id}" ${checked ? 'checked' : ''} class="awareness-chk mt-0.5 w-4 h-4 accent-sky-600 shrink-0 cursor-pointer" />
+              <span class="${checked ? 'text-slate-800 dark:text-slate-200' : 'text-amber-700 dark:text-amber-300 font-semibold'}">
+                ${isFr ? item.frLabel : item.enLabel}
+              </span>
+            </label>
+          `;
+        }).join('');
+
+        const total = AWARENESS_ITEMS.length;
+        const done = AWARENESS_ITEMS.filter((i) => state.awarenessChecks[i.id]).length;
+        const pct = Math.round((done / total) * 100);
+        const pill = document.getElementById('awarenessScorePill');
+        pill.textContent = `${pct}% (${done}/${total})`;
+        pill.className = 'px-3 py-1 rounded-full text-xs font-mono font-bold ' + (pct === 100
+          ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-200'
+          : 'bg-amber-100 text-amber-900 dark:bg-amber-900/60 dark:text-amber-200');
+
+        container.querySelectorAll('.awareness-chk').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            const id = chk.getAttribute('data-chk-id');
+            state.awarenessChecks[id] = chk.checked;
+            saveState();
+            renderAwarenessChecklist();
+          });
+        });
+      }
+
+      function updateAwarenessSimulator() {
+        const ohm = Number(state.simOhm) || 0.12;
+        const delta = Number(state.simDelta) || 0;
+        const isFr = state.lang === 'fr';
+
+        document.getElementById('simOhmSlider').value = String(ohm);
+        document.getElementById('simLogDeltaInput').value = String(delta);
+        document.getElementById('simOhmValueLabel').textContent = `${ohm.toFixed(2)} Ω`;
+        document.getElementById('simDeltaValueLabel').textContent = `${delta.toFixed(1)}%`;
+
+        const ohmOk = ohm <= 0.2;
+        const deltaOk = delta <= 2.0;
+        const box = document.getElementById('simDiagnosticBox');
+
+        if (ohmOk && deltaOk) {
+          box.innerHTML = isFr
+            ? `<div class="text-emerald-400 font-bold">✓ CONFORME — BOUCLE FERMÉE NOMINALE</div>
+               <div>• Équipotentialité ${ohm.toFixed(2)} Ω ≤ 0,20 Ω (TN-S / IEC 60364-7-710)</div>
+               <div>• Écart log activité / Modbus : ${delta.toFixed(1)}% (≤ 2,0%)</div>
+               <div>• Statut : Maintien en exploitation &amp; surveillance continue.</div>`
+            : `<div class="text-emerald-400 font-bold">✓ COMPLIANT — NOMINAL CLOSED LOOP</div>
+               <div>• Bonding ${ohm.toFixed(2)} Ω ≤ 0.20 Ω (TN-S / IEC 60364-7-710)</div>
+               <div>• log activité vs Modbus delta: ${delta.toFixed(1)}% (≤ 2.0%)</div>
+               <div>• Status: Normal operation &amp; routine telemetry check.</div>`;
+        } else {
+          box.innerHTML = isFr
+            ? `<div class="text-rose-400 font-bold">⚠ ALERTE — RCA / CAPA &amp; QUARANTAINE REQUISE</div>
+               <div>• Équipotentialité : ${ohm.toFixed(2)} Ω ${ohmOk ? '(OK ≤0,20 Ω)' : '(HORS SEUIL >0,20 Ω)'}</div>
+               <div>• Écart log activité / Modbus : ${delta.toFixed(1)}% ${deltaOk ? '(OK)' : '(ÉCART À INVESTIGUER)'}</div>
+               <div>• Action : Étiquette DO NOT OPERATE / HORS SERVICE si danger, ouvrir RCA/CAPA et vérifier efficacité avant clôture.</div>`
+            : `<div class="text-rose-400 font-bold">⚠ ALERT — RCA / CAPA &amp; QUARANTINE REQUIRED</div>
+               <div>• Bonding: ${ohm.toFixed(2)} Ω ${ohmOk ? '(OK ≤0.20 Ω)' : '(OUT OF LIMIT >0.20 Ω)'}</div>
+               <div>• log activité vs Modbus delta: ${delta.toFixed(1)}% ${deltaOk ? '(OK)' : '(RECONCILE VARIANCE)'}</div>
+               <div>• Action: Apply DO NOT OPERATE / HORS SERVICE tag if unsafe, launch RCA/CAPA &amp; verify closure.</div>`;
+        }
+      }
+
+      // Navigation tabs
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-nav-tab');
+          document.querySelectorAll('.portal-section').forEach((sec) => {
+            sec.classList.add('hidden');
+          });
+          const map = {
+            cv: 'sectionCv',
+            letter: 'sectionLetter',
+            rewards: 'sectionRewards',
+            awareness: 'sectionAwareness'
+          };
+          const activeSec = document.getElementById(map[target]);
+          if (activeSec) activeSec.classList.remove('hidden');
+
+          document.querySelectorAll('.nav-tab').forEach((tabBtn) => {
+            const isSelected = tabBtn === btn;
+            tabBtn.className = isSelected
+              ? 'nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white shadow-sm transition cursor-pointer'
+              : 'nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer';
+          });
+        });
+      });
+
+      // Role change event
+      document.getElementById('roleSelector').addEventListener('change', (e) => {
+        state.roleId = e.target.value;
+        saveState();
+        syncRoleHeader();
+        syncCvInputsAndPreview();
+        renderMotivationLetter();
+        renderRewardsMatrix();
+      });
+
+      // Adapt CV to selected role
+      document.getElementById('btnSyncRoleCv').addEventListener('click', () => {
+        const role = getActiveRole();
+        const isFr = state.lang === 'fr';
+        state.cv.summary = isFr ? role.frSummary : role.enSummary;
+        state.cv.techSkills = isFr ? role.frSkills : role.enSkills;
+        saveState();
+        syncCvInputsAndPreview();
+        showToast(isFr ? 'CV synchronisé avec le rôle sélectionné.' : 'CV synced with selected role.', 'success');
+      });
+
+      // CV form listeners
+      const cvFieldMap = [
+        ['cvFullName', 'fullName'],
+        ['cvLocationContact', 'locationContact'],
+        ['cvQualificationLevel', 'qualificationLevel'],
+        ['cvLanguages', 'languages'],
+        ['cvSummary', 'summary'],
+        ['cvTechSkills', 'techSkills'],
+        ['cvExperience', 'experience']
+      ];
+      cvFieldMap.forEach(([domId, key]) => {
+        document.getElementById(domId).addEventListener('input', (e) => {
+          state.cv[key] = e.target.value;
+          saveState();
+          syncCvInputsAndPreview();
+          renderMotivationLetter();
+        });
+        document.getElementById(domId).addEventListener('change', (e) => {
+          state.cv[key] = e.target.value;
+          saveState();
+          syncCvInputsAndPreview();
+          renderMotivationLetter();
+        });
+      });
+
+      document.getElementById('btnPrintCv').addEventListener('click', () => window.print());
+      document.getElementById('btnCopyCvText').addEventListener('click', () => {
+        const role = getActiveRole();
+        const text = `${state.cv.fullName}\n${state.lang === 'fr' ? role.frTitle : role.enTitle}\n${state.cv.locationContact}\n${state.cv.qualificationLevel} | ${state.cv.languages}\n\n${state.cv.summary}\n\nCompétences: ${state.cv.techSkills}\n\nExpérience:\n${state.cv.experience}`;
+        const copied = copyToClipboardFallback(text);
+        showToast(
+          copied
+            ? (state.lang === 'fr' ? 'CV copié dans le presse-papiers.' : 'CV copied to clipboard.')
+            : (state.lang === 'fr' ? 'Sélectionnez le texte de l’aperçu pour copier.' : 'Select preview text to copy.'),
+          copied ? 'success' : 'info'
+        );
+      });
+
+      // Letter listeners
+      ['letterOrgName', 'letterRecipient', 'letterStrengths'].forEach((id) => {
+        const prop = id === 'letterOrgName' ? 'orgName' : id === 'letterRecipient' ? 'recipient' : 'strengths';
+        document.getElementById(id).addEventListener('input', (e) => {
+          state.letter[prop] = e.target.value;
+          saveState();
+          renderMotivationLetter();
+        });
+      });
+
+      document.getElementById('btnRegenLetter').addEventListener('click', () => {
+        renderMotivationLetter();
+        showToast(state.lang === 'fr' ? 'Lettre de motivation actualisée.' : 'Motivation letter refreshed.', 'success');
+      });
+
+      document.getElementById('btnCopyLetter').addEventListener('click', () => {
+        const copied = copyToClipboardFallback(buildMotivationLetterText());
+        showToast(
+          copied
+            ? (state.lang === 'fr' ? 'Lettre de motivation copiée en 1 clic.' : 'Motivation letter copied in 1 click.')
+            : (state.lang === 'fr' ? 'Copie impossible dans ce cadre ; utilisez Imprimer / PDF.' : 'Clipboard blocked; use Print / PDF.'),
+          copied ? 'success' : 'warning'
+        );
+      });
+
+      document.getElementById('btnPrintLetter').addEventListener('click', () => window.print());
+
+      // Award eligibility listeners
+      ['awardOverallInput', 'awardPracticalInput', 'awardBreachInput'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateAwardEligibility);
+        document.getElementById(id).addEventListener('change', updateAwardEligibility);
+      });
+
+      // Awareness sliders
+      document.getElementById('simOhmSlider').addEventListener('input', (e) => {
+        state.simOhm = parseFloat(e.target.value);
+        saveState();
+        updateAwarenessSimulator();
+      });
+
+      document.getElementById('simLogDeltaInput').addEventListener('input', (e) => {
+        state.simDelta = parseFloat(e.target.value);
+        saveState();
+        updateAwarenessSimulator();
+      });
+
+      // Language toggle
+      function setLanguage(lang) {
+        state.lang = lang;
+        saveState();
+        applyLanguageChrome();
+        populateRoleSelect();
+        syncRoleHeader();
+        syncCvInputsAndPreview();
+        renderMotivationLetter();
+        renderRewardsMatrix();
+        updateAwardEligibility();
+        renderAwarenessChecklist();
+        updateAwarenessSimulator();
+      }
+
+      document.getElementById('btnLangFr').addEventListener('click', () => setLanguage('fr'));
+      document.getElementById('btnLangEn').addEventListener('click', () => setLanguage('en'));
+
+      // Theme toggle
+      function syncTheme() {
+        document.documentElement.classList.toggle('dark', Boolean(state.dark));
+        document.getElementById('themeIcon').textContent = state.dark ? '☀' : '☾';
+      }
+
+      document.getElementById('btnThemeToggle').addEventListener('click', () => {
+        state.dark = !state.dark;
+        saveState();
+        syncTheme();
+      });
+
+      // Reset button
+      document.getElementById('btnResetState').addEventListener('click', () => {
+        state = JSON.parse(JSON.stringify(defaultState));
+        saveState();
+        syncTheme();
+        setLanguage(state.lang);
+        showToast(state.lang === 'fr' ? 'Données réinitialisées aux valeurs par défaut.' : 'State reset to defaults.', 'info');
+      });
+
+      // Boot
+      syncTheme();
+      setLanguage(state.lang);
+    })();
+  </script>
+</body>
+</html>

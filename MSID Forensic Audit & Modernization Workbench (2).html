@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MSID Forensic Audit & Modernization Workbench — Tshingombe Tshitadi Fiston</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slatebg: '#0b1120',
+            panel: '#111827',
+            panelalt: '#162032',
+            steel: '#1e293b',
+            amberforge: '#f59e0b',
+            cyanwire: '#06b6d4',
+            crimsonalert: '#ef4444',
+            emeraldok: '#10b981',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #0b1120;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Subtle technical grid background */
+    .grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    /* Custom scrollbar for crisp industrial tables */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="grid-bg min-h-screen flex flex-col">
+
+  <!-- Toast / Message Banner (replaces alert()) -->
+  <div id="toastBanner" class="fixed bottom-4 right-4 z-50 hidden max-w-md rounded-xl border border-cyan-500/40 bg-slate-900/95 px-4 py-3 text-sm text-slate-100 shadow-2xl backdrop-blur-md transition-all">
+    <div class="flex items-start gap-3">
+      <span id="toastIcon" class="mt-0.5 inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-cyan-400"></span>
+      <p id="toastText" class="leading-snug"></p>
+      <button id="toastClose" type="button" aria-label="Close notification" class="ml-auto text-slate-400 hover:text-white p-1">✕</button>
+    </div>
+  </div>
+
+  <!-- Top Header & Project Metadata -->
+  <header class="border-b border-slate-800 bg-slate-950/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-md border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 font-mono-code text-xs font-semibold text-amber-300">
+              MSID FRAMEWORK • 4IR FORENSIC AUDIT
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-md border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-0.5 font-mono-code text-xs text-cyan-300">
+              OT ↔ IT BRIDGE
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 font-mono-code text-xs text-emerald-300">
+              FORENSIC TRANSPARENCY
+            </span>
+          </div>
+          <h1 class="text-lg font-extrabold tracking-tight text-white sm:text-xl lg:text-2xl">
+            Optimizing Enterprise System Information Delivery
+          </h1>
+          <p class="text-xs text-slate-400 sm:text-sm">
+            A Forensic Audit and Modernization Framework for Industrial-Grade Management Systems •
+            <span class="font-semibold text-slate-200">Author: Tshingombe Tshitadi Fiston</span>
+          </p>
+        </div>
+
+        <!-- Global Search & Quick Telemetry -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div class="relative flex-1 sm:w-64">
+            <input
+              id="globalSearchInput"
+              type="text"
+              placeholder="Filter modules, roles, logic..."
+              aria-label="Filter modules, roles, or logic"
+              class="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20"
+            />
+          </div>
+          <button
+            id="resetFilterBtn"
+            type="button"
+            class="rounded-xl border border-slate-700 bg-slate-800/80 px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wider text-slate-200 hover:bg-slate-700 transition cursor-pointer"
+          >
+            Reset View
+          </button>
+        </div>
+      </div>
+
+      <!-- Module Status Overview Bar -->
+      <div id="statusSummaryBar" class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-5 pt-3 border-t border-slate-800/80">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400">Tracked Modules</div>
+          <div id="statTotalModules" class="mt-0.5 font-mono-code text-lg font-bold text-white">20</div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2">
+          <div class="text-[11px] uppercase tracking-wider text-emerald-400/90">Audit OK</div>
+          <div id="statOkCount" class="mt-0.5 font-mono-code text-lg font-bold text-emerald-400">0</div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2">
+          <div class="text-[11px] uppercase tracking-wider text-amber-400/90">Maint / Deploy</div>
+          <div id="statWarnDeployCount" class="mt-0.5 font-mono-code text-lg font-bold text-amber-400">0</div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2">
+          <div class="text-[11px] uppercase tracking-wider text-rose-400/90">Critical / Lock</div>
+          <div id="statCritCount" class="mt-0.5 font-mono-code text-lg font-bold text-rose-400">0</div>
+        </div>
+        <div class="col-span-2 sm:col-span-1 rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2">
+          <div class="text-[11px] uppercase tracking-wider text-cyan-400/90">Mean ΔAf Reduction</div>
+          <div id="statMeanDelta" class="mt-0.5 font-mono-code text-lg font-bold text-cyan-300">0.00</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 space-y-8">
+
+    <!-- SECTION 1 & 2: Interactive Forensic Audit Calculator (Af) + Live Teams Webhook Preview -->
+    <section aria-labelledby="calcHeading" class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Calculator Panel -->
+      <div class="lg:col-span-7 rounded-2xl border border-slate-800 bg-slate-900/85 p-5 sm:p-6 shadow-xl backdrop-blur-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+          <div>
+            <span class="font-mono-code text-xs font-semibold uppercase tracking-wider text-cyan-400">
+              Computational Audit Engine
+            </span>
+            <h2 id="calcHeading" class="text-lg font-bold text-white sm:text-xl">
+              Interactive Forensic Audit Calculator (A<sub>f</sub>)
+            </h2>
+          </div>
+          <div class="rounded-lg border border-slate-700/80 bg-slate-950 px-3 py-1.5 font-mono-code text-xs text-slate-300">
+            A<sub>f</sub> = Σ (T<sub>actual</sub> − T<sub>expected</sub>) · ω<sub>security</sub>
+          </div>
+        </div>
+
+        <!-- Scenario Presets -->
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-medium text-slate-400 mr-1">Load Component Profile:</span>
+          <button type="button" data-preset="banknote" class="preset-btn rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-cyan-500/50 hover:text-cyan-300 transition cursor-pointer">
+            Banknote Counter (BOM_BCM_01)
+          </button>
+          <button type="button" data-preset="robotic" class="preset-btn rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-cyan-500/50 hover:text-cyan-300 transition cursor-pointer">
+            Robotic Sorter (BOM_RBM_01)
+          </button>
+          <button type="button" data-preset="security" class="preset-btn rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-rose-500/50 hover:text-rose-300 transition cursor-pointer">
+            Security Tamper Node (SEC_09)
+          </button>
+        </div>
+
+        <!-- Input Controls Grid -->
+        <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label for="componentIdInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              Target Asset / Module ID
+            </label>
+            <input
+              id="componentIdInput"
+              type="text"
+              value="BOM_BCM_01"
+              class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 font-mono-code text-sm text-white focus:border-cyan-400 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label for="omegaSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              Forensic Weighting (ω<sub>security</sub>)
+            </label>
+            <select
+              id="omegaSelect"
+              class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 font-mono-code text-sm text-white focus:border-cyan-400 focus:outline-none"
+            >
+              <option value="1.0">1.0 — Routine / Standard (OK baseline)</option>
+              <option value="1.5">1.5 — Medium / Calibration</option>
+              <option value="2.5" selected>2.5 — High / Critical Security</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <label for="tActualInput" class="font-semibold uppercase tracking-wider text-slate-400">
+                Observed Time T<sub>actual</sub> (s)
+              </label>
+              <span id="tActualValLabel" class="font-mono-code text-cyan-300">2.45 s</span>
+            </div>
+            <input
+              id="tActualInput"
+              type="number"
+              step="0.05"
+              min="0"
+              value="2.45"
+              class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 font-mono-code text-sm text-white focus:border-cyan-400 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <label for="tExpectedInput" class="font-semibold uppercase tracking-wider text-slate-400">
+                Benchmark T<sub>expected</sub> (s)
+              </label>
+              <span id="tExpectedValLabel" class="font-mono-code text-slate-300">1.50 s</span>
+            </div>
+            <input
+              id="tExpectedInput"
+              type="number"
+              step="0.05"
+              min="0.05"
+              value="1.50"
+              class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 font-mono-code text-sm text-white focus:border-cyan-400 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label for="warnThreshInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              Warning Threshold (Threshold<sub>Warn</sub>)
+            </label>
+            <input
+              id="warnThreshInput"
+              type="number"
+              step="0.1"
+              value="0.50"
+              class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 font-mono-code text-sm text-amber-300 focus:border-amber-400 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label for="critThreshInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              Critical Threshold (Threshold<sub>Crit</sub>)
+            </label>
+            <input
+              id="critThreshInput"
+              type="number"
+              step="0.1"
+              value="2.00"
+              class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 font-mono-code text-sm text-rose-300 focus:border-rose-400 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Batch Transaction Accumulator Row -->
+        <div class="mt-4 rounded-xl border border-slate-800 bg-slate-950/75 p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs text-slate-300">
+              <span class="font-semibold text-cyan-300">Multi-Transaction Sum (Σ):</span>
+              <span id="batchCountLabel" class="font-mono-code text-slate-400 ml-1">1 sample in buffer</span>
+              <span id="batchSumLabel" class="font-mono-code text-white ml-2">ΣA<sub>f</sub> = +2.38</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="addSampleBtn" type="button" class="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/20 transition cursor-pointer">
+                + Add Sample to Σ
+              </button>
+              <button id="clearSampleBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-700 transition cursor-pointer">
+                Clear Buffer
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Computed Decision Readout -->
+        <div id="decisionBanner" class="mt-5 rounded-xl border border-rose-500/50 bg-rose-950/35 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Computed Audit Factor:</span>
+              <span id="afScoreReadout" class="font-mono-code text-2xl font-extrabold text-rose-400">+2.38</span>
+            </div>
+            <p id="decisionRationale" class="mt-1 text-xs text-slate-300">
+              ΔT = +0.95s × ω(2.5) = +2.38 ≥ Critical Threshold (2.00). Port lock & immediate forensic dispatch triggered.
+            </p>
+          </div>
+          <div class="shrink-0">
+            <span id="actionBadge" class="inline-flex items-center rounded-xl border border-rose-400/50 bg-rose-500/20 px-4 py-2 font-mono-code text-xs font-bold uppercase tracking-wider text-rose-200">
+              LOCK_AND_ALERT
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Simulated Microsoft Teams Webhook JSON Alert Preview -->
+      <div class="lg:col-span-5 rounded-2xl border border-slate-800 bg-slate-900/85 p-5 sm:p-6 shadow-xl backdrop-blur-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-4">
+            <div>
+              <span class="font-mono-code text-xs font-semibold uppercase tracking-wider text-amber-400">
+                Active Notification Node
+              </span>
+              <h3 class="text-lg font-bold text-white">
+                MS Teams Webhook JSON Payload
+              </h3>
+            </div>
+            <button
+              id="copyWebhookBtn"
+              type="button"
+              class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-cyan-400 hover:text-cyan-300 transition cursor-pointer"
+            >
+              Copy JSON
+            </button>
+          </div>
+
+          <p class="mt-3 text-xs text-slate-400 leading-relaxed">
+            Serialized forensic alert payload dispatched via <span class="font-mono-code text-slate-200">POST</span> when <span class="font-mono-code text-slate-200">A<sub>f</sub></span> crosses warning, modernization, or critical boundaries:
+          </p>
+
+          <pre id="teamsJsonPreview" class="mt-3 max-h-72 overflow-auto rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono-code text-xs leading-relaxed text-emerald-300"></pre>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800">
+          <span class="font-mono-code text-[11px] text-slate-400">Endpoint: webhook.office.com/msid-audit</span>
+          <button
+            id="simulateDispatchBtn"
+            type="button"
+            class="rounded-xl bg-cyan-500 px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-950 hover:bg-cyan-400 transition cursor-pointer"
+          >
+            Simulate Webhook Dispatch
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Full 20-Module Forensic & Modernization Ledger (M-01 to M-20) -->
+    <section aria-labelledby="ledgerHeading" class="rounded-2xl border border-slate-800 bg-slate-900/85 p-5 sm:p-6 shadow-xl backdrop-blur-sm">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between border-b border-slate-800 pb-5">
+        <div>
+          <span class="font-mono-code text-xs font-semibold uppercase tracking-wider text-cyan-400">
+            Chain of Custody & Modernization Registry
+          </span>
+          <h2 id="ledgerHeading" class="text-lg font-bold text-white sm:text-xl">
+            Full 20-Module Forensic & Modernization Ledger (M-01 to M-20)
+          </h2>
+          <p class="mt-1 text-xs text-slate-400 sm:text-sm">
+            Tracks OT/IT engineering layers, research pillars, revisions, audit timestamps, baseline vs. modernized A<sub>f</sub> scores, security levels, and prescribed actions.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select
+            id="securityFilterSelect"
+            aria-label="Filter by Security Level"
+            class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-200 focus:border-cyan-400 focus:outline-none"
+          >
+            <option value="ALL">All Security Levels</option>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+            <option value="Critical">Critical</option>
+          </select>
+
+          <select
+            id="actionFilterSelect"
+            aria-label="Filter by Action"
+            class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-200 focus:border-cyan-400 focus:outline-none"
+          >
+            <option value="ALL">All Actions</option>
+            <option value="OK">OK</option>
+            <option value="MAINTENANCE_LOG">MAINTENANCE_LOG</option>
+            <option value="DEPLOY">DEPLOY</option>
+            <option value="LOCK_AND_ALERT">LOCK_AND_ALERT</option>
+          </select>
+
+          <button
+            id="toggleAddFormBtn"
+            type="button"
+            class="rounded-xl border border-amber-500/40 bg-amber-500/15 px-3.5 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-500/25 transition cursor-pointer"
+          >
+            + Add / Update Row
+          </button>
+
+          <button
+            id="exportCsvBtn"
+            type="button"
+            class="rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition cursor-pointer"
+          >
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Add / Update Module Row Drawer -->
+      <form id="moduleFormPanel" class="mt-5 hidden rounded-xl border border-slate-700/80 bg-slate-950/90 p-4">
+        <div class="mb-3 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-amber-300">Add New Module or Update Existing ID (e.g., M-04 or M-21)</h3>
+          <button id="cancelFormBtn" type="button" class="text-xs text-slate-400 hover:text-white">Cancel</button>
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <input id="formModId" type="text" placeholder="Module ID (e.g. M-04 or M-21)" required class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono-code text-xs text-white" />
+          <input id="formModName" type="text" placeholder="Module Name" required class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white" />
+          <input id="formModDomain" type="text" placeholder="Domain / Layer" required class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white" />
+          <input id="formModRev" type="text" placeholder="Revision (e.g. Rev_2026.2)" value="Rev_2026.2" required class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono-code text-xs text-white" />
+          <input id="formModOldAf" type="number" step="0.01" placeholder="Old Af" value="1.85" required class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono-code text-xs text-white" />
+          <input id="formModNewAf" type="number" step="0.01" placeholder="New Af" value="0.25" required class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono-code text-xs text-white" />
+          <select id="formModSec" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white">
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+            <option value="Critical" selected>Critical</option>
+          </select>
+          <select id="formModAction" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white">
+            <option value="OK">OK</option>
+            <option value="MAINTENANCE_LOG">MAINTENANCE_LOG</option>
+            <option value="DEPLOY" selected>DEPLOY</option>
+            <option value="LOCK_AND_ALERT">LOCK_AND_ALERT</option>
+          </select>
+        </div>
+        <div class="mt-3 flex flex-col sm:flex-row gap-3">
+          <input id="formModLogic" type="text" placeholder="Key Logic / Role / Indicator" required class="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white" />
+          <button type="submit" class="rounded-lg bg-cyan-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-400 transition cursor-pointer">
+            Save to Ledger
+          </button>
+        </div>
+      </form>
+
+      <!-- Responsive Table Container -->
+      <div class="mt-5 overflow-x-auto rounded-xl border border-slate-800">
+        <table class="min-w-full divide-y divide-slate-800 text-left text-xs sm:text-sm">
+          <thead class="bg-slate-950/90 font-mono-code text-[11px] uppercase tracking-wider text-slate-400">
+            <tr>
+              <th class="px-3.5 py-3">ID</th>
+              <th class="px-3.5 py-3">Module & Domain</th>
+              <th class="px-3.5 py-3">Key Logic & Indicator</th>
+              <th class="px-3.5 py-3">Revision</th>
+              <th class="px-3.5 py-3">Last Audit</th>
+              <th class="px-3.5 py-3 text-right">Old A<sub>f</sub></th>
+              <th class="px-3.5 py-3 text-right">New A<sub>f</sub></th>
+              <th class="px-3.5 py-3">Sec. Level</th>
+              <th class="px-3.5 py-3">Action</th>
+            </tr>
+          </thead>
+          <tbody id="modulesTableBody" class="divide-y divide-slate-800/80 bg-slate-900/50">
+            <!-- Populated dynamically via JS -->
+          </tbody>
+        </table>
+      </div>
+      <div id="tableRowCount" class="mt-3 font-mono-code text-xs text-slate-400">
+        Showing 20 of 20 modules
+      </div>
+    </section>
+
+    <!-- SECTION 4: Logigramme & Algorigramme Visualizer + Engineering & Mathematical Reference -->
+    <section aria-labelledby="flowHeading" class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Logigramme Step-by-Step Visualizer -->
+      <div class="lg:col-span-6 rounded-2xl border border-slate-800 bg-slate-900/85 p-5 sm:p-6 shadow-xl backdrop-blur-sm">
+        <span class="font-mono-code text-xs font-semibold uppercase tracking-wider text-cyan-400">
+          Control Flow & Computational Logic
+        </span>
+        <h2 id="flowHeading" class="text-lg font-bold text-white sm:text-xl">
+          Logigramme & Algorigramme Visualizer
+        </h2>
+        <p class="mt-1 text-xs text-slate-400">
+          Select any stage in the Forensic Audit control flow to inspect inputs, mathematical evaluation, and OT/IT handoff rules.
+        </p>
+
+        <!-- Interactive Step Buttons -->
+        <div id="logigrammeStepsList" class="mt-4 space-y-2.5">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Active Stage Detail Card -->
+        <div id="logigrammeDetailCard" class="mt-4 rounded-xl border border-cyan-500/30 bg-slate-950 p-4">
+          <div class="flex items-center justify-between">
+            <span id="stageBadge" class="font-mono-code text-xs font-bold text-cyan-300">STEP 01</span>
+            <span id="stageLayerTag" class="rounded bg-slate-800 px-2 py-0.5 font-mono-code text-[11px] text-slate-300">OT / EVENT CAPTURE</span>
+          </div>
+          <h3 id="stageTitle" class="mt-2 text-base font-bold text-white">Event Capture</h3>
+          <p id="stageDesc" class="mt-1 text-xs text-slate-300 leading-relaxed"></p>
+          <div id="stageFormulaBox" class="mt-3 rounded-lg border border-slate-800 bg-slate-900/90 p-2.5 font-mono-code text-xs text-amber-300"></div>
+        </div>
+      </div>
+
+      <!-- Engineering & Mathematical Reference + VBA UpdateComparisonTable Note -->
+      <div class="lg:col-span-6 rounded-2xl border border-slate-800 bg-slate-900/85 p-5 sm:p-6 shadow-xl backdrop-blur-sm flex flex-col justify-between space-y-5">
+        <div>
+          <span class="font-mono-code text-xs font-semibold uppercase tracking-wider text-amber-400">
+            Analytical & Electromechanical Models
+          </span>
+          <h2 class="text-lg font-bold text-white sm:text-xl">
+            Engineering & Mathematical Reference
+          </h2>
+
+          <div class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-cyan-300">Total Transaction Time</div>
+              <div class="mt-1 font-mono-code text-xs text-white">T_total = ∫₀ᴺ tᵢ di</div>
+              <div class="mt-0.5 text-[11px] text-slate-400">Cumulative processing time across N events</div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-cyan-300">Resource Usage Over Time</div>
+              <div class="mt-1 font-mono-code text-xs text-white">R = ∫₀ᵀ r(t) dt  |  dR/dt</div>
+              <div class="mt-0.5 text-[11px] text-slate-400">Consumption rate & marginal resource load</div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-cyan-300">Security Monitoring Load</div>
+              <div class="mt-1 font-mono-code text-xs text-white">S_load = ∫₀ᵀ s(t) dt</div>
+              <div class="mt-0.5 text-[11px] text-slate-400">Continuous security & telemetry intensity</div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-cyan-300">Energy Harvest & Solar η</div>
+              <div class="mt-1 font-mono-code text-xs text-white">E = ∫ ½ρAv³η dt  |  η = E_gen/E_inc</div>
+              <div class="mt-0.5 text-[11px] text-slate-400">Rural energy & conversion efficiency</div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-cyan-300">Hydraulic Head</div>
+              <div class="mt-1 font-mono-code text-xs text-white">H = ∫_{z₁}^{z₂} dz  |  dQ/dt</div>
+              <div class="mt-0.5 text-[11px] text-slate-400">Elevation differential & flow rate dynamics</div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-cyan-300">Data Flow & Power/Impedance</div>
+              <div class="mt-1 font-mono-code text-xs text-white">D = ∫ d(t) dt  |  S = P + jQ, Z = r + jx</div>
+              <div class="mt-0.5 text-[11px] text-slate-400">Information throughput & AC circuit state</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VBA UpdateComparisonTable Architecture Reference -->
+        <div class="rounded-xl border border-slate-700/80 bg-slate-950 p-4">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="font-mono-code text-xs font-bold text-amber-300">
+              VBA IMPLEMENTATION HOOK: UpdateComparisonTable()
+            </span>
+            <button
+              id="copyVbaRefBtn"
+              type="button"
+              class="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 font-mono-code text-[11px] text-slate-200 hover:border-amber-400 hover:text-amber-300 transition cursor-pointer"
+            >
+              Copy VBA Hook
+            </button>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed mb-2">
+            Maps CSV/MDB repository records into the 7-column <span class="font-mono-code text-slate-200">lstComparisonTable</span> (<span class="font-mono-code text-slate-300">ID, Revision, Last Audit, Old Af, New Af, Sec. Lvl, Action</span>) while enforcing Chain of Custody:
+          </p>
+          <pre id="vbaHookCode" class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-3 font-mono-code text-[11px] leading-relaxed text-cyan-200">Public Sub UpdateComparisonTable(ByVal templateName As String)
+    ' Iterates CSV/MDB records -> populates 7-col lstComparisonTable
+    ' Cols: 0=ID, 1=Revision, 2=LastAudit, 3=OldAf, 4=NewAf, 5=SecLvl, 6=Action
+    Call EvaluateForensicDecision(oldAf, newAf, secLevel, outAction)
+End Sub</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/90 bg-slate-950/90 py-5 mt-8">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <div>
+        <span class="font-semibold text-slate-200">Tshingombe Tshitadi Fiston</span> — MSID Forensic Audit & Modernization Framework (4IR / OT-IT).
+      </div>
+      <div class="font-mono-code text-[11px] text-slate-500">
+        Chain of Custody • Af Audit Engine • 20-Module Ledger
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. INITIAL 20-MODULE DATASET (M-01 TO M-20)
+    // =========================================================================
+    const INITIAL_MODULES = [
+      {
+        id: 'M-01',
+        name: 'Project Information & Scope',
+        domain: 'Governance / UI',
+        logic: 'Records author, title, credential status & scope • Metadata & Chain of Custody',
+        revision: 'Rev_2026.1',
+        lastAudit: '2026-12-10 08:15',
+        oldAf: 0.42,
+        newAf: 0.08,
+        secLevel: 'Medium',
+        action: 'OK'
+      },
+      {
+        id: 'M-02',
+        name: 'Linked Repositories & Network',
+        domain: 'Integration (IT/OT)',
+        logic: 'Manages Git/Azure repos & CSV/MDB shares • Connection & sync health state',
+        revision: 'Rev_2026.2',
+        lastAudit: '2026-12-10 09:05',
+        oldAf: 1.65,
+        newAf: 0.30,
+        secLevel: 'High',
+        action: 'DEPLOY'
+      },
+      {
+        id: 'M-03',
+        name: 'Domain & Component Inventory',
+        domain: 'Inventory & BOM',
+        logic: 'Catalogs banknote counters, robotics, sensors & relays • BOM_* nomenclature',
+        revision: 'Rev_2026.2',
+        lastAudit: '2026-12-10 09:40',
+        oldAf: 2.15,
+        newAf: 0.45,
+        secLevel: 'High',
+        action: 'DEPLOY'
+      },
+      {
+        id: 'M-04',
+        name: 'Forensic Audit Engine',
+        domain: 'Calculation / Algorigramme',
+        logic: 'Evaluates timing deltas & security weights • Audit Function Af = Σ(ΔT·ω)',
+        revision: 'Rev_2026.3',
+        lastAudit: '2026-12-10 10:12',
+        oldAf: 2.38,
+        newAf: 0.15,
+        secLevel: 'Critical',
+        action: 'LOCK_AND_ALERT'
+      },
+      {
+        id: 'M-05',
+        name: 'Alerting & Webhook Dispatch',
+        domain: 'Active Notification',
+        logic: 'Dispatches critical alerts to MS Teams / supervision • JSON POST & alert log',
+        revision: 'Rev_2026.1',
+        lastAudit: '2026-12-10 10:30',
+        oldAf: 1.10,
+        newAf: 0.20,
+        secLevel: 'High',
+        action: 'MAINTENANCE_LOG'
+      },
+      {
+        id: 'M-06',
+        name: 'Modernization Path & Bicep',
+        domain: 'Deployment / Cloud',
+        logic: 'Maps Bicep parameters & legacy vs. modern state • 7-column comparison ledger',
+        revision: 'Rev_2026.2',
+        lastAudit: '2026-12-10 11:00',
+        oldAf: 1.90,
+        newAf: 0.35,
+        secLevel: 'High',
+        action: 'DEPLOY'
+      },
+      {
+        id: 'M-07',
+        name: 'Electrical & Power Schematics',
+        domain: 'Electrotechnics (OT)',
+        logic: 'Models power, wiring, motors, breakers & rural energy • S, Z, P_max balances',
+        revision: 'Rev_2026.1',
+        lastAudit: '2026-12-10 11:25',
+        oldAf: 0.85,
+        newAf: 0.22,
+        secLevel: 'High',
+        action: 'MAINTENANCE_LOG'
+      },
+      {
+        id: 'M-08',
+        name: 'Electronics & Signal Control',
+        domain: 'Electronics / Control',
+        logic: 'Analyzes passive/active circuits, sensors, BS2 & control • Transforms & state space',
+        revision: 'Rev_2026.1',
+        lastAudit: '2026-12-10 11:50',
+        oldAf: 0.65,
+        newAf: 0.18,
+        secLevel: 'Medium',
+        action: 'MAINTENANCE_LOG'
+      },
+      {
+        id: 'M-09',
+        name: 'Logigramme & Algorigramme',
+        domain: 'Control Logic',
+        logic: 'Links logic gates, flip-flops, state flow & decisions • Warn/Crit thresholds & locks',
+        revision: 'Rev_2026.2',
+        lastAudit: '2026-12-10 12:15',
+        oldAf: 2.45,
+        newAf: 0.12,
+        secLevel: 'Critical',
+        action: 'LOCK_AND_ALERT'
+      },
+      {
+        id: 'M-10',
+        name: 'Curriculum & Talent Ledger',
+        domain: 'Training & Roles',
+        logic: 'Maps competencies, security clearances & duties • Role compliance & readiness',
+        revision: 'Rev_2026.1',
+        lastAudit: '2026-12-10 12:40',
+        oldAf: 0.35,
+        newAf: 0.10,
+        secLevel: 'Medium',
+        action: 'OK'
+      },
+      {
+        id: 'M-11',
+        name: 'Introduction & Background',
+        domain: 'Research Framework',
+        logic: 'Situates OT/IT convergence in 4IR & critical infrastructure • Systemic context',
+        revision: 'Rev_2026.1',
+        lastAudit: '2026-12-10 13:05',
+        oldAf: 0.25,
+        newAf: 0.05,
+        secLevel: 'Low',
+        action: 'OK'
+      },
+      {
+        id: 'M-12',
+        name: 'Problem Statement',
+        domain: 'Diagnostic',
+        logic: 'Identifies fragmented silos, data gravity & decision latency • Audit risk exposure',
+        revision: 'Rev_2026.2',
+        lastAudit: '2026-12-10 13:20',
+        oldAf: 2.10,
+        newAf: 0.40,
+        secLevel: 'Critical',
+        action: 'DEPLOY'
+      },
+      {
+        id: 'M-13',
+        name: 'Scope, Abstract & Overview',
+        domain: 'Synthetic Framing',
+        logic: 'Defines multi-site scope, VBA/Cloud AI & OT-to-IT arc • Executive architecture',
+        revision: 'Rev_2026.1',
+        lastAudit: '2026-12-10 13:45',
+        oldAf: 0.30,
+        newAf: 0.08,
+        secLevel: 'Low',
+        action: 'OK'
+      },
+      {
+        id: 'M-14',
+        name: 'Method Research & Discovery',
+        domain: 'Methodology',
+        logic: 'Forensic engineering audit, systems thinking & mapping • Single Source of Truth',
+        revision: 'Rev_2026.2',
+        lastAudit: '2026-12-10 14:00',
+        oldAf: 0.90,
+        newAf: 0.15,
+        secLevel: 'Medium',
+        action: 'MAINTENANCE_LOG'
+      },
+      {
+        id: 'M-15',
+        name: 'Data Analysis (Advantages / Limits)',
+        domain: 'Critical Evaluation',
+        logic: 'Balances operational & audit gains vs. digitization effort • Trade-off matrix',
+        revision: 'Rev_2026.1',
+        lastAudit: '2026-12-10 14:18',
+        oldAf: 0.40,
+        newAf: 0.12,
+        secLevel: 'Low',
+        action: 'OK'
+      },
+      {
+        id: 'M-16',
+        name: 'System Information Delivery',
+        domain: 'Target Architecture',
+        logic: 'Connects VBA logic layer with centralized integration layer • Unified reporting',
+        revision: 'Rev_2026.2',
+        lastAudit: '2026-12-10 14:35',
+        oldAf: 1.55,
+        newAf: 0.25,
+        secLevel: 'High',
+        action: 'DEPLOY'
+      },
+      {
+        id: 'M-17',
+        name: 'Operational & Literature Synthesis',
+        domain: 'Theoretical Basis',
+        logic: 'Bridges TVET/DevOps practice, CAF governance & transparency • Audit provenance',
+        revision: 'Rev_2026.1',
+        lastAudit: '2026-12-10 14:50',
+        oldAf: 0.38,
+        newAf: 0.10,
+        secLevel: 'Medium',
+        action: 'OK'
+      },
+      {
+        id: 'M-18',
+        name: 'Integral & Derivative Metrics',
+        domain: 'Mathematical Modeling',
+        logic: 'Tracks time, resource rate, cost, energy & data flow • ∫ metrics & d/dt rates',
+        revision: 'Rev_2026.2',
+        lastAudit: '2026-12-10 15:05',
+        oldAf: 0.72,
+        newAf: 0.14,
+        secLevel: 'Medium',
+        action: 'MAINTENANCE_LOG'
+      },
+      {
+        id: 'M-19',
+        name: 'Conclusion & Governance',
+        domain: 'Closure & Decision',
+        logic: 'Summarizes data gravity reduction, compliance & throughput • Modernization roadmap',
+        revision: 'Rev_2026.1',
+        lastAudit: '2026-12-10 15:20',
+        oldAf: 0.28,
+        newAf: 0.06,
+        secLevel: 'Low',
+        action: 'OK'
+      },
+      {
+        id: 'M-20',
+        name: 'Bibliographic & Archive Index',
+        domain: 'Academic Traceability',
+        logic: 'Indexes references, audit reports, standards & lab logs • Verifiable archive',
+        revision: 'Rev_2026.1',
+        lastAudit: '2026-12-10 15:35',
+        oldAf: 0.20,
+        newAf: 0.04,
+        secLevel: 'Low',
+        action: 'OK'
+      }
+    ];
+
+    // =========================================================================
+    // 2. LOGIGRAMME STAGES DATA
+    // =========================================================================
+    const LOGIGRAMME_STAGES = [
+      {
+        step: 'STEP 01',
+        tag: 'OT / EVENT CAPTURE',
+        title: 'Event Capture',
+        description: 'System detects a state transition, transaction completion, sensor trigger, or fault code from industrial OT assets (banknote counters, robotics, relays, or SCADA registers).',
+        formula: 'Trigger: State(t_k) ≠ State(t_{k-1})  |  Capture: {ComponentID, T_actual, Timestamp}'
+      },
+      {
+        step: 'STEP 02',
+        tag: 'ALGORIGRAMME / COMPUTATION',
+        title: 'Threshold Evaluation',
+        description: 'Computes the Forensic Audit Function Af using timing variance against baseline expectations multiplied by security weighting ω_security, then tests against Warning and Critical thresholds.',
+        formula: 'Af = Σ (T_actual,i − T_expected,i) · ω_security   vs.   Threshold_Warn / Threshold_Crit'
+      },
+      {
+        step: 'STEP 03',
+        tag: 'CHAIN OF CUSTODY',
+        title: 'Forensic Snapshot',
+        description: 'Captures an immutable diagnostic snapshot containing Component ID, Hardware/Firmware Revision, Talent Role, Security State, and computed Af score for PhD-grade auditability.',
+        formula: 'Snapshot = {ID, Revision, Role, SecLevel, T_actual, T_expected, Af, UTC_Timestamp}'
+      },
+      {
+        step: 'STEP 04',
+        tag: 'IT / REPOSITORY SYNC',
+        title: 'Repository Sync',
+        description: 'Appends structured audit entries to networked repositories (CSV/MDB) and synchronizes state with the 7-column VBA lstComparisonTable via UpdateComparisonTable().',
+        formula: 'Append(REPO_PATH, Snapshot)  →  lstComparisonTable[Row, 0..6]'
+      },
+      {
+        step: 'STEP 05',
+        tag: 'ACTIVE RESPONSE / MODERNIZATION',
+        title: 'Alert / Modernization Hook',
+        description: 'Executes automated response: locks transaction port and dispatches MS Teams JSON webhook on CRITICAL, logs maintenance on WARNING, or queues Bicep/refactoring modernization actions.',
+        formula: 'Af ≥ Crit → LOCK_AND_ALERT (Teams Webhook) | Af ≥ Warn → MAINTENANCE_LOG | Else → OK'
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE & DOM REFERENCES
+    // =========================================================================
+    let modulesData = structuredClone(INITIAL_MODULES);
+    let batchSamples = [{ id: 'BOM_BCM_01', af: 2.38 }];
+    let activeStageIndex = 0;
+
+    const toastBanner = document.getElementById('toastBanner');
+    const toastText = document.getElementById('toastText');
+    const toastIcon = document.getElementById('toastIcon');
+    const toastClose = document.getElementById('toastClose');
+
+    function showToast(message, type = 'info') {
+      toastText.textContent = message;
+      toastIcon.className = 'mt-0.5 inline-block h-2.5 w-2.5 shrink-0 rounded-full ' + (
+        type === 'critical' ? 'bg-rose-400' :
+        type === 'warn' ? 'bg-amber-400' :
+        type === 'success' ? 'bg-emerald-400' : 'bg-cyan-400'
+      );
+      toastBanner.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toastBanner.classList.add('hidden');
+      }, 4200);
+    }
+
+    toastClose.addEventListener('click', () => toastBanner.classList.add('hidden'));
+
+    // =========================================================================
+    // 4. INTERACTIVE FORENSIC AUDIT CALCULATOR (Af) & TEAMS WEBHOOK
+    // =========================================================================
+    const componentIdInput = document.getElementById('componentIdInput');
+    const omegaSelect = document.getElementById('omegaSelect');
+    const tActualInput = document.getElementById('tActualInput');
+    const tExpectedInput = document.getElementById('tExpectedInput');
+    const warnThreshInput = document.getElementById('warnThreshInput');
+    const critThreshInput = document.getElementById('critThreshInput');
+
+    const tActualValLabel = document.getElementById('tActualValLabel');
+    const tExpectedValLabel = document.getElementById('tExpectedValLabel');
+    const afScoreReadout = document.getElementById('afScoreReadout');
+    const decisionRationale = document.getElementById('decisionRationale');
+    const actionBadge = document.getElementById('actionBadge');
+    const decisionBanner = document.getElementById('decisionBanner');
+    const teamsJsonPreview = document.getElementById('teamsJsonPreview');
+    const batchCountLabel = document.getElementById('batchCountLabel');
+    const batchSumLabel = document.getElementById('batchSumLabel');
+
+    function evaluateCalculator() {
+      const compId = (componentIdInput.value || 'UNKNOWN_ASSET').trim();
+      const omega = parseFloat(omegaSelect.value) || 1.0;
+      const tActual = parseFloat(tActualInput.value) || 0;
+      const tExpected = Math.max(0.01, parseFloat(tExpectedInput.value) || 1.0);
+      const warnThresh = parseFloat(warnThreshInput.value) || 0.5;
+      const critThresh = parseFloat(critThreshInput.value) || 2.0;
+
+      tActualValLabel.textContent = `${tActual.toFixed(2)} s`;
+      tExpectedValLabel.textContent = `${tExpected.toFixed(2)} s`;
+
+      const deltaT = tActual - tExpected;
+      const af = deltaT * omega;
+
+      let action = 'OK';
+      let badgeStyle = 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200';
+      let bannerStyle = 'border-emerald-500/40 bg-emerald-950/25';
+      let scoreStyle = 'text-emerald-400';
+      let rationale = `ΔT = ${deltaT >= 0 ? '+' : ''}${deltaT.toFixed(2)}s × ω(${omega.toFixed(1)}) = ${af >= 0 ? '+' : ''}${af.toFixed(2)}. Within nominal bounds (< Warn ${warnThresh.toFixed(2)}).`;
+
+      if (af >= critThresh) {
+        action = 'LOCK_AND_ALERT';
+        badgeStyle = 'border-rose-400/60 bg-rose-500/25 text-rose-200';
+        bannerStyle = 'border-rose-500/50 bg-rose-950/35';
+        scoreStyle = 'text-rose-400';
+        rationale = `ΔT = ${deltaT >= 0 ? '+' : ''}${deltaT.toFixed(2)}s × ω(${omega.toFixed(1)}) = ${af >= 0 ? '+' : ''}${af.toFixed(2)} ≥ Critical (${critThresh.toFixed(2)}). Lock port, alert Teams & queue modernization.`;
+      } else if (af >= warnThresh) {
+        action = omega >= 2.0 ? 'DEPLOY' : 'MAINTENANCE_LOG';
+        badgeStyle = 'border-amber-400/60 bg-amber-500/25 text-amber-200';
+        bannerStyle = 'border-amber-500/50 bg-amber-950/30';
+        scoreStyle = 'text-amber-400';
+        rationale = `ΔT = ${deltaT >= 0 ? '+' : ''}${deltaT.toFixed(2)}s × ω(${omega.toFixed(1)}) = ${af >= 0 ? '+' : ''}${af.toFixed(2)} ≥ Warning (${warnThresh.toFixed(2)}). ${action === 'DEPLOY' ? 'High-weight drift flagged for Bicep/modernization deployment.' : 'Logged to maintenance audit queue.'}`;
+      }
+
+      afScoreReadout.className = `font-mono-code text-2xl font-extrabold ${scoreStyle}`;
+      afScoreReadout.textContent = `${af >= 0 ? '+' : ''}${af.toFixed(2)}`;
+      decisionRationale.textContent = rationale;
+      actionBadge.className = `inline-flex items-center rounded-xl border px-4 py-2 font-mono-code text-xs font-bold uppercase tracking-wider ${badgeStyle}`;
+      actionBadge.textContent = action;
+      decisionBanner.className = `mt-5 rounded-xl border p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${bannerStyle}`;
+
+      // Update batch accumulator summary
+      const sumAf = batchSamples.reduce((acc, item) => acc + item.af, 0);
+      batchCountLabel.textContent = `${batchSamples.length} sample${batchSamples.length === 1 ? '' : 's'} in buffer`;
+      batchSumLabel.textContent = `ΣAf = ${sumAf >= 0 ? '+' : ''}${sumAf.toFixed(2)}`;
+
+      // Build MS Teams Webhook JSON payload
+      const payload = {
+        "@type": "MessageCard",
+        "@context": "http://schema.org/extensions",
+        "themeColor": action === 'LOCK_AND_ALERT' ? "EF4444" : (action === 'OK' ? "10B981" : "F59E0B"),
+        "summary": `MSID Forensic Audit: ${compId} [${action}]`,
+        "sections": [
+          {
+            "activityTitle": `MSID Forensic Audit Engine — ${action}`,
+            "activitySubtitle": `Author: Tshingombe Tshitadi Fiston | Timestamp: ${new Date().toISOString()}`,
+            "facts": [
+              { "name": "Component / Module ID", "value": compId },
+              { "name": "T_actual / T_expected", "value": `${tActual.toFixed(2)}s / ${tExpected.toFixed(2)}s` },
+              { "name": "Omega Security (ω)", "value": omega.toFixed(1) },
+              { "name": "Audit Function (Af)", "value": `${af >= 0 ? '+' : ''}${af.toFixed(2)}` },
+              { "name": "Batch Sum (ΣAf)", "value": `${sumAf >= 0 ? '+' : ''}${sumAf.toFixed(2)}` },
+              { "name": "Prescribed Action", "value": action }
+            ],
+            "markdown": true
+          }
+        ]
+      };
+
+      teamsJsonPreview.textContent = JSON.stringify(payload, null, 2);
+    }
+
+    [componentIdInput, omegaSelect, tActualInput, tExpectedInput, warnThreshInput, critThreshInput].forEach(el => {
+      el.addEventListener('input', evaluateCalculator);
+      el.addEventListener('change', evaluateCalculator);
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const type = btn.getAttribute('data-preset');
+        if (type === 'banknote') {
+          componentIdInput.value = 'BOM_BCM_01';
+          omegaSelect.value = '1.5';
+          tActualInput.value = '2.10';
+          tExpectedInput.value = '1.50';
+        } else if (type === 'robotic') {
+          componentIdInput.value = 'BOM_RBM_01';
+          omegaSelect.value = '2.5';
+          tActualInput.value = '1.75';
+          tExpectedInput.value = '1.50';
+        } else if (type === 'security') {
+          componentIdInput.value = 'SEC_TAMPER_09';
+          omegaSelect.value = '2.5';
+          tActualInput.value = '2.65';
+          tExpectedInput.value = '1.50';
+        }
+        evaluateCalculator();
+        showToast(`Loaded profile for ${componentIdInput.value}`, 'info');
+      });
+    });
+
+    document.getElementById('addSampleBtn').addEventListener('click', () => {
+      const omega = parseFloat(omegaSelect.value) || 1.0;
+      const tActual = parseFloat(tActualInput.value) || 0;
+      const tExpected = Math.max(0.01, parseFloat(tExpectedInput.value) || 1.0);
+      const af = (tActual - tExpected) * omega;
+      batchSamples.push({ id: componentIdInput.value.trim() || 'ASSET', af });
+      evaluateCalculator();
+      showToast(`Appended sample (Af = ${af >= 0 ? '+' : ''}${af.toFixed(2)}) to Σ buffer.`, 'success');
+    });
+
+    document.getElementById('clearSampleBtn').addEventListener('click', () => {
+      batchSamples = [];
+      evaluateCalculator();
+      showToast('Cleared Σ transaction buffer.', 'info');
+    });
+
+    document.getElementById('copyWebhookBtn').addEventListener('click', () => {
+      const text = teamsJsonPreview.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copied MS Teams JSON payload to clipboard.', 'success')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    document.getElementById('simulateDispatchBtn').addEventListener('click', () => {
+      const action = actionBadge.textContent.trim();
+      const compId = componentIdInput.value.trim() || 'BOM_BCM_01';
+      showToast(
+        `Simulated HTTP POST to MS Teams Webhook for ${compId} → Action: ${action}`,
+        action === 'LOCK_AND_ALERT' ? 'critical' : (action === 'OK' ? 'success' : 'warn')
+      );
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied to clipboard.', 'success');
+      } catch (err) {
+        showToast('Copy not permitted in this environment.', 'warn');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 5. FULL 20-MODULE LEDGER RENDERING, FILTERING, CRUD & CSV EXPORT
+    // =========================================================================
+    const globalSearchInput = document.getElementById('globalSearchInput');
+    const securityFilterSelect = document.getElementById('securityFilterSelect');
+    const actionFilterSelect = document.getElementById('actionFilterSelect');
+    const modulesTableBody = document.getElementById('modulesTableBody');
+    const tableRowCount = document.getElementById('tableRowCount');
+
+    function getSecBadgeClass(sec) {
+      switch (sec) {
+        case 'Critical': return 'border-rose-500/40 bg-rose-500/15 text-rose-300';
+        case 'High': return 'border-amber-500/40 bg-amber-500/15 text-amber-300';
+        case 'Medium': return 'border-cyan-500/40 bg-cyan-500/15 text-cyan-300';
+        default: return 'border-slate-600 bg-slate-800 text-slate-300';
+      }
+    }
+
+    function getActionBadgeClass(act) {
+      switch (act) {
+        case 'LOCK_AND_ALERT': return 'border-rose-500/50 bg-rose-500/20 text-rose-200';
+        case 'DEPLOY': return 'border-amber-500/50 bg-amber-500/20 text-amber-200';
+        case 'MAINTENANCE_LOG': return 'border-cyan-500/50 bg-cyan-500/20 text-cyan-200';
+        default: return 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
+      }
+    }
+
+    function updateSummaryStats() {
+      document.getElementById('statTotalModules').textContent = String(modulesData.length);
+      const okCount = modulesData.filter(m => m.action === 'OK').length;
+      const warnDeployCount = modulesData.filter(m => m.action === 'MAINTENANCE_LOG' || m.action === 'DEPLOY').length;
+      const critCount = modulesData.filter(m => m.action === 'LOCK_AND_ALERT').length;
+
+      const meanDelta = modulesData.length > 0
+        ? modulesData.reduce((acc, m) => acc + (m.oldAf - m.newAf), 0) / modulesData.length
+        : 0;
+
+      document.getElementById('statOkCount').textContent = String(okCount);
+      document.getElementById('statWarnDeployCount').textContent = String(warnDeployCount);
+      document.getElementById('statCritCount').textContent = String(critCount);
+      document.getElementById('statMeanDelta').textContent = `-${meanDelta.toFixed(2)}`;
+    }
+
+    function getFilteredModules() {
+      const q = (globalSearchInput.value || '').trim().toLowerCase();
+      const sec = securityFilterSelect.value;
+      const act = actionFilterSelect.value;
+
+      return modulesData.filter(m => {
+        const matchesSec = sec === 'ALL' || m.secLevel === sec;
+        const matchesAct = act === 'ALL' || m.action === act;
+        const matchesQuery = !q || (
+          m.id.toLowerCase().includes(q) ||
+          m.name.toLowerCase().includes(q) ||
+          m.domain.toLowerCase().includes(q) ||
+          m.logic.toLowerCase().includes(q) ||
+          m.revision.toLowerCase().includes(q) ||
+          m.action.toLowerCase().includes(q)
+        );
+        return matchesSec && matchesAct && matchesQuery;
+      });
+    }
+
+    function renderModulesTable() {
+      updateSummaryStats();
+      const filtered = getFilteredModules();
+      modulesTableBody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        modulesTableBody.innerHTML = `
+          <tr>
+            <td colspan="9" class="px-4 py-8 text-center text-sm text-slate-400">
+              No modules match the active search or filter criteria.
+            </td>
+          </tr>
+        `;
+        tableRowCount.textContent = `Showing 0 of ${modulesData.length} modules`;
+        return;
+      }
+
+      filtered.forEach(m => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/50 transition';
+        tr.innerHTML = `
+          <td class="px-3.5 py-3 font-mono-code text-xs font-bold text-cyan-300 whitespace-nowrap">${escapeHtml(m.id)}</td>
+          <td class="px-3.5 py-3">
+            <div class="font-semibold text-white text-xs sm:text-sm">${escapeHtml(m.name)}</div>
+            <div class="text-[11px] text-slate-400">${escapeHtml(m.domain)}</div>
+          </td>
+          <td class="px-3.5 py-3 text-xs text-slate-300 max-w-xs sm:max-w-sm">${escapeHtml(m.logic)}</td>
+          <td class="px-3.5 py-3 font-mono-code text-xs text-slate-300 whitespace-nowrap">${escapeHtml(m.revision)}</td>
+          <td class="px-3.5 py-3 font-mono-code text-xs text-slate-400 whitespace-nowrap">${escapeHtml(m.lastAudit)}</td>
+          <td class="px-3.5 py-3 font-mono-code text-xs text-right text-slate-300 whitespace-nowrap">${Number(m.oldAf).toFixed(2)}</td>
+          <td class="px-3.5 py-3 font-mono-code text-xs text-right font-semibold text-emerald-300 whitespace-nowrap">${Number(m.newAf).toFixed(2)}</td>
+          <td class="px-3.5 py-3 whitespace-nowrap">
+            <span class="inline-flex rounded-md border px-2 py-0.5 font-mono-code text-[11px] font-semibold ${getSecBadgeClass(m.secLevel)}">
+              ${escapeHtml(m.secLevel)}
+            </span>
+          </td>
+          <td class="px-3.5 py-3 whitespace-nowrap">
+            <span class="inline-flex rounded-md border px-2 py-0.5 font-mono-code text-[11px] font-bold ${getActionBadgeClass(m.action)}">
+              ${escapeHtml(m.action)}
+            </span>
+          </td>
+        `;
+        modulesTableBody.appendChild(tr);
+      });
+
+      tableRowCount.textContent = `Showing ${filtered.length} of ${modulesData.length} modules`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    globalSearchInput.addEventListener('input', renderModulesTable);
+    securityFilterSelect.addEventListener('change', renderModulesTable);
+    actionFilterSelect.addEventListener('change', renderModulesTable);
+
+    document.getElementById('resetFilterBtn').addEventListener('click', () => {
+      globalSearchInput.value = '';
+      securityFilterSelect.value = 'ALL';
+      actionFilterSelect.value = 'ALL';
+      renderModulesTable();
+      showToast('Reset ledger filters.', 'info');
+    });
+
+    // Add / Update Module Row Form
+    const moduleFormPanel = document.getElementById('moduleFormPanel');
+    document.getElementById('toggleAddFormBtn').addEventListener('click', () => {
+      moduleFormPanel.classList.toggle('hidden');
+    });
+    document.getElementById('cancelFormBtn').addEventListener('click', () => {
+      moduleFormPanel.classList.add('hidden');
+    });
+
+    moduleFormPanel.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('formModId').value.trim().toUpperCase();
+      const name = document.getElementById('formModName').value.trim();
+      const domain = document.getElementById('formModDomain').value.trim();
+      const revision = document.getElementById('formModRev').value.trim() || 'Rev_2026.2';
+      const oldAf = parseFloat(document.getElementById('formModOldAf').value) || 0;
+      const newAf = parseFloat(document.getElementById('formModNewAf').value) || 0;
+      const secLevel = document.getElementById('formModSec').value;
+      const action = document.getElementById('formModAction').value;
+      const logic = document.getElementById('formModLogic').value.trim();
+
+      const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+      const existingIndex = modulesData.findIndex(m => m.id.toUpperCase() === id);
+
+      const newRecord = {
+        id,
+        name,
+        domain,
+        logic,
+        revision,
+        lastAudit: nowStr,
+        oldAf,
+        newAf,
+        secLevel,
+        action
+      };
+
+      if (existingIndex >= 0) {
+        modulesData[existingIndex] = newRecord;
+        showToast(`Updated existing module ${id} in Forensic Ledger.`, 'success');
+      } else {
+        modulesData.push(newRecord);
+        showToast(`Added new module ${id} to Forensic Ledger.`, 'success');
+      }
+
+      renderModulesTable();
+      moduleFormPanel.reset();
+      moduleFormPanel.classList.add('hidden');
+    });
+
+    // Export CSV
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const rows = getFilteredModules();
+      const headers = ['ID', 'Module Name', 'Domain', 'Revision', 'Last Audit', 'Old Af', 'New Af', 'Security Level', 'Action', 'Key Logic'];
+      const csvLines = [
+        headers.join(','),
+        ...rows.map(m => [
+          m.id,
+          m.name,
+          m.domain,
+          m.revision,
+          m.lastAudit,
+          Number(m.oldAf).toFixed(2),
+          Number(m.newAf).toFixed(2),
+          m.secLevel,
+          m.action,
+          m.logic
+        ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(','))
+      ];
+
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'MSID_Forensic_Ledger_20_Modules.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${rows.length} module records to CSV.`, 'success');
+    });
+
+    // =========================================================================
+    // 6. LOGIGRAMME VISUALIZER & VBA HOOK COPY
+    // =========================================================================
+    const logigrammeStepsList = document.getElementById('logigrammeStepsList');
+    const stageBadge = document.getElementById('stageBadge');
+    const stageLayerTag = document.getElementById('stageLayerTag');
+    const stageTitle = document.getElementById('stageTitle');
+    const stageDesc = document.getElementById('stageDesc');
+    const stageFormulaBox = document.getElementById('stageFormulaBox');
+
+    function renderLogigramme() {
+      logigrammeStepsList.innerHTML = '';
+      LOGIGRAMME_STAGES.forEach((st, idx) => {
+        const isActive = idx === activeStageIndex;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-left rounded-xl border px-3.5 py-2.5 transition flex items-center justify-between gap-3 cursor-pointer ${
+          isActive
+            ? 'border-cyan-400 bg-cyan-500/15 text-white'
+            : 'border-slate-800 bg-slate-950/65 text-slate-300 hover:border-slate-700 hover:bg-slate-900'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="font-mono-code text-xs font-bold ${isActive ? 'text-cyan-300' : 'text-slate-400'}">${st.step}</span>
+            <span class="text-xs sm:text-sm font-semibold">${escapeHtml(st.title)}</span>
+          </div>
+          <span class="font-mono-code text-[10px] uppercase tracking-wider ${isActive ? 'text-cyan-200' : 'text-slate-500'}">${escapeHtml(st.tag)}</span>
+        `;
+        btn.addEventListener('click', () => {
+          activeStageIndex = idx;
+          renderLogigramme();
+        });
+        logigrammeStepsList.appendChild(btn);
+      });
+
+      const current = LOGIGRAMME_STAGES[activeStageIndex];
+      stageBadge.textContent = current.step;
+      stageLayerTag.textContent = current.tag;
+      stageTitle.textContent = current.title;
+      stageDesc.textContent = current.description;
+      stageFormulaBox.textContent = current.formula;
+    }
+
+    document.getElementById('copyVbaRefBtn').addEventListener('click', () => {
+      const codeText = document.getElementById('vbaHookCode').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(codeText).then(() => showToast('Copied VBA UpdateComparisonTable() hook.', 'success')).catch(() => fallbackCopy(codeText));
+      } else {
+        fallbackCopy(codeText);
+      }
+    });
+
+    // =========================================================================
+    // 7. INITIALIZE APPLICATION
+    // =========================================================================
+    evaluateCalculator();
+    renderModulesTable();
+    renderLogigramme();
+  </script>
+</body>
+</html>

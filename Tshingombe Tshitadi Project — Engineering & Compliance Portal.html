@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi Project — Engineering Registration &amp; Compliance Portal</title>
+  <!-- Load Inter font and Tailwind CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0a192f',
+              800: '#0c2340',
+              700: '#13315c',
+            },
+            slatex: {
+              850: '#17202a',
+              900: '#0f172a',
+            },
+            steel: {
+              600: '#2980b9',
+              500: '#3498db',
+              400: '#5dade2',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+  <!-- Non-intrusive Toast / Message Banner (replaces alert/confirm) -->
+  <div id="toastBanner" class="fixed top-4 right-4 z-50 max-w-md hidden no-print" role="status" aria-live="polite">
+    <div id="toastInner" class="flex items-start gap-3 rounded-xl border px-4 py-3 shadow-lg bg-white border-slate-300 text-slate-800">
+      <div id="toastBadge" class="mt-0.5 h-2.5 w-2.5 rounded-full bg-sky-600 shrink-0"></div>
+      <div class="text-sm leading-snug flex-1" id="toastMessage">Notification</div>
+      <button type="button" id="toastClose" class="text-slate-400 hover:text-slate-700 font-semibold text-xs px-1" aria-label="Close notification">✕</button>
+    </div>
+  </div>
+
+  <!-- 1. HEADER & BRANDING BANNER -->
+  <header class="bg-navy-800 text-white border-b border-navy-700 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 rounded-full bg-navy-700/90 border border-sky-400/30 px-3 py-1 text-xs font-semibold tracking-wide text-sky-300 uppercase mb-2">
+            <span>MIS &amp; Engineering Compliance Engine</span>
+            <span class="text-slate-400">•</span>
+            <span>v4.2 Operational</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white">
+            Tshingombe Tshitadi Project — Registration &amp; Compliance Portal
+          </h1>
+          <p class="text-sm text-slate-300 mt-1">
+            Lead Engineer: <span class="font-semibold text-white">Tshingombe Tshitadi Fiston (Dr. T. F. Tshitadi)</span>
+            <span class="mx-2 text-slate-500">|</span>
+            <span>Industrial Telemetry, Field Safety &amp; Network Repository Governance</span>
+          </p>
+        </div>
+
+        <!-- Quick Action & Reset Controls -->
+        <div class="flex flex-wrap items-center gap-2.5 no-print">
+          <button type="button" id="btnPrintReport" class="px-3.5 py-2 rounded-lg bg-navy-700 hover:bg-navy-900 border border-slate-500/40 text-xs sm:text-sm font-medium text-white transition flex items-center gap-1.5">
+            <span>Print / PDF</span>
+          </button>
+          <button type="button" id="btnExportAllJson" class="px-3.5 py-2 rounded-lg bg-steel-600 hover:bg-steel-500 text-xs sm:text-sm font-semibold text-white shadow transition">
+            Export JSON
+          </button>
+          <button type="button" id="btnResetDemoData" class="px-3.5 py-2 rounded-lg bg-slate-850 hover:bg-red-900/70 border border-slate-600 text-xs sm:text-sm font-medium text-slate-200 hover:text-red-200 transition">
+            Reset Sample Data
+          </button>
+        </div>
+      </div>
+
+      <!-- Standards & Compliance Badges -->
+      <div class="mt-4 pt-3.5 border-t border-navy-700 flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-slate-400 font-medium mr-1">Aligned Frameworks:</span>
+        <span class="px-2.5 py-1 rounded-md bg-navy-900/80 border border-sky-500/30 text-sky-200 font-semibold">ISO 37301 Compliance</span>
+        <span class="px-2.5 py-1 rounded-md bg-navy-900/80 border border-sky-500/30 text-sky-200 font-semibold">IEC 61508 / Functional Safety</span>
+        <span class="px-2.5 py-1 rounded-md bg-navy-900/80 border border-amber-400/30 text-amber-200 font-semibold">IEEE 1584 Arc Flash</span>
+        <span class="px-2.5 py-1 rounded-md bg-navy-900/80 border border-emerald-400/30 text-emerald-200 font-semibold">GHG Protocol / TCFD</span>
+        <span class="px-2.5 py-1 rounded-md bg-navy-900/80 border border-indigo-400/30 text-indigo-200 font-semibold">8D Corrective Action</span>
+      </div>
+
+      <!-- Quick Navigation Tabs -->
+      <nav class="mt-5 flex flex-wrap gap-2 no-print" aria-label="Primary Portal Sections">
+        <button type="button" data-tab="registration" class="nav-tab px-4 py-2.5 rounded-lg text-sm font-semibold transition bg-steel-600 text-white shadow">
+          1. Registration &amp; Intake
+        </button>
+        <button type="button" data-tab="arcflash" class="nav-tab px-4 py-2.5 rounded-lg text-sm font-semibold transition bg-navy-900/70 text-slate-300 hover:bg-navy-700 hover:text-white">
+          2. Safety &amp; Arc Flash Auditor
+        </button>
+        <button type="button" data-tab="training8d" class="nav-tab px-4 py-2.5 rounded-lg text-sm font-semibold transition bg-navy-900/70 text-slate-300 hover:bg-navy-700 hover:text-white">
+          3. Training &amp; 8D Compliance
+        </button>
+        <button type="button" data-tab="repository" class="nav-tab px-4 py-2.5 rounded-lg text-sm font-semibold transition bg-navy-900/70 text-slate-300 hover:bg-navy-700 hover:text-white">
+          4. Repository &amp; Audit Log
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- KPI SUMMARY BAR -->
+  <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm print-card">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Registered Records</div>
+        <div id="kpiTotalRecords" class="mt-1 text-2xl font-extrabold text-navy-800 tabular-nums">0</div>
+        <div id="kpiBreakdown" class="mt-1 text-xs text-slate-500">Personnel &amp; Technical Assets</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm print-card">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Compliant / Cleared</div>
+        <div id="kpiCompliantCount" class="mt-1 text-2xl font-extrabold text-emerald-700 tabular-nums">0</div>
+        <div class="mt-1 text-xs text-slate-500">Safety score &ge; 80% &amp; certified</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm print-card">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Open 8D Actions</div>
+        <div id="kpiOpen8D" class="mt-1 text-2xl font-extrabold text-red-700 tabular-nums">0</div>
+        <div class="mt-1 text-xs text-slate-500">Non-conformance &amp; tier flags</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm print-card">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Repository Assets</div>
+        <div id="kpiRepoAssets" class="mt-1 text-2xl font-extrabold text-steel-600 tabular-nums">0</div>
+        <div id="kpiAuditEvents" class="mt-1 text-xs text-slate-500">0 audit events logged</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+
+    <!-- ========================================================= -->
+    <!-- SECTION 1: REGISTRATION & PERSONNEL/ASSET ONBOARDING FORM   -->
+    <!-- ========================================================= -->
+    <section id="panel-registration" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Registration Form Card -->
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 print-card">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-navy-800" id="regFormHeading">New Personnel / Asset Registration</h2>
+              <p class="text-xs text-slate-500">Auto-generates a traceable registration reference &amp; logs to audit trail.</p>
+            </div>
+            <span id="regRefBadge" class="px-2.5 py-1 rounded-md bg-navy-800 text-sky-200 text-xs font-mono font-semibold">REF-PENDING</span>
+          </div>
+
+          <form id="registrationForm" class="space-y-3.5" novalidate>
+            <input type="hidden" id="editRecordId" value="" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="recordCategory" class="block text-xs font-semibold text-slate-700 mb-1">Record Type *</label>
+                <select id="recordCategory" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus:outline-none">
+                  <option value="Personnel">Engineer / Operator</option>
+                  <option value="Asset">Technical Asset / Node</option>
+                </select>
+              </div>
+              <div>
+                <label for="empAssetId" class="block text-xs font-semibold text-slate-700 mb-1">Employee / Asset ID *</label>
+                <input type="text" id="empAssetId" required placeholder="e.g., EMP-204 or SUB-04" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-steel-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label for="fullNameOrAsset" class="block text-xs font-semibold text-slate-700 mb-1">Full Name / Equipment Title *</label>
+              <input type="text" id="fullNameOrAsset" required placeholder="e.g., Tshingombe Tshitadi Fiston / Substation Feeder B1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-steel-600 focus:outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="roleTitle" class="block text-xs font-semibold text-slate-700 mb-1">Role / Classification *</label>
+                <input type="text" id="roleTitle" required placeholder="e.g., Lead Protection Engineer" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-steel-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="artisanTier" class="block text-xs font-semibold text-slate-700 mb-1">Artisan / Access Tier (1–4) *</label>
+                <select id="artisanTier" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus:outline-none">
+                  <option value="1">Tier 1 — Supervised / Restricted</option>
+                  <option value="2">Tier 2 — Standard Field (&le; 8 cal/cm²)</option>
+                  <option value="3" selected>Tier 3 — Senior / High-Power Qualified</option>
+                  <option value="4">Tier 4 — Lead / Principal Authority</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="domainDept" class="block text-xs font-semibold text-slate-700 mb-1">Department / Domain *</label>
+                <select id="domainDept" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus:outline-none">
+                  <option value="Power Engineering">Power Engineering</option>
+                  <option value="Secondary Frequency Control">Secondary Frequency Control</option>
+                  <option value="Global SCM">Global SCM</option>
+                  <option value="EHS Safety">EHS Safety</option>
+                  <option value="Carbon & TCFD">Carbon &amp; TCFD</option>
+                  <option value="Network Repository MIS">Network Repository MIS</option>
+                </select>
+              </div>
+              <div>
+                <label for="siteLocation" class="block text-xs font-semibold text-slate-700 mb-1">Location / Site *</label>
+                <input type="text" id="siteLocation" required placeholder="e.g., Kinshasa / Johannesburg / Olean" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-steel-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="certStatus" class="block text-xs font-semibold text-slate-700 mb-1">Credential / Certification Status</label>
+                <select id="certStatus" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus:outline-none">
+                  <option value="Verified Active">Verified Active</option>
+                  <option value="Pending Audit">Pending Audit</option>
+                  <option value="Re-Training Required">Re-Training Required</option>
+                  <option value="Non-Compliant">Non-Compliant</option>
+                </select>
+              </div>
+              <div>
+                <label for="safetyScore" class="block text-xs font-semibold text-slate-700 mb-1">Safety / Competency Score (%) *</label>
+                <input type="number" id="safetyScore" min="0" max="100" step="0.1" value="92" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-steel-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label for="regNotes" class="block text-xs font-semibold text-slate-700 mb-1">Technical &amp; Compliance Notes</label>
+              <textarea id="regNotes" rows="2" placeholder="Hardware specs, MTL barrier ID, training modules, or site notes..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-steel-600 focus:outline-none"></textarea>
+            </div>
+
+            <div id="regValidationError" class="hidden rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs font-medium text-red-700"></div>
+
+            <div class="flex flex-wrap items-center gap-2.5 pt-2 no-print">
+              <button type="submit" id="btnSubmitRegistration" class="flex-1 min-w-[140px] px-4 py-2.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-white text-sm font-semibold shadow transition">
+                Save Registration
+              </button>
+              <button type="button" id="btnCancelEdit" class="hidden px-3.5 py-2.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-semibold transition">
+                Cancel
+              </button>
+              <button type="button" id="btnClearForm" class="px-3.5 py-2.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-medium transition">
+                Clear
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Registered Records Directory Card -->
+        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 print-card flex flex-col">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-navy-800">Registered Personnel &amp; Assets Directory</h2>
+              <p class="text-xs text-slate-500">Search, filter by domain or tier, edit records, or export CSV.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <button type="button" id="btnExportCsv" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition">
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- Search & Filter Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4 no-print">
+            <input type="search" id="searchRecords" placeholder="Search ID, name, location..." class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-steel-600 focus:outline-none" />
+            <select id="filterDomain" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus:outline-none">
+              <option value="ALL">All Domains</option>
+              <option value="Power Engineering">Power Engineering</option>
+              <option value="Secondary Frequency Control">Secondary Frequency Control</option>
+              <option value="Global SCM">Global SCM</option>
+              <option value="EHS Safety">EHS Safety</option>
+              <option value="Carbon & TCFD">Carbon &amp; TCFD</option>
+              <option value="Network Repository MIS">Network Repository MIS</option>
+            </select>
+            <select id="filterStatus" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus:outline-none">
+              <option value="ALL">All Statuses</option>
+              <option value="Verified Active">Verified Active</option>
+              <option value="Pending Audit">Pending Audit</option>
+              <option value="Re-Training Required">Re-Training Required</option>
+              <option value="Non-Compliant">Non-Compliant</option>
+            </select>
+          </div>
+
+          <div class="overflow-x-auto flex-1">
+            <table class="min-w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wider text-slate-600">
+                  <th class="py-2.5 px-3 font-semibold">Ref / ID</th>
+                  <th class="py-2.5 px-3 font-semibold">Name / Asset</th>
+                  <th class="py-2.5 px-3 font-semibold">Domain &amp; Site</th>
+                  <th class="py-2.5 px-3 font-semibold text-center">Tier / Score</th>
+                  <th class="py-2.5 px-3 font-semibold">Status</th>
+                  <th class="py-2.5 px-3 font-semibold text-right no-print">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="registrationTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 2: SAFETY & ARC FLASH ASSESSMENT CALCULATOR        -->
+    <!-- ========================================================= -->
+    <section id="panel-arcflash" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Calculator Inputs -->
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 print-card">
+          <div class="border-b border-slate-100 pb-3 mb-4">
+            <h2 class="text-lg font-bold text-navy-800">IEEE 1584 Arc Flash &amp; Tier Auditor</h2>
+            <p class="text-xs text-slate-500">Evaluates incident energy, arc flash boundary, PPE tier, and Artisan Tier authorization.</p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="afBusName" class="block text-xs font-semibold text-slate-700 mb-1">Busbar / Equipment ID &amp; Name</label>
+              <input type="text" id="afBusName" value="SUB-04 — Auxiliary Substation Panelboard" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-steel-600 focus:outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="afFaultCurrent" class="block text-xs font-semibold text-slate-700 mb-1">Bolted Fault Current (kA)</label>
+                <input type="number" id="afFaultCurrent" min="0.1" max="200" step="0.1" value="12.2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-steel-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="afClearingTime" class="block text-xs font-semibold text-slate-700 mb-1">Breaker Clearing Time (s)</label>
+                <input type="number" id="afClearingTime" min="0.01" max="5" step="0.01" value="0.45" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-steel-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="afWorkingDist" class="block text-xs font-semibold text-slate-700 mb-1">Working Distance Factor</label>
+                <select id="afWorkingDist" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus:outline-none">
+                  <option value="1.00">Standard LV Panel (0.46 m / 18 in)</option>
+                  <option value="0.85" selected>Switchgear / MCC (0.61 m / 24 in)</option>
+                  <option value="0.65">MV / Transformer Bus (0.91 m / 36 in)</option>
+                </select>
+              </div>
+              <div>
+                <label for="afArtisanTier" class="block text-xs font-semibold text-slate-700 mb-1">Assigned Artisan Tier (1–4)</label>
+                <select id="afArtisanTier" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus:outline-none">
+                  <option value="1">Tier 1</option>
+                  <option value="2" selected>Tier 2</option>
+                  <option value="3">Tier 3</option>
+                  <option value="4">Tier 4</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Quick Preset Buttons matching your VBA engineering cases -->
+            <div class="pt-1 no-print">
+              <span class="block text-xs font-semibold text-slate-500 mb-2">Engineering Presets:</span>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-preset="sub04" class="af-preset px-2.5 py-1.5 rounded-md bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold transition">
+                  SUB-04 Slow Trip (0.45s, Tier 2)
+                </button>
+                <button type="button" data-preset="sub02" class="af-preset px-2.5 py-1.5 rounded-md bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-semibold transition">
+                  SUB-02 MCC Fast (0.08s, Tier 3)
+                </button>
+                <button type="button" data-preset="sub01" class="af-preset px-2.5 py-1.5 rounded-md bg-red-50 hover:bg-red-100 border border-red-300 text-red-900 text-xs font-semibold transition">
+                  SUB-01 High kA (42kA, 0.15s, Tier 2)
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 pt-2 no-print">
+              <button type="button" id="btnEvaluateArcFlash" class="flex-1 px-4 py-2.5 rounded-lg bg-steel-600 hover:bg-steel-500 text-white text-sm font-semibold shadow transition">
+                Evaluate &amp; Log Assessment
+              </button>
+              <button type="button" id="btnTrigger8DFromArcFlash" class="px-4 py-2.5 rounded-lg bg-red-700 hover:bg-red-800 text-white text-sm font-semibold shadow transition">
+                Escalate to 8D
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Calculation & Authorization Output -->
+        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 print-card space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-lg font-bold text-navy-800">Calculated Hazard Envelope &amp; Access Decision</h2>
+              <p class="text-xs text-slate-500">Rule: Artisan Tier &lt; 3 with Incident Energy &gt; 8 cal/cm² is denied and flagged for 8D.</p>
+            </div>
+            <span id="afAuthBadge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-red-100 text-red-800 border border-red-300">
+              DENIED — 8D TRIGGERED
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+              <div class="text-xs font-semibold text-slate-500 uppercase">Incident Energy</div>
+              <div id="afOutEnergy" class="mt-1 text-2xl font-extrabold text-navy-800 tabular-nums">0.00 cal/cm²</div>
+              <div id="afOutBoundary" class="mt-1 text-xs text-slate-600 tabular-nums">Boundary: 0.00 m</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+              <div class="text-xs font-semibold text-slate-500 uppercase">Required PPE</div>
+              <div id="afOutPpe" class="mt-1 text-base font-bold text-steel-600">Category 2</div>
+              <div id="afOutPpeDesc" class="mt-1 text-xs text-slate-600">FR Coveralls + Arc Face Shield</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+              <div class="text-xs font-semibold text-slate-500 uppercase">Coordination Check</div>
+              <div id="afOutCoord" class="mt-1 text-base font-bold text-amber-700">Clearing Delay</div>
+              <div id="afOutAdvice" class="mt-1 text-xs text-slate-600">Target &lt; 0.10 s short-time delay</div>
+            </div>
+          </div>
+
+          <div id="afDecisionBox" class="rounded-xl border p-4 text-sm leading-relaxed bg-red-50 border-red-200 text-red-900"></div>
+
+          <!-- Recent Arc Flash Evaluation Log -->
+          <div>
+            <h3 class="text-sm font-bold text-navy-800 mb-2">Recent Arc Flash Evaluations</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 uppercase">
+                    <th class="py-2 px-2.5 font-semibold">Equipment</th>
+                    <th class="py-2 px-2.5 font-semibold">kA / Time</th>
+                    <th class="py-2 px-2.5 font-semibold">Energy</th>
+                    <th class="py-2 px-2.5 font-semibold">Tier</th>
+                    <th class="py-2 px-2.5 font-semibold">Authorization</th>
+                  </tr>
+                </thead>
+                <tbody id="arcFlashHistoryBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 3: TRAINING & 8D CORRECTIVE ACTION TRACKER          -->
+    <!-- ========================================================= -->
+    <section id="panel-training8d" class="tab-panel hidden space-y-6">
+      <!-- Training & Competency Matrix -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 print-card">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-navy-800">Operator Competency &amp; Safety Training Matrix</h2>
+            <p class="text-xs text-slate-500">Evaluates safety certification, test threshold (&ge; 80%), and deployment clearance.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <select id="filterTrainingStatus" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium">
+              <option value="ALL">All Training States</option>
+              <option value="ACTIVE_VALID">ACTIVE_VALID</option>
+              <option value="NON-COMPLIANT">NON-COMPLIANT</option>
+            </select>
+            <button type="button" id="btnAddTrainingRow" class="px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-white text-xs font-semibold transition">
+              + Log Training Check
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wider text-slate-600">
+                <th class="py-2.5 px-3 font-semibold">Operator / Code</th>
+                <th class="py-2.5 px-3 font-semibold">Module / Course</th>
+                <th class="py-2.5 px-3 font-semibold text-center">Cert &amp; Progress</th>
+                <th class="py-2.5 px-3 font-semibold text-center">Score</th>
+                <th class="py-2.5 px-3 font-semibold">Compliance Status</th>
+                <th class="py-2.5 px-3 font-semibold">Interlock / Access Action</th>
+                <th class="py-2.5 px-3 font-semibold text-right no-print">8D</th>
+              </tr>
+            </thead>
+            <tbody id="trainingTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Automated D1-D8 Corrective Action Tracker -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 print-card">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-navy-800">8D Corrective Action Tracker (D1–D8)</h2>
+            <p class="text-xs text-slate-500">Tracks containment (D3), root cause (D4), corrective actions (D5–D6), and closure (D7–D8).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <button type="button" id="btnCreateManual8D" class="px-3.5 py-2 rounded-lg bg-red-700 hover:bg-red-800 text-white text-xs font-semibold transition">
+              + New 8D Case
+            </button>
+          </div>
+        </div>
+
+        <div id="eightDCasesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 4: NETWORK REPOSITORY & AUDIT TRAIL VIEW          -->
+    <!-- ========================================================= -->
+    <section id="panel-repository" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Asset Repository Editor (frmAssetDetails / FmrAssetDetails workflow) -->
+        <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 print-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-navy-800">Network Repository Access (FMR)</h2>
+              <p class="text-xs text-slate-500">Load, toggle edit lock, modify, or delete networked technical assets.</p>
+            </div>
+            <button type="button" id="btnToggleRepoEdit" aria-pressed="false" class="px-3 py-1.5 rounded-lg border border-steel-600 bg-sky-50 text-steel-600 hover:bg-sky-100 text-xs font-bold transition no-print">
+              🔒 Enable Editing
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 mb-4 no-print">
+            <select id="repoSelectAsset" class="flex-1 min-w-[170px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus:outline-none"></select>
+            <button type="button" id="btnRepoLoad" class="px-3.5 py-2 rounded-lg bg-navy-800 hover:bg-navy-700 text-white text-xs font-semibold transition">
+              Load Asset
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="repoAssetId" class="block text-xs font-semibold text-slate-700 mb-1">Asset ID</label>
+                <input type="text" id="repoAssetId" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-steel-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="repoAssetName" class="block text-xs font-semibold text-slate-700 mb-1">Asset Name</label>
+                <input type="text" id="repoAssetName" disabled class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm disabled:opacity-70 focus:border-steel-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="repoLocation" class="block text-xs font-semibold text-slate-700 mb-1">Location</label>
+                <input type="text" id="repoLocation" disabled class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm disabled:opacity-70 focus:border-steel-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="repoEnergy" class="block text-xs font-semibold text-slate-700 mb-1">Incident Energy (cal/cm²)</label>
+                <input type="number" id="repoEnergy" step="0.1" disabled class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm tabular-nums disabled:opacity-70 focus:border-steel-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="repoTier" class="block text-xs font-semibold text-slate-700 mb-1">Artisan Tier (1–4)</label>
+                <input type="number" id="repoTier" min="1" max="4" disabled class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm tabular-nums disabled:opacity-70 focus:border-steel-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label for="repoDescription" class="block text-xs font-semibold text-slate-700 mb-1">Technical Description &amp; Repository Notes</label>
+              <textarea id="repoDescription" rows="3" disabled class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm disabled:opacity-70 focus:border-steel-600 focus:outline-none"></textarea>
+            </div>
+
+            <div id="repoModeHint" class="text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+              Read-Only Lock Active: Toggle "Enable Editing" to save modifications or delete an asset.
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 pt-1 no-print">
+              <button type="button" id="btnRepoSave" disabled class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-semibold transition">
+                Save Changes
+              </button>
+              <button type="button" id="btnRepoNew" disabled class="px-4 py-2 rounded-lg bg-steel-600 hover:bg-steel-500 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-semibold transition">
+                Save as New Asset
+              </button>
+              <button type="button" id="btnRepoDelete" disabled class="px-4 py-2 rounded-lg bg-red-700 hover:bg-red-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-semibold transition">
+                Delete Asset
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real-Time Timestamped Audit Log -->
+        <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 print-card flex flex-col">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-navy-800">Real-Time Timestamped Audit Trail</h2>
+              <p class="text-xs text-slate-500">Every registration, safety check, training event, and repository change.</p>
+            </div>
+            <button type="button" id="btnClearAuditLog" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition no-print">
+              Clear Log
+            </button>
+          </div>
+
+          <div class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1" id="auditLogFeed"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-navy-900 text-slate-300 border-t border-navy-800 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+      <div>
+        <span class="font-semibold text-white">Tshingombe Tshitadi Project</span> • Lead Engineer: Dr. T. F. Tshitadi
+      </div>
+      <div class="text-slate-400">
+        Local Persistence Enabled • ISO 37301 • IEC • IEEE 1584 • GHG Protocol
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal / Drawer for Creating or Updating 8D Corrective Action -->
+  <div id="eightDModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-[1px] items-center justify-center p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="eightDModalTitle">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xl max-w-lg w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="eightDModalTitle" class="text-lg font-bold text-navy-800">Create 8D Corrective Action Record</h3>
+        <button type="button" id="closeEightDModal" class="text-slate-400 hover:text-slate-700 font-bold text-sm">✕</button>
+      </div>
+      <form id="eightDForm" class="space-y-3">
+        <div>
+          <label for="d8Subject" class="block text-xs font-semibold text-slate-700 mb-1">Subject / Affected ID &amp; Module *</label>
+          <input type="text" id="d8Subject" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="d8D2Problem" class="block text-xs font-semibold text-slate-700 mb-1">D2 — Problem Deficit Description *</label>
+          <textarea id="d8D2Problem" rows="2" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea>
+        </div>
+        <div>
+          <label for="d8D3Containment" class="block text-xs font-semibold text-slate-700 mb-1">D3 — Interim Containment &amp; Lockout</label>
+          <input type="text" id="d8D3Containment" value="Restrict physical/system access & verify LOTO/interlock isolation" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="d8D4RootCause" class="block text-xs font-semibold text-slate-700 mb-1">D4 — Root Cause Hypothesis (5-Whys)</label>
+          <input type="text" id="d8D4RootCause" value="Pending 5-Whys verification across competency, protection settings, and workflow gates" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="d8D5Action" class="block text-xs font-semibold text-slate-700 mb-1">D5/D6 — Corrective Action &amp; Verification Plan</label>
+          <input type="text" id="d8D5Action" value="Schedule re-assessment (>= 80%) or breaker coordination update (< 0.10 s) before sign-off" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelEightDModal" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-red-700 hover:bg-red-800 text-xs font-semibold text-white">Save 8D Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'tshitadi_engineering_portal_v1';
+
+      // Default pre-populated engineering records aligned with Tshingombe Tshitadi Project modules
+      const DEFAULT_STATE = {
+        refCounter: 1006,
+        d8Counter: 105,
+        registrations: [
+          {
+            id: 'REG-1001',
+            category: 'Personnel',
+            code: 'ENG-001',
+            name: 'Tshingombe Tshitadi Fiston (Dr. T. F. Tshitadi)',
+            role: 'Lead Systems & Protection Engineer',
+            tier: 4,
+            domain: 'Power Engineering',
+            location: 'Kinshasa / Industrial Grid Hub',
+            status: 'Verified Active',
+            score: 98.5,
+            notes: 'Lead authority for IEEE 1584 arc flash, secondary frequency restoration, and MIS governance.'
+          },
+          {
+            id: 'REG-1002',
+            category: 'Asset',
+            code: 'SUB-04',
+            name: 'Auxiliary Substation Panelboard',
+            role: 'LV Distribution Switchgear',
+            tier: 2,
+            domain: 'Power Engineering',
+            location: 'Substation A1',
+            status: 'Pending Audit',
+            score: 72.0,
+            notes: '12.2 kA bolted fault; 0.45 s clearing time flagged for short-time delay coordination (< 0.10 s).'
+          },
+          {
+            id: 'REG-1003',
+            category: 'Personnel',
+            code: 'OP-003',
+            name: 'Chinedu Okafor',
+            role: 'Junior Field Operator',
+            tier: 1,
+            domain: 'EHS Safety',
+            location: 'Press Line B',
+            status: 'Re-Training Required',
+            score: 62.0,
+            notes: 'HSE certification at 45%; restricted to classroom & simulation until >= 80% verified.'
+          },
+          {
+            id: 'REG-1004',
+            category: 'Asset',
+            code: 'INV-01',
+            name: 'Secondary Frequency Restoration Inverter',
+            role: '50.00 Hz Grid Sync Controller',
+            tier: 3,
+            domain: 'Secondary Frequency Control',
+            location: 'Busbar Sync Bay 1',
+            status: 'Verified Active',
+            score: 94.0,
+            notes: 'Tracks primary droop vs. secondary loop sync and flags transient delays > 5.0 s.'
+          },
+          {
+            id: 'REG-1005',
+            category: 'Asset',
+            code: 'MTL-4541A',
+            name: 'Galvanic Intrinsic Safety Isolator Bench',
+            role: 'Loop Current & Barrier Tester',
+            tier: 3,
+            domain: 'Network Repository MIS',
+            location: 'Instrumentation Lab',
+            status: 'Verified Active',
+            score: 91.5,
+            notes: 'Monitors loop current A1 (mA), Vs (V), and imbalance A2 (µA) tolerance.'
+          }
+        ],
+        trainingRecords: [
+          {
+            id: 'TRN-01',
+            code: 'ETN_PPTM1',
+            operator: 'Jean-Pierre Kabongo (OP-101)',
+            course: 'Power Press Module 1: PPE & Interlocks',
+            certState: 'Attended / Completed',
+            score: 95,
+            status: 'ACTIVE_VALID',
+            action: 'Interlock released; authorized for Press-A1 operation.'
+          },
+          {
+            id: 'TRN-02',
+            code: 'ETN_ELEC_SEM',
+            operator: 'Marc Tshilumba (OP-103)',
+            course: 'Electrical SEM & Arc Flash Addendum',
+            certState: 'Incomplete / Failed',
+            score: 48,
+            status: 'NON-COMPLIANT',
+            action: 'Lock control circuit; assign re-enrollment & trigger 8D.'
+          },
+          {
+            id: 'TRN-03',
+            code: 'ETN_LOW_VOLT',
+            operator: 'Sarah Jenkins (EMP-002)',
+            course: 'Low-Voltage Switchgear & Isolation',
+            certState: 'Attended / Completed',
+            score: 100,
+            status: 'ACTIVE_VALID',
+            action: 'Full field clearance verified.'
+          },
+          {
+            id: 'TRN-04',
+            code: 'ETN_SURGE_SOL',
+            operator: 'Chinedu Okafor (OP-003)',
+            course: 'Surge & Fault Coordination Core Exam',
+            certState: 'Pending / Low Score',
+            score: 62,
+            status: 'NON-COMPLIANT',
+            action: 'Restrict field access; schedule supervised re-exam (>= 80%).'
+          }
+        ],
+        eightDCases: [
+          {
+            id: '8D-2026-101',
+            subject: 'SUB-04 — Slow Breaker Clearing (0.45 s) & Tier 2 Access',
+            status: 'OPEN',
+            createdAt: '2026-12-10 09:15',
+            d2: 'Auxiliary Substation Panelboard exhibits 0.45 s clearing time resulting in elevated incident energy and Tier < 3 restriction.',
+            d3: 'High-energy maintenance suspended; warning tag applied to SUB-04 feeder.',
+            d4: 'Short-time pickup/delay curve on upstream breaker not coordinated for fast clearing.',
+            d5: 'Adjust breaker short-time delay (< 0.10 s), re-run IEEE 1584 check, and assign Tier 3+ lead engineer.'
+          },
+          {
+            id: '8D-2026-102',
+            subject: 'ETN_ELEC_SEM — Operator Competency Below 80% Threshold',
+            status: 'OPEN',
+            createdAt: '2026-12-10 11:40',
+            d2: 'Recorded assessment score below 80% pass threshold on electrical safety module.',
+            d3: 'Field clearance set to Restricted; supervisor sign-off held.',
+            d4: 'Knowledge gap on fault energy calculation and isolation verification steps.',
+            d5: 'Complete refresher coaching and pass re-test with >= 80% prior to D8 closure.'
+          }
+        ],
+        arcFlashHistory: [
+          {
+            bus: 'SUB-04 — Auxiliary Substation Panelboard',
+            faultKa: 12.2,
+            clearingS: 0.45,
+            energy: 6.76,
+            tier: 2,
+            authorized: false,
+            ppe: 'Category 2'
+          },
+          {
+            bus: 'SUB-02 — Press Line Motor Control Center',
+            faultKa: 25.0,
+            clearingS: 0.08,
+            energy: 2.46,
+            tier: 3,
+            authorized: true,
+            ppe: 'Category 2'
+          }
+        ],
+        repositoryAssets: [
+          {
+            assetId: 'SRV123',
+            name: 'Network Server Rack 1U',
+            location: 'Data Center Alpha',
+            energy: 4.2,
+            tier: 3,
+            description: '1U rack-mounted server in network-linked repository (FMR) hosting telemetry & compliance snapshots.'
+          },
+          {
+            assetId: 'SUB-04',
+            name: 'Auxiliary Substation Panelboard',
+            location: 'Substation A1',
+            energy: 12.4,
+            tier: 2,
+            description: 'Requires breaker clearing time reduction (< 0.10 s) and Tier 3+ authorization for live-front diagnostics.'
+          },
+          {
+            assetId: 'C445-01',
+            name: 'C445 Motor Management Controller',
+            location: 'Process Line 2',
+            energy: 3.1,
+            tier: 3,
+            description: 'Monitors thermal capacity (< 90%), current unbalance (<= 5%), and ground fault current (<= 500 mA).'
+          }
+        ],
+        auditLog: [
+          {
+            timestamp: '2026-12-10 08:30:00',
+            type: 'SYSTEM',
+            summary: 'Portal initialized with pre-populated Tshingombe Tshitadi Project baseline records.'
+          },
+          {
+            timestamp: '2026-12-10 09:15:00',
+            type: '8D / SAFETY',
+            summary: 'Case 8D-2026-101 active for SUB-04 slow breaker clearing (0.45 s) & Artisan Tier verification.'
+          }
+        ]
+      };
+
+      let state = loadState();
+      let repoEditUnlocked = false;
+
+      function cloneDefault() {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefault();
+          const parsed = JSON.parse(raw);
+          return Object.assign(cloneDefault(), parsed);
+        } catch (err) {
+          return cloneDefault();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast('Could not persist to localStorage (storage quota or private mode).', 'warning');
+        }
+      }
+
+      function nowStamp() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      function appendAudit(type, summary) {
+        state.auditLog.unshift({
+          timestamp: nowStamp(),
+          type,
+          summary
+        });
+        if (state.auditLog.length > 150) {
+          state.auditLog.length = 150;
+        }
+        saveState();
+        renderAuditLog();
+        renderKpis();
+      }
+
+      function showToast(msg, variant = 'info') {
+        const banner = document.getElementById('toastBanner');
+        const badge = document.getElementById('toastBadge');
+        const message = document.getElementById('toastMessage');
+        message.textContent = msg;
+
+        badge.className = 'mt-0.5 h-2.5 w-2.5 rounded-full shrink-0 ' + (
+          variant === 'error' ? 'bg-red-600' :
+          variant === 'warning' ? 'bg-amber-500' :
+          variant === 'success' ? 'bg-emerald-600' : 'bg-sky-600'
+        );
+
+        banner.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          banner.classList.add('hidden');
+        }, 4200);
+      }
+
+      document.getElementById('toastClose').addEventListener('click', () => {
+        document.getElementById('toastBanner').classList.add('hidden');
+      });
+
+      // Tab Navigation
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== `panel-${tabName}`);
+        });
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = 'nav-tab px-4 py-2.5 rounded-lg text-sm font-semibold transition ' + (
+            active
+              ? 'bg-steel-600 text-white shadow'
+              : 'bg-navy-900/70 text-slate-300 hover:bg-navy-700 hover:text-white'
+          );
+        });
+      }
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // KPIs
+      function renderKpis() {
+        const total = state.registrations.length;
+        const personnelCount = state.registrations.filter((r) => r.category === 'Personnel').length;
+        const assetCount = state.registrations.filter((r) => r.category === 'Asset').length;
+        const compliantCount = state.registrations.filter((r) => r.status === 'Verified Active' && Number(r.score) >= 80).length;
+        const open8D = state.eightDCases.filter((c) => c.status === 'OPEN').length;
+
+        document.getElementById('kpiTotalRecords').textContent = total;
+        document.getElementById('kpiBreakdown').textContent = `${personnelCount} Personnel • ${assetCount} Assets`;
+        document.getElementById('kpiCompliantCount').textContent = compliantCount;
+        document.getElementById('kpiOpen8D').textContent = open8D;
+        document.getElementById('kpiRepoAssets').textContent = state.repositoryAssets.length;
+        document.getElementById('kpiAuditEvents').textContent = `${state.auditLog.length} audit events logged`;
+      }
+
+      // Registration Form & Directory
+      function updateNextRefBadge() {
+        const editId = document.getElementById('editRecordId').value;
+        document.getElementById('regRefBadge').textContent = editId ? `EDITING ${editId}` : `REG-${state.refCounter}`;
+      }
+
+      function statusBadgeClass(status) {
+        switch (status) {
+          case 'Verified Active':
+          case 'ACTIVE_VALID':
+            return 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+          case 'Pending Audit':
+            return 'bg-amber-100 text-amber-800 border border-amber-200';
+          case 'Re-Training Required':
+            return 'bg-sky-100 text-sky-800 border border-sky-200';
+          default:
+            return 'bg-red-100 text-red-800 border border-red-200';
+        }
+      }
+
+      function renderRegistrations() {
+        const q = document.getElementById('searchRecords').value.trim().toLowerCase();
+        const domainFilter = document.getElementById('filterDomain').value;
+        const statusFilter = document.getElementById('filterStatus').value;
+        const tbody = document.getElementById('registrationTableBody');
+
+        const filtered = state.registrations.filter((item) => {
+          if (domainFilter !== 'ALL' && item.domain !== domainFilter) return false;
+          if (statusFilter !== 'ALL' && item.status !== statusFilter) return false;
+          if (!q) return true;
+          const hay = `${item.id} ${item.code} ${item.name} ${item.role} ${item.location} ${item.domain}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500 text-sm">No matching records found.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map((item) => `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-3 px-3 align-top whitespace-nowrap">
+              <div class="font-mono text-xs font-bold text-navy-800">${escapeHtml(item.code)}</div>
+              <div class="font-mono text-[11px] text-slate-400">${escapeHtml(item.id)} • ${escapeHtml(item.category)}</div>
+            </td>
+            <td class="py-3 px-3 align-top">
+              <div class="font-semibold text-slate-900">${escapeHtml(item.name)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(item.role)}</div>
+              ${item.notes ? `<div class="text-xs text-slate-500 mt-0.5 line-clamp-1">${escapeHtml(item.notes)}</div>` : ''}
+            </td>
+            <td class="py-3 px-3 align-top">
+              <div class="text-xs font-medium text-slate-800">${escapeHtml(item.domain)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(item.location)}</div>
+            </td>
+            <td class="py-3 px-3 align-top text-center whitespace-nowrap tabular-nums">
+              <span class="inline-block px-2 py-0.5 rounded bg-navy-800/10 text-navy-800 text-xs font-bold">T${item.tier}</span>
+              <div class="text-xs font-semibold text-slate-700 mt-1">${Number(item.score).toFixed(1)}%</div>
+            </td>
+            <td class="py-3 px-3 align-top whitespace-nowrap">
+              <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold ${statusBadgeClass(item.status)}">${escapeHtml(item.status)}</span>
+            </td>
+            <td class="py-3 px-3 align-top text-right whitespace-nowrap no-print">
+              <button type="button" data-action="edit" data-id="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded bg-sky-50 hover:bg-sky-100 text-steel-600 text-xs font-semibold mr-1">Edit</button>
+              <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      function resetRegistrationForm() {
+        document.getElementById('editRecordId').value = '';
+        document.getElementById('regFormHeading').textContent = 'New Personnel / Asset Registration';
+        document.getElementById('btnSubmitRegistration').textContent = 'Save Registration';
+        document.getElementById('btnCancelEdit').classList.add('hidden');
+        document.getElementById('regValidationError').classList.add('hidden');
+        document.getElementById('registrationForm').reset();
+        document.getElementById('safetyScore').value = '90';
+        document.getElementById('artisanTier').value = '3';
+        updateNextRefBadge();
+      }
+
+      document.getElementById('registrationForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const errBox = document.getElementById('regValidationError');
+        const editId = document.getElementById('editRecordId').value.trim();
+        const category = document.getElementById('recordCategory').value;
+        const code = document.getElementById('empAssetId').value.trim();
+        const name = document.getElementById('fullNameOrAsset').value.trim();
+        const role = document.getElementById('roleTitle').value.trim();
+        const tier = parseInt(document.getElementById('artisanTier').value, 10);
+        const domain = document.getElementById('domainDept').value;
+        const location = document.getElementById('siteLocation').value.trim();
+        const status = document.getElementById('certStatus').value;
+        const score = parseFloat(document.getElementById('safetyScore').value);
+        const notes = document.getElementById('regNotes').value.trim();
+
+        if (!code || !name || !role || !location || Number.isNaN(score) || score < 0 || score > 100) {
+          errBox.textContent = 'Please complete all required fields and enter a valid Safety/Competency Score between 0 and 100.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        errBox.classList.add('hidden');
+
+        if (editId) {
+          const idx = state.registrations.findIndex((r) => r.id === editId);
+          if (idx !== -1) {
+            state.registrations[idx] = { id: editId, category, code, name, role, tier, domain, location, status, score, notes };
+            saveState();
+            renderRegistrations();
+            renderKpis();
+            resetRegistrationForm();
+            appendAudit('REGISTRATION', `Updated ${category} ${code} (${name}) — Status: ${status}, Tier ${tier}, Score ${score}%.`);
+            showToast(`Updated record ${code}.`, 'success');
+          }
+          return;
+        }
+
+        const newId = `REG-${state.refCounter++}`;
+        state.registrations.unshift({
+          id: newId,
+          category,
+          code,
+          name,
+          role,
+          tier,
+          domain,
+          location,
+          status,
+          score,
+          notes
+        });
+
+        // If non-compliant or low score (< 80%), auto-offer / add visibility and audit entry
+        saveState();
+        renderRegistrations();
+        renderKpis();
+        resetRegistrationForm();
+        appendAudit('REGISTRATION', `Registered ${category} ${code} (${name}) under ${domain} [${location}] — ${newId}.`);
+        showToast(`Registered ${code} (${newId}).`, 'success');
+
+        if (status === 'Non-Compliant' || score < 80) {
+          createEightDRecord(
+            `${code} — ${name} (${status}, ${score}%)`,
+            `Registration flagged with status "${status}" and score ${score}% in ${domain}.`,
+            'Hold active high-risk assignment until verification and re-training complete.',
+            'Pending root-cause review of prerequisite modules and compliance checklist.',
+            'Assign corrective training / verification and re-audit prior to field release.'
+          );
+          showToast('Flagged record automatically logged to 8D Corrective Action Tracker.', 'warning');
+        }
+      });
+
+      document.getElementById('btnCancelEdit').addEventListener('click', resetRegistrationForm);
+      document.getElementById('btnClearForm').addEventListener('click', resetRegistrationForm);
+
+      document.getElementById('registrationTableBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        const rec = state.registrations.find((r) => r.id === id);
+        if (!rec) return;
+
+        if (action === 'edit') {
+          document.getElementById('editRecordId').value = rec.id;
+          document.getElementById('recordCategory').value = rec.category;
+          document.getElementById('empAssetId').value = rec.code;
+          document.getElementById('fullNameOrAsset').value = rec.name;
+          document.getElementById('roleTitle').value = rec.role;
+          document.getElementById('artisanTier').value = String(rec.tier);
+          document.getElementById('domainDept').value = rec.domain;
+          document.getElementById('siteLocation').value = rec.location;
+          document.getElementById('certStatus').value = rec.status;
+          document.getElementById('safetyScore').value = rec.score;
+          document.getElementById('regNotes').value = rec.notes || '';
+          document.getElementById('regFormHeading').textContent = `Edit Record (${rec.code})`;
+          document.getElementById('btnSubmitRegistration').textContent = 'Update Record';
+          document.getElementById('btnCancelEdit').classList.remove('hidden');
+          updateNextRefBadge();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (action === 'delete') {
+          state.registrations = state.registrations.filter((r) => r.id !== id);
+          saveState();
+          renderRegistrations();
+          renderKpis();
+          appendAudit('REGISTRATION', `Deleted registration record ${rec.code} (${rec.id} — ${rec.name}).`);
+          showToast(`Deleted ${rec.code}.`, 'info');
+        }
+      });
+
+      ['searchRecords', 'filterDomain', 'filterStatus'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', renderRegistrations);
+        document.getElementById(id).addEventListener('change', renderRegistrations);
+      });
+
+      // CSV & JSON Export
+      document.getElementById('btnExportCsv').addEventListener('click', () => {
+        const cols = ['ID', 'Category', 'Code', 'Name', 'Role', 'Tier', 'Domain', 'Location', 'Status', 'Score', 'Notes'];
+        const lines = [cols.join(',')];
+        state.registrations.forEach((r) => {
+          const row = [r.id, r.category, r.code, r.name, r.role, r.tier, r.domain, r.location, r.status, r.score, r.notes || '']
+            .map((v) => `"${String(v).replace(/"/g, '""')}"`);
+          lines.push(row.join(','));
+        });
+        downloadFile(lines.join('\n'), 'tshitadi_registrations.csv', 'text/csv;charset=utf-8;');
+        appendAudit('EXPORT', `Exported ${state.registrations.length} registration records to CSV.`);
+        showToast('Exported registrations to CSV.', 'success');
+      });
+
+      document.getElementById('btnExportAllJson').addEventListener('click', () => {
+        downloadFile(JSON.stringify(state, null, 2), 'tshitadi_project_compliance_snapshot.json', 'application/json');
+        appendAudit('EXPORT', 'Exported full portal state snapshot to JSON.');
+        showToast('Exported JSON snapshot.', 'success');
+      });
+
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById('btnPrintReport').addEventListener('click', () => window.print());
+
+      document.getElementById('btnResetDemoData').addEventListener('click', () => {
+        state = cloneDefault();
+        saveState();
+        renderAll();
+        showToast('Restored default Tshingombe Tshitadi Project sample dataset.', 'info');
+      });
+
+      // Section 2: Arc Flash & Artisan Tier Auditor
+      function computeArcFlash() {
+        const bus = document.getElementById('afBusName').value.trim() || 'Unnamed Busbar';
+        const faultKa = Math.max(0.1, parseFloat(document.getElementById('afFaultCurrent').value) || 0);
+        const clearingS = Math.max(0.01, parseFloat(document.getElementById('afClearingTime').value) || 0);
+        const distFactor = parseFloat(document.getElementById('afWorkingDist').value) || 0.85;
+        const tier = parseInt(document.getElementById('afArtisanTier').value, 10) || 1;
+
+        // Empirical engineering estimation aligned with your VBA scripts
+        const boundaryM = Math.sqrt(2.65 * faultKa * clearingS);
+        const energyCal = (0.123 * faultKa * clearingS) * (distFactor / 0.85);
+
+        let ppe = 'Category 1 (4 cal/cm²)';
+        let ppeDesc = 'Arc-rated shirt & pants or FR coverall';
+        if (energyCal > 25) {
+          ppe = 'Category 4 (40 cal/cm²)';
+          ppeDesc = 'Full arc flash suit + hood + respirator';
+        } else if (energyCal > 8) {
+          ppe = 'Category 3 (25 cal/cm²)';
+          ppeDesc = 'Multi-layer arc flash suit + face shield';
+        } else if (energyCal > 1.2) {
+          ppe = 'Category 2 (8 cal/cm²)';
+          ppeDesc = 'FR coveralls / shirt & pants + arc face shield';
+        }
+
+        const slowTrip = clearingS > 0.3;
+        const deniedByTier = tier < 3 && energyCal > 8;
+
+        document.getElementById('afOutEnergy').textContent = `${energyCal.toFixed(2)} cal/cm²`;
+        document.getElementById('afOutBoundary').textContent = `Boundary: ${boundaryM.toFixed(2)} m`;
+        document.getElementById('afOutPpe').textContent = ppe.split(' (')[0];
+        document.getElementById('afOutPpeDesc').textContent = `${ppe} — ${ppeDesc}`;
+
+        const coordEl = document.getElementById('afOutCoord');
+        const adviceEl = document.getElementById('afOutAdvice');
+        if (slowTrip) {
+          coordEl.textContent = `Slow Trip (${clearingS.toFixed(2)} s)`;
+          coordEl.className = 'mt-1 text-base font-bold text-red-700';
+          adviceEl.textContent = 'Reduce short-time delay (< 0.10 s) before work.';
+        } else {
+          coordEl.textContent = `Fast Trip (${clearingS.toFixed(2)} s)`;
+          coordEl.className = 'mt-1 text-base font-bold text-emerald-700';
+          adviceEl.textContent = 'Clearing window within fast-trip target.';
+        }
+
+        const badge = document.getElementById('afAuthBadge');
+        const box = document.getElementById('afDecisionBox');
+
+        if (deniedByTier) {
+          badge.textContent = 'DENIED — TIER < 3 (> 8 cal/cm²)';
+          badge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-red-100 text-red-800 border border-red-300';
+          box.className = 'rounded-xl border p-4 text-sm leading-relaxed bg-red-50 border-red-200 text-red-900';
+          box.innerHTML = `<strong>Access Denied on ${escapeHtml(bus)}:</strong> Incident energy is <strong>${energyCal.toFixed(2)} cal/cm²</strong> (&gt; 8 cal/cm²) while assigned staff is <strong>Tier ${tier}</strong> (&lt; Tier 3). Escalate to a Tier 3/4 engineer, coordinate breaker clearing time, and log an 8D corrective action.`;
+        } else {
+          badge.textContent = 'AUTHORIZED — VERIFY PPE';
+          badge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-emerald-100 text-emerald-800 border border-emerald-300';
+          box.className = 'rounded-xl border p-4 text-sm leading-relaxed bg-emerald-50 border-emerald-200 text-emerald-900';
+          box.innerHTML = `<strong>Authorized on ${escapeHtml(bus)}:</strong> Tier ${tier} meets access requirements for <strong>${energyCal.toFixed(2)} cal/cm²</strong>. Don <strong>${escapeHtml(ppe)}</strong>, respect the <strong>${boundaryM.toFixed(2)} m</strong> flash boundary, and maintain safe working distance.`;
+        }
+
+        return { bus, faultKa, clearingS, energyCal, boundaryM, tier, deniedByTier, ppe };
+      }
+
+      document.querySelectorAll('.af-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.preset;
+          if (p === 'sub04') {
+            document.getElementById('afBusName').value = 'SUB-04 — Auxiliary Substation Panelboard';
+            document.getElementById('afFaultCurrent').value = '12.2';
+            document.getElementById('afClearingTime').value = '0.45';
+            document.getElementById('afArtisanTier').value = '2';
+          } else if (p === 'sub02') {
+            document.getElementById('afBusName').value = 'SUB-02 — Press Line Motor Control Center';
+            document.getElementById('afFaultCurrent').value = '25.0';
+            document.getElementById('afClearingTime').value = '0.08';
+            document.getElementById('afArtisanTier').value = '3';
+          } else if (p === 'sub01') {
+            document.getElementById('afBusName').value = 'SUB-01 — Main Low-Voltage Incomer';
+            document.getElementById('afFaultCurrent').value = '42.0';
+            document.getElementById('afClearingTime').value = '0.15';
+            document.getElementById('afArtisanTier').value = '2';
+          }
+          computeArcFlash();
+        });
+      });
+
+      ['afBusName', 'afFaultCurrent', 'afClearingTime', 'afWorkingDist', 'afArtisanTier'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', computeArcFlash);
+        document.getElementById(id).addEventListener('change', computeArcFlash);
+      });
+
+      function renderArcFlashHistory() {
+        const tbody = document.getElementById('arcFlashHistoryBody');
+        tbody.innerHTML = state.arcFlashHistory.map((h) => `
+          <tr>
+            <td class="py-2 px-2.5 font-medium text-slate-800">${escapeHtml(h.bus)}</td>
+            <td class="py-2 px-2.5 tabular-nums text-slate-600">${Number(h.faultKa).toFixed(1)} kA / ${Number(h.clearingS).toFixed(2)} s</td>
+            <td class="py-2 px-2.5 tabular-nums font-semibold text-navy-800">${Number(h.energy).toFixed(2)} cal/cm²</td>
+            <td class="py-2 px-2.5 tabular-nums">T${h.tier}</td>
+            <td class="py-2 px-2.5">
+              <span class="px-2 py-0.5 rounded-full font-semibold ${h.authorized ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
+                ${h.authorized ? 'AUTHORIZED' : 'DENIED / 8D'}
+              </span>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('btnEvaluateArcFlash').addEventListener('click', () => {
+        const res = computeArcFlash();
+        state.arcFlashHistory.unshift({
+          bus: res.bus,
+          faultKa: res.faultKa,
+          clearingS: res.clearingS,
+          energy: res.energyCal,
+          tier: res.tier,
+          authorized: !res.deniedByTier,
+          ppe: res.ppe
+        });
+        if (state.arcFlashHistory.length > 15) state.arcFlashHistory.length = 15;
+        saveState();
+        renderArcFlashHistory();
+
+        if (res.deniedByTier) {
+          createEightDRecord(
+            `${res.bus} — Unauthorized High-Energy Access (${res.energyCal.toFixed(2)} cal/cm², Tier ${res.tier})`,
+            `Incident energy ${res.energyCal.toFixed(2)} cal/cm² exceeds Tier ${res.tier} authorization threshold (> 8 cal/cm²).`,
+            'Block unauthorized entry & verify breaker isolation/short-time delay.',
+            'Pending 5-Whys analysis on protection coordination & artisan tier assignment.',
+            'Assign Tier 3+ lead engineer and coordinate breaker clearing time (< 0.10 s).'
+          );
+          appendAudit('ARC FLASH', `DENIED & 8D logged for ${res.bus}: ${res.energyCal.toFixed(2)} cal/cm² with Artisan Tier ${res.tier}.`);
+          showToast('High-energy access denied; 8D case generated.', 'error');
+        } else {
+          appendAudit('ARC FLASH', `Evaluated ${res.bus}: ${res.energyCal.toFixed(2)} cal/cm², boundary ${res.boundaryM.toFixed(2)} m, Tier ${res.tier} — AUTHORIZED.`);
+          showToast('Arc flash evaluation logged.', 'success');
+        }
+      });
+
+      document.getElementById('btnTrigger8DFromArcFlash').addEventListener('click', () => {
+        const res = computeArcFlash();
+        openEightDModal(
+          `${res.bus} (${res.energyCal.toFixed(2)} cal/cm², ${res.clearingS.toFixed(2)} s)`,
+          `Arc flash assessment on ${res.bus} recorded ${res.energyCal.toFixed(2)} cal/cm² at ${res.clearingS.toFixed(2)} s clearing time with Artisan Tier ${res.tier}.`
+        );
+      });
+
+      // Section 3: Training & 8D Tracker
+      function renderTrainingTable() {
+        const filterVal = document.getElementById('filterTrainingStatus').value;
+        const tbody = document.getElementById('trainingTableBody');
+        const rows = state.trainingRecords.filter((r) => filterVal === 'ALL' || r.status === filterVal);
+
+        tbody.innerHTML = rows.map((r) => `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-3 px-3">
+              <div class="font-semibold text-slate-900">${escapeHtml(r.operator)}</div>
+              <div class="font-mono text-xs text-slate-500">${escapeHtml(r.code)}</div>
+            </td>
+            <td class="py-3 px-3 text-slate-700">${escapeHtml(r.course)}</td>
+            <td class="py-3 px-3 text-center text-xs text-slate-600">${escapeHtml(r.certState)}</td>
+            <td class="py-3 px-3 text-center font-bold tabular-nums ${r.score >= 80 ? 'text-emerald-700' : 'text-red-700'}">${r.score}%</td>
+            <td class="py-3 px-3">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold ${statusBadgeClass(r.status)}">${escapeHtml(r.status)}</span>
+            </td>
+            <td class="py-3 px-3 text-xs text-slate-700">${escapeHtml(r.action)}</td>
+            <td class="py-3 px-3 text-right no-print">
+              <button type="button" data-open-8d="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold">
+                8D Log
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('filterTrainingStatus').addEventListener('change', renderTrainingTable);
+
+      document.getElementById('btnAddTrainingRow').addEventListener('click', () => {
+        const idx = state.trainingRecords.length + 1;
+        const passed = idx % 2 === 0;
+        const newRow = {
+          id: `TRN-0${idx}`,
+          code: passed ? `ETN_HSE_0${idx}` : `ETN_ARC_0${idx}`,
+          operator: passed ? `Field Engineer #${idx}` : `Junior Operator #${idx}`,
+          course: passed ? 'LOTO & Press Interlock Verification' : 'High-Power Safety & Arc Awareness',
+          certState: passed ? 'Attended / Completed' : 'Incomplete / Score < 80%',
+          score: passed ? 92 : 68,
+          status: passed ? 'ACTIVE_VALID' : 'NON-COMPLIANT',
+          action: passed ? 'Cleared for standard duty.' : 'Restrict field access; trigger 8D review.'
+        };
+        state.trainingRecords.unshift(newRow);
+        saveState();
+        renderTrainingTable();
+        appendAudit('TRAINING', `Logged training record ${newRow.code} for ${newRow.operator} (${newRow.status}, ${newRow.score}%).`);
+        if (!passed) {
+          createEightDRecord(
+            `${newRow.code} — ${newRow.operator}`,
+            `Training score ${newRow.score}% below 80% requirement on ${newRow.course}.`,
+            'Restrict physical access & hold active deployment clearance.',
+            'Pending 5-Whys analysis on module preparation and lab coaching.',
+            'Complete remediation module and re-test >= 80%.'
+          );
+        }
+        showToast(`Added training check ${newRow.code}.`, passed ? 'success' : 'warning');
+      });
+
+      document.getElementById('trainingTableBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-open-8d]');
+        if (!btn) return;
+        const rec = state.trainingRecords.find((t) => t.id === btn.dataset.open8d);
+        if (!rec) return;
+        openEightDModal(
+          `${rec.code} — ${rec.operator} (${rec.score}%)`,
+          `Training audit for ${rec.operator} on "${rec.course}" recorded ${rec.score}% (${rec.status}).`
+        );
+      });
+
+      function createEightDRecord(subject, d2, d3, d4, d5) {
+        const d8Id = `8D-2026-${state.d8Counter++}`;
+        state.eightDCases.unshift({
+          id: d8Id,
+          subject,
+          status: 'OPEN',
+          createdAt: nowStamp(),
+          d2,
+          d3,
+          d4,
+          d5
+        });
+        saveState();
+        renderEightDCases();
+        renderKpis();
+        return d8Id;
+      }
+
+      function renderEightDCases() {
+        const container = document.getElementById('eightDCasesContainer');
+        if (state.eightDCases.length === 0) {
+          container.innerHTML = `<div class="col-span-2 py-6 text-center text-slate-500 text-sm">No 8D corrective action cases recorded.</div>`;
+          return;
+        }
+
+        container.innerHTML = state.eightDCases.map((c) => {
+          const isOpen = c.status === 'OPEN';
+          return `
+            <div class="rounded-xl border ${isOpen ? 'border-red-200 bg-red-50/30' : 'border-emerald-200 bg-emerald-50/30'} p-4 space-y-2.5 print-card">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="font-mono text-xs font-bold text-navy-800">${escapeHtml(c.id)}</span>
+                  <span class="text-xs text-slate-400 ml-2">${escapeHtml(c.createdAt)}</span>
+                  <h3 class="text-sm font-bold text-slate-900 mt-0.5">${escapeHtml(c.subject)}</h3>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isOpen ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}">${escapeHtml(c.status)}</span>
+              </div>
+              <div class="text-xs text-slate-700 space-y-1 border-t border-slate-200/70 pt-2">
+                <div><strong class="text-slate-900">D2 Deficit:</strong> ${escapeHtml(c.d2)}</div>
+                <div><strong class="text-red-800">D3 Containment:</strong> ${escapeHtml(c.d3)}</div>
+                <div><strong class="text-slate-900">D4 Root Cause:</strong> ${escapeHtml(c.d4)}</div>
+                <div><strong class="text-slate-900">D5/D6 Action:</strong> ${escapeHtml(c.d5)}</div>
+              </div>
+              <div class="pt-1 flex justify-end no-print">
+                <button type="button" data-toggle-8d="${escapeHtml(c.id)}" class="px-3 py-1 rounded-lg text-xs font-semibold border ${isOpen ? 'border-emerald-600 text-emerald-800 hover:bg-emerald-50' : 'border-slate-400 text-slate-700 hover:bg-slate-100'}">
+                  ${isOpen ? 'Mark D8 Closed' : 'Reopen Case'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('eightDCasesContainer').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-toggle-8d]');
+        if (!btn) return;
+        const c = state.eightDCases.find((item) => item.id === btn.dataset.toggle8d);
+        if (!c) return;
+        c.status = c.status === 'OPEN' ? 'CLOSED (D8)' : 'OPEN';
+        saveState();
+        renderEightDCases();
+        renderKpis();
+        appendAudit('8D', `${c.id} status changed to ${c.status} (${c.subject}).`);
+        showToast(`${c.id} marked as ${c.status}.`, 'info');
+      });
+
+      // 8D Modal Controls
+      const d8Modal = document.getElementById('eightDModal');
+      function openEightDModal(subject = '', d2 = '') {
+        document.getElementById('d8Subject').value = subject;
+        document.getElementById('d8D2Problem').value = d2;
+        d8Modal.classList.remove('hidden');
+        d8Modal.classList.add('flex');
+      }
+      function closeEightDModal() {
+        d8Modal.classList.add('hidden');
+        d8Modal.classList.remove('flex');
+        document.getElementById('eightDForm').reset();
+      }
+
+      document.getElementById('btnCreateManual8D').addEventListener('click', () => openEightDModal());
+      document.getElementById('closeEightDModal').addEventListener('click', closeEightDModal);
+      document.getElementById('cancelEightDModal').addEventListener('click', closeEightDModal);
+
+      document.getElementById('eightDForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const subject = document.getElementById('d8Subject').value.trim();
+        const d2 = document.getElementById('d8D2Problem').value.trim();
+        const d3 = document.getElementById('d8D3Containment').value.trim();
+        const d4 = document.getElementById('d8D4RootCause').value.trim();
+        const d5 = document.getElementById('d8D5Action').value.trim();
+        if (!subject || !d2) return;
+        const id = createEightDRecord(subject, d2, d3, d4, d5);
+        closeEightDModal();
+        appendAudit('8D', `Created ${id}: ${subject}.`);
+        showToast(`Created ${id}.`, 'warning');
+      });
+
+      // Section 4: Network Repository & Audit Trail
+      function populateRepoSelect(selectedId) {
+        const sel = document.getElementById('repoSelectAsset');
+        sel.innerHTML = state.repositoryAssets.map((a) =>
+          `<option value="${escapeHtml(a.assetId)}" ${a.assetId === selectedId ? 'selected' : ''}>${escapeHtml(a.assetId)} — ${escapeHtml(a.name)}</option>`
+        ).join('');
+      }
+
+      function loadAssetIntoForm(assetId) {
+        const asset = state.repositoryAssets.find((a) => a.assetId === assetId);
+        if (!asset) return;
+        document.getElementById('repoAssetId').value = asset.assetId;
+        document.getElementById('repoAssetName').value = asset.name;
+        document.getElementById('repoLocation').value = asset.location;
+        document.getElementById('repoEnergy').value = asset.energy;
+        document.getElementById('repoTier').value = asset.tier;
+        document.getElementById('repoDescription').value = asset.description;
+        populateRepoSelect(asset.assetId);
+        appendAudit('REPOSITORY', `Loaded asset ${asset.assetId} (${asset.name}) from network repository.`);
+        showToast(`Loaded ${asset.assetId} from repository.`, 'info');
+      }
+
+      function setRepoEditMode(unlocked) {
+        repoEditUnlocked = unlocked;
+        ['repoAssetName', 'repoLocation', 'repoEnergy', 'repoTier', 'repoDescription'].forEach((id) => {
+          const el = document.getElementById(id);
+          el.disabled = !unlocked;
+          el.classList.toggle('bg-slate-50', !unlocked);
+          el.classList.toggle('bg-white', unlocked);
+        });
+        ['btnRepoSave', 'btnRepoNew', 'btnRepoDelete'].forEach((id) => {
+          document.getElementById(id).disabled = !unlocked;
+        });
+
+        const btn = document.getElementById('btnToggleRepoEdit');
+        const hint = document.getElementById('repoModeHint');
+        if (unlocked) {
+          btn.setAttribute('aria-pressed', 'true');
+          btn.textContent = '🔓 Editing Enabled (Lock)';
+          btn.className = 'px-3 py-1.5 rounded-lg border border-emerald-700 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-bold transition no-print';
+          hint.textContent = 'Editing Unlocked: You can update existing assets, save new assets, or delete records.';
+          hint.className = 'text-xs font-medium text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2';
+        } else {
+          btn.setAttribute('aria-pressed', 'false');
+          btn.textContent = '🔒 Enable Editing';
+          btn.className = 'px-3 py-1.5 rounded-lg border border-steel-600 bg-sky-50 text-steel-600 hover:bg-sky-100 text-xs font-bold transition no-print';
+          hint.textContent = 'Read-Only Lock Active: Toggle "Enable Editing" to save modifications or delete an asset.';
+          hint.className = 'text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2';
+        }
+      }
+
+      document.getElementById('btnToggleRepoEdit').addEventListener('click', () => {
+        setRepoEditMode(!repoEditUnlocked);
+      });
+
+      document.getElementById('btnRepoLoad').addEventListener('click', () => {
+        const chosenId = document.getElementById('repoAssetId').value.trim() || document.getElementById('repoSelectAsset').value;
+        loadAssetIntoForm(chosenId);
+      });
+
+      document.getElementById('repoSelectAsset').addEventListener('change', (e) => {
+        loadAssetIntoForm(e.target.value);
+      });
+
+      function readRepoFormValues() {
+        return {
+          assetId: document.getElementById('repoAssetId').value.trim(),
+          name: document.getElementById('repoAssetName').value.trim(),
+          location: document.getElementById('repoLocation').value.trim(),
+          energy: parseFloat(document.getElementById('repoEnergy').value) || 0,
+          tier: Math.min(4, Math.max(1, parseInt(document.getElementById('repoTier').value, 10) || 1)),
+          description: document.getElementById('repoDescription').value.trim()
+        };
+      }
+
+      document.getElementById('btnRepoSave').addEventListener('click', () => {
+        if (!repoEditUnlocked) return;
+        const vals = readRepoFormValues();
+        if (!vals.assetId || !vals.name) {
+          showToast('Asset ID and Asset Name are required.', 'warning');
+          return;
+        }
+        const idx = state.repositoryAssets.findIndex((a) => a.assetId === vals.assetId);
+        if (idx === -1) {
+          state.repositoryAssets.unshift(vals);
+        } else {
+          state.repositoryAssets[idx] = vals;
+        }
+        saveState();
+        populateRepoSelect(vals.assetId);
+        renderKpis();
+        appendAudit('REPOSITORY', `Saved asset ${vals.assetId} (${vals.name}) — ${vals.energy.toFixed(1)} cal/cm², Tier ${vals.tier}.`);
+        showToast(`Saved ${vals.assetId} to repository.`, 'success');
+      });
+
+      document.getElementById('btnRepoNew').addEventListener('click', () => {
+        if (!repoEditUnlocked) return;
+        const vals = readRepoFormValues();
+        if (!vals.assetId || !vals.name) {
+          showToast('Enter a unique Asset ID and Asset Name first.', 'warning');
+          return;
+        }
+        if (state.repositoryAssets.some((a) => a.assetId.toLowerCase() === vals.assetId.toLowerCase())) {
+          showToast(`Asset ID ${vals.assetId} already exists; use Save Changes or choose a new ID.`, 'warning');
+          return;
+        }
+        state.repositoryAssets.unshift(vals);
+        saveState();
+        populateRepoSelect(vals.assetId);
+        renderKpis();
+        appendAudit('REPOSITORY', `Created new asset ${vals.assetId} (${vals.name}) in ${vals.location}.`);
+        showToast(`Created new asset ${vals.assetId}.`, 'success');
+      });
+
+      document.getElementById('btnRepoDelete').addEventListener('click', () => {
+        if (!repoEditUnlocked) return;
+        const id = document.getElementById('repoAssetId').value.trim();
+        const idx = state.repositoryAssets.findIndex((a) => a.assetId === id);
+        if (idx === -1) {
+          showToast(`Asset ID ${id} not found in repository.`, 'warning');
+          return;
+        }
+        state.repositoryAssets.splice(idx, 1);
+        saveState();
+        renderKpis();
+        appendAudit('REPOSITORY', `Deleted asset ${id} from network repository.`);
+        if (state.repositoryAssets.length > 0) {
+          loadAssetIntoForm(state.repositoryAssets[0].assetId);
+        } else {
+          populateRepoSelect('');
+          ['repoAssetId', 'repoAssetName', 'repoLocation', 'repoEnergy', 'repoTier', 'repoDescription'].forEach((fid) => {
+            document.getElementById(fid).value = '';
+          });
+        }
+        showToast(`Deleted asset ${id}.`, 'info');
+      });
+
+      function renderAuditLog() {
+        const feed = document.getElementById('auditLogFeed');
+        if (state.auditLog.length === 0) {
+          feed.innerHTML = `<div class="text-xs text-slate-500 py-6 text-center">No audit events recorded.</div>`;
+          return;
+        }
+        feed.innerHTML = state.auditLog.map((entry) => `
+          <div class="rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="font-bold uppercase tracking-wider text-navy-800">${escapeHtml(entry.type)}</span>
+              <span class="font-mono text-[11px] text-slate-500 tabular-nums">${escapeHtml(entry.timestamp)}</span>
+            </div>
+            <div class="text-slate-700 leading-relaxed">${escapeHtml(entry.summary)}</div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('btnClearAuditLog').addEventListener('click', () => {
+        state.auditLog = [{
+          timestamp: nowStamp(),
+          type: 'SYSTEM',
+          summary: 'Audit log cleared by operator.'
+        }];
+        saveState();
+        renderAuditLog();
+        renderKpis();
+        showToast('Audit log cleared.', 'info');
+      });
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderAll() {
+        updateNextRefBadge();
+        renderKpis();
+        renderRegistrations();
+        computeArcFlash();
+        renderArcFlashHistory();
+        renderTrainingTable();
+        renderEightDCases();
+        populateRepoSelect(state.repositoryAssets[0] ? state.repositoryAssets[0].assetId : '');
+        if (state.repositoryAssets[0]) {
+          const first = state.repositoryAssets[0];
+          document.getElementById('repoAssetId').value = first.assetId;
+          document.getElementById('repoAssetName').value = first.name;
+          document.getElementById('repoLocation').value = first.location;
+          document.getElementById('repoEnergy').value = first.energy;
+          document.getElementById('repoTier').value = first.tier;
+          document.getElementById('repoDescription').value = first.description;
+        }
+        setRepoEditMode(false);
+        renderAuditLog();
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

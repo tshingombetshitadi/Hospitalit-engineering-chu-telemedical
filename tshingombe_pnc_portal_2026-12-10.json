@@ -1,0 +1,86 @@
+{
+  "exportedAt": "2026-12-10T11:55:39.815Z",
+  "candidate": "TSHINGOMBE TSHITADI",
+  "law": "Loi organique n° 11/013 du 11 août 2011",
+  "state": {
+    "lang": "fr",
+    "activeTab": "score",
+    "visualMode": "outcome",
+    "ptsRecords": [
+      {
+        "code": "PTS-2026-FNA-104",
+        "discipline": "Sang / Fluides Biologiques & Chaîne de Preuves",
+        "principle": "Figer la scène, préserver sans altération, sceller et documenter",
+        "outcome": "Concordance biométrique & prélèvement eau/sang vérifié"
+      },
+      {
+        "code": "PTS-2026-GEO-209",
+        "discipline": "Géotechnique / Pipeline / Découverte & STEM",
+        "principle": "Analyse des sols, intégrité conduite & constat de découverte",
+        "outcome": "Stabilité géotechnique vérifiée • Découverte consignée"
+      }
+    ],
+    "trialRecords": [
+      {
+        "docketRef": "RP-TGI-FUNA-2026-778",
+        "jurisdiction": "Tribunal de Grande Instance / Parquet — Kinshasa",
+        "compliance": "CONFORME_AU_DOSSIER",
+        "deponent": "TSHINGOMBE TSHITADI",
+        "answer": "Déclaration sous serment : registres, scellés PTS et règles RC-01 à RC-06 vérifiés sans altération."
+      }
+    ],
+    "docketRecords": [
+      {
+        "docketId": "DCK-CMD-ROBERT-2026-01",
+        "unitLead": "Commandant Robert • Unité Opérationnelle & PTS",
+        "outcome": "Résultat vérifié — Scellés & rapport transmis",
+        "yearClose": "EXERCICE-2026 — CLOTURE_ARCHIVEE",
+        "found": 3,
+        "refund": 1,
+        "lost": 0,
+        "relation": "Liaison TSHINGOMBE TSHITADI ↔ Cdt Robert ↔ RC-01..06"
+      }
+    ],
+    "services": [
+      {
+        "serviceId": "SRV-PTS-2026-101",
+        "agentId": "PNC-DPST-2026-00412",
+        "posteId": "PST-DPST-LAB-01",
+        "startDate": "2026-12-01",
+        "endDate": "2026-12-31",
+        "acteRef": "OS-DPST-2026-412"
+      },
+      {
+        "serviceId": "SRV-ROB-2026-102",
+        "agentId": "PNC-CMD-2026-00501",
+        "posteId": "PST-CMD-ROB-02",
+        "startDate": "2026-12-15",
+        "endDate": "2026-12-10",
+        "acteRef": ""
+      },
+      {
+        "serviceId": "SRV-RET-2026-103",
+        "agentId": "PNC-RET-2025-00199",
+        "posteId": "TER-CLOTURE-03",
+        "startDate": "2026-12-05",
+        "endDate": "2026-12-20",
+        "acteRef": "CLOTURE-2025-09"
+      }
+    ],
+    "scoreData": {
+      "mcq": 18,
+      "openQ": 22,
+      "caseStudy": 14,
+      "stressIndex": 88,
+      "invScope": "PUBLIC_GOUV_PTS_DECES",
+      "notes": "Protocole médico-légal & PTS respecté • Stabilité sous contrainte validée"
+    },
+    "faultData": {
+      "mode": "CIRCUIT_FAULT",
+      "voltage": 230,
+      "impedance": 1.5,
+      "breakerRating": 20
+    },
+    "journal": []
+  }
+}

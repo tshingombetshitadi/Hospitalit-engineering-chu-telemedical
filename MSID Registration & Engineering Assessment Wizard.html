@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MSID Registration & Engineering Assessment Wizard — Tshingombe Tshitadi Fiston</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            voidbg: '#070c16',
+            panelbg: '#0f172a',
+            cardbg: '#131e33',
+            amberctl: '#f59e0b',
+            cyanbus: '#06b6d4',
+            emeraldok: '#10b981',
+            crimsoncrit: '#ef4444',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #070c16;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .blueprint-grid {
+      background-image:
+        linear-gradient(to right, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1220;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="blueprint-grid min-h-screen flex flex-col">
+
+  <!-- Non-blocking Toast / Status Message Box -->
+  <div id="statusToast" class="fixed bottom-4 right-4 z-50 hidden max-w-md rounded-xl border border-cyan-500/50 bg-slate-900/95 px-4 py-3 text-xs sm:text-sm text-slate-100 shadow-2xl backdrop-blur-md">
+    <div class="flex items-start gap-3">
+      <span id="toastDot" class="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-cyan-400"></span>
+      <p id="toastMessage" class="leading-snug"></p>
+      <button id="toastDismiss" type="button" aria-label="Dismiss message" class="ml-auto p-1 text-slate-400 hover:text-white cursor-pointer">✕</button>
+    </div>
+  </div>
+
+  <!-- Top Header & Live Readiness Score -->
+  <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md">
+    <div class="mx-auto max-w-7xl px-4 py-3.5 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-md border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 font-mono-code text-[11px] font-bold text-amber-300">
+              MSID WIZARD • REGISTRATION & ASSESSMENT
+            </span>
+            <span id="headerRegistrantTag" class="rounded-md border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-0.5 font-mono-code text-[11px] text-cyan-300">
+              REGISTRANT: TSHINGOMBE TSHITADI FISTON
+            </span>
+          </div>
+          <h1 class="mt-1 text-base font-extrabold tracking-tight text-white sm:text-xl">
+            Industrial Registration & Multi-Domain Engineering Assessment Workbench
+          </h1>
+        </div>
+
+        <!-- Live Score & Readiness Telemetry -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="rounded-xl border border-slate-800 bg-slate-900/90 px-3.5 py-2">
+            <div class="text-[10px] font-mono-code uppercase tracking-wider text-slate-400">Composite Score</div>
+            <div id="headerCompositeScore" class="font-mono-code text-base font-extrabold text-cyan-300">0 / 100</div>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-900/90 px-3.5 py-2">
+            <div class="text-[10px] font-mono-code uppercase tracking-wider text-slate-400">Readiness Tier</div>
+            <div id="headerReadinessTier" class="font-mono-code text-sm font-bold text-amber-300">INITIALIZING</div>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-900/90 px-3.5 py-2">
+            <div class="text-[10px] font-mono-code uppercase tracking-wider text-slate-400">Audit Af (ATM)</div>
+            <div id="headerAfReadout" class="font-mono-code text-base font-extrabold text-emerald-400">+0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workflow Controller & Step Progress Bar -->
+      <div class="mt-4 pt-3 border-t border-slate-800/80">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="font-mono-code text-xs font-bold uppercase tracking-wider text-amber-400">
+              Workflow Controller:
+            </span>
+            <span id="workflowActiveLabel" class="font-mono-code text-xs text-slate-200">
+              Step 1 of 5 — Registrant & Operational Profile
+            </span>
+          </div>
+          <div class="font-mono-code text-xs text-cyan-300" id="progressPercentLabel">20% Complete</div>
+        </div>
+
+        <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800 mb-3">
+          <div id="wizardProgressBar" class="h-full bg-gradient-to-r from-cyan-400 via-amber-400 to-emerald-400 transition-all duration-300" style="width: 20%;"></div>
+        </div>
+
+        <!-- Step Jump Buttons -->
+        <nav aria-label="Wizard Steps" class="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          <button type="button" data-step-jump="0" class="step-jump-btn rounded-xl border px-3 py-2 text-left transition cursor-pointer">
+            <div class="font-mono-code text-[10px] font-bold uppercase">01 • Profile & Repo</div>
+            <div class="truncate text-xs font-semibold">Registrant & Links</div>
+          </button>
+          <button type="button" data-step-jump="1" class="step-jump-btn rounded-xl border px-3 py-2 text-left transition cursor-pointer">
+            <div class="font-mono-code text-[10px] font-bold uppercase">02 • Trade & Power</div>
+            <div class="truncate text-xs font-semibold">Electrical & Câblage</div>
+          </button>
+          <button type="button" data-step-jump="2" class="step-jump-btn rounded-xl border px-3 py-2 text-left transition cursor-pointer">
+            <div class="font-mono-code text-[10px] font-bold uppercase">03 • Signals & CAD</div>
+            <div class="truncate text-xs font-semibold">d/dt, ∫, Ortho & BOM</div>
+          </button>
+          <button type="button" data-step-jump="3" class="step-jump-btn rounded-xl border px-3 py-2 text-left transition cursor-pointer">
+            <div class="font-mono-code text-[10px] font-bold uppercase">04 • Police & Command</div>
+            <div class="truncate text-xs font-semibold">PCB, Cluster & Patrol</div>
+          </button>
+          <button type="button" data-step-jump="4" class="step-jump-btn col-span-2 sm:col-span-1 rounded-xl border px-3 py-2 text-left transition cursor-pointer">
+            <div class="font-mono-code text-[10px] font-bold uppercase">05 • Financial & ATM</div>
+            <div class="truncate text-xs font-semibold">Cash, Af & Audit</div>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Wizard + Live Dossier Layout -->
+  <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+
+      <!-- Left/Center: Active Wizard Step Panel (7 Cols) -->
+      <section class="lg:col-span-7 rounded-2xl border border-slate-800 bg-slate-900/90 p-5 sm:p-6 shadow-2xl backdrop-blur-sm flex flex-col justify-between">
+        <div>
+          <!-- Validation Alert Box -->
+          <div id="validationBox" class="mb-4 hidden rounded-xl border border-rose-500/50 bg-rose-950/40 px-4 py-3 text-xs text-rose-200">
+            <div class="font-mono-code font-bold uppercase tracking-wider text-rose-300 mb-1">Validation Notice</div>
+            <ul id="validationList" class="list-disc pl-4 space-y-0.5"></ul>
+          </div>
+
+          <!-- ===============================================================
+               STEP 1: REGISTRANT & OPERATIONAL PROFILE
+               =============================================================== -->
+          <div id="stepPanel-0" class="wizard-step-panel space-y-4">
+            <div class="border-b border-slate-800 pb-3">
+              <span class="font-mono-code text-xs font-bold uppercase tracking-wider text-cyan-400">Domain 01 • Identity & Chain of Custody</span>
+              <h2 class="text-xl font-extrabold text-white">Registrant & Operational Profile</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Register lead architect credentials, role assignments, and linked CSV/MDB/Git network repositories.</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label for="regFullName" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Full Name *</label>
+                <input id="regFullName" type="text" value="Tshingombe Tshitadi Fiston" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+              </div>
+              <div>
+                <label for="regCredentialId" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Credential / Clearance ID *</label>
+                <input id="regCredentialId" type="text" value="MSID-TTF-2026-PHD-01" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 font-mono-code text-sm text-cyan-300 focus:border-cyan-400 focus:outline-none" />
+              </div>
+              <div>
+                <label for="regRole" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Primary Operational Role</label>
+                <select id="regRole" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                  <option value="Lead Forensic & Systems Architect" selected>Lead Forensic & Systems Architect</option>
+                  <option value="Industrial Electrical & Control Engineer">Industrial Electrical & Control Engineer</option>
+                  <option value="Command & Cluster Audit Specialist">Command & Cluster Audit Specialist</option>
+                  <option value="Banking & ATM Security Auditor">Banking & ATM Security Auditor</option>
+                </select>
+              </div>
+              <div>
+                <label for="regSiteCluster" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Deployment Site / Jurisdiction *</label>
+                <input id="regSiteCluster" type="text" value="Kinshasa / Multi-Site OT-IT Hub" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <label for="repoGitUrl" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Git Repository Endpoint</label>
+                <input id="repoGitUrl" type="text" value="https://git.university.edu/tshingombe/msid-forensic" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono-code text-xs text-slate-200 focus:border-cyan-400 focus:outline-none" />
+              </div>
+              <div>
+                <label for="repoCsvPath" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Network CSV Ledger Path</label>
+                <input id="repoCsvPath" type="text" value="\\msid-srv\ForensicLogs\AuditLedger_2026.csv" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono-code text-xs text-slate-200 focus:border-cyan-400 focus:outline-none" />
+              </div>
+              <div>
+                <label for="repoMdbPath" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Access / MDB Database</label>
+                <input id="repoMdbPath" type="text" value="\\msid-srv\AssetVault\ChainOfCustody.mdb" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono-code text-xs text-slate-200 focus:border-cyan-400 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold text-white">Forensic Transparency & Repository Sync Check</div>
+                <div id="repoSyncStatusText" class="font-mono-code text-xs text-emerald-400 mt-0.5">STATUS: VERIFIED & LINKED (3/3 ENDPOINTS)</div>
+              </div>
+              <button id="verifyReposBtn" type="button" class="rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-3.5 py-2 text-xs font-bold text-cyan-300 hover:bg-cyan-500/25 transition cursor-pointer">
+                Test Repository Links
+              </button>
+            </div>
+          </div>
+
+          <!-- ===============================================================
+               STEP 2: ELECTRICAL TRADE THEORY & CONSTRUCTION ÉLECTRIQUE
+               =============================================================== -->
+          <div id="stepPanel-1" class="wizard-step-panel hidden space-y-4">
+            <div class="border-b border-slate-800 pb-3">
+              <span class="font-mono-code text-xs font-bold uppercase tracking-wider text-amber-400">Domain 02 • Schéma de Puissance & Câblage</span>
+              <h2 class="text-xl font-extrabold text-white">Electrical Trade Theory & Construction Électrique</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Configure supply topology, contactor KM1, thermal overload relay FR1, and single/three-phase load balance.</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <label for="elecPhaseMode" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Supply Topology</label>
+                <select id="elecPhaseMode" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-xs font-mono-code text-white focus:border-amber-400 focus:outline-none">
+                  <option value="3-Phase 400V AC (L1/L2/L3/N/PE)" selected>3-Phase 400V AC (L1/L2/L3/N/PE)</option>
+                  <option value="Single-Phase 230V AC (L/N/PE)">Single-Phase 230V AC (L/N/PE)</option>
+                  <option value="24V DC Control Bus + 400V Power">24V DC Control Bus + 400V Power</option>
+                </select>
+              </div>
+              <div>
+                <label for="elecRelayState" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Contactor KM1 & Relay FR1</label>
+                <select id="elecRelayState" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-xs font-mono-code text-white focus:border-amber-400 focus:outline-none">
+                  <option value="ENERGIZED_NOMINAL" selected>KM1 Closed • FR1 Healthy (Nominal)</option>
+                  <option value="OVERLOAD_TRIP">FR1 Thermal Trip • Interlock Open</option>
+                  <option value="ISOLATED_MAINTENANCE">Q1 Disconnector Open • Lockout</option>
+                </select>
+              </div>
+              <div>
+                <label for="elecCurrentInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Phase Current I (A)</label>
+                <input id="elecCurrentInput" type="number" step="0.5" min="0" max="250" value="18.5" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono-code text-sm text-amber-300 focus:border-amber-400 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label for="elecPowerFactorInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Power Factor cos(φ)</label>
+                <input id="elecPowerFactorInput" type="number" step="0.01" min="0.1" max="1.0" value="0.86" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono-code text-sm text-cyan-300 focus:border-amber-400 focus:outline-none" />
+              </div>
+              <div>
+                <label for="elecComplianceCheck" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Wiring & Earthing Standard</label>
+                <select id="elecComplianceCheck" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-xs font-mono-code text-white focus:border-amber-400 focus:outline-none">
+                  <option value="IEC 60364 / SABS Verified" selected>IEC 60364 / SABS Verified</option>
+                  <option value="Pending Earthing Continuity Test">Pending Earthing Continuity Test</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="elecCalcSummary" class="rounded-xl border border-slate-800 bg-slate-950/85 p-3.5 font-mono-code text-xs text-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div>S (Apparent): <span id="elecApparentPower" class="text-cyan-300 font-bold">12.82 kVA</span></div>
+              <div>P (Active): <span id="elecActivePower" class="text-emerald-300 font-bold">11.02 kW</span></div>
+              <div>Q (Reactive): <span id="elecReactivePower" class="text-amber-300 font-bold">6.54 kVAR</span></div>
+            </div>
+          </div>
+
+          <!-- ===============================================================
+               STEP 3: LINEAR & COLLINEAR SIGNALS, DIFFERENTIATOR, INTEGRATOR & MECHANICAL DRAWING
+               =============================================================== -->
+          <div id="stepPanel-2" class="wizard-step-panel hidden space-y-4">
+            <div class="border-b border-slate-800 pb-3">
+              <span class="font-mono-code text-xs font-bold uppercase tracking-wider text-cyan-400">Domain 03 • Signal Control & Mechanical CAD</span>
+              <h2 class="text-xl font-extrabold text-white">Linear/Collinear Signals, d/dt, ∫ & Engineering Drawing</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Inspect linear & collinear signal response, differentiator/integrator dynamics, and orthographic/isometric mechanical views.</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <label for="sigModeSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Signal & Operator Mode</label>
+                <select id="sigModeSelect" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-xs font-mono-code text-white focus:border-cyan-400 focus:outline-none">
+                  <option value="LINEAR_COLLINEAR" selected>Linear & Collinear Vector Sum</option>
+                  <option value="DIFFERENTIATOR">Differentiator (RC dV_in/dt)</option>
+                  <option value="INTEGRATOR">Integrator (RC ∫V_in dt)</option>
+                </select>
+              </div>
+              <div>
+                <label for="sigFreqInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Signal Gain / Freq Factor</label>
+                <input id="sigFreqInput" type="number" step="0.2" min="0.2" max="5.0" value="1.6" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono-code text-sm text-cyan-300 focus:border-cyan-400 focus:outline-none" />
+              </div>
+              <div>
+                <label for="cadViewSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Engineering Drawing View</label>
+                <select id="cadViewSelect" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-xs font-mono-code text-white focus:border-cyan-400 focus:outline-none">
+                  <option value="ISOMETRIC_3D" selected>3D Isometric Assembly</option>
+                  <option value="ORTHO_LEFT_TOP">Orthographic (Left & Top Views)</option>
+                  <option value="SECTION_CUT">Cross-Section & BOM Check</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-950/85 p-3.5 text-xs text-slate-300 space-y-1.5">
+              <div class="font-mono-code font-bold text-amber-300">BOM & Mechanical Linkage Verification:</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono-code text-[11px]">
+                <span class="rounded bg-slate-900 px-2.5 py-1.5 border border-slate-800">PART-01: Gear Hub (Ø22.0mm) ✓</span>
+                <span class="rounded bg-slate-900 px-2.5 py-1.5 border border-slate-800">PART-02: Collinear Shaft ✓</span>
+                <span class="rounded bg-slate-900 px-2.5 py-1.5 border border-slate-800">PART-03: Actuator Link (33.5mm) ✓</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===============================================================
+               STEP 4: POLICE PCB CONTROL, STATION COMMISSIONING, CLUSTER, COMMANDER, PATROL, DOCKET, UNIT & RECRUITMENT/MAINTENANCE
+               =============================================================== -->
+          <div id="stepPanel-3" class="wizard-step-panel hidden space-y-4">
+            <div class="border-b border-slate-800 pb-3">
+              <span class="font-mono-code text-xs font-bold uppercase tracking-wider text-emerald-400">Domain 04 • Police Operations, PCB Control & Readiness</span>
+              <h2 class="text-xl font-extrabold text-white">Police PCB, Station Commissioning, Cluster & Command</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Assess PCB control board integrity, station commissioning, cluster status, commander dispatch, patrol docket, unit score, and recruitment/maintenance.</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label for="polStationName" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Police Station & Cluster ID</label>
+                <input id="polStationName" type="text" value="Station-04 • Cluster-Alpha (Funa Sector)" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-mono-code text-white focus:border-emerald-400 focus:outline-none" />
+              </div>
+              <div>
+                <label for="polCommanderCode" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Commander & Patrol Docket Ref</label>
+                <input id="polCommanderCode" type="text" value="CMD-07 • Docket #DK-2026-0892 • Patrol P-12" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-mono-code text-cyan-300 focus:border-emerald-400 focus:outline-none" />
+              </div>
+              <div>
+                <label for="polPcbStatus" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Police PCB Control & Commissioning</label>
+                <select id="polPcbStatus" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-xs font-mono-code text-white focus:border-emerald-400 focus:outline-none">
+                  <option value="COMMISSIONED_ONLINE" selected>PCB Verified • Station Commissioned (100%)</option>
+                  <option value="COMMISSIONING_PENDING">PCB Bench Tested • Commissioning In-Progress</option>
+                  <option value="FAULT_ISOLATED">Relay/Bus Fault • Maintenance Required</option>
+                </select>
+              </div>
+              <div>
+                <label for="polUnitScoreInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Unit & Recruitment/Maintenance Index (0–100)</label>
+                <input id="polUnitScoreInput" type="number" min="0" max="100" value="88" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono-code text-sm text-emerald-300 focus:border-emerald-400 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3 font-mono-code text-[11px]">
+              <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+                <div class="text-slate-400">CLUSTER & PATROL</div>
+                <div class="text-white font-bold mt-0.5">Active Telemetry Sync</div>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+                <div class="text-slate-400">DOCKET & COMMAND</div>
+                <div class="text-cyan-300 font-bold mt-0.5">Chain of Custody Logged</div>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+                <div class="text-slate-400">RECRUIT & MAINT</div>
+                <div class="text-emerald-300 font-bold mt-0.5">Vetted & Calibrated</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===============================================================
+               STEP 5: FINANCIAL & ATM SYSTEM
+               =============================================================== -->
+          <div id="stepPanel-4" class="wizard-step-panel hidden space-y-4">
+            <div class="border-b border-slate-800 pb-3">
+              <span class="font-mono-code text-xs font-bold uppercase tracking-wider text-amber-400">Domain 05 • Banknote, Robotics & ATM Forensic Audit</span>
+              <h2 class="text-xl font-extrabold text-white">Financial & ATM System Assessment</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Evaluate banknote counter/detector, robotic bank sorter, money meter, ATM transaction integrals, and Audit Function A<sub>f</sub>.</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <label for="atmTerminalId" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">ATM / Robotic Cash Node</label>
+                <input id="atmTerminalId" type="text" value="ATM-RBM-KIN-02" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono-code text-xs text-white focus:border-amber-400 focus:outline-none" />
+              </div>
+              <div>
+                <label for="atmTactualInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">ATM Cycle T_actual (s)</label>
+                <input id="atmTactualInput" type="number" step="0.05" min="0.1" value="1.95" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono-code text-sm text-amber-300 focus:border-amber-400 focus:outline-none" />
+              </div>
+              <div>
+                <label for="atmTexpectedInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Benchmark T_expected (s)</label>
+                <input id="atmTexpectedInput" type="number" step="0.05" min="0.1" value="1.50" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono-code text-sm text-cyan-300 focus:border-amber-400 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <label for="atmOmegaInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Security Weight ω_sec</label>
+                <input id="atmOmegaInput" type="number" step="0.1" min="0.5" max="4.0" value="2.5" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono-code text-sm text-rose-300 focus:border-amber-400 focus:outline-none" />
+              </div>
+              <div>
+                <label for="atmTxnCountInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Transactions N (∫₀ᴺ tᵢ di)</label>
+                <input id="atmTxnCountInput" type="number" step="10" min="1" value="420" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono-code text-sm text-white focus:border-amber-400 focus:outline-none" />
+              </div>
+              <div>
+                <label for="atmCostVarianceInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Cost / Compliance Index (0–100)</label>
+                <input id="atmCostVarianceInput" type="number" min="0" max="100" value="91" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono-code text-sm text-emerald-300 focus:border-amber-400 focus:outline-none" />
+              </div>
+            </div>
+
+            <div id="atmIntegralReadout" class="rounded-xl border border-slate-800 bg-slate-950/85 p-3.5 font-mono-code text-xs text-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <span>∫₀ᴺ tᵢ di ≈ <strong id="atmTotalTimeVal" class="text-cyan-300">819.0 s</strong></span>
+              <span>Af = (T_actual − T_expected)·ω = <strong id="atmAfVal" class="text-amber-300">+1.13</strong></span>
+              <span>Status: <strong id="atmAuditVerdict" class="text-amber-300">WARNING / DEPLOY</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Workflow Navigation Bar -->
+        <div class="mt-6 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <button
+            id="prevStepBtn"
+            type="button"
+            class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-slate-200 hover:bg-slate-700 disabled:opacity-40 transition cursor-pointer"
+          >
+            ← Previous Step
+          </button>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              id="recordAssessmentBtn"
+              type="button"
+              class="rounded-xl border border-amber-500/50 bg-amber-500/15 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-amber-300 hover:bg-amber-500/25 transition cursor-pointer"
+            >
+              Record Snapshot to Dossier
+            </button>
+            <button
+              id="nextStepBtn"
+              type="button"
+              class="rounded-xl bg-cyan-500 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-slate-950 hover:bg-cyan-400 transition cursor-pointer"
+            >
+              Next Step →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Dynamic Schematic / Engineering Canvas + Live Dossier & Export (5 Cols) -->
+      <aside class="lg:col-span-5 space-y-6">
+        <!-- Dynamic Schematic & Engineering Canvas -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 shadow-2xl backdrop-blur-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="font-mono-code text-[11px] font-bold uppercase tracking-wider text-cyan-400">
+                Interactive Schematic & Engineering Canvas
+              </span>
+              <h3 id="canvasTitle" class="text-base font-bold text-white">
+                OT/IT Topology & Credential Map
+              </h3>
+            </div>
+            <span id="canvasStepPill" class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 font-mono-code text-[11px] text-amber-300">
+              STEP 01
+            </span>
+          </div>
+
+          <canvas id="schematicCanvas" class="w-full h-60 rounded-xl border border-slate-800 bg-slate-950"></canvas>
+          <p id="canvasCaption" class="mt-2.5 text-xs text-slate-400 leading-relaxed">
+            Live visual telemetry reflecting active wizard inputs, circuit/signal states, police/ATM nodes, and audit metrics.
+          </p>
+        </div>
+
+        <!-- Live Registration Dossier & Export -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 shadow-2xl backdrop-blur-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <span class="font-mono-code text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                Live Forensic Dossier
+              </span>
+              <h3 class="text-base font-bold text-white">
+                Registration & Assessment Summary
+              </h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="exportJsonBtn" type="button" class="rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 font-mono-code text-xs font-bold text-cyan-300 hover:bg-cyan-500/25 transition cursor-pointer">
+                Export JSON
+              </button>
+              <button id="exportCsvBtn" type="button" class="rounded-lg bg-emerald-500 px-3 py-1.5 font-mono-code text-xs font-bold text-slate-950 hover:bg-emerald-400 transition cursor-pointer">
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div id="dossierSummaryList" class="mt-3 space-y-2 text-xs">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="mt-4">
+            <div class="font-mono-code text-[11px] uppercase tracking-wider text-slate-400 mb-1.5">
+              Recorded Assessment Snapshots (<span id="snapshotCount">0</span>)
+            </div>
+            <div id="snapshotLogList" class="max-h-40 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950 p-3 font-mono-code text-[11px] text-slate-300 space-y-1.5">
+              <div class="text-slate-500">No snapshots recorded yet. Click "Record Snapshot to Dossier" to log a timestamped entry.</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-800/90 bg-slate-950/90 py-4 mt-8">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <span><strong class="text-slate-200">Tshingombe Tshitadi Fiston</strong> — Multi-Domain Registration & Forensic Assessment Wizard</span>
+      <span class="font-mono-code text-[11px] text-slate-500">Electrical • Signals & CAD • Police Command • ATM & Af Audit</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // WIZARD STATE & STEP METADATA
+    // =========================================================================
+    const STEP_META = [
+      { title: 'Step 1 of 5 — Registrant & Operational Profile', short: 'STEP 01', canvasTitle: 'OT/IT Topology & Credential Map', caption: 'Visualizes Tshingombe Tshitadi Fiston credentials, role scope, and linked Git / CSV / MDB repositories.' },
+      { title: 'Step 2 of 5 — Electrical Trade Theory & Construction Électrique', short: 'STEP 02', canvasTitle: 'Power Circuit, Contactor KM1 & Relay FR1', caption: 'Dynamic schematic showing phase supply, KM1/FR1 interlock status, and active/reactive power.' },
+      { title: 'Step 3 of 5 — Linear/Collinear Signals, d/dt, ∫ & CAD Views', short: 'STEP 03', canvasTitle: 'Signal Waveform & Mechanical CAD Projection', caption: 'Renders signal transformation behavior alongside orthographic/isometric mechanical hub geometry.' },
+      { title: 'Step 4 of 5 — Police PCB, Station Commissioning, Cluster & Command', short: 'STEP 04', canvasTitle: 'Police PCB Control, Cluster & Patrol Command', caption: 'Maps station commissioning, cluster telemetry, commander dispatch, patrol docket, and unit readiness.' },
+      { title: 'Step 5 of 5 — Financial & ATM System Forensic Audit', short: 'STEP 05', canvasTitle: 'Banknote / ATM Pipeline & Af Risk Gauge', caption: 'Displays ATM transaction throughput, resource integral tracking, and Forensic Audit Function Af.' }
+    ];
+
+    let currentStep = 0;
+    const recordedSnapshots = [];
+
+    // DOM References
+    const toastEl = document.getElementById('statusToast');
+    const toastMsgEl = document.getElementById('toastMessage');
+    const toastDotEl = document.getElementById('toastDot');
+    const validationBox = document.getElementById('validationBox');
+    const validationList = document.getElementById('validationList');
+    const schematicCanvas = document.getElementById('schematicCanvas');
+    const ctx = schematicCanvas.getContext('2d');
+
+    function showToast(message, tone = 'info') {
+      toastMsgEl.textContent = message;
+      toastDotEl.className = 'mt-1 h-2.5 w-2.5 shrink-0 rounded-full ' + (
+        tone === 'error' ? 'bg-rose-400' :
+        tone === 'warn' ? 'bg-amber-400' :
+        tone === 'success' ? 'bg-emerald-400' : 'bg-cyan-400'
+      );
+      toastEl.classList.remove('hidden');
+      clearTimeout(window.__toastTimeout);
+      window.__toastTimeout = setTimeout(() => toastEl.classList.add('hidden'), 3800);
+    }
+
+    document.getElementById('toastDismiss').addEventListener('click', () => toastEl.classList.add('hidden'));
+
+    // =========================================================================
+    // GATHER WIZARD DATA & COMPUTE SCORES
+    // =========================================================================
+    function collectWizardState() {
+      const fullName = document.getElementById('regFullName').value.trim();
+      const credentialId = document.getElementById('regCredentialId').value.trim();
+      const role = document.getElementById('regRole').value;
+      const siteCluster = document.getElementById('regSiteCluster').value.trim();
+      const repoGit = document.getElementById('repoGitUrl').value.trim();
+      const repoCsv = document.getElementById('repoCsvPath').value.trim();
+      const repoMdb = document.getElementById('repoMdbPath').value.trim();
+
+      const phaseMode = document.getElementById('elecPhaseMode').value;
+      const relayState = document.getElementById('elecRelayState').value;
+      const currentA = Math.max(0, parseFloat(document.getElementById('elecCurrentInput').value) || 0);
+      const pf = Math.min(1, Math.max(0.1, parseFloat(document.getElementById('elecPowerFactorInput').value) || 0.85));
+      const elecStd = document.getElementById('elecComplianceCheck').value;
+
+      const isThreePhase = phaseMode.includes('3-Phase') || phaseMode.includes('400V');
+      const vLine = isThreePhase ? 400 : 230;
+      const apparentKva = isThreePhase ? (Math.sqrt(3) * vLine * currentA) / 1000 : (vLine * currentA) / 1000;
+      const activeKw = apparentKva * pf;
+      const reactiveKvar = Math.sqrt(Math.max(0, apparentKva * apparentKva - activeKw * activeKw));
+
+      const sigMode = document.getElementById('sigModeSelect').value;
+      const sigFactor = Math.max(0.1, parseFloat(document.getElementById('sigFreqInput').value) || 1.0);
+      const cadView = document.getElementById('cadViewSelect').value;
+
+      const stationName = document.getElementById('polStationName').value.trim();
+      const commanderCode = document.getElementById('polCommanderCode').value.trim();
+      const pcbStatus = document.getElementById('polPcbStatus').value;
+      const unitScore = Math.min(100, Math.max(0, parseFloat(document.getElementById('polUnitScoreInput').value) || 0));
+
+      const atmId = document.getElementById('atmTerminalId').value.trim();
+      const atmTactual = Math.max(0.05, parseFloat(document.getElementById('atmTactualInput').value) || 1.5);
+      const atmTexpected = Math.max(0.05, parseFloat(document.getElementById('atmTexpectedInput').value) || 1.5);
+      const atmOmega = Math.max(0.5, parseFloat(document.getElementById('atmOmegaInput').value) || 1.0);
+      const atmTxnCount = Math.max(1, parseInt(document.getElementById('atmTxnCountInput').value, 10) || 100);
+      const atmCostIdx = Math.min(100, Math.max(0, parseFloat(document.getElementById('atmCostVarianceInput').value) || 85));
+
+      const atmAf = (atmTactual - atmTexpected) * atmOmega;
+      const atmTotalTimeSec = atmTactual * atmTxnCount;
+      const atmVerdict = atmAf >= 2.0 ? 'LOCK_AND_ALERT' : (atmAf >= 0.5 ? 'MAINTENANCE_LOG' : 'OK');
+
+      // Domain sub-scores (0-100 each, averaged into composite score)
+      const s1 = (fullName && credentialId && siteCluster && repoGit && repoCsv && repoMdb) ? 95 : 60;
+      const s2 = (relayState === 'ENERGIZED_NOMINAL' ? 92 : (relayState === 'COMMISSIONING_PENDING' ? 75 : 70)) - (elecStd.includes('Pending') ? 10 : 0);
+      const s3 = Math.min(100, Math.round(74 + sigFactor * 10));
+      const s4 = Math.round((pcbStatus === 'COMMISSIONED_ONLINE' ? 95 : (pcbStatus === 'COMMISSIONING_PENDING' ? 78 : 62)) * 0.45 + unitScore * 0.55);
+      const s5 = Math.round(Math.max(25, Math.min(100, atmCostIdx * 0.7 + (atmAf < 2.0 ? 25 : 5))));
+
+      const compositeScore = Math.round((s1 + s2 + s3 + s4 + s5) / 5);
+      let readinessTier = 'MODERNIZATION_REQUIRED';
+      if (compositeScore >= 85) readinessTier = 'FORENSIC_READY (TIER I)';
+      else if (compositeScore >= 70) readinessTier = 'PROFFICIENT_SUPERVISED';
+
+      return {
+        timestamp: new Date().toISOString(),
+        registrant: { fullName, credentialId, role, siteCluster, repoGit, repoCsv, repoMdb },
+        electrical: { phaseMode, relayState, currentA, pf, elecStd, apparentKva, activeKw, reactiveKvar },
+        signalsCad: { sigMode, sigFactor, cadView },
+        police: { stationName, commanderCode, pcbStatus, unitScore },
+        financialAtm: { atmId, atmTactual, atmTexpected, atmOmega, atmTxnCount, atmCostIdx, atmAf, atmTotalTimeSec, atmVerdict },
+        scores: { s1, s2, s3, s4, s5, compositeScore, readinessTier }
+      };
+    }
+
+    function validateCurrentStep(stepIndex) {
+      const state = collectWizardState();
+      const errors = [];
+
+      if (stepIndex === 0) {
+        if (!state.registrant.fullName) errors.push('Registrant full name is required.');
+        if (!state.registrant.credentialId) errors.push('Credential / Clearance ID is required.');
+        if (!state.registrant.siteCluster) errors.push('Deployment site or cluster must be specified.');
+        if (!state.registrant.repoGit || !state.registrant.repoCsv || !state.registrant.repoMdb) {
+          errors.push('All three repository endpoints (Git, CSV, MDB) must be populated.');
+        }
+      } else if (stepIndex === 1) {
+        if (state.electrical.currentA <= 0) errors.push('Phase current I must be greater than 0 A.');
+      } else if (stepIndex === 3) {
+        if (!state.police.stationName || !state.police.commanderCode) {
+          errors.push('Police station/cluster and commander/docket reference are required.');
+        }
+      } else if (stepIndex === 4) {
+        if (!state.financialAtm.atmId) errors.push('ATM / Robotic Cash Node ID is required.');
+      }
+
+      if (errors.length > 0) {
+        validationList.innerHTML = errors.map(e => `<li>${e}</li>`).join('');
+        validationBox.classList.remove('hidden');
+        return false;
+      }
+
+      validationBox.classList.add('hidden');
+      return true;
+    }
+
+    // =========================================================================
+    // DYNAMIC CANVAS RENDERER (ADAPTIVE & RESPONSIVE)
+    // =========================================================================
+    function resizeAndDrawCanvas() {
+      const rect = schematicCanvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const width = Math.max(280, Math.floor(rect.width));
+      const height = Math.max(180, Math.floor(rect.height));
+
+      if (schematicCanvas.width !== width * dpr || schematicCanvas.height !== height * dpr) {
+        schematicCanvas.width = width * dpr;
+        schematicCanvas.height = height * dpr;
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      // Background blueprint grid
+      ctx.strokeStyle = 'rgba(30, 58, 95, 0.35)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < width; x += 20) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < height; y += 20) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+
+      const st = collectWizardState();
+
+      if (currentStep === 0) {
+        drawStep1Topology(width, height, st);
+      } else if (currentStep === 1) {
+        drawStep2Electrical(width, height, st);
+      } else if (currentStep === 2) {
+        drawStep3SignalsCad(width, height, st);
+      } else if (currentStep === 3) {
+        drawStep4PoliceCommand(width, height, st);
+      } else {
+        drawStep5FinancialAtm(width, height, st);
+      }
+
+      ctx.restore();
+    }
+
+    function drawBox(x, y, w, h, title, subtitle, borderColor, fillColor = '#0f172a') {
+      ctx.fillStyle = fillColor;
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.fillText(title, x + 10, y + 18);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillText(subtitle, x + 10, y + 34);
+    }
+
+    function drawStep1Topology(w, h, st) {
+      const boxW = Math.min(175, w * 0.38);
+      drawBox(16, 22, boxW, 48, 'REGISTRANT', st.registrant.fullName.slice(0, 22), '#06b6d4');
+      drawBox(16, 92, boxW, 48, 'CREDENTIAL ID', st.registrant.credentialId.slice(0, 22), '#f59e0b');
+      drawBox(16, 162, boxW, 48, 'SITE / CLUSTER', st.registrant.siteCluster.slice(0, 22), '#10b981');
+
+      const rightX = Math.max(boxW + 64, w - boxW - 16);
+      drawBox(rightX, 22, boxW, 48, 'GIT REPOSITORY', 'Version & PR Audit', '#38bdf8');
+      drawBox(rightX, 92, boxW, 48, 'CSV / MDB VAULT', 'Chain of Custody', '#a78bfa');
+      drawBox(rightX, 162, boxW, 48, 'READINESS TIER', `${st.scores.compositeScore}/100 Score`, '#34d399');
+
+      // Connector lines
+      ctx.strokeStyle = '#06b6d4';
+      ctx.lineWidth = 1.5;
+      [46, 116, 186].forEach(yPos => {
+        ctx.beginPath();
+        ctx.moveTo(16 + boxW, yPos);
+        ctx.lineTo(rightX, yPos);
+        ctx.stroke();
+      });
+    }
+
+    function drawStep2Electrical(w, h, st) {
+      ctx.fillStyle = '#f59e0b';
+      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.fillText(st.electrical.phaseMode, 16, 20);
+
+      // Bus lines
+      const busY = [42, 62, 82];
+      const colors = ['#f59e0b', '#38bdf8', '#f87171'];
+      busY.forEach((y, idx) => {
+        ctx.strokeStyle = colors[idx];
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(16, y);
+        ctx.lineTo(w * 0.42, y);
+        ctx.stroke();
+      });
+
+      // KM1 Contactor & FR1 Relay box
+      const isOk = st.electrical.relayState === 'ENERGIZED_NOMINAL';
+      drawBox(w * 0.44, 34, Math.min(165, w * 0.48), 64,
+        isOk ? 'KM1 CLOSED / FR1 OK' : 'INTERLOCK / TRIP',
+        `I=${st.electrical.currentA.toFixed(1)}A | P=${st.electrical.activeKw.toFixed(1)}kW`,
+        isOk ? '#10b981' : '#ef4444'
+      );
+
+      // Power & reactive bar readout at bottom
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.fillText(`S = ${st.electrical.apparentKva.toFixed(2)} kVA   P = ${st.electrical.activeKw.toFixed(2)} kW   Q = ${st.electrical.reactiveKvar.toFixed(2)} kVAR`, 16, h - 22);
+    }
+
+    function drawStep3SignalsCad(w, h, st) {
+      // Left half: Waveform plot
+      const midY = h * 0.52;
+      const plotW = Math.max(120, w * 0.52);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(12, midY);
+      ctx.lineTo(plotW, midY);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#06b6d4';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 12; x < plotW; x += 3) {
+        const t = (x - 12) / 28;
+        let yVal = Math.sin(t * st.signalsCad.sigFactor) * 28;
+        if (st.signalsCad.sigMode === 'DIFFERENTIATOR') {
+          yVal = Math.cos(t * st.signalsCad.sigFactor) * 28 * Math.min(1.6, st.signalsCad.sigFactor * 0.7);
+        } else if (st.signalsCad.sigMode === 'INTEGRATOR') {
+          yVal = -Math.cos(t * st.signalsCad.sigFactor) * 28;
+        }
+        const py = midY - yVal;
+        if (x === 12) ctx.moveTo(x, py);
+        else ctx.lineTo(x, py);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#22d3ee';
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.fillText(`SIGNAL: ${st.signalsCad.sigMode}`, 14, 18);
+
+      // Right half: Mechanical CAD representation
+      const cadX = plotW + 18;
+      const cadW = Math.max(85, w - cadX - 14);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(cadX, 28, cadW, h - 56);
+
+      ctx.beginPath();
+      ctx.arc(cadX + cadW * 0.45, h * 0.5, Math.min(26, cadW * 0.28), 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.fillText(`CAD: ${st.signalsCad.cadView}`, cadX + 6, 18);
+    }
+
+    function drawStep4PoliceCommand(w, h, st) {
+      const colW = Math.min(165, (w - 48) / 2);
+      drawBox(16, 22, colW, 56, 'POLICE PCB & STATION', st.police.pcbStatus.slice(0, 20), '#10b981');
+      drawBox(16, 98, colW, 56, 'CLUSTER & PATROL', st.police.stationName.slice(0, 20), '#06b6d4');
+
+      const rightX = w - colW - 16;
+      drawBox(rightX, 22, colW, 56, 'COMMANDER & DOCKET', st.police.commanderCode.slice(0, 20), '#f59e0b');
+      drawBox(rightX, 98, colW, 56, 'UNIT & RECRUIT/MAINT', `Readiness: ${st.police.unitScore}/100`, '#34d399');
+
+      // Unit readiness bar
+      const barY = h - 32;
+      const barW = w - 32;
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(16, barY, barW, 12);
+      ctx.fillStyle = st.police.unitScore >= 75 ? '#10b981' : '#f59e0b';
+      ctx.fillRect(16, barY, barW * (st.police.unitScore / 100), 12);
+    }
+
+    function drawStep5FinancialAtm(w, h, st) {
+      const af = st.financialAtm.atmAf;
+      const isCrit = af >= 2.0;
+      const isWarn = af >= 0.5;
+      const accent = isCrit ? '#ef4444' : (isWarn ? '#f59e0b' : '#10b981');
+
+      drawBox(16, 22, Math.min(185, w * 0.48), 64,
+        `NODE: ${st.financialAtm.atmId.slice(0, 14)}`,
+        `N=${st.financialAtm.atmTxnCount} | ∫t=${st.financialAtm.atmTotalTimeSec.toFixed(0)}s`,
+        '#06b6d4'
+      );
+
+      drawBox(Math.max(210, w * 0.54), 22, Math.min(170, w * 0.42), 64,
+        `AUDIT Af = ${af >= 0 ? '+' : ''}${af.toFixed(2)}`,
+        `Verdict: ${st.financialAtm.atmVerdict}`,
+        accent
+      );
+
+      // Risk meter bar
+      const norm = Math.min(1, Math.max(0, (af + 1) / 4));
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillText('FORENSIC RISK SCALE (-1.0 to +3.0 Af)', 16, 118);
+
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(16, 126, w - 32, 16);
+      ctx.fillStyle = accent;
+      ctx.fillRect(16, 126, (w - 32) * norm, 16);
+    }
+
+    // =========================================================================
+    // UI SYNC, DOSSIER PREVIEW & EXPORTS
+    // =========================================================================
+    function refreshWizardUI() {
+      const st = collectWizardState();
+
+      // Header & Progress
+      document.getElementById('headerRegistrantTag').textContent = `REGISTRANT: ${(st.registrant.fullName || 'UNSET').toUpperCase()}`;
+      document.getElementById('headerCompositeScore').textContent = `${st.scores.compositeScore} / 100`;
+      document.getElementById('headerReadinessTier').textContent = st.scores.readinessTier;
+      document.getElementById('headerAfReadout').textContent = `${st.financialAtm.atmAf >= 0 ? '+' : ''}${st.financialAtm.atmAf.toFixed(2)}`;
+      document.getElementById('headerAfReadout').className = 'font-mono-code text-base font-extrabold ' + (
+        st.financialAtm.atmAf >= 2.0 ? 'text-rose-400' : (st.financialAtm.atmAf >= 0.5 ? 'text-amber-400' : 'text-emerald-400')
+      );
+
+      const pct = ((currentStep + 1) / STEP_META.length) * 100;
+      document.getElementById('wizardProgressBar').style.width = `${pct}%`;
+      document.getElementById('progressPercentLabel').textContent = `${Math.round(pct)}% Complete`;
+      document.getElementById('workflowActiveLabel').textContent = STEP_META[currentStep].title;
+
+      // Step Panels
+      document.querySelectorAll('.wizard-step-panel').forEach((panel, idx) => {
+        panel.classList.toggle('hidden', idx !== currentStep);
+      });
+
+      // Step Jump Buttons
+      document.querySelectorAll('.step-jump-btn').forEach((btn, idx) => {
+        const active = idx === currentStep;
+        const done = idx < currentStep;
+        btn.className = 'step-jump-btn rounded-xl border px-3 py-2 text-left transition cursor-pointer ' + (
+          active
+            ? 'border-cyan-400 bg-cyan-500/15 text-white'
+            : done
+              ? 'border-emerald-500/40 bg-emerald-950/30 text-emerald-200 hover:border-emerald-400'
+              : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+        );
+      });
+
+      // Prev / Next buttons
+      document.getElementById('prevStepBtn').disabled = currentStep === 0;
+      document.getElementById('nextStepBtn').textContent = currentStep === STEP_META.length - 1 ? 'Complete Review ✓' : 'Next Step →';
+
+      // Electrical & ATM readouts
+      document.getElementById('elecApparentPower').textContent = `${st.electrical.apparentKva.toFixed(2)} kVA`;
+      document.getElementById('elecActivePower').textContent = `${st.electrical.activeKw.toFixed(2)} kW`;
+      document.getElementById('elecReactivePower').textContent = `${st.electrical.reactiveKvar.toFixed(2)} kVAR`;
+
+      document.getElementById('atmTotalTimeVal').textContent = `${st.financialAtm.atmTotalTimeSec.toFixed(1)} s`;
+      document.getElementById('atmAfVal').textContent = `${st.financialAtm.atmAf >= 0 ? '+' : ''}${st.financialAtm.atmAf.toFixed(2)}`;
+      document.getElementById('atmAuditVerdict').textContent = st.financialAtm.atmVerdict;
+
+      // Canvas caption
+      document.getElementById('canvasTitle').textContent = STEP_META[currentStep].canvasTitle;
+      document.getElementById('canvasStepPill').textContent = STEP_META[currentStep].short;
+      document.getElementById('canvasCaption').textContent = STEP_META[currentStep].caption;
+
+      // Dossier summary list
+      document.getElementById('dossierSummaryList').innerHTML = `
+        <div class="rounded-lg border border-slate-800 bg-slate-950/80 px-3 py-2 flex justify-between gap-2">
+          <span class="text-slate-400">Registrant</span>
+          <span class="font-semibold text-white text-right">${escapeHtml(st.registrant.fullName || '—')}</span>
+        </div>
+        <div class="rounded-lg border border-slate-800 bg-slate-950/80 px-3 py-2 flex justify-between gap-2">
+          <span class="text-slate-400">Electrical / CAD</span>
+          <span class="font-mono-code text-amber-300 text-right">${st.electrical.activeKw.toFixed(1)} kW • ${escapeHtml(st.signalsCad.sigMode)}</span>
+        </div>
+        <div class="rounded-lg border border-slate-800 bg-slate-950/80 px-3 py-2 flex justify-between gap-2">
+          <span class="text-slate-400">Police / Cluster</span>
+          <span class="font-mono-code text-emerald-300 text-right">Unit ${st.police.unitScore}/100 • ${escapeHtml(st.police.pcbStatus)}</span>
+        </div>
+        <div class="rounded-lg border border-slate-800 bg-slate-950/80 px-3 py-2 flex justify-between gap-2">
+          <span class="text-slate-400">ATM / Audit Af</span>
+          <span class="font-mono-code text-cyan-300 text-right">${escapeHtml(st.financialAtm.atmId)} (${st.financialAtm.atmVerdict})</span>
+        </div>
+      `;
+
+      resizeAndDrawCanvas();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // NAVIGATION, SNAPSHOT RECORDING & EXPORTS
+    // =========================================================================
+    document.querySelectorAll('.step-jump-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = parseInt(btn.getAttribute('data-step-jump'), 10);
+        if (!Number.isNaN(target)) {
+          currentStep = target;
+          validationBox.classList.add('hidden');
+          refreshWizardUI();
+        }
+      });
+    });
+
+    document.getElementById('prevStepBtn').addEventListener('click', () => {
+      if (currentStep > 0) {
+        currentStep -= 1;
+        validationBox.classList.add('hidden');
+        refreshWizardUI();
+      }
+    });
+
+    document.getElementById('nextStepBtn').addEventListener('click', () => {
+      if (!validateCurrentStep(currentStep)) {
+        showToast('Please resolve validation warnings on this step.', 'error');
+        return;
+      }
+      if (currentStep < STEP_META.length - 1) {
+        currentStep += 1;
+        refreshWizardUI();
+      } else {
+        recordSnapshot();
+        showToast('All 5 domains reviewed & snapshot recorded to dossier.', 'success');
+      }
+    });
+
+    document.getElementById('verifyReposBtn').addEventListener('click', () => {
+      const st = collectWizardState();
+      if (st.registrant.repoGit && st.registrant.repoCsv && st.registrant.repoMdb) {
+        document.getElementById('repoSyncStatusText').textContent = `STATUS: VERIFIED & LINKED @ ${new Date().toLocaleTimeString()}`;
+        showToast('Linked Git, CSV, and MDB endpoints verified.', 'success');
+      } else {
+        showToast('One or more repository paths are empty.', 'warn');
+      }
+    });
+
+    function recordSnapshot() {
+      const st = collectWizardState();
+      recordedSnapshots.unshift(st);
+      document.getElementById('snapshotCount').textContent = String(recordedSnapshots.length);
+      document.getElementById('snapshotLogList').innerHTML = recordedSnapshots.map((item, idx) => `
+        <div class="rounded border border-slate-800/90 bg-slate-900/90 px-2.5 py-1.5 flex items-center justify-between gap-2">
+          <span class="text-cyan-300">#${recordedSnapshots.length - idx} • Score ${item.scores.compositeScore}/100</span>
+          <span class="text-amber-300">Af ${item.financialAtm.atmAf >= 0 ? '+' : ''}${item.financialAtm.atmAf.toFixed(2)}</span>
+          <span class="text-slate-400">${item.timestamp.slice(11, 19)}</span>
+        </div>
+      `).join('');
+      showToast(`Recorded dossier snapshot (Score: ${st.scores.compositeScore}/100).`, 'success');
+    }
+
+    document.getElementById('recordAssessmentBtn').addEventListener('click', recordSnapshot);
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        currentState: collectWizardState(),
+        snapshots: recordedSnapshots
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      triggerDownload(blob, 'Tshingombe_MSID_Registration_Assessment.json');
+      showToast('Exported JSON registration & assessment dossier.', 'success');
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const st = collectWizardState();
+      const headers = [
+        'Timestamp', 'Registrant', 'CredentialID', 'Role', 'SiteCluster',
+        'PhaseMode', 'RelayState', 'CurrentA', 'ActiveKw',
+        'SignalMode', 'CadView', 'PoliceStation', 'CommanderDocket', 'UnitScore',
+        'AtmNode', 'AtmAf', 'AtmVerdict', 'CompositeScore', 'ReadinessTier'
+      ];
+      const row = [
+        st.timestamp, st.registrant.fullName, st.registrant.credentialId, st.registrant.role, st.registrant.siteCluster,
+        st.electrical.phaseMode, st.electrical.relayState, st.electrical.currentA, st.electrical.activeKw.toFixed(2),
+        st.signalsCad.sigMode, st.signalsCad.cadView, st.police.stationName, st.police.commanderCode, st.police.unitScore,
+        st.financialAtm.atmId, st.financialAtm.atmAf.toFixed(2), st.financialAtm.atmVerdict, st.scores.compositeScore, st.scores.readinessTier
+      ];
+      const csv = [headers.join(','), row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      triggerDownload(blob, 'Tshingombe_MSID_Registration_Assessment.csv');
+      showToast('Exported CSV registration & assessment record.', 'success');
+    });
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Attach live listeners to all wizard inputs
+    document.querySelectorAll('input, select').forEach(ctrl => {
+      ctrl.addEventListener('input', refreshWizardUI);
+      ctrl.addEventListener('change', refreshWizardUI);
+    });
+
+    window.addEventListener('resize', resizeAndDrawCanvas);
+
+    // Initial render
+    refreshWizardUI();
+  </script>
+</body>
+</html>

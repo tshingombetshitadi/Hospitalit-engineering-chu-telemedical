@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IMCS — 40-Module Integration Matrix & Compliance Table (EN/FR)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              925: '#0c1322'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .code-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Subtle custom scrollbars for responsive wide matrix table */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.5);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.7);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+  <!-- App Shell -->
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Top Header & Bilingual Controls -->
+    <header class="sticky top-0 z-30 backdrop-blur-xl bg-slate-950/90 border-b border-slate-800/80">
+      <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <!-- Title & Context Badges -->
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 code-mono">
+                IMCS v4.0
+              </span>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                SAQA ID 110439 • N-Diploma • ISO 37301
+              </span>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                DRC / RSA Dual Context
+              </span>
+            </div>
+            <h1 id="ui-app-title" class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+              Integrated Management & Compliance System — 40-Module Integration Matrix
+            </h1>
+            <p id="ui-app-subtitle" class="text-xs sm:text-sm text-slate-400 max-w-4xl">
+              General cross-domain table linking TVET/Engineering pedagogy, electronics & VBA control systems, regulatory audit evidence, and socio-labour governance.
+            </p>
+          </div>
+
+          <!-- Action Toolbar: Language Toggle, View Mode, Export -->
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+            <!-- EN/FR Language Switcher -->
+            <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800" role="group" aria-label="Language Selector">
+              <button
+                id="btn-lang-en"
+                type="button"
+                onclick="setLanguage('en')"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-cyan-500 text-slate-950 shadow-sm"
+              >
+                EN
+              </button>
+              <button
+                id="btn-lang-fr"
+                type="button"
+                onclick="setLanguage('fr')"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white"
+              >
+                FR
+              </button>
+            </div>
+
+            <!-- Export CSV -->
+            <button
+              id="btn-export-csv"
+              type="button"
+              onclick="exportFilteredCSV()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 transition-colors"
+            >
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span id="ui-export-csv">Export CSV</span>
+            </button>
+
+            <!-- Export JSON -->
+            <button
+              id="btn-export-json"
+              type="button"
+              onclick="exportFilteredJSON()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 transition-colors"
+            >
+              <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span id="ui-export-json">Export JSON</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <!-- Non-intrusive Notification Toast Banner -->
+      <div id="status-banner" class="hidden rounded-xl border border-cyan-500/40 bg-cyan-950/50 px-4 py-3 text-sm text-cyan-200 flex items-center justify-between gap-4">
+        <span id="status-banner-text"></span>
+        <button type="button" onclick="hideBanner()" class="text-xs font-semibold uppercase tracking-wider text-cyan-300 hover:text-white px-2 py-1 rounded-lg hover:bg-cyan-900/50">
+          OK
+        </button>
+      </div>
+
+      <!-- KPI Summary Strip -->
+      <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4" aria-label="System Summary Metrics">
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4">
+          <div id="kpi-total-label" class="text-xs font-medium text-slate-400">Total Curriculum Modules</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span class="text-2xl font-bold text-white code-mono">40</span>
+            <span class="text-xs text-cyan-400 code-mono">M01–M40</span>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4">
+          <div id="kpi-filtered-label" class="text-xs font-medium text-slate-400">Visible in Matrix</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="kpi-filtered-count" class="text-2xl font-bold text-emerald-400 code-mono">40</span>
+            <span id="kpi-filtered-sub" class="text-xs text-slate-500">Active View</span>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4">
+          <div id="kpi-tvet-label" class="text-xs font-medium text-slate-400">TVET & Pedagogy</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span class="text-2xl font-bold text-indigo-400 code-mono">10</span>
+            <span class="text-xs text-slate-400 code-mono">M01–M10</span>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4">
+          <div id="kpi-elec-label" class="text-xs font-medium text-slate-400">Electronics & Control</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span class="text-2xl font-bold text-amber-400 code-mono">10</span>
+            <span class="text-xs text-slate-400 code-mono">M11–M20</span>
+          </div>
+        </div>
+        <div class="col-span-2 lg:col-span-1 rounded-2xl bg-slate-900/90 border border-slate-800 p-4">
+          <div id="kpi-audit-label" class="text-xs font-medium text-slate-400">Audit & Social/Labour</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span class="text-2xl font-bold text-rose-400 code-mono">20</span>
+            <span class="text-xs text-slate-400 code-mono">M21–M40</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Domain Track Filter Pills & Search Controls -->
+      <section class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 sm:p-5 space-y-4" aria-label="Filters and Search">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <!-- Domain Filter Buttons -->
+          <div id="domain-filter-group" class="flex flex-wrap gap-2">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Search & Reset -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full xl:w-auto">
+            <div class="relative flex-1 sm:w-80">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+              </svg>
+              <input
+                id="search-input"
+                type="text"
+                oninput="handleSearch(this.value)"
+                placeholder="Search module code, title, trigger, evidence, SAQA..."
+                class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500"
+              />
+            </div>
+
+            <select
+              id="stage-filter"
+              onchange="handleStageFilter(this.value)"
+              class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-200 focus:outline-none focus:border-cyan-500"
+            >
+              <!-- Populated dynamically -->
+            </select>
+
+            <button
+              id="btn-reset-filters"
+              type="button"
+              onclick="resetFilters()"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Filter Summary & Quick Legend -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/70 text-xs text-slate-400">
+          <div id="filter-status-text">Showing all 40 modules across 4 core integration tracks.</div>
+          <div id="legend-hint" class="text-slate-400">
+            Tip: Click any row or <span class="text-cyan-300 font-medium">Inspect</span> to open the full Module Integration & Chain Map.
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Workspace Grid: 40-Module General Table + Selected Module Integration Inspector -->
+      <div class="grid grid-cols-1 2xl:grid-cols-12 gap-6 items-start">
+        <!-- 40-Module General Table (8 cols on 2xl) -->
+        <section class="2xl:col-span-8 rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden shadow-xl" aria-label="40-Module General Table">
+          <div class="px-4 sm:px-6 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="ui-table-heading" class="text-base sm:text-lg font-bold text-white">
+                40-Module General Integration Table (M01–M40)
+              </h2>
+              <p id="ui-table-subheading" class="text-xs text-slate-400">
+                Cross-walk of prerequisites, system outputs, control/compliance triggers, and audit evidence.
+              </p>
+            </div>
+            <span id="ui-table-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 code-mono">
+              40 / 40
+            </span>
+          </div>
+
+          <div class="overflow-x-auto max-h-[760px] overflow-y-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="sticky top-0 z-10 bg-slate-900 border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                <tr>
+                  <th id="th-code" class="py-3 px-3.5 font-semibold whitespace-nowrap">Mod</th>
+                  <th id="th-title" class="py-3 px-3.5 font-semibold min-w-[230px]">Module & Track</th>
+                  <th id="th-prereq" class="py-3 px-3.5 font-semibold min-w-[140px]">Prerequisites</th>
+                  <th id="th-output" class="py-3 px-3.5 font-semibold min-w-[180px]">Core Output</th>
+                  <th id="th-trigger" class="py-3 px-3.5 font-semibold min-w-[170px]">Trigger / Control</th>
+                  <th id="th-evidence" class="py-3 px-3.5 font-semibold min-w-[170px]">Audit Evidence</th>
+                  <th id="th-action" class="py-3 px-3.5 font-semibold text-right whitespace-nowrap">Integration</th>
+                </tr>
+              </thead>
+              <tbody id="modules-table-body" class="divide-y divide-slate-800/70 text-xs sm:text-sm">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Module Integration Inspector & Chain Map (4 cols on 2xl) -->
+        <aside id="inspector-panel" class="2xl:col-span-4 rounded-2xl bg-slate-900/95 border border-slate-800 p-5 sm:p-6 space-y-5 shadow-xl 2xl:sticky 2xl:top-24" aria-label="Module Integration Inspector">
+          <!-- Populated dynamically -->
+        </aside>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-950 py-5 mt-10">
+      <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <span id="ui-footer-left">IMCS Compliance & Technical Architecture Matrix • Bilingual EN/FR</span>
+        <span id="ui-footer-right">TVET / N-Diploma / SAQA ID 110439 • PCB / Commutator / VBA • DHET / SAQA / QCTO / SETA / ISO 37301</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * Application State
+     * Holds current UI language ('en' | 'fr'), active domain filter ('ALL' | 'TVET' | 'ELEC' | 'AUDIT' | 'SOCIAL'),
+     * active stage filter ('ALL' | 'FOUNDATION' | 'OPERATIONAL' | 'GOVERNANCE'), search query string,
+     * and selected module ID for the Integration Inspector.
+     */
+    const state = {
+      lang: 'en',
+      domain: 'ALL',
+      stage: 'ALL',
+      search: '',
+      selectedId: 'M01'
+    };
+
+    /**
+     * Localized UI Strings (EN / FR)
+     */
+    const i18n = {
+      en: {
+        appTitle: 'Integrated Management & Compliance System — 40-Module Integration Matrix',
+        appSubtitle: 'General cross-domain table linking TVET/Engineering pedagogy, electronics & VBA control systems, regulatory audit evidence, and socio-labour governance.',
+        exportCsv: 'Export CSV',
+        exportJson: 'Export JSON',
+        kpiTotal: 'Total Curriculum Modules',
+        kpiFiltered: 'Visible in Matrix',
+        kpiFilteredSub: 'Filtered View',
+        kpiTvet: 'TVET & Pedagogy',
+        kpiElec: 'Electronics & Control',
+        kpiAudit: 'Audit & Social/Labour',
+        searchPlaceholder: 'Search module code, title, trigger, evidence, SAQA...',
+        resetBtn: 'Reset',
+        tableHeading: '40-Module General Integration Table (M01–M40)',
+        tableSubheading: 'Cross-walk of prerequisites, system outputs, control/compliance triggers, and audit evidence.',
+        thCode: 'Mod',
+        thTitle: 'Module & Track',
+        thPrereq: 'Prerequisites',
+        thOutput: 'Core Output',
+        thTrigger: 'Trigger / Control',
+        thEvidence: 'Audit Evidence',
+        thAction: 'Integration',
+        inspectBtn: 'Inspect',
+        selectedBtn: 'Selected',
+        noResultsTitle: 'No matching modules found',
+        noResultsDesc: 'Try adjusting your domain track filter, stage filter, or search keywords.',
+        footerLeft: 'IMCS Compliance & Technical Architecture Matrix • Bilingual EN/FR',
+        footerRight: 'TVET / N-Diploma / SAQA ID 110439 • PCB / Commutator / VBA • DHET / SAQA / QCTO / SETA / ISO 37301',
+        stageAll: 'All Integration Stages',
+        stageFoundation: 'Stage 1: Foundation & Theory',
+        stageOperational: 'Stage 2: Applied & Control Systems',
+        stageGovernance: 'Stage 3: Audit, Legal & Governance',
+        domains: {
+          ALL: 'All Tracks (40)',
+          TVET: 'TVET & Pedagogy (10)',
+          ELEC: 'Electronics & Control (10)',
+          AUDIT: 'Case Records & Audits (10)',
+          SOCIAL: 'Social & Labour Context (10)'
+        },
+        domainShort: {
+          TVET: 'TVET & Pedagogy',
+          ELEC: 'Electronics & Control',
+          AUDIT: 'Case Records & Audits',
+          SOCIAL: 'Social & Labour Context'
+        },
+        inspector: {
+          integrationProfile: 'Module Integration Profile',
+          stageLabel: 'Integration Stage',
+          standardRef: 'Standard / Regulatory Anchor',
+          prereqTitle: 'Upstream Prerequisites',
+          nonePrereq: 'Root Entry Module (No prior module prerequisite)',
+          downstreamTitle: 'Downstream Linked Modules',
+          noneDownstream: 'Terminal / Capstone Integration Node',
+          outputTitle: 'Primary System / Pedagogical Output',
+          triggerTitle: 'Control / Compliance Trigger',
+          evidenceTitle: 'Required Audit & Verification Evidence',
+          operationalNotes: 'Cross-Domain Integration Notes',
+          selectPrompt: 'Select any module to inspect its dependency chain.'
+        },
+        csvExported: (count) => `Exported ${count} module record(s) to CSV (bilingual EN/FR included).`,
+        jsonExported: (count) => `Exported ${count} module record(s) to JSON (bilingual EN/FR included).`,
+        emptyExportWarning: 'No modules match the current filter to export.'
+      },
+      fr: {
+        appTitle: 'Système Intégré de Gestion et de Conformité — Matrice d’Intégration (40 Modules)',
+        appSubtitle: 'Tableau général inter-domaines reliant pédagogie EFTP/ingénierie, systèmes électroniques et VBA, preuves d’audit réglementaire et gouvernance socio-professionnelle.',
+        exportCsv: 'Exporter CSV',
+        exportJson: 'Exporter JSON',
+        kpiTotal: 'Total des Modules du Programme',
+        kpiFiltered: 'Visibles dans la Matrice',
+        kpiFilteredSub: 'Vue Filtrée',
+        kpiTvet: 'EFTP & Pédagogie',
+        kpiElec: 'Électronique & Contrôle',
+        kpiAudit: 'Audits & Contexte Social',
+        searchPlaceholder: 'Rechercher code, titre, déclencheur, preuve, SAQA...',
+        resetBtn: 'Réinitialiser',
+        tableHeading: 'Tableau Général d’Intégration des 40 Modules (M01–M40)',
+        tableSubheading: 'Mise en correspondance des prérequis, sorties système, déclencheurs de contrôle/conformité et preuves d’audit.',
+        thCode: 'Mod',
+        thTitle: 'Module & Filière',
+        thPrereq: 'Prérequis',
+        thOutput: 'Sortie Clé',
+        thTrigger: 'Déclencheur / Contrôle',
+        thEvidence: 'Preuve d’Audit',
+        thAction: 'Intégration',
+        inspectBtn: 'Inspecter',
+        selectedBtn: 'Actif',
+        noResultsTitle: 'Aucun module correspondant trouvé',
+        noResultsDesc: 'Modifiez le filtre de filière, le stade d’intégration ou les mots-clés de recherche.',
+        footerLeft: 'Matrice d’Architecture Technique et de Conformité SIGC • Bilingue EN/FR',
+        footerRight: 'EFTP / Diplôme N / SAQA ID 110439 • PCB / Commutateur / VBA • DHET / SAQA / QCTO / SETA / ISO 37301',
+        stageAll: 'Tous les Stades d’Intégration',
+        stageFoundation: 'Stade 1 : Fondamentaux & Théorie',
+        stageOperational: 'Stade 2 : Systèmes Appliqués & Contrôle',
+        stageGovernance: 'Stade 3 : Audit, Juridique & Gouvernance',
+        domains: {
+          ALL: 'Toutes Filières (40)',
+          TVET: 'EFTP & Pédagogie (10)',
+          ELEC: 'Électronique & Contrôle (10)',
+          AUDIT: 'Dossiers & Audits (10)',
+          SOCIAL: 'Contexte Social & Travail (10)'
+        },
+        domainShort: {
+          TVET: 'EFTP & Pédagogie',
+          ELEC: 'Électronique & Contrôle',
+          AUDIT: 'Dossiers & Audits',
+          SOCIAL: 'Contexte Social & Travail'
+        },
+        inspector: {
+          integrationProfile: 'Profil d’Intégration du Module',
+          stageLabel: 'Stade d’Intégration',
+          standardRef: 'Référentiel Normatif / Réglementaire',
+          prereqTitle: 'Prérequis En Amont',
+          nonePrereq: 'Module Racine d’Entrée (Aucun module prérequis)',
+          downstreamTitle: 'Modules Liés En Aval',
+          noneDownstream: 'Nœud Terminal / Synthèse d’Intégration',
+          outputTitle: 'Sortie Pédagogique ou Système Principale',
+          triggerTitle: 'Déclencheur de Contrôle / Conformité',
+          evidenceTitle: 'Preuves d’Audit et de Vérification Requises',
+          operationalNotes: 'Notes d’Intégration Inter-Domaines',
+          selectPrompt: 'Sélectionnez un module pour inspecter sa chaîne de dépendance.'
+        },
+        csvExported: (count) => `${count} enregistrement(s) de module exporté(s) en CSV (bilingue EN/FR inclus).`,
+        jsonExported: (count) => `${count} enregistrement(s) de module exporté(s) en JSON (bilingue EN/FR inclus).`,
+        emptyExportWarning: 'Aucun module ne correspond au filtre actif pour l’exportation.'
+      }
+    };
+
+    /**
+     * Complete 40-Module General & Integration Dataset (M01 - M40)
+     * Structured across 4 tracks (10 modules each):
+     * - TVET (M01–M10): TVET / Engineering Pedagogy, SAQA ID 110439 & National N-Diploma
+     * - ELEC (M11–M20): Electronics, PCB, Commutator Cluster, Unifilar/Multifilar & VBA Triggerite Wizard
+     * - AUDIT (M21–M30): Case Records, DHET/SAQA/QCTO/SETA Audits & ISO 37301 Compliance
+     * - SOCIAL (M31–M40): Social, Xenophobia, Asylum/ID Systems, Labour Tensions & Governance Reform
+     */
+    const MODULES_40 = [
+      // ==================== TRACK 1: TVET & PEDAGOGY (M01 - M10) ====================
+      {
+        id: 'M01',
+        domain: 'TVET',
+        stage: 'FOUNDATION',
+        standard: 'SAQA ID 110439 • NQF L7',
+        title: {
+          en: 'TVET Philosophy, History & Socio-Economics',
+          fr: 'Philosophie, Histoire et Socio-Économie de l’EFTP'
+        },
+        prereq: [],
+        downstream: ['M02', 'M03', 'M31'],
+        output: {
+          en: 'Contextual TVET policy matrix (RSA/DRC)',
+          fr: 'Matrice contextuelle des politiques EFTP (RSA/RDC)'
+        },
+        trigger: {
+          en: 'Curriculum alignment with post-school demand',
+          fr: 'Alignement du curriculum sur la demande post-scolaire'
+        },
+        evidence: {
+          en: 'ELO 1 analytical seminar dossier & policy brief',
+          fr: 'Dossier analytique ELO 1 et note de politique'
+        },
+        notes: {
+          en: 'Establishes historical and economic grounding for technical education across South African and DRC institutional contexts.',
+          fr: 'Établit les fondements historiques et économiques de l’enseignement technique dans les contextes sud-africain et congolais.'
+        }
+      },
+      {
+        id: 'M02',
+        domain: 'TVET',
+        stage: 'FOUNDATION',
+        standard: 'National N-Diploma • NQF L6',
+        title: {
+          en: 'Vocational Trade vs. Engineering Science Taxonomy',
+          fr: 'Taxonomie Métier Vocational vs Science de l’Ingénieur'
+        },
+        prereq: ['M01'],
+        downstream: ['M04', 'M11', 'M21'],
+        output: {
+          en: 'Clear demarcation of applied trade & engineering theory',
+          fr: 'Démarcation claire entre pratique métier et théorie ingénierie'
+        },
+        trigger: {
+          en: 'Qualification scope & articulation review',
+          fr: 'Revue du périmètre de qualification et d’articulation'
+        },
+        evidence: {
+          en: 'Comparative competency grid & N3–N6 mapping sheet',
+          fr: 'Grille comparative de compétences et fiche N3–N6'
+        },
+        notes: {
+          en: 'Separates shop-floor execution and existing knowledge application from natural-science design and invention.',
+          fr: 'Distingue l’exécution en atelier et l’application des savoirs existants de la conception scientifique et de l’invention.'
+        }
+      },
+      {
+        id: 'M03',
+        domain: 'TVET',
+        stage: 'FOUNDATION',
+        standard: 'SAQA ID 110439 • ELO 2 & 6',
+        title: {
+          en: 'Educator Ethics, Law & Learner Diversity',
+          fr: 'Éthique de l’Éducateur, Droit et Diversité des Apprenants'
+        },
+        prereq: ['M01'],
+        downstream: ['M05', 'M22', 'M32'],
+        output: {
+          en: 'Inclusive classroom & workshop code of conduct',
+          fr: 'Code de conduite inclusif en classe et en atelier'
+        },
+        trigger: {
+          en: 'Learner misplacement or equity barrier alert',
+          fr: 'Alerte de mauvais placement ou barrière d’équité'
+        },
+        evidence: {
+          en: 'Ethics reflection log & inclusive lesson adaptations',
+          fr: 'Journal réflexif d’éthique et adaptations inclusives'
+        },
+        notes: {
+          en: 'Addresses ELO 2 and ELO 10 by mitigating learning barriers, misplacement, and non-inclusive instructional habits.',
+          fr: 'Répond aux ELO 2 et ELO 10 en réduisant les obstacles à l’apprentissage, le mauvais placement et les biais.'
+        }
+      },
+      {
+        id: 'M04',
+        domain: 'TVET',
+        stage: 'OPERATIONAL',
+        standard: 'SAQA ID 110439 • ELO 4, 8 & 13',
+        title: {
+          en: 'Workshop, Laboratory & Classroom Didactics',
+          fr: 'Didactique de l’Atelier, du Laboratoire et de la Classe'
+        },
+        prereq: ['M02'],
+        downstream: ['M06', 'M12', 'M23'],
+        output: {
+          en: 'Structured practical & theoretical lesson plans',
+          fr: 'Fiches pédagogiques pratiques et théoriques structurées'
+        },
+        trigger: {
+          en: 'Transition from theory to lab/simulated bench',
+          fr: 'Passage de la théorie au banc d’essai ou laboratoire'
+        },
+        evidence: {
+          en: 'Observed micro-teaching & lab instruction records',
+          fr: 'Fiches d’observation d’enseignement et de travaux pratiques'
+        },
+        notes: {
+          en: 'Bridges N-Diploma technical subjects with structured pedagogy in classrooms, workshops, and simulated environments.',
+          fr: 'Relie les disciplines techniques du Diplôme N à une pédagogie structurée en salle, atelier et simulation.'
+        }
+      },
+      {
+        id: 'M05',
+        domain: 'TVET',
+        stage: 'OPERATIONAL',
+        standard: 'SAQA ID 110439 • ELO 9 & Integrated',
+        title: {
+          en: 'Formative, Summative & Holistic Assessment',
+          fr: 'Évaluation Formative, Sommative et Intégrée'
+        },
+        prereq: ['M03'],
+        downstream: ['M07', 'M24'],
+        output: {
+          en: 'Moderated rubrics & Portfolio of Evidence (PoE)',
+          fr: 'Grilles modérées et Portfolio de Preuves (PoE)'
+        },
+        trigger: {
+          en: 'Assessment moderation or low-outcome anomaly',
+          fr: 'Anomalie de modération ou résultat faible anormale'
+        },
+        evidence: {
+          en: 'Marked assessments, moderation reports & PoE index',
+          fr: 'Évaluations corrigées, rapports de modération et index PoE'
+        },
+        notes: {
+          en: 'Implements three-level integrated assessment (module, cross-module, whole qualification) with transparent audit trails.',
+          fr: 'Met en œuvre l’évaluation intégrée à trois niveaux avec traçabilité transparente pour l’audit.'
+        }
+      },
+      {
+        id: 'M06',
+        domain: 'TVET',
+        stage: 'OPERATIONAL',
+        standard: 'SAQA ID 110439 • ELO 14 & 19',
+        title: {
+          en: 'Workshop Safety, OHS & Space Governance',
+          fr: 'Sécurité en Atelier, SST et Gouvernance des Espaces'
+        },
+        prereq: ['M04'],
+        downstream: ['M13', 'M25', 'M33'],
+        output: {
+          en: 'Safe workshop SOPs & hazard control checklists',
+          fr: 'POS sécurité atelier et listes de contrôle des risques'
+        },
+        trigger: {
+          en: 'PPE non-compliance or equipment hazard detected',
+          fr: 'Non-conformité EPI ou risque matériel détecté'
+        },
+        evidence: {
+          en: 'Workshop safety inspection log & incident register',
+          fr: 'Registre d’inspection sécurité atelier et incidents'
+        },
+        notes: {
+          en: 'Enforces discipline, equipment control, and occupational health/safety across technical learning spaces.',
+          fr: 'Impose la discipline, le contrôle des équipements et la santé-sécurité dans les espaces d’apprentissage technique.'
+        }
+      },
+      {
+        id: 'M07',
+        domain: 'TVET',
+        stage: 'OPERATIONAL',
+        standard: 'SAQA ID 110439 • PRO 410 / PRO 420',
+        title: {
+          en: 'Teaching Practice & Work-Integrated Learning (WIL)',
+          fr: 'Pratique d’Enseignement et Apprentissage Intégré au Travail'
+        },
+        prereq: ['M05'],
+        downstream: ['M08', 'M22'],
+        output: {
+          en: 'Verified teaching practice & industry placement log',
+          fr: 'Journal vérifié de pratique enseignante et stage industriel'
+        },
+        trigger: {
+          en: 'Mentor evaluation & workplace logbook sign-off',
+          fr: 'Évaluation du tuteur et validation du carnet de stage'
+        },
+        evidence: {
+          en: 'Mentor sign-offs, reflection essays & WIL attendance',
+          fr: 'Signatures du tuteur, essais réflexifs et assiduité WIL'
+        },
+        notes: {
+          en: 'Connects academic pedagogy with real workplace and college teaching environments under structured supervision.',
+          fr: 'Relie la pédagogie académique aux environnements réels en entreprise et collège sous supervision structurée.'
+        }
+      },
+      {
+        id: 'M08',
+        domain: 'TVET',
+        stage: 'OPERATIONAL',
+        standard: 'SAQA ID 110439 • ELO 11, 15 & 17',
+        title: {
+          en: 'Industry Alignment & Technological Currency',
+          fr: 'Alignement Industriel et Actualisation Technologique'
+        },
+        prereq: ['M07'],
+        downstream: ['M09', 'M14'],
+        output: {
+          en: 'Industry-to-curriculum gap & update report',
+          fr: 'Rapport d’écart industrie-curriculum et mise à jour'
+        },
+        trigger: {
+          en: 'Shift in industrial equipment or employer standards',
+          fr: 'Évolution des équipements industriels ou normes employeurs'
+        },
+        evidence: {
+          en: 'Industry exposure synthesis & syllabus revision notes',
+          fr: 'Synthèse d’immersion industrielle et notes de révision'
+        },
+        notes: {
+          en: 'Ensures TVET instruction reflects current workplace practices and emerging technological requirements.',
+          fr: 'Garantit que l’enseignement EFTP reflète les pratiques industrielles actuelles et les évolutions technologiques.'
+        }
+      },
+      {
+        id: 'M09',
+        domain: 'TVET',
+        stage: 'OPERATIONAL',
+        standard: 'SAQA ID 110439 • ELO 23 & ICT',
+        title: {
+          en: 'Educational ICT, Digital Tools & Blended Delivery',
+          fr: 'TIC Éducatives, Outils Numériques et Formation Hybride'
+        },
+        prereq: ['M08'],
+        downstream: ['M10', 'M15'],
+        output: {
+          en: 'Digital learning resources & structured LMS workflows',
+          fr: 'Ressources numériques et flux LMS structurés'
+        },
+        trigger: {
+          en: 'Digital evidence submission or blended module launch',
+          fr: 'Soumission numérique de preuves ou lancement hybride'
+        },
+        evidence: {
+          en: 'Digital teaching artifacts & LMS activity audit trail',
+          fr: 'Artefacts pédagogiques numériques et piste d’audit LMS'
+        },
+        notes: {
+          en: 'Integrates ICT for learner support, documentation structuring, and verifiable digital assessment records.',
+          fr: 'Intègre les TIC pour l’appui aux apprenants, la structuration documentaire et les preuves numériques vérifiables.'
+        }
+      },
+      {
+        id: 'M10',
+        domain: 'TVET',
+        stage: 'GOVERNANCE',
+        standard: 'SAQA ID 110439 • Articulation L7→L8',
+        title: {
+          en: 'Qualification Articulation, RPL & Progression',
+          fr: 'Articulation des Qualifications, VAE et Progression'
+        },
+        prereq: ['M09'],
+        downstream: ['M21', 'M26'],
+        output: {
+          en: 'N-Diploma to AdvDip / Honours articulation dossier',
+          fr: 'Dossier d’articulation Diplôme N vers AdvDip / Honours'
+        },
+        trigger: {
+          en: 'Credit transfer or vertical articulation eligibility check',
+          fr: 'Vérification d’éligibilité au transfert de crédits ou passage'
+        },
+        evidence: {
+          en: 'SAQA qualification record, transcripts & Dean/RPL notes',
+          fr: 'Fiche SAQA, relevés de notes et avis d’admission/RPL'
+        },
+        notes: {
+          en: 'Maps horizontal and vertical pathways (N-Diploma, AdvDip TVT, BEd Honours / PGDip) with accurate NQF rules.',
+          fr: 'Cartographie les voies horizontales et verticales (Diplôme N, AdvDip EFTP, Honours/PGDip) selon le CNQ.'
+        }
+      },
+
+      // ==================== TRACK 2: ELECTRONICS & CONTROL SYSTEMS (M11 - M20) ====================
+      {
+        id: 'M11',
+        domain: 'ELEC',
+        stage: 'FOUNDATION',
+        standard: 'Electrical Engineering • N4–N6',
+        title: {
+          en: 'Line Load Specification & Power Distribution',
+          fr: 'Spécification de Charge de Ligne et Distribution Électrique'
+        },
+        prereq: ['M02'],
+        downstream: ['M12', 'M13'],
+        output: {
+          en: 'Load calculation sheet & feeder capacity baseline',
+          fr: 'Feuille de calcul de charge et capacité d’alimentation'
+        },
+        trigger: {
+          en: 'Load threshold exceedance or supply voltage fluctuation',
+          fr: 'Dépassement de seuil de charge ou fluctuation de tension'
+        },
+        evidence: {
+          en: 'Load profile table, circuit protection & kWh baseline',
+          fr: 'Tableau de charge, protection circuit et référence kWh'
+        },
+        notes: {
+          en: 'Establishes electrical load boundaries and line parameters before unifilar/multifilar schematic implementation.',
+          fr: 'Définit les limites de charge électrique et paramètres de ligne avant l’implantation unifilaire et multifilaire.'
+        }
+      },
+      {
+        id: 'M12',
+        domain: 'ELEC',
+        stage: 'OPERATIONAL',
+        standard: 'IEC / Engineering Schematics',
+        title: {
+          en: 'Unifilar & Multifilar Schematic Implementation',
+          fr: 'Implantation des Schémas Unifilaires et Multifilaires'
+        },
+        prereq: ['M04', 'M11'],
+        downstream: ['M14', 'M15'],
+        output: {
+          en: 'Coordinated single-line & multi-wire control schematics',
+          fr: 'Schémas unifilaires et multifilaires de commande coordonnés'
+        },
+        trigger: {
+          en: 'Control circuit modification or fault isolation request',
+          fr: 'Modification de circuit de commande ou isolement de défaut'
+        },
+        evidence: {
+          en: 'Unifilar/multifilar diagrams, terminal maps & legend',
+          fr: 'Schémas unifilaire/multifilaire, borniers et légende'
+        },
+        notes: {
+          en: 'Translates system architecture into single-line overview logic and multi-conductor wiring/protection detail.',
+          fr: 'Traduit l’architecture système en logique unifilaire globale et câblage/protection multifilaire détaillé.'
+        }
+      },
+      {
+        id: 'M13',
+        domain: 'ELEC',
+        stage: 'OPERATIONAL',
+        standard: 'PCB & Hardware Interface Design',
+        title: {
+          en: 'Electronics PCB Circuit Card & Display Monitor Interface',
+          fr: 'Carte Circuit Imprimé (PCB) et Interface Écran Moniteur'
+        },
+        prereq: ['M06', 'M11'],
+        downstream: ['M16', 'M17'],
+        output: {
+          en: 'PCB hardware pinout map & status display telemetry',
+          fr: 'Plan de brochage PCB et télémétrie d’affichage d’état'
+        },
+        trigger: {
+          en: 'Data acquisition signal or display status fault',
+          fr: 'Signal d’acquisition de données ou défaut d’affichage'
+        },
+        evidence: {
+          en: 'PCB layout reference, I/O port table & monitor snapshot',
+          fr: 'Référence PCB, table d’E/S et capture d’écran moniteur'
+        },
+        notes: {
+          en: 'Links physical PCB control cards and operator display monitors for real-time hardware state visibility.',
+          fr: 'Relie les cartes PCB de contrôle et les moniteurs opérateur pour une visibilité temps réel de l’état matériel.'
+        }
+      },
+      {
+        id: 'M14',
+        domain: 'ELEC',
+        stage: 'OPERATIONAL',
+        standard: 'Access, Perimeter & Metering Control',
+        title: {
+          en: 'Access Timer, DB Box, Electric Fence & kWh Metering',
+          fr: 'Minuterie d’Accès, Coffret DB, Clôture Électrique & Comptage kWh'
+        },
+        prereq: ['M08', 'M12'],
+        downstream: ['M17', 'M18'],
+        output: {
+          en: 'Timed access, alarm fence, DB switching & metering map',
+          fr: 'Plan d’accès temporisé, clôture alarme, coffret DB & comptage'
+        },
+        trigger: {
+          en: 'Perimeter fence pulse, timer expiry or kWh meter alert',
+          fr: 'Impulsion clôture, fin temporisation ou alerte compteur kWh'
+        },
+        evidence: {
+          en: 'DB box wiring log, digital meter readings & timer settings',
+          fr: 'Journal coffret DB, relevés compteur numérique et temporisations'
+        },
+        notes: {
+          en: 'Integrates access control timers, distribution board switching, electric fencing alarms, keypads, and digital metering.',
+          fr: 'Intègre minuteries d’accès, commutation coffret DB, alarmes clôture électrique, claviers et comptage numérique.'
+        }
+      },
+      {
+        id: 'M15',
+        domain: 'ELEC',
+        stage: 'OPERATIONAL',
+        standard: 'RF/AF, Telephonic & Radar Telemetry',
+        title: {
+          en: 'Two-Way/Single-Way Comms, RF/AF, Radar & Reaction Link',
+          fr: 'Comms Bidirectionnelle/Simplex, RF/AF, Radar & Lien Réaction'
+        },
+        prereq: ['M09', 'M12'],
+        downstream: ['M18', 'M19'],
+        output: {
+          en: 'Analog/numeric voice, RF/AF & radar signal routing spec',
+          fr: 'Spécification de routage voix ana/num, RF/AF et radar'
+        },
+        trigger: {
+          en: 'Radar detection, RF/AF signal event or reaction dispatch',
+          fr: 'Détection radar, événement signal RF/AF ou alerte réaction'
+        },
+        evidence: {
+          en: 'Signal flow schematic, channel log & reaction car dispatch record',
+          fr: 'Schéma de flux signal, journal canaux et registre d’intervention'
+        },
+        notes: {
+          en: 'Coordinates analog/numeric telephony, linear/collinear transfer links, RF/AF radio, clocking, radar, and reaction units.',
+          fr: 'Coordonne téléphonie analogique/numérique, liaisons linéaires/colinéaires, radio RF/AF, horodatage, radar et réaction.'
+        }
+      },
+      {
+        id: 'M16',
+        domain: 'ELEC',
+        stage: 'OPERATIONAL',
+        standard: 'Cluster Switching & Fault Routing',
+        title: {
+          en: 'Commutator Cluster & Alarm Detector Task Routing',
+          fr: 'Commutateur en Cluster et Routage des Tâches Détecteur d’Alarme'
+        },
+        prereq: ['M13'],
+        downstream: ['M17', 'M19'],
+        output: {
+          en: 'Multi-unit commutator matrix & detector priority rules',
+          fr: 'Matrice commutateur multi-unités et règles priorité détecteurs'
+        },
+        trigger: {
+          en: 'Sensor alarm trigger or commutator bank failover',
+          fr: 'Déclenchement alarme capteur ou bascule de commutateur'
+        },
+        evidence: {
+          en: 'Commutator cluster logigram & detector event matrix',
+          fr: 'Logigramme cluster commutateur et matrice événements détecteur'
+        },
+        notes: {
+          en: 'Manages switching across commutator clusters and routes alarm detector tasks to response/call modules.',
+          fr: 'Gère la commutation sur clusters de commutateurs et achemine les tâches détecteurs vers les modules de réponse.'
+        }
+      },
+      {
+        id: 'M17',
+        domain: 'ELEC',
+        stage: 'OPERATIONAL',
+        standard: 'VBA UserForm • reposité_trigg_sys.xlsm',
+        title: {
+          en: 'VBA Triggerite Wizard UserForm (Labels, Combo, PG, OK/Next/Cancel)',
+          fr: 'Assistant VBA Triggerite (Labels, Combo, PG, OK/Suivant/Annuler)'
+        },
+        prereq: ['M13', 'M14', 'M16'],
+        downstream: ['M18', 'M20'],
+        output: {
+          en: 'Validated VBA wizard form & parameter state handler',
+          fr: 'Formulaire assistant VBA validé et gestionnaire d’état'
+        },
+        trigger: {
+          en: 'CMD_OK / CMD_NEXT / CMB_SYSTEM_MODE / PG state event',
+          fr: 'Événement CMD_OK / CMD_NEXT / CMB_SYSTEM_MODE / PG'
+        },
+        evidence: {
+          en: 'FRM_REPOSITE_TRIGG_WIZARD spec, field map & run log',
+          fr: 'Spécification FRM_REPOSITE_TRIGG_WIZARD, champs et log exécution'
+        },
+        notes: {
+          en: 'Structures wizard controls (labels, combo boxes, PG indicator, text inputs, OK/Next/Cancel buttons) tied to repository triggers.',
+          fr: 'Structure les contrôles d’assistant (labels, combo, PG, champs texte, OK/Suivant/Annuler) liés aux déclencheurs dépôt.'
+        }
+      },
+      {
+        id: 'M18',
+        domain: 'ELEC',
+        stage: 'OPERATIONAL',
+        standard: 'Control Logic • Proactive & Reactive',
+        title: {
+          en: 'Proactive vs. Reactive Control & Response Call Engine',
+          fr: 'Moteur de Contrôle Proactif vs Réactif et Appel Réponse'
+        },
+        prereq: ['M14', 'M15', 'M17'],
+        downstream: ['M19', 'M20'],
+        output: {
+          en: 'Dual-mode proactive diagnostics & reactive alarm response',
+          fr: 'Diagnostics proactifs et réponse réactive d’alarme en double mode'
+        },
+        trigger: {
+          en: 'Scheduled health check (Proactive) or fault event (Reactive)',
+          fr: 'Contrôle planifié (Proactif) ou événement défaut (Réactif)'
+        },
+        evidence: {
+          en: 'Proactive/reactive algorigram & call module execution trace',
+          fr: 'Algorigramme proactif/réactif et trace d’exécution module appel'
+        },
+        notes: {
+          en: 'Combines preventive scheduling and performance optimization with rapid reactive fault handling and call dispatch.',
+          fr: 'Combine planification préventive et optimisation avec traitement réactif rapide des défauts et déclenchement d’appel.'
+        }
+      },
+      {
+        id: 'M19',
+        domain: 'ELEC',
+        stage: 'OPERATIONAL',
+        standard: 'Network & USB Repository Bus',
+        title: {
+          en: 'USB Transfer, Computer Network & Repository Sync',
+          fr: 'Transfert USB, Réseau Informatique et Synchronisation Dépôt'
+        },
+        prereq: ['M15', 'M16', 'M18'],
+        downstream: ['M20', 'M24'],
+        output: {
+          en: 'Synchronized repository logs across USB & LAN/WAN',
+          fr: 'Journaux de dépôt synchronisés via USB et réseau LAN/WAN'
+        },
+        trigger: {
+          en: 'USB media transfer, remote poll or retry counter threshold',
+          fr: 'Transfert USB, interrogation distante ou seuil de tentatives'
+        },
+        evidence: {
+          en: 'Repository sync log, IP/retry config & transfer checksum',
+          fr: 'Journal synchro dépôt, config IP/tentatives et contrôle transfert'
+        },
+        notes: {
+          en: 'Links local USB configuration transfers and computer networks to the central control repository with retry governance.',
+          fr: 'Relie les transferts USB locaux et réseaux informatiques au dépôt central de contrôle avec gestion des tentatives.'
+        }
+      },
+      {
+        id: 'M20',
+        domain: 'ELEC',
+        stage: 'GOVERNANCE',
+        standard: 'End-to-End Control Verification',
+        title: {
+          en: 'Integrated Control System Verification & Recovery Protocol',
+          fr: 'Vérification Système de Contrôle Intégré et Protocole de Reprise'
+        },
+        prereq: ['M17', 'M18', 'M19'],
+        downstream: ['M23', 'M28'],
+        output: {
+          en: 'System recovery baseline & end-to-end validation report',
+          fr: 'Référence de reprise système et rapport de validation global'
+        },
+        trigger: {
+          en: 'Post-fault recovery sequence or compliance test cycle',
+          fr: 'Séquence de reprise post-défaut ou cycle de test de conformité'
+        },
+        evidence: {
+          en: 'Commissioning test sheet, recovery log & sign-off',
+          fr: 'Fiche d’essai de mise en service, journal reprise et validation'
+        },
+        notes: {
+          en: 'Closes the hardware-software control loop from sensor/PCB/comms input through VBA wizard to verified recovery.',
+          fr: 'Clôture la boucle de contrôle matériel-logiciel depuis capteurs/PCB/comms jusqu’à la reprise vérifiée via VBA.'
+        }
+      },
+
+      // ==================== TRACK 3: CASE RECORDS & AUDITS (M21 - M30) ====================
+      {
+        id: 'M21',
+        domain: 'AUDIT',
+        stage: 'FOUNDATION',
+        standard: 'DHET • SAQA • QCTO • SETA',
+        title: {
+          en: 'Regulatory Mandate & Oversight Architecture',
+          fr: 'Mandat Réglementaire et Architecture de Surveillance'
+        },
+        prereq: ['M02', 'M10'],
+        downstream: ['M22', 'M23', 'M25'],
+        output: {
+          en: 'Regulatory responsibility & accreditation matrix',
+          fr: 'Matrice des responsabilités réglementaires et accréditations'
+        },
+        trigger: {
+          en: 'Accreditation renewal, NQF query or SETA funding rule',
+          fr: 'Renouvellement d’accréditation, requête CNQ ou règle SETA'
+        },
+        evidence: {
+          en: 'Accreditation register check & regulatory obligation map',
+          fr: 'Vérification registre accréditation et carte des obligations'
+        },
+        notes: {
+          en: 'Maps distinct roles of DHET (registration/oversight), SAQA (NQF/NLRD verification), QCTO (occupational/trade tests), and SETAs.',
+          fr: 'Cartographie les rôles du DHET, de la SAQA (CNQ/NLRD), du QCTO (métiers/tests pratiques) et des SETA.'
+        }
+      },
+      {
+        id: 'M22',
+        domain: 'AUDIT',
+        stage: 'OPERATIONAL',
+        standard: 'HR Policy & Induction Governance',
+        title: {
+          en: 'HR Induction, Learner Placement & Accountability Controls',
+          fr: 'Intégration RH, Placement Apprenants et Contrôles de Responsabilité'
+        },
+        prereq: ['M03', 'M07', 'M21'],
+        downstream: ['M24', 'M26', 'M34'],
+        output: {
+          en: 'Induction audit trail & duty-assignment accountability log',
+          fr: 'Piste d’audit d’intégration et registre de responsabilité des tâches'
+        },
+        trigger: {
+          en: 'Misplaced learner/facilitator or duty deviation detected',
+          fr: 'Apprenant/facilitateur mal orienté ou écart de mission détecté'
+        },
+        evidence: {
+          en: 'Induction attendance, posting roster & corrective memo',
+          fr: 'Présence intégration, affectation et note corrective'
+        },
+        notes: {
+          en: 'Addresses induction misplacements (such as library vs. training room), ICT/patrol postings, and facilitator accountability.',
+          fr: 'Traite les erreurs d’orientation (bibliothèque vs salle de formation), affectations TIC/patrouilles et responsabilité.'
+        }
+      },
+      {
+        id: 'M23',
+        domain: 'AUDIT',
+        stage: 'OPERATIONAL',
+        standard: 'LMS & Evidence Integrity',
+        title: {
+          en: 'Learner Management System (LMS) & PoE Audit Trail',
+          fr: 'Système de Gestion de l’Apprentissage (LMS) et Piste PoE'
+        },
+        prereq: ['M04', 'M20', 'M21'],
+        downstream: ['M24', 'M27'],
+        output: {
+          en: 'Time-stamped PoE repository & POPIA-aligned LMS log',
+          fr: 'Dépôt PoE horodaté et journal LMS conforme POPIA'
+        },
+        trigger: {
+          en: 'Missing learner file, late moderation or data audit request',
+          fr: 'Dossier apprenant manquant, modération tardive ou audit données'
+        },
+        evidence: {
+          en: 'LMS export, attendance/assessment log & privacy check',
+          fr: 'Export LMS, journal évaluation/présence et contrôle confidentialité'
+        },
+        notes: {
+          en: 'Replaces fragmented paper/manual tracking with verifiable digital records and POPIA-conscious data protection.',
+          fr: 'Remplace le suivi manuel fragmenté par des dossiers numériques vérifiables et protecteurs des données (POPIA).'
+        }
+      },
+      {
+        id: 'M24',
+        domain: 'AUDIT',
+        stage: 'OPERATIONAL',
+        standard: 'Fraud & Irregularity Prevention',
+        title: {
+          en: 'Assessment Misconduct & Certification Fraud Detection',
+          fr: 'Détection des Fraudes à l’Évaluation et à la Certification'
+        },
+        prereq: ['M05', 'M19', 'M22', 'M23'],
+        downstream: ['M25', 'M28'],
+        output: {
+          en: 'Red-flag register for marks, portfolios & duplicate certificates',
+          fr: 'Registre d’alertes sur notes, portfolios et certificats dupliqués'
+        },
+        trigger: {
+          en: 'Altered marks, unverified competence or duplicate serials',
+          fr: 'Notes altérées, compétence non vérifiée ou numéros dupliqués'
+        },
+        evidence: {
+          en: 'Forensic verification check, NLRD check & fraud alert log',
+          fr: 'Contrôle de vérification, contrôle NLRD et journal d’alerte fraude'
+        },
+        notes: {
+          en: 'Covers cheating, plagiarism, falsified portfolios, unauthorized issuers, duplicate certificates, and public fraud awareness.',
+          fr: 'Couvre triche, plagiat, portfolios falsifiés, émetteurs non autorisés, certificats dupliqués et sensibilisation publique.'
+        }
+      },
+      {
+        id: 'M25',
+        domain: 'AUDIT',
+        stage: 'GOVERNANCE',
+        standard: 'Policy & Institutional Governance',
+        title: {
+          en: 'Policy Irregularities & Governance Failure Remediation',
+          fr: 'Correction des Irrégularités de Politique et Défaillances de Gouvernance'
+        },
+        prereq: ['M06', 'M21', 'M24'],
+        downstream: ['M27', 'M29'],
+        output: {
+          en: 'Governance remediation plan & internal control matrix',
+          fr: 'Plan de redressement de gouvernance et matrice de contrôle interne'
+        },
+        trigger: {
+          en: 'Qualified audit, irregular appointment or supply/grant lapse',
+          fr: 'Audit avec réserve, nomination irrégulière ou faille subvention'
+        },
+        evidence: {
+          en: 'Internal control audit report, committee minutes & action log',
+          fr: 'Rapport d’audit contrôle interne, procès-verbaux et plan d’action'
+        },
+        notes: {
+          en: 'Addresses accreditation lapses, SETA grant/stipend misuse, supply chain lapses, and committee/board governance failures.',
+          fr: 'Traite les défauts d’accréditation, usages irréguliers de fonds/allocations, marchés publics et défaillances de gouvernance.'
+        }
+      },
+      {
+        id: 'M26',
+        domain: 'AUDIT',
+        stage: 'OPERATIONAL',
+        standard: 'Credentialing & Equivalence',
+        title: {
+          en: 'Trade Clearance, Diplomas & SAQA Equivalence Dossier',
+          fr: 'Quitus Métier, Diplômes et Dossier d’Équivalence SAQA'
+        },
+        prereq: ['M10', 'M22'],
+        downstream: ['M27', 'M28'],
+        output: {
+          en: 'Indexed credential file (trade test, N-Diploma, SAQA)',
+          fr: 'Dossier indexé de titres (test métier, Diplôme N, SAQA)'
+        },
+        trigger: {
+          en: 'Credential verification, foreign recognition or low-outcome audit',
+          fr: 'Vérification de titre, reconnaissance étrangère ou audit résultat bas'
+        },
+        evidence: {
+          en: 'Certified diplomas, jury outcomes & equivalence certificates',
+          fr: 'Diplômes certifiés, décisions de jury et attestations d’équivalence'
+        },
+        notes: {
+          en: 'Consolidates trade clearance, jury outcomes, National N-Diploma records, and SAQA verification/equivalence proofs.',
+          fr: 'Consolide quitus métier, résultats de jury, dossiers Diplôme N et preuves de vérification/équivalence SAQA.'
+        }
+      },
+      {
+        id: 'M27',
+        domain: 'AUDIT',
+        stage: 'GOVERNANCE',
+        standard: 'Formal Audit & Review Request',
+        title: {
+          en: 'Formal Request for Academic & Administrative Audit',
+          fr: 'Demande Formelle d’Audit Académique et Administratif'
+        },
+        prereq: ['M23', 'M25', 'M26'],
+        downstream: ['M28', 'M29'],
+        output: {
+          en: 'Structured audit submission package with reference IDs',
+          fr: 'Dossier structuré de demande d’audit avec références codifiées'
+        },
+        trigger: {
+          en: 'Unresolved credit backlog, low outcome or record discrepancy',
+          fr: 'Retard de crédits non résolu, résultat faible ou divergence de dossier'
+        },
+        evidence: {
+          en: 'Formal audit request letter, evidence schedule & receipt log',
+          fr: 'Lettre formelle d’audit, bordereau de preuves et accusé de réception'
+        },
+        notes: {
+          en: 'Operationalizes formal review requests to examination authorities, DHET, SAQA, or quality assurance bodies.',
+          fr: 'Opérationnalise les demandes formelles de révision auprès des autorités d’examen, DHET, SAQA ou instances qualité.'
+        }
+      },
+      {
+        id: 'M28',
+        domain: 'AUDIT',
+        stage: 'GOVERNANCE',
+        standard: 'Notice of Evidence Presentation',
+        title: {
+          en: 'Notice of Evidence Presentation & Casebook Compilation',
+          fr: 'Avis de Présentation des Preuves et Constitution du Recueil'
+        },
+        prereq: ['M20', 'M24', 'M26', 'M27'],
+        downstream: ['M29', 'M30'],
+        output: {
+          en: 'Chronological evidentiary casebook & exhibit index',
+          fr: 'Recueil probatoire chronologique et répertoire des pièces'
+        },
+        trigger: {
+          en: 'Formal administrative, arbitral or judicial review schedule',
+          fr: 'Calendrier de révision administrative, arbitrale ou judiciaire'
+        },
+        evidence: {
+          en: 'Indexed exhibits, affidavits, clearance & casebook ledger',
+          fr: 'Pièces cotées, déclarations sous serment, quitus et registre dossier'
+        },
+        notes: {
+          en: 'Assembles technical, academic, and operational records into a verifiable evidentiary sequence for legal/administrative review.',
+          fr: 'Assemble les pièces techniques, académiques et opérationnelles en séquence probatoire vérifiable pour revue formelle.'
+        }
+      },
+      {
+        id: 'M29',
+        domain: 'AUDIT',
+        stage: 'GOVERNANCE',
+        standard: 'ISO 37301 • Compliance Management',
+        title: {
+          en: 'ISO 37301 Compliance Management & Sanction/Reform Loop',
+          fr: 'Gestion de Conformité ISO 37301 et Boucle Sanction/Réforme'
+        },
+        prereq: ['M25', 'M27', 'M28'],
+        downstream: ['M30', 'M39'],
+        output: {
+          en: 'ISO 37301 compliance policy, risk register & CAPA log',
+          fr: 'Politique conformité ISO 37301, registre risques et suivi CAPA'
+        },
+        trigger: {
+          en: 'Compliance obligation breach, audit finding or policy update',
+          fr: 'Manquement à obligation, constat d’audit ou mise à jour politique'
+        },
+        evidence: {
+          en: 'Compliance obligations register, corrective actions & review minutes',
+          fr: 'Registre obligations de conformité, actions correctives et revues'
+        },
+        notes: {
+          en: 'Embeds systematic compliance culture, obligation tracking, whistleblower/dispute handling, and continuous reform.',
+          fr: 'Ancre une culture de conformité systématique, le suivi des obligations, le traitement des litiges et l’amélioration continue.'
+        }
+      },
+      {
+        id: 'M30',
+        domain: 'AUDIT',
+        stage: 'GOVERNANCE',
+        standard: 'Academic & Professional Portfolio',
+        title: {
+          en: 'Master Compliance Portfolio, Publications & Career Dossier',
+          fr: 'Portefeuille Global de Conformité, Publications et Dossier Carrière'
+        },
+        prereq: ['M28', 'M29'],
+        downstream: ['M40'],
+        output: {
+          en: 'Unified bilingual professional, technical & compliance CV/PoE',
+          fr: 'CV/PoE bilingue unifié professionnel, technique et conformité'
+        },
+        trigger: {
+          en: 'Academic ranking, lecturer/professor dossier or career audit',
+          fr: 'Évaluation académique, dossier enseignant/professeur ou audit carrière'
+        },
+        evidence: {
+          en: 'Master portfolio index, publications/lectures & verified records',
+          fr: 'Index du portefeuille global, publications/cours et preuves vérifiées'
+        },
+        notes: {
+          en: 'Unifies credentials, technical schematics/VBA work, audit case records, and scholarly/teaching outputs.',
+          fr: 'Unifie titres, schémas/travaux VBA, dossiers d’audit et productions académiques ou d’enseignement.'
+        }
+      },
+
+      // ==================== TRACK 4: SOCIAL & LABOUR CONTEXT (M31 - M40) ====================
+      {
+        id: 'M31',
+        domain: 'SOCIAL',
+        stage: 'FOUNDATION',
+        standard: 'Labour & Socio-Economic Context',
+        title: {
+          en: 'Labour Market Tensions, Unemployment & Informal Sector Dynamics',
+          fr: 'Tensions du Marché du Travail, Chômage et Secteur Informel'
+        },
+        prereq: ['M01'],
+        downstream: ['M32', 'M34'],
+        output: {
+          en: 'Labour vulnerability & skills-demand risk assessment',
+          fr: 'Évaluation des risques de vulnérabilité du travail et compétences'
+        },
+        trigger: {
+          en: 'High unemployment pressure or informal wage exploitation',
+          fr: 'Forte pression du chômage ou exploitation salariale informelle'
+        },
+        evidence: {
+          en: 'Labour market context brief & sectoral risk notes',
+          fr: 'Note de contexte sur l’emploi et analyses de risques sectoriels'
+        },
+        notes: {
+          en: 'Examines structural unemployment, informal/casual labour pressures, and resource strain in urban/peri-urban areas.',
+          fr: 'Analyse le chômage structurel, les tensions du travail informel/précaire et la pression sur les ressources locales.'
+        }
+      },
+      {
+        id: 'M32',
+        domain: 'SOCIAL',
+        stage: 'FOUNDATION',
+        standard: 'Anti-Xenophobia & Social Cohesion',
+        title: {
+          en: 'Xenophobia Dynamics, Scapegoating & Educational Impact',
+          fr: 'Dynamiques de Xénophobie, Boucs Émissaires et Impact Éducatif'
+        },
+        prereq: ['M03', 'M31'],
+        downstream: ['M33', 'M35'],
+        output: {
+          en: 'Campus/workplace inclusion & de-escalation guidelines',
+          fr: 'Lignes directrices d’inclusion et de désescalade sur site'
+        },
+        trigger: {
+          en: 'Hostility, exclusion or safety fear affecting learners/workers',
+          fr: 'Hostilité, exclusion ou crainte sécuritaire visant apprenants/travailleurs'
+        },
+        evidence: {
+          en: 'Incident observation notes & inclusion protocol checklist',
+          fr: 'Notes d’observation d’incidents et fiche protocole d’inclusion'
+        },
+        notes: {
+          en: 'Addresses how economic strain and hostility affect foreign/migrant learners and workers in South African and regional contexts.',
+          fr: 'Examine comment les tensions économiques et l’hostilité affectent les apprenants et travailleurs étrangers ou migrants.'
+        }
+      },
+      {
+        id: 'M33',
+        domain: 'SOCIAL',
+        stage: 'OPERATIONAL',
+        standard: 'Community & Urban Safety',
+        title: {
+          en: 'Community Policing, Patrols & High-Risk Urban Case Studies',
+          fr: 'Police de Proximité, Patrouilles et Études de Cas Urbains Sensibles'
+        },
+        prereq: ['M06', 'M32'],
+        downstream: ['M35', 'M36'],
+        output: {
+          en: 'Field observation & negotiation safety protocol',
+          fr: 'Protocole d’observation terrain et de négociation sécuritaire'
+        },
+        trigger: {
+          en: 'Public space tension, robbery risk or patrol coordination',
+          fr: 'Tension sur l’espace public, risque de vol ou coordination patrouille'
+        },
+        evidence: {
+          en: 'Structured case study notes (e.g., urban hotspots) & safety log',
+          fr: 'Notes d’études de cas structurées (zones urbaines) et journal sécurité'
+        },
+        notes: {
+          en: 'Analyzes community patrols, facilitator oversight in public spaces, conflict negotiation, and urban security case studies.',
+          fr: 'Analyse patrouilles communautaires, encadrement en espace public, négociation de conflits et études de cas urbains.'
+        }
+      },
+      {
+        id: 'M34',
+        domain: 'SOCIAL',
+        stage: 'OPERATIONAL',
+        standard: 'Refugees Act & DHA / ID Systems',
+        title: {
+          en: 'Asylum Permits (Sec 22/24), DHA IDs & Backlog Risk Management',
+          fr: 'Permis d’Asile (Art. 22/24), ID DHA et Gestion des Arriérés'
+        },
+        prereq: ['M22', 'M31'],
+        downstream: ['M36', 'M37'],
+        output: {
+          en: 'Documentation compliance & renewal tracking checklist',
+          fr: 'Liste de contrôle documentaire et suivi des renouvellements'
+        },
+        trigger: {
+          en: 'Permit expiry, RRO/DHA backlog or ID verification discrepancy',
+          fr: 'Expiration de permis, retard DHA/RRO ou divergence d’identité'
+        },
+        evidence: {
+          en: 'Permit/ID status log, appeal/renewal record & legal aid note',
+          fr: 'Suivi statut permis/ID, recours/renouvellement et note aide juridique'
+        },
+        notes: {
+          en: 'Covers asylum procedures, Section 22/24 permits, Refugee Appeal Authority appeals, DHA Smart ID/NPR integration, and fraud risks.',
+          fr: 'Couvre procédures d’asile, permis Sections 22/24, recours RAA, intégration ID/NPR du DHA et risques de fraude documentaire.'
+        }
+      },
+      {
+        id: 'M35',
+        domain: 'SOCIAL',
+        stage: 'OPERATIONAL',
+        standard: 'Learner Rights & Access Equity',
+        title: {
+          en: 'Foreign Learner Irregularities & Fair Access Safeguards',
+          fr: 'Irrégularités des Apprenants Étrangers et Garanties d’Accès'
+        },
+        prereq: ['M32', 'M33'],
+        downstream: ['M37', 'M38'],
+        output: {
+          en: 'Non-discriminatory admission & assessment verification guide',
+          fr: 'Guide d’admission non discriminatoire et vérification d’évaluation'
+        },
+        trigger: {
+          en: 'Unlawful exclusion, documentation hurdle or irregular grading',
+          fr: 'Exclusion abusive, blocage administratif ou notation irrégulière'
+        },
+        evidence: {
+          en: 'Case correspondence, eligibility verification & grievance log',
+          fr: 'Correspondances de dossier, vérification éligibilité et registre griefs'
+        },
+        notes: {
+          en: 'Protects learners facing administrative/regulatory hurdles in TVET, accreditation, and certification processes.',
+          fr: 'Protège les apprenants confrontés à des obstacles administratifs ou réglementaires en EFTP, accréditation et certification.'
+        }
+      },
+      {
+        id: 'M36',
+        domain: 'SOCIAL',
+        stage: 'GOVERNANCE',
+        standard: 'Labour Law & CCMA Dispute Prep',
+        title: {
+          en: 'Workplace Rights, Labour Disputes & CCMA Arbitration Readiness',
+          fr: 'Droits au Travail, Litiges Professionnels et Préparation Arbitrage CCMA'
+        },
+        prereq: ['M33', 'M34'],
+        downstream: ['M38', 'M39'],
+        output: {
+          en: 'Chronological workplace dispute file & arbitration bundle',
+          fr: 'Dossier chronologique de litige du travail et recueil d’arbitrage'
+        },
+        trigger: {
+          en: 'Unfair labour practice, wage/contract breach or dismissal dispute',
+          fr: 'Pratique de travail déloyale, rupture contrat/salaire ou litige licenciement'
+        },
+        evidence: {
+          en: 'Employment/placement records, correspondence & witness/fact log',
+          fr: 'Documents d’emploi/stage, correspondances et journal des faits'
+        },
+        notes: {
+          en: 'Connects social/labour tensions to structured dispute documentation and arbitration/court readiness.',
+          fr: 'Relie les tensions sociales et du travail à une documentation structurée des litiges et à la préparation arbitrale/judiciaire.'
+        }
+      },
+      {
+        id: 'M37',
+        domain: 'SOCIAL',
+        stage: 'GOVERNANCE',
+        standard: 'Judicial & Administrative Review',
+        title: {
+          en: 'Judicial Review, Affidavits & Court Dossier Protocol',
+          fr: 'Contrôle Judiciaire, Affidavits et Protocole de Dossier Contentieux'
+        },
+        prereq: ['M34', 'M35'],
+        downstream: ['M38', 'M39'],
+        output: {
+          en: 'Structured affidavit & administrative/high court dossier index',
+          fr: 'Index structuré d’affidavits et dossier de recours administratif/cour'
+        },
+        trigger: {
+          en: 'Administrative inaction, unlawful decision or appeal escalation',
+          fr: 'Inaction administrative, décision irrégulière ou escalade en recours'
+        },
+        evidence: {
+          en: 'Sworn statement drafts, clearance proofs & timeline exhibits',
+          fr: 'Projets de déclarations assermentées, quitus et pièces chronologiques'
+        },
+        notes: {
+          en: 'Organizes affidavits, clearance records, and decision timelines for formal administrative appeal or court review.',
+          fr: 'Organise affidavits, quitus et chronologie des décisions pour recours administratif ou contrôle judiciaire.'
+        }
+      },
+      {
+        id: 'M38',
+        domain: 'SOCIAL',
+        stage: 'GOVERNANCE',
+        standard: 'Cross-Border & Regional Mobility',
+        title: {
+          en: 'DRC–RSA Dual-Context Governance & Cross-Border Recognition',
+          fr: 'Gouvernance Duale RDC–RSA et Reconnaissance Transfrontalière'
+        },
+        prereq: ['M35', 'M36', 'M37'],
+        downstream: ['M39', 'M40'],
+        output: {
+          en: 'Bilingual cross-context equivalence & compliance bridge',
+          fr: 'Passerelle bilingue d’équivalence et conformité inter-contextes'
+        },
+        trigger: {
+          en: 'Cross-border credential, linguistic or regulatory transition',
+          fr: 'Transition transfrontalière de diplôme, langue ou réglementation'
+        },
+        evidence: {
+          en: 'EN/FR dossier alignment sheet & regional context comparison',
+          fr: 'Fiche d’alignement EN/FR et comparaison des contextes régionaux'
+        },
+        notes: {
+          en: 'Harmonizes bilingual EN/FR documentation across DRC and South African educational, technical, and institutional systems.',
+          fr: 'Harmonise la documentation bilingue EN/FR entre les systèmes éducatifs, techniques et institutionnels de la RDC et d’Afrique du Sud.'
+        }
+      },
+      {
+        id: 'M39',
+        domain: 'SOCIAL',
+        stage: 'GOVERNANCE',
+        standard: 'Systemic Policy & Labour Reform',
+        title: {
+          en: 'Systemic Labour Regulation, Migration & Policy Reform Blueprint',
+          fr: 'Schéma de Réforme Systémique du Travail, des Migrations et Politiques'
+        },
+        prereq: ['M29', 'M36', 'M37', 'M38'],
+        downstream: ['M40'],
+        output: {
+          en: 'Actionable policy & labour compliance reform recommendations',
+          fr: 'Recommandations opérationnelles de réforme du travail et conformité'
+        },
+        trigger: {
+          en: 'Systemic governance gap or recurring labour/ID friction',
+          fr: 'Lacune systémique de gouvernance ou friction récurrente travail/ID'
+        },
+        evidence: {
+          en: 'Policy reform brief, stakeholder matrix & risk mitigation plan',
+          fr: 'Note de réforme politique, matrice parties prenantes et plan d’atténuation'
+        },
+        notes: {
+          en: 'Synthesizes fair labour regulation, digital ID/asylum reform, and institutional accountability to break recurring cycles.',
+          fr: 'Synthétise régulation équitable du travail, réforme ID/asile et redevabilité institutionnelle pour rompre les cycles récurrents.'
+        }
+      },
+      {
+        id: 'M40',
+        domain: 'SOCIAL',
+        stage: 'GOVERNANCE',
+        standard: 'IMCS Capstone • Full Integration',
+        title: {
+          en: 'IMCS Master Integration & Continuous Compliance Governance',
+          fr: 'Intégration Globale SIGC et Gouvernance Continue de Conformité'
+        },
+        prereq: ['M30', 'M38', 'M39'],
+        downstream: [],
+        output: {
+          en: 'Complete 40-module integrated compliance & audit architecture',
+          fr: 'Architecture complète intégrée de conformité et d’audit sur 40 modules'
+        },
+        trigger: {
+          en: 'Annual system review, institutional audit or strategic presentation',
+          fr: 'Revue système annuelle, audit institutionnel ou présentation stratégique'
+        },
+        evidence: {
+          en: 'Master 40-module matrix, verified PoE & compliance sign-off',
+          fr: 'Matrice complète des 40 modules, PoE vérifiés et validation conformité'
+        },
+        notes: {
+          en: 'Unifies TVET/engineering pedagogy, PCB/commutator/VBA control systems, regulatory audits, and socio-labour governance.',
+          fr: 'Fédère pédagogie EFTP/ingénierie, contrôle PCB/commutateur/VBA, audits réglementaires et gouvernance socio-professionnelle.'
+        }
+      }
+    ];
+
+    /**
+     * Domain Badge Styling Map
+     */
+    const DOMAIN_STYLES = {
+      TVET: {
+        badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+        pillActive: 'bg-indigo-500 text-white border-indigo-400',
+        pillIdle: 'bg-slate-950 text-slate-300 border-slate-800 hover:border-indigo-500/50 hover:text-white',
+        dot: 'bg-indigo-400'
+      },
+      ELEC: {
+        badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        pillActive: 'bg-amber-500 text-slate-950 border-amber-400 font-bold',
+        pillIdle: 'bg-slate-950 text-slate-300 border-slate-800 hover:border-amber-500/50 hover:text-white',
+        dot: 'bg-amber-400'
+      },
+      AUDIT: {
+        badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        pillActive: 'bg-emerald-500 text-slate-950 border-emerald-400 font-bold',
+        pillIdle: 'bg-slate-950 text-slate-300 border-slate-800 hover:border-emerald-500/50 hover:text-white',
+        dot: 'bg-emerald-400'
+      },
+      SOCIAL: {
+        badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        pillActive: 'bg-rose-500 text-white border-rose-400',
+        pillIdle: 'bg-slate-950 text-slate-300 border-slate-800 hover:border-rose-500/50 hover:text-white',
+        dot: 'bg-rose-400'
+      },
+      ALL: {
+        pillActive: 'bg-cyan-500 text-slate-950 border-cyan-400 font-bold',
+        pillIdle: 'bg-slate-950 text-slate-300 border-slate-800 hover:border-cyan-500/50 hover:text-white'
+      }
+    };
+
+    /**
+     * Helper: Get localized text safely
+     */
+    function t(objOrKey) {
+      if (typeof objOrKey === 'string') {
+        const parts = objOrKey.split('.');
+        let cur = i18n[state.lang];
+        for (const p of parts) {
+          cur = cur ? cur[p] : null;
+        }
+        return cur ?? objOrKey;
+      }
+      return objOrKey[state.lang] || objOrKey.en;
+    }
+
+    /**
+     * Helper: Stage label in active language
+     */
+    function getStageLabel(stageKey) {
+      const map = {
+        FOUNDATION: t('stageFoundation'),
+        OPERATIONAL: t('stageOperational'),
+        GOVERNANCE: t('stageGovernance')
+      };
+      return map[stageKey] || stageKey;
+    }
+
+    /**
+     * Filter modules according to active domain, stage, and search query
+     */
+    function getFilteredModules() {
+      const q = state.search.trim().toLowerCase();
+      return MODULES_40.filter((mod) => {
+        const domainMatch = state.domain === 'ALL' || mod.domain === state.domain;
+        const stageMatch = state.stage === 'ALL' || mod.stage === state.stage;
+        if (!domainMatch || !stageMatch) return false;
+
+        if (!q) return true;
+        const searchable = [
+          mod.id,
+          mod.domain,
+          mod.standard,
+          mod.title.en,
+          mod.title.fr,
+          mod.output.en,
+          mod.output.fr,
+          mod.trigger.en,
+          mod.trigger.fr,
+          mod.evidence.en,
+          mod.evidence.fr,
+          mod.notes.en,
+          mod.notes.fr,
+          mod.prereq.join(' '),
+          mod.downstream.join(' ')
+        ]
+          .join(' ')
+          .toLowerCase();
+
+        return searchable.includes(q);
+      });
+    }
+
+    /**
+     * Set active UI language ('en' or 'fr') and re-render
+     */
+    function setLanguage(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang;
+
+      const btnEn = document.getElementById('btn-lang-en');
+      const btnFr = document.getElementById('btn-lang-fr');
+      if (lang === 'en') {
+        btnEn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-cyan-500 text-slate-950 shadow-sm';
+        btnFr.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
+      } else {
+        btnFr.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-cyan-500 text-slate-950 shadow-sm';
+        btnEn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
+      }
+
+      renderAll();
+    }
+
+    /**
+     * Set domain track filter
+     */
+    function setDomain(domainKey) {
+      state.domain = domainKey;
+      renderAll();
+    }
+
+    /**
+     * Handle stage filter change
+     */
+    function handleStageFilter(stageKey) {
+      state.stage = stageKey;
+      renderAll();
+    }
+
+    /**
+     * Handle search input change
+     */
+    function handleSearch(value) {
+      state.search = value;
+      renderAll();
+    }
+
+    /**
+     * Reset all filters and search
+     */
+    function resetFilters() {
+      state.domain = 'ALL';
+      state.stage = 'ALL';
+      state.search = '';
+      const searchEl = document.getElementById('search-input');
+      if (searchEl) searchEl.value = '';
+      renderAll();
+    }
+
+    /**
+     * Select a module to display in the Integration Inspector
+     */
+    function selectModule(moduleId) {
+      const exists = MODULES_40.some((m) => m.id === moduleId);
+      if (!exists) return;
+      state.selectedId = moduleId;
+      renderTable();
+      renderInspector();
+    }
+
+    /**
+     * Display non-blocking status banner
+     */
+    function showBanner(message) {
+      const banner = document.getElementById('status-banner');
+      const text = document.getElementById('status-banner-text');
+      text.textContent = message;
+      banner.classList.remove('hidden');
+    }
+
+    function hideBanner() {
+      document.getElementById('status-banner').classList.add('hidden');
+    }
+
+    /**
+     * Render static translated labels & filter controls
+     */
+    function renderStaticUI() {
+      document.getElementById('ui-app-title').textContent = t('appTitle');
+      document.getElementById('ui-app-subtitle').textContent = t('appSubtitle');
+      document.getElementById('ui-export-csv').textContent = t('exportCsv');
+      document.getElementById('ui-export-json').textContent = t('exportJson');
+
+      document.getElementById('kpi-total-label').textContent = t('kpiTotal');
+      document.getElementById('kpi-filtered-label').textContent = t('kpiFiltered');
+      document.getElementById('kpi-filtered-sub').textContent = t('kpiFilteredSub');
+      document.getElementById('kpi-tvet-label').textContent = t('kpiTvet');
+      document.getElementById('kpi-elec-label').textContent = t('kpiElec');
+      document.getElementById('kpi-audit-label').textContent = t('kpiAudit');
+
+      document.getElementById('search-input').placeholder = t('searchPlaceholder');
+      document.getElementById('btn-reset-filters').textContent = t('resetBtn');
+
+      document.getElementById('ui-table-heading').textContent = t('tableHeading');
+      document.getElementById('ui-table-subheading').textContent = t('tableSubheading');
+      document.getElementById('th-code').textContent = t('thCode');
+      document.getElementById('th-title').textContent = t('thTitle');
+      document.getElementById('th-prereq').textContent = t('thPrereq');
+      document.getElementById('th-output').textContent = t('thOutput');
+      document.getElementById('th-trigger').textContent = t('thTrigger');
+      document.getElementById('th-evidence').textContent = t('thEvidence');
+      document.getElementById('th-action').textContent = t('thAction');
+
+      document.getElementById('ui-footer-left').textContent = t('footerLeft');
+      document.getElementById('ui-footer-right').textContent = t('footerRight');
+
+      // Domain filter buttons
+      const domainKeys = ['ALL', 'TVET', 'ELEC', 'AUDIT', 'SOCIAL'];
+      const filterGroup = document.getElementById('domain-filter-group');
+      filterGroup.innerHTML = domainKeys
+        .map((key) => {
+          const isActive = state.domain === key;
+          const styleObj = DOMAIN_STYLES[key];
+          const cls = isActive ? styleObj.pillActive : styleObj.pillIdle;
+          const dotHtml = key !== 'ALL' ? `<span class="w-2 h-2 rounded-full ${styleObj.dot}"></span>` : '';
+          return `
+            <button
+              type="button"
+              onclick="setDomain('${key}')"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${cls}"
+            >
+              ${dotHtml}
+              <span>${t(`domains.${key}`)}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      // Stage dropdown
+      const stageSelect = document.getElementById('stage-filter');
+      const stageOptions = [
+        { val: 'ALL', label: t('stageAll') },
+        { val: 'FOUNDATION', label: t('stageFoundation') },
+        { val: 'OPERATIONAL', label: t('stageOperational') },
+        { val: 'GOVERNANCE', label: t('stageGovernance') }
+      ];
+      stageSelect.innerHTML = stageOptions
+        .map((opt) => `<option value="${opt.val}" ${state.stage === opt.val ? 'selected' : ''}>${opt.label}</option>`)
+        .join('');
+    }
+
+    /**
+     * Render 40-Module General Table
+     */
+    function renderTable() {
+      const filtered = getFilteredModules();
+      document.getElementById('kpi-filtered-count').textContent = String(filtered.length);
+      document.getElementById('ui-table-badge').textContent = `${filtered.length} / ${MODULES_40.length}`;
+
+      const domainLabel = t(`domains.${state.domain}`);
+      const stageLabel = state.stage === 'ALL' ? '' : ` • ${getStageLabel(state.stage)}`;
+      const searchLabel = state.search.trim() ? ` • "${state.search.trim()}"` : '';
+      document.getElementById('filter-status-text').textContent =
+        state.lang === 'en'
+          ? `Showing ${filtered.length} of ${MODULES_40.length} modules (${domainLabel}${stageLabel}${searchLabel}).`
+          : `Affichage de ${filtered.length} sur ${MODULES_40.length} modules (${domainLabel}${stageLabel}${searchLabel}).`;
+
+      const tbody = document.getElementById('modules-table-body');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-14 px-6 text-center">
+              <div class="max-w-md mx-auto space-y-2">
+                <div class="text-base font-semibold text-slate-200">${t('noResultsTitle')}</div>
+                <p class="text-xs text-slate-400">${t('noResultsDesc')}</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((mod) => {
+          const isSelected = mod.id === state.selectedId;
+          const badgeStyle = DOMAIN_STYLES[mod.domain]?.badge || 'bg-slate-800 text-slate-300 border-slate-700';
+          const rowBg = isSelected
+            ? 'bg-cyan-500/10 hover:bg-cyan-500/15'
+            : 'hover:bg-slate-800/50';
+
+          const prereqChips =
+            mod.prereq.length > 0
+              ? mod.prereq
+                  .map(
+                    (p) =>
+                      `<button type="button" onclick="event.stopPropagation(); selectModule('${p}')" class="inline-block px-1.5 py-0.5 rounded bg-slate-800 hover:bg-cyan-500/20 text-cyan-300 border border-slate-700 text-[11px] code-mono mr-1 mb-1">${p}</button>`
+                  )
+                  .join('')
+              : `<span class="text-xs text-slate-500 italic">${state.lang === 'en' ? 'Root' : 'Racine'}</span>`;
+
+          const actionLabel = isSelected ? t('selectedBtn') : t('inspectBtn');
+          const actionCls = isSelected
+            ? 'bg-cyan-500 text-slate-950 border-cyan-400 font-bold'
+            : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700';
+
+          return `
+            <tr onclick="selectModule('${mod.id}')" class="cursor-pointer transition-colors ${rowBg}">
+              <td class="py-3.5 px-3.5 align-top whitespace-nowrap">
+                <span class="inline-flex items-center justify-center px-2 py-1 rounded-lg text-xs font-bold code-mono ${isSelected ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-cyan-300 border border-slate-700'}">
+                  ${mod.id}
+                </span>
+              </td>
+              <td class="py-3.5 px-3.5 align-top">
+                <div class="font-semibold text-white leading-snug">${t(mod.title)}</div>
+                <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border ${badgeStyle}">
+                    ${t(`domainShort.${mod.domain}`)}
+                  </span>
+                  <span class="text-[11px] text-slate-400 code-mono">${mod.standard}</span>
+                </div>
+              </td>
+              <td class="py-3.5 px-3.5 align-top">
+                <div class="flex flex-wrap">${prereqChips}</div>
+              </td>
+              <td class="py-3.5 px-3.5 align-top text-xs text-slate-200 leading-relaxed">
+                ${t(mod.output)}
+              </td>
+              <td class="py-3.5 px-3.5 align-top text-xs text-amber-200/90 leading-relaxed">
+                ${t(mod.trigger)}
+              </td>
+              <td class="py-3.5 px-3.5 align-top text-xs text-emerald-200/90 leading-relaxed">
+                ${t(mod.evidence)}
+              </td>
+              <td class="py-3.5 px-3.5 align-top text-right whitespace-nowrap">
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); selectModule('${mod.id}')"
+                  class="px-3 py-1.5 rounded-lg text-xs border transition-colors ${actionCls}"
+                >
+                  ${actionLabel}
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    /**
+     * Render Module Integration Inspector & Chain Map
+     */
+    function renderInspector() {
+      const panel = document.getElementById('inspector-panel');
+      const mod = MODULES_40.find((m) => m.id === state.selectedId) || MODULES_40[0];
+      const badgeStyle = DOMAIN_STYLES[mod.domain]?.badge || 'bg-slate-800 text-slate-300 border-slate-700';
+
+      const prereqCards =
+        mod.prereq.length > 0
+          ? mod.prereq
+              .map((pid) => {
+                const target = MODULES_40.find((x) => x.id === pid);
+                return `
+                  <button
+                    type="button"
+                    onclick="selectModule('${pid}')"
+                    class="w-full text-left p-2.5 rounded-xl bg-slate-950/90 hover:bg-slate-800/90 border border-slate-800 hover:border-cyan-500/40 transition-all flex items-center justify-between gap-2 group"
+                  >
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-cyan-300 code-mono">${pid}</div>
+                      <div class="text-xs text-slate-300 truncate">${target ? t(target.title) : pid}</div>
+                    </div>
+                    <span class="text-xs text-slate-500 group-hover:text-cyan-300">→</span>
+                  </button>
+                `;
+              })
+              .join('')
+          : `<div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs text-slate-400 italic">${t('inspector.nonePrereq')}</div>`;
+
+      const downstreamCards =
+        mod.downstream.length > 0
+          ? mod.downstream
+              .map((did) => {
+                const target = MODULES_40.find((x) => x.id === did);
+                return `
+                  <button
+                    type="button"
+                    onclick="selectModule('${did}')"
+                    class="w-full text-left p-2.5 rounded-xl bg-slate-950/90 hover:bg-slate-800/90 border border-slate-800 hover:border-emerald-500/40 transition-all flex items-center justify-between gap-2 group"
+                  >
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-emerald-300 code-mono">${did}</div>
+                      <div class="text-xs text-slate-300 truncate">${target ? t(target.title) : did}</div>
+                    </div>
+                    <span class="text-xs text-slate-500 group-hover:text-emerald-300">→</span>
+                  </button>
+                `;
+              })
+              .join('')
+          : `<div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs text-slate-400 italic">${t('inspector.noneDownstream')}</div>`;
+
+      panel.innerHTML = `
+        <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-800">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-cyan-500 text-slate-950 code-mono">
+                ${mod.id}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold border ${badgeStyle}">
+                ${t(`domainShort.${mod.domain}`)}
+              </span>
+            </div>
+            <h3 class="text-lg font-bold text-white leading-snug">
+              ${t(mod.title)}
+            </h3>
+            <div class="text-xs text-slate-400 code-mono">${mod.standard} • ${getStageLabel(mod.stage)}</div>
+          </div>
+        </div>
+
+        <!-- Output, Trigger, Evidence Blocks -->
+        <div class="space-y-3">
+          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/90">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-cyan-400 mb-1">
+              ${t('inspector.outputTitle')}
+            </div>
+            <div class="text-xs sm:text-sm text-slate-100 leading-relaxed">${t(mod.output)}</div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/90">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 mb-1">
+              ${t('inspector.triggerTitle')}
+            </div>
+            <div class="text-xs sm:text-sm text-slate-100 leading-relaxed">${t(mod.trigger)}</div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/90">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400 mb-1">
+              ${t('inspector.evidenceTitle')}
+            </div>
+            <div class="text-xs sm:text-sm text-slate-100 leading-relaxed">${t(mod.evidence)}</div>
+          </div>
+        </div>
+
+        <!-- Prerequisites & Downstream Links -->
+        <div class="space-y-4 pt-1">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+              ${t('inspector.prereqTitle')} (${mod.prereq.length})
+            </div>
+            <div class="space-y-2">${prereqCards}</div>
+          </div>
+
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+              ${t('inspector.downstreamTitle')} (${mod.downstream.length})
+            </div>
+            <div class="space-y-2">${downstreamCards}</div>
+          </div>
+        </div>
+
+        <!-- Integration Notes -->
+        <div class="p-3.5 rounded-xl bg-indigo-950/30 border border-indigo-500/25">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300 mb-1">
+            ${t('inspector.operationalNotes')}
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">${t(mod.notes)}</p>
+        </div>
+      `;
+    }
+
+    /**
+     * Render entire application view
+     */
+    function renderAll() {
+      try {
+        renderStaticUI();
+        renderTable();
+        renderInspector();
+      } catch (err) {
+        showBanner(`Render error: ${err.message}`);
+      }
+    }
+
+    /**
+     * Escape a single CSV cell value
+     */
+    function csvEscape(val) {
+      const str = String(val ?? '').replace(/"/g, '""');
+      return `"${str}"`;
+    }
+
+    /**
+     * Export filtered modules as bilingual (EN/FR) CSV
+     */
+    function exportFilteredCSV() {
+      try {
+        const rows = getFilteredModules();
+        if (rows.length === 0) {
+          showBanner(t('emptyExportWarning'));
+          return;
+        }
+
+        const headers = [
+          'Module_ID',
+          'Domain',
+          'Stage',
+          'Standard',
+          'Prerequisites',
+          'Downstream_Modules',
+          'Title_EN',
+          'Title_FR',
+          'Output_EN',
+          'Output_FR',
+          'Trigger_EN',
+          'Trigger_FR',
+          'Evidence_EN',
+          'Evidence_FR',
+          'Notes_EN',
+          'Notes_FR'
+        ];
+
+        const lines = [headers.map(csvEscape).join(',')];
+        rows.forEach((m) => {
+          const line = [
+            m.id,
+            m.domain,
+            m.stage,
+            m.standard,
+            m.prereq.join(' | '),
+            m.downstream.join(' | '),
+            m.title.en,
+            m.title.fr,
+            m.output.en,
+            m.output.fr,
+            m.trigger.en,
+            m.trigger.fr,
+            m.evidence.en,
+            m.evidence.fr,
+            m.notes.en,
+            m.notes.fr
+          ];
+          lines.push(line.map(csvEscape).join(','));
+        });
+
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `IMCS_40_Modules_${state.domain}_${state.lang.toUpperCase()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showBanner(i18n[state.lang].csvExported(rows.length));
+      } catch (err) {
+        showBanner(`CSV export failed: ${err.message}`);
+      }
+    }
+
+    /**
+     * Export filtered modules as bilingual (EN/FR) JSON
+     */
+    function exportFilteredJSON() {
+      try {
+        const rows = getFilteredModules();
+        if (rows.length === 0) {
+          showBanner(t('emptyExportWarning'));
+          return;
+        }
+
+        const payload = {
+          system: 'Integrated Management & Compliance System (IMCS)',
+          version: '4.0',
+          exportedAt: new Date().toISOString(),
+          activeLanguage: state.lang,
+          filters: {
+            domain: state.domain,
+            stage: state.stage,
+            search: state.search
+          },
+          count: rows.length,
+          modules: rows
+        };
+
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `IMCS_40_Modules_${state.domain}_${state.lang.toUpperCase()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showBanner(i18n[state.lang].jsonExported(rows.length));
+      } catch (err) {
+        showBanner(`JSON export failed: ${err.message}`);
+      }
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>

@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi Project — Registration, Technical Drawing &amp; Diploma Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            navy: {
+              950: '#061120',
+              900: '#0a192f',
+              800: '#0c2340',
+              700: '#14335c',
+            },
+            steel: {
+              600: '#1d6fa5',
+              500: '#2980b9',
+              400: '#4ea8de',
+            },
+            amberx: {
+              600: '#b45309',
+              500: '#d97706',
+              400: '#f59e0b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .blueprint-grid {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .print-only-diploma {
+        box-shadow: none !important;
+        border: 2px solid #0c2340 !important;
+        page-break-inside: avoid;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast / Status Banner (No alert/confirm used anywhere) -->
+  <div id="toastBanner" class="fixed top-4 right-4 z-50 max-w-md hidden no-print" role="status" aria-live="polite">
+    <div class="flex items-start gap-3 rounded-xl border border-slate-300 bg-white px-4 py-3 shadow-xl text-slate-800">
+      <span id="toastDot" class="mt-1 h-2.5 w-2.5 rounded-full bg-steel-500 shrink-0"></span>
+      <p id="toastText" class="text-sm leading-snug flex-1 font-medium"></p>
+      <button type="button" id="toastClose" class="text-slate-400 hover:text-slate-700 text-xs font-bold px-1" aria-label="Dismiss notification">✕</button>
+    </div>
+  </div>
+
+  <!-- Top Header & Navigation -->
+  <header class="bg-navy-900 text-white border-b border-navy-700 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex flex-wrap items-center gap-2 rounded-full bg-navy-800 border border-amberx-400/35 px-3 py-1 text-xs font-semibold text-amberx-400 uppercase tracking-wide mb-2">
+            <span>Tshingombe Tshitadi Project</span>
+            <span class="text-slate-500">•</span>
+            <span>Wizard-Triggered Engineering &amp; Qualification Suite</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white">
+            Registration, Technical Drawing &amp; Diploma Studio
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            Candidate: <strong id="headerCandidateName" class="text-white">Tshingombe Tshitadi</strong>
+            <span class="mx-2 text-slate-500">|</span>
+            <span>Electrical Trade Theory &amp; Practice • Linear/Collinear Signals • Mechanical • Industrial • Electromechanical Panel • SAQA/NATED/DRC</span>
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button type="button" id="btnPrintPage" class="px-3.5 py-2 rounded-lg bg-navy-800 hover:bg-navy-700 border border-slate-600 text-xs sm:text-sm font-semibold text-white transition">
+            Print / Save PDF
+          </button>
+          <button type="button" id="btnExportJson" class="px-3.5 py-2 rounded-lg bg-steel-600 hover:bg-steel-500 text-xs sm:text-sm font-semibold text-white shadow transition">
+            Export JSON
+          </button>
+          <button type="button" id="btnResetState" class="px-3.5 py-2 rounded-lg bg-navy-950 hover:bg-red-950 border border-slate-700 text-xs sm:text-sm font-medium text-slate-300 hover:text-red-200 transition">
+            Reset Defaults
+          </button>
+        </div>
+      </div>
+
+      <!-- Standards Strip -->
+      <div class="mt-4 pt-3 border-t border-navy-800 flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-slate-400 font-medium">Frameworks &amp; Norms:</span>
+        <span class="px-2.5 py-0.5 rounded bg-navy-800 border border-steel-400/30 text-sky-200 font-semibold">Diplôme d'État / ISPT-Kin / UNIKIN / INPP</span>
+        <span class="px-2.5 py-0.5 rounded bg-navy-800 border border-amberx-400/30 text-amber-200 font-semibold">SAQA / NATED N1–N6</span>
+        <span class="px-2.5 py-0.5 rounded bg-navy-800 border border-emerald-400/30 text-emerald-200 font-semibold">ISO 37301 &amp; IEC / IEEE 1584</span>
+        <span class="px-2.5 py-0.5 rounded bg-navy-800 border border-slate-600 text-slate-200 font-semibold">1st/3rd Angle Orthographic &amp; Panel CAD</span>
+      </div>
+
+      <!-- Primary Mode Switcher -->
+      <nav class="mt-5 flex flex-wrap gap-2 no-print" aria-label="Workspace Sections">
+        <button type="button" data-section="wizard" class="sec-tab px-4 py-2.5 rounded-lg text-sm font-semibold bg-steel-600 text-white shadow transition">
+          1. Registration Wizard &amp; Records
+        </button>
+        <button type="button" data-section="studio" class="sec-tab px-4 py-2.5 rounded-lg text-sm font-semibold bg-navy-800 text-slate-300 hover:bg-navy-700 hover:text-white transition">
+          2. Technical Drawing Studio (5 Modes)
+        </button>
+        <button type="button" data-section="curriculum" class="sec-tab px-4 py-2.5 rounded-lg text-sm font-semibold bg-navy-800 text-slate-300 hover:bg-navy-700 hover:text-white transition">
+          3. Qualification &amp; Curriculum
+        </button>
+        <button type="button" data-section="diploma" class="sec-tab px-4 py-2.5 rounded-lg text-sm font-semibold bg-navy-800 text-slate-300 hover:bg-navy-700 hover:text-white transition">
+          4. Diploma &amp; Certificate Studio
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- KPI Summary Strip -->
+  <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm print-card">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Registered Profiles</div>
+        <div id="kpiProfiles" class="mt-1 text-2xl font-extrabold text-navy-900 tabular-nums">0</div>
+        <div id="kpiActiveTrack" class="mt-1 text-xs text-slate-500 truncate">Track: N1–N6 Electrical</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm print-card">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Drawing Mode</div>
+        <div id="kpiDrawingMode" class="mt-1 text-base sm:text-lg font-extrabold text-steel-600 truncate">Electrical Trade Theory</div>
+        <div class="mt-1 text-xs text-slate-500">Wizard-linked HTML5 Canvas</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm print-card">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Curriculum Modules</div>
+        <div id="kpiModulesCount" class="mt-1 text-2xl font-extrabold text-navy-900 tabular-nums">12</div>
+        <div class="mt-1 text-xs text-slate-500">Theory, Signals, Mech, Panel</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm print-card">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Credential Status</div>
+        <div id="kpiCertStatus" class="mt-1 text-base sm:text-lg font-extrabold text-emerald-700">VERIFIED READY</div>
+        <div id="kpiCertId" class="mt-1 text-xs font-mono text-slate-500 truncate">CERT-TT-2026-001</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: STEP-BY-STEP REGISTRATION WIZARD & RECORDS DIRECTORY       -->
+    <!-- ===================================================================== -->
+    <section id="sec-wizard" class="sec-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Multi-Step Registration Wizard -->
+        <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 print-card">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-navy-900">Candidate &amp; Qualification Registration Wizard</h2>
+              <p class="text-xs text-slate-500">Step through identity, qualification track, and technical drawing trigger.</p>
+            </div>
+            <span id="wizardStepIndicator" class="px-2.5 py-1 rounded-md bg-navy-900 text-amberx-400 text-xs font-mono font-bold">STEP 1 / 3</span>
+          </div>
+
+          <!-- Step Progress Pills -->
+          <div class="grid grid-cols-3 gap-2 mb-5 no-print">
+            <button type="button" data-wiz-step="1" class="wiz-pill py-2 px-3 rounded-lg text-xs font-bold bg-steel-600 text-white text-center transition">
+              1. Candidate &amp; Institution
+            </button>
+            <button type="button" data-wiz-step="2" class="wiz-pill py-2 px-3 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 text-center transition">
+              2. Qualification &amp; Norms
+            </button>
+            <button type="button" data-wiz-step="3" class="wiz-pill py-2 px-3 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 text-center transition">
+              3. Drawing &amp; Diploma Trigger
+            </button>
+          </div>
+
+          <form id="wizardForm" class="space-y-4" novalidate>
+            <!-- STEP 1 -->
+            <div id="wiz-panel-1" class="wiz-panel space-y-3.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="wizCandidateName" class="block text-xs font-semibold text-slate-700 mb-1">Candidate Full Name *</label>
+                  <input type="text" id="wizCandidateName" value="Tshingombe Tshitadi" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium focus:border-steel-600 focus:outline-none" />
+                </div>
+                <div>
+                  <label for="wizCandidateId" class="block text-xs font-semibold text-slate-700 mb-1">Candidate / Registration ID *</label>
+                  <input type="text" id="wizCandidateId" value="TT-ENG-2026-01" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-steel-600 focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="wizInstitution" class="block text-xs font-semibold text-slate-700 mb-1">Institution / Pathway Origin</label>
+                  <select id="wizInstitution" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus:outline-none">
+                    <option value="ISPT-Kin (Institut Supérieur Pédagogique et Technique)" selected>ISPT-Kin (Institut Supérieur Pédagogique et Technique)</option>
+                    <option value="Diplôme d'État — Industrial Electricity">Diplôme d'État — Industrial Electricity</option>
+                    <option value="UNIKIN / Engineering &amp; Applied Sciences">UNIKIN / Engineering &amp; Applied Sciences</option>
+                    <option value="INPP / Vocational &amp; Technical Certification">INPP / Vocational &amp; Technical Certification</option>
+                    <option value="SAQA / NATED N1–N6 Technical Track">SAQA / NATED N1–N6 Technical Track</option>
+                    <option value="CPD / ISO 37301 &amp; Functional Safety Program">CPD / ISO 37301 &amp; Functional Safety Program</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="wizLocation" class="block text-xs font-semibold text-slate-700 mb-1">Location / Site *</label>
+                  <input type="text" id="wizLocation" value="Kinshasa / Johannesburg Industrial Hub" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-steel-600 focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="wizRole" class="block text-xs font-semibold text-slate-700 mb-1">Engineering Role / Specialization *</label>
+                  <input type="text" id="wizRole" value="Lead Electrotechnical, Signals &amp; Panel Systems Engineer" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-steel-600 focus:outline-none" />
+                </div>
+                <div>
+                  <label for="wizScore" class="block text-xs font-semibold text-slate-700 mb-1">Assessment / Practical Score (%) *</label>
+                  <input type="number" id="wizScore" min="0" max="100" step="0.5" value="94.5" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-steel-600 focus:outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div id="wiz-panel-2" class="wiz-panel hidden space-y-3.5">
+              <div>
+                <label for="wizQualificationTrack" class="block text-xs font-semibold text-slate-700 mb-1">Qualification &amp; Curriculum Track *</label>
+                <select id="wizQualificationTrack" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus:outline-none">
+                  <option value="N1–N6 Electrical Engineering &amp; Electrotechnics" selected>N1–N6 Electrical Engineering &amp; Electrotechnics</option>
+                  <option value="Diplôme d'État Industrial Electricity + N1–N3 Trade Theory">Diplôme d'État Industrial Electricity + N1–N3 Trade Theory</option>
+                  <option value="N3 Plant Operation &amp; Electromechanical Panel Control">N3 Plant Operation &amp; Electromechanical Panel Control</option>
+                  <option value="Linear &amp; Collinear Signal Production &amp; Instrumentation">Linear &amp; Collinear Signal Production &amp; Instrumentation</option>
+                  <option value="Mechanical, Industrial Construction &amp; CAD Drawing">Mechanical, Industrial Construction &amp; CAD Drawing</option>
+                  <option value="SAQA / NATED / ISO 37301 Compliance &amp; Research Diploma">SAQA / NATED / ISO 37301 Compliance &amp; Research Diploma</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="wizFramework" class="block text-xs font-semibold text-slate-700 mb-1">Equivalence / Governance Framework</label>
+                  <select id="wizFramework" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus:outline-none">
+                    <option value="SAQA / NATED N1–N6 &amp; DRC Technical Bridge" selected>SAQA / NATED N1–N6 &amp; DRC Technical Bridge</option>
+                    <option value="ISO 37301 Compliance &amp; IEC 60617 / 60817">ISO 37301 Compliance &amp; IEC 60617 / 60817</option>
+                    <option value="IEEE 1584 Arc Flash &amp; Industrial Safety">IEEE 1584 Arc Flash &amp; Industrial Safety</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="wizStatus" class="block text-xs font-semibold text-slate-700 mb-1">Verification Status</label>
+                  <select id="wizStatus" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus:outline-none">
+                    <option value="Verified Qualified" selected>Verified Qualified</option>
+                    <option value="Distinction / Honours">Distinction / Honours</option>
+                    <option value="In Review / Pending">In Review / Pending</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="rounded-lg bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-700 space-y-1">
+                <div class="font-bold text-navy-900">Qualification &amp; Curriculum Summary</div>
+                <p id="wizQualSummaryText">Bridges DRC technical secondary/higher training (Diplôme d'État Industrial Electricity, ISPT-Kin / UNIKIN / INPP) with N1–N3 Trade Theory, N1–N6 Electrotechnics, N3 Plant Operation, and ISO 37301 / IEC engineering standards.</p>
+              </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div id="wiz-panel-3" class="wiz-panel hidden space-y-3.5">
+              <div>
+                <label for="wizTriggerDrawing" class="block text-xs font-semibold text-slate-700 mb-1">Wizard-Triggered Technical Drawing Mode</label>
+                <select id="wizTriggerDrawing" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus:outline-none">
+                  <option value="electrical" selected>Electrical Trade Theory &amp; Practice (3-Phase / Star-Delta / Protection)</option>
+                  <option value="signals">Linear &amp; Collinear Signal Production Module (Waveform &amp; Block Chain)</option>
+                  <option value="mechanical">Mechanical Drawing (Orthographic 1st/3rd Angle &amp; Shaft/Bracket)</option>
+                  <option value="construction">Industrial Construction Drawing (Substation Bays, Plan &amp; Elevation)</option>
+                  <option value="panel">Electromechanical Panel Drawing (Busbars, Contactors, Relays &amp; I/O)</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="wizParamPrimary" class="block text-xs font-semibold text-slate-700 mb-1" id="lblWizParam1">Supply / Signal Frequency (Hz)</label>
+                  <input type="number" id="wizParamPrimary" step="0.5" value="50" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-steel-600 focus:outline-none" />
+                </div>
+                <div>
+                  <label for="wizParamSecondary" class="block text-xs font-semibold text-slate-700 mb-1" id="lblWizParam2">Gain / Load / Scale Factor</label>
+                  <input type="number" id="wizParamSecondary" step="0.1" value="2.5" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-steel-600 focus:outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label for="wizNotes" class="block text-xs font-semibold text-slate-700 mb-1">Thesis / Project / Practical Notes</label>
+                <textarea id="wizNotes" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-steel-600 focus:outline-none">Integrated electrical trade practice, linear/collinear signal conditioning, mechanical &amp; panel schematics, and qualification equivalency.</textarea>
+              </div>
+            </div>
+
+            <div id="wizErrorBox" class="hidden rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs font-medium text-red-700"></div>
+
+            <!-- Wizard Navigation & Trigger Buttons -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 no-print">
+              <div class="flex gap-2">
+                <button type="button" id="btnWizPrev" class="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 disabled:opacity-40 transition">
+                  ← Previous
+                </button>
+                <button type="button" id="btnWizNext" class="px-3.5 py-2 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs font-semibold text-white transition">
+                  Next Step →
+                </button>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="btnWizardTriggerOnly" class="px-3.5 py-2 rounded-lg bg-amberx-500 hover:bg-amberx-600 text-xs font-bold text-white shadow transition">
+                  Trigger Drawing Studio
+                </button>
+                <button type="submit" id="btnWizardSave" class="px-4 py-2 rounded-lg bg-steel-600 hover:bg-steel-500 text-xs font-bold text-white shadow transition">
+                  Save &amp; Sync Diploma
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Saved Registrations Table -->
+        <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 print-card flex flex-col">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-navy-900">Registered Candidates &amp; Qualifications</h2>
+              <p class="text-xs text-slate-500">Select a row to load into the Diploma Studio or trigger its drawing mode.</p>
+            </div>
+            <button type="button" id="btnExportCsv" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition no-print">
+              Export CSV
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4 no-print">
+            <input type="search" id="regSearch" placeholder="Search name, ID, track, institution..." class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-steel-600 focus:outline-none" />
+            <select id="regFilterDrawing" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus:outline-none">
+              <option value="ALL">All Drawing Modes</option>
+              <option value="electrical">Electrical Trade Theory &amp; Practice</option>
+              <option value="signals">Linear &amp; Collinear Signals</option>
+              <option value="mechanical">Mechanical Drawing</option>
+              <option value="construction">Industrial Construction</option>
+              <option value="panel">Electromechanical Panel</option>
+            </select>
+          </div>
+
+          <div class="overflow-x-auto flex-1">
+            <table class="min-w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wider text-slate-600">
+                  <th class="py-2.5 px-3 font-semibold">Candidate / ID</th>
+                  <th class="py-2.5 px-3 font-semibold">Qualification Track</th>
+                  <th class="py-2.5 px-3 font-semibold text-center">Score</th>
+                  <th class="py-2.5 px-3 font-semibold text-right no-print">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="regTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: WIZARD-TRIGGERED TECHNICAL DRAWING & SCHEMATIC STUDIO      -->
+    <!-- ===================================================================== -->
+    <section id="sec-studio" class="sec-panel hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 print-card">
+        <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-navy-900">Wizard-Triggered Technical Drawing &amp; Schematic Studio</h2>
+            <p class="text-xs text-slate-500">Interactive HTML5 Canvas schematics for Electrical Trade, Linear/Collinear Signals, Mechanical, Industrial Construction, and Electromechanical Panels.</p>
+          </div>
+
+          <!-- 5 Drawing Mode Selector Buttons -->
+          <div class="flex flex-wrap gap-1.5 no-print" role="group" aria-label="Technical Drawing Modes">
+            <button type="button" data-draw-mode="electrical" class="draw-btn px-3 py-2 rounded-lg text-xs font-bold bg-steel-600 text-white transition">
+              Electrical Trade
+            </button>
+            <button type="button" data-draw-mode="signals" class="draw-btn px-3 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Linear &amp; Collinear Signals
+            </button>
+            <button type="button" data-draw-mode="mechanical" class="draw-btn px-3 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Mechanical Drawing
+            </button>
+            <button type="button" data-draw-mode="construction" class="draw-btn px-3 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Industrial Construction
+            </button>
+            <button type="button" data-draw-mode="panel" class="draw-btn px-3 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Electromechanical Panel
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Interactive Parameter Controls -->
+          <div class="lg:col-span-4 space-y-4 bg-slate-50 rounded-xl border border-slate-200 p-4 no-print">
+            <div class="text-xs font-bold uppercase tracking-wider text-navy-900">Drawing Parameters &amp; Triggers</div>
+
+            <div>
+              <label for="ctrlParamA" id="lblCtrlA" class="block text-xs font-semibold text-slate-700 mb-1">Nominal Frequency / Supply (Hz)</label>
+              <input type="range" id="ctrlParamA" min="10" max="120" step="1" value="50" class="w-full accent-steel-600" />
+              <div class="flex justify-between text-xs font-mono text-slate-600 mt-0.5">
+                <span>Min: 10</span>
+                <span id="valCtrlA" class="font-bold text-navy-900">50</span>
+                <span>Max: 120</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="ctrlParamB" id="lblCtrlB" class="block text-xs font-semibold text-slate-700 mb-1">Amplitude / Gain / Scale Ratio</label>
+              <input type="range" id="ctrlParamB" min="0.5" max="5.0" step="0.1" value="2.2" class="w-full accent-steel-600" />
+              <div class="flex justify-between text-xs font-mono text-slate-600 mt-0.5">
+                <span>0.5</span>
+                <span id="valCtrlB" class="font-bold text-navy-900">2.2</span>
+                <span>5.0</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="ctrlParamC" id="lblCtrlC" class="block text-xs font-semibold text-slate-700 mb-1">Phase / Offset / Bay Count</label>
+              <input type="range" id="ctrlParamC" min="0" max="180" step="5" value="30" class="w-full accent-steel-600" />
+              <div class="flex justify-between text-xs font-mono text-slate-600 mt-0.5">
+                <span>0</span>
+                <span id="valCtrlC" class="font-bold text-navy-900">30</span>
+                <span>180</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="ctrlLayerToggle" class="block text-xs font-semibold text-slate-700 mb-1">Annotation &amp; Grid Detail</label>
+              <select id="ctrlLayerToggle" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">
+                <option value="full" selected>Full Engineering Callouts &amp; Dimensions</option>
+                <option value="clean">Clean Schematic Outline</option>
+              </select>
+            </div>
+
+            <div class="pt-2 flex flex-wrap gap-2">
+              <button type="button" id="btnDownloadDrawingPng" class="flex-1 px-3 py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition">
+                Download PNG
+              </button>
+              <button type="button" id="btnSendDrawingToCert" class="flex-1 px-3 py-2 rounded-lg bg-amberx-500 hover:bg-amberx-600 text-white text-xs font-bold transition">
+                Attach to Diploma
+              </button>
+            </div>
+
+            <div id="drawingSpecBox" class="rounded-lg bg-white border border-slate-200 p-3 text-xs text-slate-700 leading-relaxed"></div>
+          </div>
+
+          <!-- HTML5 Canvas Viewport -->
+          <div class="lg:col-span-8 flex flex-col">
+            <div class="rounded-xl border border-slate-300 bg-navy-950 blueprint-grid p-2 sm:p-3 overflow-hidden">
+              <canvas id="schematicCanvas" class="w-full h-[380px] sm:h-[440px] block rounded-lg bg-navy-950/90"></canvas>
+            </div>
+            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <span id="canvasTitleCaption" class="font-semibold text-navy-900">DWG-EL-01: 3-Phase Electrical Trade Theory, Star-Delta &amp; Protection Loop</span>
+              <span>Drawn for: <strong id="canvasCandidateLabel" class="text-slate-800">Tshingombe Tshitadi</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: QUALIFICATION EXPLANATION & CURRICULUM EXPLORER           -->
+    <!-- ===================================================================== -->
+    <section id="sec-curriculum" class="sec-panel hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 print-card">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-navy-900">Qualification Explanation &amp; Engineering Curriculum</h2>
+            <p class="text-xs text-slate-500">Structured syllabus covering Electrical Trade Theory &amp; Practice, Linear/Collinear Signal Production, Mechanical, Industrial Construction, Electromechanical Panels, and DRC/SAQA/NATED/ISO 37301 equivalence.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            <input type="search" id="currSearch" placeholder="Filter curriculum modules..." class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-steel-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Equivalence & Progression Pillars -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div class="text-xs font-bold uppercase text-steel-600">DRC Technical &amp; Higher Pathway</div>
+            <h3 class="text-sm font-bold text-navy-900 mt-1">Diplôme d'État • ISPT-Kin • UNIKIN • INPP</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Secondary technical foundation in Industrial Electricity / Electromechanics (<em>Diplôme d'État</em>), higher pedagogical/technical training at <strong>ISPT-Kin</strong> or engineering/applied sciences at <strong>UNIKIN</strong>, and practical vocational/industrial skill validation via <strong>INPP</strong>.
+            </p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div class="text-xs font-bold uppercase text-amberx-600">SAQA / NATED Progression</div>
+            <h3 class="text-sm font-bold text-navy-900 mt-1">N1–N3 Trade Theory, N3 Plant Op &amp; N1–N6</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Combines foundational <strong>N1–N3 Trade Theory</strong> and <strong>N3 Plant Operation</strong> with advanced <strong>N1–N6 Electrical Engineering &amp; Electrotechnics</strong> (AC/DC machines, switchgear, protection, fault levels, and plant systems) mapped toward SAQA NQF competency benchmarks.
+            </p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div class="text-xs font-bold uppercase text-emerald-700">Standards &amp; Compliance Governance</div>
+            <h3 class="text-sm font-bold text-navy-900 mt-1">ISO 37301 • IEC • IEEE 1584 • 8D Audit</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Embeds <strong>ISO 37301</strong> compliance management, IEC schematic &amp; panel conventions, IEEE 1584 arc flash boundary &amp; PPE tier checks, and D1–D8 corrective action workflows into every practical and theoretical deliverable.
+            </p>
+          </div>
+        </div>
+
+        <!-- Curriculum Cards Grid -->
+        <div id="curriculumGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: GENERATED DIPLOMA & CERTIFICATE STUDIO                     -->
+    <!-- ===================================================================== -->
+    <section id="sec-diploma" class="sec-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Certificate Customizer -->
+        <div class="lg:col-span-4 bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-3.5 no-print">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-lg font-bold text-navy-900">Diploma &amp; Certificate Settings</h2>
+            <p class="text-xs text-slate-500">Customize recipient, credential title, ID, date, and authority signatories.</p>
+          </div>
+
+          <div>
+            <label for="certRecipient" class="block text-xs font-semibold text-slate-700 mb-1">Recipient Name</label>
+            <input type="text" id="certRecipient" value="Tshingombe Tshitadi" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold focus:border-steel-600 focus:outline-none" />
+          </div>
+
+          <div>
+            <label for="certProgram" class="block text-xs font-semibold text-slate-700 mb-1">Awarded Program / Specialization</label>
+            <input type="text" id="certProgram" value="Advanced Research &amp; Engineering Qualification — Electrical Trade, Signal Production, Panel &amp; CAD Systems" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-steel-600 focus:outline-none" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="certIdInput" class="block text-xs font-semibold text-slate-700 mb-1">Credential ID</label>
+              <input type="text" id="certIdInput" value="TT-DIP-2026-8841" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-steel-600 focus:outline-none" />
+            </div>
+            <div>
+              <label for="certDateInput" class="block text-xs font-semibold text-slate-700 mb-1">Issue Date</label>
+              <input type="date" id="certDateInput" value="2026-12-10" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-steel-600 focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label for="certCitation" class="block text-xs font-semibold text-slate-700 mb-1">Research &amp; Competency Citation</label>
+            <textarea id="certCitation" rows="3" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-steel-600 focus:outline-none">Demonstrated mastery across Electrical Trade Theory &amp; Practice, Linear &amp; Collinear Signal Production Modules, Mechanical &amp; Industrial Construction Drawings, Electromechanical Panel Design, and DRC / SAQA / NATED / ISO 37301 qualification standards.</textarea>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-2">
+            <button type="button" id="btnPrintDiploma" class="flex-1 px-4 py-2.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow transition">
+              Print / Save PDF
+            </button>
+            <button type="button" id="btnDownloadDiplomaPng" class="flex-1 px-4 py-2.5 rounded-lg bg-amberx-500 hover:bg-amberx-600 text-white text-xs font-bold shadow transition">
+              Export Certificate PNG
+            </button>
+          </div>
+        </div>
+
+        <!-- Formal Printable Diploma Preview -->
+        <div class="lg:col-span-8">
+          <div id="diplomaSheet" class="print-only-diploma bg-white rounded-2xl border-4 border-navy-900 shadow-lg p-6 sm:p-10 relative overflow-hidden">
+            <!-- Decorative Corner Framing -->
+            <div class="border-2 border-amberx-500/70 rounded-xl p-5 sm:p-8 space-y-6">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-4">
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-[0.2em] text-amberx-600">
+                    Tshingombe Tshitadi Project • Engineering &amp; Research Registry
+                  </div>
+                  <h2 class="font-serif text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1">
+                    Certificate &amp; Research Engineering Diploma
+                  </h2>
+                </div>
+                <div class="text-left sm:text-right font-mono text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                  <div>ID: <strong id="dipOutId" class="text-navy-900">TT-DIP-2026-8841</strong></div>
+                  <div>Date: <strong id="dipOutDate" class="text-navy-900">2026-12-10</strong></div>
+                  <div>Norms: <strong class="text-steel-600">SAQA • NATED • ISO 37301</strong></div>
+                </div>
+              </div>
+
+              <div class="text-center space-y-3 py-2">
+                <p class="text-xs uppercase tracking-widest text-slate-500 font-semibold">
+                  This Credential Confers Engineering &amp; Technical Qualification Upon
+                </p>
+                <div id="dipOutRecipient" class="font-serif text-3xl sm:text-4xl font-extrabold text-navy-900 tracking-tight">
+                  Tshingombe Tshitadi
+                </div>
+                <p class="text-xs text-slate-500">
+                  Institution / Pathway: <span id="dipOutInstitution" class="font-semibold text-slate-800">ISPT-Kin (Institut Supérieur Pédagogique et Technique)</span>
+                  <span class="mx-1.5">•</span>
+                  Score: <span id="dipOutScore" class="font-bold text-emerald-700 tabular-nums">94.5%</span>
+                </p>
+                <div id="dipOutProgram" class="text-base sm:text-lg font-bold text-steel-600 max-w-3xl mx-auto pt-1">
+                  Advanced Research &amp; Engineering Qualification — Electrical Trade, Signal Production, Panel &amp; CAD Systems
+                </div>
+                <p id="dipOutCitation" class="text-xs sm:text-sm text-slate-700 max-w-3xl mx-auto leading-relaxed pt-1">
+                  Demonstrated mastery across Electrical Trade Theory &amp; Practice, Linear &amp; Collinear Signal Production Modules, Mechanical &amp; Industrial Construction Drawings, Electromechanical Panel Design, and DRC / SAQA / NATED / ISO 37301 qualification standards.
+                </p>
+              </div>
+
+              <!-- Signatories & Seal -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-slate-200 items-end text-center text-xs">
+                <div>
+                  <div class="font-serif italic text-base text-navy-900 border-b border-slate-400 pb-1">Tshingombe Tshitadi</div>
+                  <div class="font-bold text-slate-800 mt-1">Lead Systems &amp; Research Candidate</div>
+                  <div class="text-slate-500">Tshingombe Tshitadi Project</div>
+                </div>
+                <div class="flex flex-col items-center justify-center">
+                  <div class="h-16 w-16 rounded-full border-2 border-amberx-500 bg-amberx-400/10 flex flex-col items-center justify-center text-navy-900 font-extrabold">
+                    <span class="text-[10px] tracking-wider text-amberx-600">VERIFIED</span>
+                    <span class="text-xs">MIS-CAD</span>
+                  </div>
+                  <span class="text-[11px] text-slate-500 mt-1">Authenticated Credential Seal</span>
+                </div>
+                <div>
+                  <div class="font-serif italic text-base text-navy-900 border-b border-slate-400 pb-1">Academic &amp; Technical Board</div>
+                  <div class="font-bold text-slate-800 mt-1">Qualification &amp; Compliance Panel</div>
+                  <div class="text-slate-500">DRC • SAQA / NATED • ISO 37301</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-navy-900 text-slate-300 border-t border-navy-800 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+      <div>
+        <strong class="text-white">Tshingombe Tshitadi Project</strong> • Engineering Registration, Technical Drawing &amp; Diploma Studio
+      </div>
+      <div class="text-slate-400">
+        Standalone Single-File Application • LocalStorage Enabled • Zero External Runtime Dependencies
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'tshitadi_wizard_studio_v1';
+
+      const CURRICULUM_DATA = [
+        {
+          code: 'EL-TRD-01',
+          title: 'Electrical Trade Theory & Practice',
+          category: 'Electrical',
+          level: 'Diplôme d\'État / N1–N3 Trade Theory',
+          summary: 'Three-phase AC generation, star-delta motor starters, protective relays, earthing/bonding, insulation testing, and IEEE 1584 arc flash / isolator verification.',
+          drawingKey: 'electrical'
+        },
+        {
+          code: 'SIG-LC-02',
+          title: 'Linear & Collinear Signal Production Module',
+          category: 'Signals',
+          level: 'N4–N6 Electrotechnics / Instrumentation',
+          summary: 'Linear amplification, integration/differentiation, phase alignment, and collinear signal/beam summation across multi-stage sensor and control chains.',
+          drawingKey: 'signals'
+        },
+        {
+          code: 'MEC-DRW-03',
+          title: 'Mechanical Drawing & Tolerances',
+          category: 'Mechanical',
+          level: 'ISPT-Kin / N1–N6 Mechanical & CAD',
+          summary: 'First- and third-angle orthographic projections, section views, geometric dimensioning & tolerancing (GD&T), shaft/keyway fits, and mounting brackets.',
+          drawingKey: 'mechanical'
+        },
+        {
+          code: 'IND-CON-04',
+          title: 'Industrial Construction & Plant Layout',
+          category: 'Construction',
+          level: 'N3 Plant Operation / Industrial Civil-Elec',
+          summary: 'Substation structural bays, cable trench & tray routing, equipment foundations, safety clearances, and plan/elevation industrial construction layouts.',
+          drawingKey: 'construction'
+        },
+        {
+          code: 'PNL-ELM-05',
+          title: 'Electromechanical Panel Design',
+          category: 'Panel',
+          level: 'N3 Plant Operation / Industrial Control',
+          summary: 'Main incoming isolators, copper busbar phasing, MCC contactors & thermal overloads, auxiliary control relays, terminal blocks, and safety interlocks.',
+          drawingKey: 'panel'
+        },
+        {
+          code: 'GOV-EQV-06',
+          title: 'SAQA / NATED / DRC & ISO 37301 Framework',
+          category: 'Governance',
+          level: 'Equivalence & Compliance Architecture',
+          summary: 'Harmonizes DRC Diplôme d\'État, ISPT-Kin, UNIKIN, and INPP pathways with SAQA/NATED N1–N6 progression and ISO 37301 / 8D corrective action auditing.',
+          drawingKey: 'electrical'
+        }
+      ];
+
+      const DEFAULT_STATE = {
+        activeSection: 'wizard',
+        wizardStep: 1,
+        drawingMode: 'electrical',
+        candidate: {
+          name: 'Tshingombe Tshitadi',
+          id: 'TT-ENG-2026-01',
+          institution: 'ISPT-Kin (Institut Supérieur Pédagogique et Technique)',
+          location: 'Kinshasa / Johannesburg Industrial Hub',
+          role: 'Lead Electrotechnical, Signals & Panel Systems Engineer',
+          score: 94.5,
+          track: 'N1–N6 Electrical Engineering & Electrotechnics',
+          framework: 'SAQA / NATED N1–N6 & DRC Technical Bridge',
+          status: 'Verified Qualified',
+          notes: 'Integrated electrical trade practice, linear/collinear signal conditioning, mechanical & panel schematics, and qualification equivalency.'
+        },
+        drawingParams: {
+          paramA: 50,
+          paramB: 2.2,
+          paramC: 30,
+          detail: 'full'
+        },
+        diploma: {
+          recipient: 'Tshingombe Tshitadi',
+          program: 'Advanced Research & Engineering Qualification — Electrical Trade, Signal Production, Panel & CAD Systems',
+          certId: 'TT-DIP-2026-8841',
+          issueDate: '2026-12-10',
+          citation: 'Demonstrated mastery across Electrical Trade Theory & Practice, Linear & Collinear Signal Production Modules, Mechanical & Industrial Construction Drawings, Electromechanical Panel Design, and DRC / SAQA / NATED / ISO 37301 qualification standards.'
+        },
+        registrations: [
+          {
+            id: 'TT-ENG-2026-01',
+            name: 'Tshingombe Tshitadi',
+            institution: 'ISPT-Kin',
+            track: 'N1–N6 Electrical Engineering & Electrotechnics',
+            framework: 'SAQA / NATED & ISO 37301',
+            location: 'Kinshasa / Johannesburg',
+            score: 94.5,
+            status: 'Verified Qualified',
+            drawingMode: 'electrical',
+            notes: 'Primary project lead profile — Electrical Trade, Signals, Mechanical, Construction & Panel.'
+          },
+          {
+            id: 'TT-TRD-2026-02',
+            name: 'Tshingombe Tshitadi',
+            institution: 'Diplôme d\'État / INPP',
+            track: 'Diplôme d\'État Industrial Electricity + N1–N3 Trade Theory',
+            framework: 'DRC / SAQA Trade Bridge',
+            location: 'Kinshasa',
+            score: 91.0,
+            status: 'Verified Qualified',
+            drawingMode: 'panel',
+            notes: 'Three-phase distribution, protective relays, and electromechanical control panels.'
+          },
+          {
+            id: 'TT-SIG-2026-03',
+            name: 'Tshingombe Tshitadi',
+            institution: 'UNIKIN / CPD',
+            track: 'Linear & Collinear Signal Production & Instrumentation',
+            framework: 'ISO 37301 & IEC Signal Norms',
+            location: 'Kinshasa / Regional Lab',
+            score: 96.0,
+            status: 'Distinction / Honours',
+            drawingMode: 'signals',
+            notes: 'Linear gain/integration stages and collinear signal summation & phase synchronization.'
+          }
+        ]
+      };
+
+      function cloneDefault() {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefault();
+          const parsed = JSON.parse(raw);
+          return Object.assign(cloneDefault(), parsed, {
+            candidate: Object.assign(cloneDefault().candidate, parsed.candidate || {}),
+            drawingParams: Object.assign(cloneDefault().drawingParams, parsed.drawingParams || {}),
+            diploma: Object.assign(cloneDefault().diploma, parsed.diploma || {})
+          });
+        } catch (err) {
+          return cloneDefault();
+        }
+      }
+
+      let state = loadState();
+
+      function persistState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast('Unable to save to localStorage.', 'warning');
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(text, type = 'info') {
+        const banner = document.getElementById('toastBanner');
+        const dot = document.getElementById('toastDot');
+        const msg = document.getElementById('toastText');
+        msg.textContent = text;
+        dot.className = 'mt-1 h-2.5 w-2.5 rounded-full shrink-0 ' + (
+          type === 'success' ? 'bg-emerald-600' :
+          type === 'warning' ? 'bg-amberx-500' :
+          type === 'error' ? 'bg-red-600' : 'bg-steel-500'
+        );
+        banner.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => banner.classList.add('hidden'), 3800);
+      }
+
+      document.getElementById('toastClose').addEventListener('click', () => {
+        document.getElementById('toastBanner').classList.add('hidden');
+      });
+
+      // Primary Section Switcher
+      function setActiveSection(secKey) {
+        state.activeSection = secKey;
+        persistState();
+        document.querySelectorAll('.sec-panel').forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== `sec-${secKey}`);
+        });
+        document.querySelectorAll('.sec-tab').forEach((btn) => {
+          const isAct = btn.dataset.section === secKey;
+          btn.className = 'sec-tab px-4 py-2.5 rounded-lg text-sm font-semibold transition ' + (
+            isAct ? 'bg-steel-600 text-white shadow' : 'bg-navy-800 text-slate-300 hover:bg-navy-700 hover:text-white'
+          );
+        });
+        if (secKey === 'studio') {
+          resizeAndDrawCanvas();
+        }
+      }
+
+      document.querySelectorAll('.sec-tab').forEach((btn) => {
+        btn.addEventListener('click', () => setActiveSection(btn.dataset.section));
+      });
+
+      // Wizard Stepper
+      function setWizardStep(step) {
+        const clamped = Math.min(3, Math.max(1, Number(step) || 1));
+        state.wizardStep = clamped;
+        persistState();
+
+        document.getElementById('wizardStepIndicator').textContent = `STEP ${clamped} / 3`;
+        [1, 2, 3].forEach((n) => {
+          document.getElementById(`wiz-panel-${n}`).classList.toggle('hidden', n !== clamped);
+        });
+        document.querySelectorAll('.wiz-pill').forEach((pill) => {
+          const n = Number(pill.dataset.wizStep);
+          pill.className = 'wiz-pill py-2 px-3 rounded-lg text-xs font-bold text-center transition ' + (
+            n === clamped ? 'bg-steel-600 text-white shadow' :
+            n < clamped ? 'bg-navy-800 text-sky-200' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+          );
+        });
+        document.getElementById('btnWizPrev').disabled = clamped === 1;
+        document.getElementById('btnWizNext').textContent = clamped === 3 ? 'Ready to Trigger / Save' : 'Next Step →';
+      }
+
+      document.querySelectorAll('.wiz-pill').forEach((pill) => {
+        pill.addEventListener('click', () => setWizardStep(pill.dataset.wizStep));
+      });
+
+      document.getElementById('btnWizPrev').addEventListener('click', () => {
+        setWizardStep(state.wizardStep - 1);
+      });
+
+      document.getElementById('btnWizNext').addEventListener('click', () => {
+        if (state.wizardStep < 3) {
+          setWizardStep(state.wizardStep + 1);
+        } else {
+          triggerDrawingFromWizard(true);
+        }
+      });
+
+      function syncCandidateFromWizardInputs() {
+        const nameVal = document.getElementById('wizCandidateName').value.trim() || 'Tshingombe Tshitadi';
+        state.candidate = {
+          name: nameVal,
+          id: document.getElementById('wizCandidateId').value.trim() || 'TT-ENG-2026-01',
+          institution: document.getElementById('wizInstitution').value,
+          location: document.getElementById('wizLocation').value.trim() || 'Kinshasa',
+          role: document.getElementById('wizRole').value.trim() || 'Systems Engineer',
+          score: Math.min(100, Math.max(0, parseFloat(document.getElementById('wizScore').value) || 0)),
+          track: document.getElementById('wizQualificationTrack').value,
+          framework: document.getElementById('wizFramework').value,
+          status: document.getElementById('wizStatus').value,
+          notes: document.getElementById('wizNotes').value.trim()
+        };
+        state.diploma.recipient = nameVal;
+        document.getElementById('headerCandidateName').textContent = nameVal;
+        document.getElementById('canvasCandidateLabel').textContent = nameVal;
+        updateQualificationSummaryText();
+        renderDiplomaPreview();
+        renderKpis();
+        persistState();
+      }
+
+      function updateQualificationSummaryText() {
+        const track = document.getElementById('wizQualificationTrack').value;
+        const fw = document.getElementById('wizFramework').value;
+        document.getElementById('wizQualSummaryText').textContent =
+          `Selected Track: "${track}" aligned with "${fw}". Covers theoretical principles, practical lab/workshop execution, technical drawings, and compliance verification.`;
+      }
+
+      ['wizCandidateName', 'wizCandidateId', 'wizInstitution', 'wizLocation', 'wizRole', 'wizScore', 'wizQualificationTrack', 'wizFramework', 'wizStatus', 'wizNotes'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', syncCandidateFromWizardInputs);
+        el.addEventListener('change', syncCandidateFromWizardInputs);
+      });
+
+      function triggerDrawingFromWizard(jumpToStudio = false) {
+        syncCandidateFromWizardInputs();
+        const mode = document.getElementById('wizTriggerDrawing').value;
+        const p1 = parseFloat(document.getElementById('wizParamPrimary').value) || 50;
+        const p2 = parseFloat(document.getElementById('wizParamSecondary').value) || 2.0;
+
+        state.drawingMode = mode;
+        state.drawingParams.paramA = Math.min(120, Math.max(10, p1));
+        state.drawingParams.paramB = Math.min(5.0, Math.max(0.5, p2));
+        syncDrawingControlsFromState();
+        persistState();
+        renderKpis();
+
+        if (jumpToStudio) {
+          setActiveSection('studio');
+        } else {
+          resizeAndDrawCanvas();
+        }
+        showToast(`Wizard triggered "${getDrawingModeLabel(mode)}" schematic.`, 'success');
+      }
+
+      document.getElementById('btnWizardTriggerOnly').addEventListener('click', () => triggerDrawingFromWizard(true));
+
+      document.getElementById('wizardForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        syncCandidateFromWizardInputs();
+        const errBox = document.getElementById('wizErrorBox');
+        if (!state.candidate.name || !state.candidate.id || !state.candidate.location) {
+          errBox.textContent = 'Please provide Candidate Name, ID, and Location.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        errBox.classList.add('hidden');
+
+        const chosenMode = document.getElementById('wizTriggerDrawing').value;
+        const record = {
+          id: state.candidate.id,
+          name: state.candidate.name,
+          institution: state.candidate.institution,
+          track: state.candidate.track,
+          framework: state.candidate.framework,
+          location: state.candidate.location,
+          score: state.candidate.score,
+          status: state.candidate.status,
+          drawingMode: chosenMode,
+          notes: state.candidate.notes
+        };
+
+        const existingIdx = state.registrations.findIndex((r) => r.id === record.id);
+        if (existingIdx !== -1) {
+          state.registrations[existingIdx] = record;
+        } else {
+          state.registrations.unshift(record);
+        }
+
+        state.diploma.recipient = record.name;
+        state.diploma.program = `${record.track} — ${record.role}`;
+        persistState();
+        renderRegistrationsTable();
+        renderDiplomaPreview();
+        renderKpis();
+        showToast(`Saved registration ${record.id} and synced Diploma Studio.`, 'success');
+      });
+
+      // Registrations Table
+      function renderRegistrationsTable() {
+        const q = document.getElementById('regSearch').value.trim().toLowerCase();
+        const modeFilter = document.getElementById('regFilterDrawing').value;
+        const tbody = document.getElementById('regTableBody');
+
+        const rows = state.registrations.filter((r) => {
+          if (modeFilter !== 'ALL' && r.drawingMode !== modeFilter) return false;
+          if (!q) return true;
+          return `${r.id} ${r.name} ${r.institution} ${r.track} ${r.location}`.toLowerCase().includes(q);
+        });
+
+        if (rows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-500 text-xs">No registration records match filter.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = rows.map((r) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-3 align-top">
+              <div class="font-bold text-navy-900">${escapeHtml(r.name)}</div>
+              <div class="font-mono text-xs text-slate-500">${escapeHtml(r.id)} • ${escapeHtml(r.institution)}</div>
+            </td>
+            <td class="py-3 px-3 align-top">
+              <div class="text-xs font-semibold text-slate-800">${escapeHtml(r.track)}</div>
+              <div class="text-[11px] text-steel-600 font-medium mt-0.5">Drawing: ${escapeHtml(getDrawingModeLabel(r.drawingMode))}</div>
+            </td>
+            <td class="py-3 px-3 align-top text-center font-bold tabular-nums text-emerald-700">${Number(r.score).toFixed(1)}%</td>
+            <td class="py-3 px-3 align-top text-right whitespace-nowrap no-print">
+              <button type="button" data-reg-draw="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded bg-sky-50 hover:bg-sky-100 text-steel-600 text-xs font-semibold mr-1">Draw</button>
+              <button type="button" data-reg-cert="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded bg-amber-50 hover:bg-amber-100 text-amberx-600 text-xs font-semibold">Diploma</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('regSearch').addEventListener('input', renderRegistrationsTable);
+      document.getElementById('regFilterDrawing').addEventListener('change', renderRegistrationsTable);
+
+      document.getElementById('regTableBody').addEventListener('click', (e) => {
+        const drawBtn = e.target.closest('button[data-reg-draw]');
+        const certBtn = e.target.closest('button[data-reg-cert]');
+        if (drawBtn) {
+          const rec = state.registrations.find((r) => r.id === drawBtn.dataset.regDraw);
+          if (!rec) return;
+          state.drawingMode = rec.drawingMode || 'electrical';
+          state.candidate.name = rec.name;
+          syncDrawingControlsFromState();
+          persistState();
+          setActiveSection('studio');
+          showToast(`Opened ${getDrawingModeLabel(state.drawingMode)} for ${rec.name}.`, 'info');
+        } else if (certBtn) {
+          const rec = state.registrations.find((r) => r.id === certBtn.dataset.regCert);
+          if (!rec) return;
+          state.diploma.recipient = rec.name;
+          state.diploma.program = `${rec.track} (${rec.institution})`;
+          state.candidate.score = rec.score;
+          state.candidate.institution = rec.institution;
+          persistState();
+          renderDiplomaPreview();
+          renderKpis();
+          setActiveSection('diploma');
+          showToast(`Loaded ${rec.name} into Diploma Studio.`, 'info');
+        }
+      });
+
+      // Technical Drawing Studio (HTML5 Canvas)
+      function getDrawingModeLabel(mode) {
+        const map = {
+          electrical: 'Electrical Trade Theory & Practice',
+          signals: 'Linear & Collinear Signal Production Module',
+          mechanical: 'Mechanical Drawing (Orthographic & Tolerances)',
+          construction: 'Industrial Construction Drawing',
+          panel: 'Electromechanical Panel Drawing'
+        };
+        return map[mode] || map.electrical;
+      }
+
+      function configureControlsForMode(mode) {
+        const lblA = document.getElementById('lblCtrlA');
+        const lblB = document.getElementById('lblCtrlB');
+        const lblC = document.getElementById('lblCtrlC');
+        const specBox = document.getElementById('drawingSpecBox');
+
+        if (mode === 'electrical') {
+          lblA.textContent = 'Supply Frequency f (Hz)';
+          lblB.textContent = 'Fault / Load Ratio (kA/10)';
+          lblC.textContent = 'Clearing / Phase Angle (°)';
+          specBox.innerHTML = '<strong>Electrical Trade Theory &amp; Practice:</strong> 3-phase supply (L1, L2, L3, PE), main isolator, protective relay/breaker coordination, star-delta motor branch, and arc flash boundary check.';
+        } else if (mode === 'signals') {
+          lblA.textContent = 'Carrier / Signal Freq (Hz)';
+          lblB.textContent = 'Linear Stage Gain A_v';
+          lblC.textContent = 'Collinear Phase Shift φ (°)';
+          specBox.innerHTML = '<strong>Linear &amp; Collinear Signal Production:</strong> Input sensor source &rarr; Linear gain &amp; integrator stage &rarr; Collinear phase-aligned summing bus &rarr; Conditioned output waveform.';
+        } else if (mode === 'mechanical') {
+          lblA.textContent = 'Shaft / Boss Diameter Scale';
+          lblB.textContent = 'Flange / Bracket Ratio';
+          lblC.textContent = 'Projection / Datum Offset (°)';
+          specBox.innerHTML = '<strong>Mechanical Drawing:</strong> Front/top/side orthographic views, centerlines, pitch/bore callouts, surface finish &amp; tolerance notes, and isometric detail reference.';
+        } else if (mode === 'construction') {
+          lblA.textContent = 'Plant Bay Span (m)';
+          lblB.textContent = 'Substation / Utility Factor';
+          lblC.textContent = 'Elevation / Trench Angle (°)';
+          specBox.innerHTML = '<strong>Industrial Construction Drawing:</strong> Structural grid axes, transformer &amp; switchgear pad layout, cable trench/rack routing, and fire/safety clearance zones.';
+        } else {
+          lblA.textContent = 'Busbar Rating Factor';
+          lblB.textContent = 'Feeder / Contactor Count';
+          lblC.textContent = 'Interlock / I/O Load (°)';
+          specBox.innerHTML = '<strong>Electromechanical Panel Drawing:</strong> Enclosure door/backplate layout, L1/L2/L3/N/PE copper busbars, Q1 main switch, KM1/KM2 contactors, overload relay, and terminal strip.';
+        }
+      }
+
+      function syncDrawingControlsFromState() {
+        const mode = state.drawingMode;
+        document.querySelectorAll('.draw-btn').forEach((btn) => {
+          const active = btn.dataset.drawMode === mode;
+          btn.className = 'draw-btn px-3 py-2 rounded-lg text-xs font-bold transition ' + (
+            active ? 'bg-steel-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          );
+        });
+        configureControlsForMode(mode);
+
+        const aEl = document.getElementById('ctrlParamA');
+        const bEl = document.getElementById('ctrlParamB');
+        const cEl = document.getElementById('ctrlParamC');
+        aEl.value = state.drawingParams.paramA;
+        bEl.value = state.drawingParams.paramB;
+        cEl.value = state.drawingParams.paramC;
+        document.getElementById('ctrlLayerToggle').value = state.drawingParams.detail;
+
+        document.getElementById('valCtrlA').textContent = String(state.drawingParams.paramA);
+        document.getElementById('valCtrlB').textContent = Number(state.drawingParams.paramB).toFixed(1);
+        document.getElementById('valCtrlC').textContent = String(state.drawingParams.paramC);
+        document.getElementById('canvasTitleCaption').textContent = `${mode.toUpperCase()} — ${getDrawingModeLabel(mode)}`;
+        document.getElementById('canvasCandidateLabel').textContent = state.candidate.name;
+        renderKpis();
+      }
+
+      document.querySelectorAll('.draw-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.drawingMode = btn.dataset.drawMode;
+          syncDrawingControlsFromState();
+          persistState();
+          resizeAndDrawCanvas();
+        });
+      });
+
+      ['ctrlParamA', 'ctrlParamB', 'ctrlParamC', 'ctrlLayerToggle'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', () => {
+          state.drawingParams.paramA = parseFloat(document.getElementById('ctrlParamA').value) || 50;
+          state.drawingParams.paramB = parseFloat(document.getElementById('ctrlParamB').value) || 2.0;
+          state.drawingParams.paramC = parseFloat(document.getElementById('ctrlParamC').value) || 0;
+          state.drawingParams.detail = document.getElementById('ctrlLayerToggle').value;
+          syncDrawingControlsFromState();
+          persistState();
+          drawSchematic();
+        });
+        document.getElementById(id).addEventListener('change', () => {
+          persistState();
+          drawSchematic();
+        });
+      });
+
+      function resizeAndDrawCanvas() {
+        const canvas = document.getElementById('schematicCanvas');
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const width = Math.max(320, Math.floor(rect.width || 720));
+        const height = Math.max(320, Math.floor(rect.height || 420));
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawSchematic(width, height);
+      }
+
+      function drawTitleBlock(ctx, w, h, code, title, sub) {
+        const fullDetail = state.drawingParams.detail === 'full';
+        // Outer border
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(10, 10, w - 20, h - 20);
+
+        if (!fullDetail) return;
+
+        // Bottom engineering title block
+        const bh = 54;
+        const bw = Math.min(430, w - 40);
+        const bx = w - bw - 16;
+        const by = h - bh - 16;
+
+        ctx.fillStyle = 'rgba(12, 35, 64, 0.92)';
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(bx, by, bw, bh);
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.fillText(`${code} • ${title}`, bx + 10, by + 18);
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '10px Inter, sans-serif';
+        ctx.fillText(`${sub} | Eng: ${state.candidate.name}`, bx + 10, by + 35);
+      }
+
+      function drawSchematic(w, h) {
+        const canvas = document.getElementById('schematicCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const rect = canvas.getBoundingClientRect();
+        w = w || Math.max(320, Math.floor(rect.width || 720));
+        h = h || Math.max(320, Math.floor(rect.height || 420));
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#071324';
+        ctx.fillRect(0, 0, w, h);
+
+        const mode = state.drawingMode;
+        const pA = state.drawingParams.paramA;
+        const pB = state.drawingParams.paramB;
+        const pC = state.drawingParams.paramC;
+
+        ctx.save();
+        if (mode === 'electrical') {
+          drawTitleBlock(ctx, w, h, 'DWG-EL-01', '3-PHASE ELECTRICAL TRADE & PROTECTION', `f=${pA}Hz, Ratio=${pB.toFixed(1)}, Phase=${pC}°`);
+          const phases = [
+            { label: 'L1', y: 95, color: '#f87171' },
+            { label: 'L2', y: 145, color: '#facc15' },
+            { label: 'L3', y: 195, color: '#60a5fa' },
+            { label: 'PE', y: 245, color: '#4ade80' }
+          ];
+          const startX = 50;
+          const breakerX = Math.min(w * 0.42, 290);
+          const loadX = Math.min(w * 0.72, 490);
+
+          phases.forEach((ph) => {
+            ctx.strokeStyle = ph.color;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(startX, ph.y);
+            ctx.lineTo(breakerX, ph.y);
+            ctx.stroke();
+
+            ctx.fillStyle = ph.color;
+            ctx.font = 'bold 12px monospace';
+            ctx.fillText(ph.label, 24, ph.y + 4);
+
+            // Isolator / Breaker contact symbol
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(breakerX, ph.y - 11, 44, 22);
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(breakerX, ph.y - 11, 44, 22);
+
+            ctx.strokeStyle = ph.color;
+            ctx.beginPath();
+            ctx.moveTo(breakerX + 44, ph.y);
+            ctx.lineTo(loadX, ph.y);
+            ctx.stroke();
+          });
+
+          // Protective Relay / Arc Flash Monitor Box
+          ctx.fillStyle = 'rgba(29, 111, 165, 0.25)';
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(breakerX - 10, 38, 120, 34);
+          ctx.strokeRect(breakerX - 10, 38, 120, 34);
+          ctx.fillStyle = '#bae6fd';
+          ctx.font = 'bold 10px Inter, sans-serif';
+          ctx.fillText(`RELAY / IEEE 1584`, breakerX, 53);
+          ctx.fillText(`t_c=${(pC / 300).toFixed(2)}s | f=${pA}Hz`, breakerX, 66);
+
+          // 3-Phase Motor / Star-Delta Block
+          ctx.beginPath();
+          ctx.arc(loadX + 36, 155, 36, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+          ctx.fill();
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = '#fef3c7';
+          ctx.font = 'bold 13px Inter, sans-serif';
+          ctx.fillText('3~ M', loadX + 18, 152);
+          ctx.font = '10px monospace';
+          ctx.fillText(`Δ/Y ${pB.toFixed(1)}x`, loadX + 12, 168);
+
+        } else if (mode === 'signals') {
+          drawTitleBlock(ctx, w, h, 'DWG-SIG-02', 'LINEAR & COLLINEAR SIGNAL MODULE', `f=${pA}Hz, Gain=${pB.toFixed(1)}, φ=${pC}°`);
+          const plotX = 42;
+          const plotY = 42;
+          const plotW = Math.max(220, w - 84);
+          const plotH = Math.max(150, h - 145);
+          const midY = plotY + plotH / 2;
+
+          // Axis
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(plotX, midY);
+          ctx.lineTo(plotX + plotW, midY);
+          ctx.stroke();
+
+          const phaseRad = (pC * Math.PI) / 180;
+          const freqCycles = (pA / 50) * 2.5;
+          const ampScale = Math.min(plotH * 0.36, 22 * pB);
+
+          // Linear Input Wave
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let px = 0; px <= plotW; px += 3) {
+            const t = (px / plotW) * Math.PI * 2 * freqCycles;
+            const y = midY - Math.sin(t) * (ampScale * 0.65);
+            if (px === 0) ctx.moveTo(plotX + px, y);
+            else ctx.lineTo(plotX + px, y);
+          }
+          ctx.stroke();
+
+          // Collinear Phase-Aligned / Amplified Output Wave
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          for (let px = 0; px <= plotW; px += 3) {
+            const t = (px / plotW) * Math.PI * 2 * freqCycles;
+            const collinear = 0.5 * (Math.sin(t) + Math.sin(t + phaseRad));
+            const y = midY - collinear * ampScale;
+            if (px === 0) ctx.moveTo(plotX + px, y);
+            else ctx.lineTo(plotX + px, y);
+          }
+          ctx.stroke();
+
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = 'bold 11px Inter, sans-serif';
+          ctx.fillText('— Linear Source Signal', plotX + 6, plotY + 16);
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillText(`— Collinear Output (Gain ${pB.toFixed(1)}x, Δφ ${pC}°)`, plotX + 165, plotY + 16);
+
+        } else if (mode === 'mechanical') {
+          drawTitleBlock(ctx, w, h, 'DWG-MEC-03', 'MECHANICAL ORTHOGRAPHIC & TOLERANCE', `Scale=${(pA / 50).toFixed(2)}x, Ratio=${pB.toFixed(1)}, Angle=${pC}°`);
+          const s = Math.min(1.35, Math.max(0.7, pA / 50));
+          const cx = Math.min(w * 0.32, 220);
+          const cy = Math.min(h * 0.45, 175);
+
+          // Front Elevation (Stepped Shaft + Flange)
+          ctx.strokeStyle = '#60a5fa';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(cx - 75 * s, cy - 22 * s, 150 * s, 44 * s);
+          ctx.strokeRect(cx - 35 * s, cy - 42 * s, 70 * s, 84 * s);
+
+          // Centerline
+          ctx.setLineDash([8, 4, 2, 4]);
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cx - 95 * s, cy);
+          ctx.lineTo(cx + 95 * s, cy);
+          ctx.moveTo(cx, cy - 60 * s);
+          ctx.lineTo(cx, cy + 60 * s);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Side / Bore View
+          const rx = Math.min(w * 0.68, 460);
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(rx, cy, 44 * s, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(rx, cy, 18 * s * Math.min(1.4, pB / 2), 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = 'bold 11px monospace';
+          ctx.fillText(`Ø${(40 * s * pB).toFixed(1)} H7/g6`, rx - 32, cy + 62 * s);
+          ctx.fillText(`FRONT VIEW (1st/3rd ANGLE)`, cx - 75 * s, cy + 62 * s);
+
+        } else if (mode === 'construction') {
+          drawTitleBlock(ctx, w, h, 'DWG-CON-04', 'INDUSTRIAL CONSTRUCTION & BAY LAYOUT', `Span=${pA}m, Factor=${pB.toFixed(1)}, Angle=${pC}°`);
+          const gx = 48;
+          const gy = 42;
+          const gw = Math.max(240, w - 96);
+          const gh = Math.max(150, h - 140);
+          const bays = Math.max(2, Math.min(6, Math.round(pB + 1)));
+          const bayW = gw / bays;
+
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(gx, gy, gw, gh);
+
+          for (let i = 1; i < bays; i++) {
+            const x = gx + i * bayW;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.moveTo(x, gy - 8);
+            ctx.lineTo(x, gy + gh + 8);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          // Equipment pads & cable trench
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+          ctx.strokeStyle = '#38bdf8';
+          ctx.fillRect(gx + 18, gy + 22, bayW - 36, gh * 0.42);
+          ctx.strokeRect(gx + 18, gy + 22, bayW - 36, gh * 0.42);
+          ctx.fillStyle = '#bae6fd';
+          ctx.font = 'bold 10px Inter, sans-serif';
+          ctx.fillText('TX / HV BAY', gx + 24, gy + 45);
+
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+          ctx.strokeStyle = '#f59e0b';
+          ctx.fillRect(gx + 18, gy + gh * 0.65, gw - 36, 22);
+          ctx.strokeRect(gx + 18, gy + gh * 0.65, gw - 36, 22);
+          ctx.fillStyle = '#fde68a';
+          ctx.fillText(`MAIN CABLE TRENCH & UTILITY CORRIDOR (${pA}m BAY SPAN)`, gx + 26, gy + gh * 0.65 + 15);
+
+        } else {
+          drawTitleBlock(ctx, w, h, 'DWG-PNL-05', 'ELECTROMECHANICAL CONTROL PANEL', `Rating=${pA * 10}A, Feeders=${Math.round(pB * 2)}, I/O=${pC}°`);
+          const px = 56;
+          const py = 36;
+          const pw = Math.min(w - 112, 540);
+          const ph = Math.max(180, h - 125);
+
+          // Panel Enclosure
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(px, py, pw, ph);
+
+          // Horizontal Busbars at top
+          const busColors = ['#ef4444', '#eab308', '#3b82f6', '#22c55e'];
+          busColors.forEach((col, idx) => {
+            const by = py + 24 + idx * 11;
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(px + 20, by);
+            ctx.lineTo(px + pw - 20, by);
+            ctx.stroke();
+          });
+
+          // Contactor & Relay Modules
+          const cols = Math.max(2, Math.min(5, Math.round(pB + 1)));
+          const modW = (pw - 48) / cols;
+          for (let c = 0; c < cols; c++) {
+            const mx = px + 24 + c * modW;
+            const my = py + 84;
+            ctx.fillStyle = 'rgba(29, 111, 165, 0.24)';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.4;
+            ctx.fillRect(mx, my, modW - 10, 62);
+            ctx.strokeRect(mx, my, modW - 10, 62);
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 10px monospace';
+            ctx.fillText(`KM${c + 1} / OL`, mx + 8, my + 20);
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText(`I/O-${c + 1} OK`, mx + 8, my + 38);
+          }
+
+          // Bottom Terminal Block Strip
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.2)';
+          ctx.strokeStyle = '#f59e0b';
+          ctx.fillRect(px + 20, py + ph - 36, pw - 40, 22);
+          ctx.strokeRect(px + 20, py + ph - 36, pw - 40, 22);
+          ctx.fillStyle = '#fde68a';
+          ctx.font = 'bold 10px monospace';
+          ctx.fillText('X1 TERMINAL STRIP: L1 / L2 / L3 / N / PE / 24VDC INTERLOCK', px + 28, py + ph - 21);
+        }
+        ctx.restore();
+      }
+
+      window.addEventListener('resize', () => {
+        if (state.activeSection === 'studio') resizeAndDrawCanvas();
+      });
+
+      document.getElementById('btnDownloadDrawingPng').addEventListener('click', () => {
+        resizeAndDrawCanvas();
+        const canvas = document.getElementById('schematicCanvas');
+        const link = document.createElement('a');
+        link.download = `tshitadi_${state.drawingMode}_schematic.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Downloaded schematic PNG.', 'success');
+      });
+
+      document.getElementById('btnSendDrawingToCert').addEventListener('click', () => {
+        const label = getDrawingModeLabel(state.drawingMode);
+        state.diploma.program = `${state.candidate.track} — Verified ${label}`;
+        persistState();
+        renderDiplomaPreview();
+        setActiveSection('diploma');
+        showToast(`Attached ${label} to Diploma & Certificate Studio.`, 'success');
+      });
+
+      // Curriculum Explorer
+      function renderCurriculum() {
+        const q = document.getElementById('currSearch').value.trim().toLowerCase();
+        const grid = document.getElementById('curriculumGrid');
+        const items = CURRICULUM_DATA.filter((m) => {
+          if (!q) return true;
+          return `${m.code} ${m.title} ${m.category} ${m.level} ${m.summary}`.toLowerCase().includes(q);
+        });
+
+        grid.innerHTML = items.map((m) => `
+          <div class="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between shadow-sm print-card">
+            <div>
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-mono font-bold text-steel-600">${escapeHtml(m.code)}</span>
+                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${escapeHtml(m.category)}</span>
+              </div>
+              <h3 class="text-sm font-bold text-navy-900 mt-1.5">${escapeHtml(m.title)}</h3>
+              <div class="text-[11px] font-semibold text-amberx-600 mt-0.5">${escapeHtml(m.level)}</div>
+              <p class="text-xs text-slate-600 mt-2 leading-relaxed">${escapeHtml(m.summary)}</p>
+            </div>
+            <div class="mt-4 pt-2.5 border-t border-slate-100 flex justify-end no-print">
+              <button type="button" data-curr-draw="${escapeHtml(m.drawingKey)}" class="px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-white text-xs font-semibold transition">
+                Open Related Drawing →
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('currSearch').addEventListener('input', renderCurriculum);
+
+      document.getElementById('curriculumGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-curr-draw]');
+        if (!btn) return;
+        state.drawingMode = btn.dataset.currDraw;
+        syncDrawingControlsFromState();
+        persistState();
+        setActiveSection('studio');
+      });
+
+      // Diploma & Certificate Studio
+      function renderDiplomaPreview() {
+        document.getElementById('certRecipient').value = state.diploma.recipient;
+        document.getElementById('certProgram').value = state.diploma.program;
+        document.getElementById('certIdInput').value = state.diploma.certId;
+        document.getElementById('certDateInput').value = state.diploma.issueDate;
+        document.getElementById('certCitation').value = state.diploma.citation;
+
+        document.getElementById('dipOutRecipient').textContent = state.diploma.recipient || 'Tshingombe Tshitadi';
+        document.getElementById('dipOutProgram').textContent = state.diploma.program;
+        document.getElementById('dipOutId').textContent = state.diploma.certId;
+        document.getElementById('dipOutDate').textContent = state.diploma.issueDate;
+        document.getElementById('dipOutCitation').textContent = state.diploma.citation;
+        document.getElementById('dipOutInstitution').textContent = state.candidate.institution;
+        document.getElementById('dipOutScore').textContent = `${Number(state.candidate.score).toFixed(1)}%`;
+      }
+
+      ['certRecipient', 'certProgram', 'certIdInput', 'certDateInput', 'certCitation'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => {
+          state.diploma.recipient = document.getElementById('certRecipient').value.trim() || 'Tshingombe Tshitadi';
+          state.diploma.program = document.getElementById('certProgram').value.trim();
+          state.diploma.certId = document.getElementById('certIdInput').value.trim();
+          state.diploma.issueDate = document.getElementById('certDateInput').value;
+          state.diploma.citation = document.getElementById('certCitation').value.trim();
+          state.candidate.name = state.diploma.recipient;
+          document.getElementById('headerCandidateName').textContent = state.diploma.recipient;
+          renderDiplomaPreview();
+          renderKpis();
+          persistState();
+        });
+      });
+
+      document.getElementById('btnDownloadDiplomaPng').addEventListener('click', () => {
+        const c = document.createElement('canvas');
+        c.width = 1400;
+        c.height = 980;
+        const ctx = c.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        ctx.strokeStyle = '#0c2340';
+        ctx.lineWidth = 14;
+        ctx.strokeRect(28, 28, c.width - 56, c.height - 56);
+
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(52, 52, c.width - 104, c.height - 104);
+
+        ctx.fillStyle = '#b45309';
+        ctx.font = 'bold 20px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('TSHINGOMBE TSHITADI PROJECT • ENGINEERING & RESEARCH REGISTRY', c.width / 2, 130);
+
+        ctx.fillStyle = '#0c2340';
+        ctx.font = 'bold 46px Georgia, serif';
+        ctx.fillText('Certificate & Research Engineering Diploma', c.width / 2, 195);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '18px Inter, sans-serif';
+        ctx.fillText('THIS CREDENTIAL CONFERS QUALIFICATION & RESEARCH RECOGNITION UPON', c.width / 2, 275);
+
+        ctx.fillStyle = '#0c2340';
+        ctx.font = 'bold 58px Georgia, serif';
+        ctx.fillText(state.diploma.recipient || 'Tshingombe Tshitadi', c.width / 2, 355);
+
+        ctx.fillStyle = '#1d6fa5';
+        ctx.font = 'bold 24px Inter, sans-serif';
+        ctx.fillText(state.diploma.program.slice(0, 88), c.width / 2, 420);
+
+        ctx.fillStyle = '#334155';
+        ctx.font = '19px Inter, sans-serif';
+        const words = (state.diploma.citation || '').split(' ');
+        let line = '';
+        let y = 485;
+        for (let i = 0; i < words.length; i++) {
+          const test = line + words[i] + ' ';
+          if (ctx.measureText(test).width > 1080) {
+            ctx.fillText(line.trim(), c.width / 2, y);
+            line = words[i] + ' ';
+            y += 30;
+          } else {
+            line = test;
+          }
+        }
+        if (line.trim()) ctx.fillText(line.trim(), c.width / 2, y);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 18px monospace';
+        ctx.fillText(`Credential ID: ${state.diploma.certId}   |   Issue Date: ${state.diploma.issueDate}   |   Score: ${Number(state.candidate.score).toFixed(1)}%`, c.width / 2, 830);
+
+        const a = document.createElement('a');
+        a.download = `diploma_${(state.diploma.recipient || 'tshingombe_tshitadi').toLowerCase().replace(/[^a-z0-9]+/g, '_')}.png`;
+        a.href = c.toDataURL('image/png');
+        a.click();
+        showToast('Exported Diploma PNG.', 'success');
+      });
+
+      // Global Export, Print & Reset
+      document.getElementById('btnExportCsv').addEventListener('click', () => {
+        const headers = ['ID', 'Name', 'Institution', 'Track', 'Framework', 'Location', 'Score', 'Status', 'DrawingMode', 'Notes'];
+        const lines = [headers.join(',')];
+        state.registrations.forEach((r) => {
+          lines.push([r.id, r.name, r.institution, r.track, r.framework, r.location, r.score, r.status, r.drawingMode, r.notes || '']
+            .map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','));
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'tshingombe_tshitadi_registrations.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Exported registrations CSV.', 'success');
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'tshingombe_tshitadi_project_state.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Exported project JSON.', 'success');
+      });
+
+      document.getElementById('btnPrintPage').addEventListener('click', () => window.print());
+      document.getElementById('btnPrintDiploma').addEventListener('click', () => window.print());
+
+      document.getElementById('btnResetState').addEventListener('click', () => {
+        state = cloneDefault();
+        persistState();
+        hydrateAll();
+        showToast('Reset to default Tshingombe Tshitadi Project state.', 'info');
+      });
+
+      function renderKpis() {
+        document.getElementById('kpiProfiles').textContent = state.registrations.length;
+        document.getElementById('kpiActiveTrack').textContent = `Track: ${state.candidate.track}`;
+        document.getElementById('kpiDrawingMode').textContent = getDrawingModeLabel(state.drawingMode);
+        document.getElementById('kpiModulesCount').textContent = CURRICULUM_DATA.length;
+        document.getElementById('kpiCertStatus').textContent = state.candidate.status.toUpperCase();
+        document.getElementById('kpiCertId').textContent = state.diploma.certId;
+      }
+
+      function hydrateAll() {
+        document.getElementById('headerCandidateName').textContent = state.candidate.name;
+        document.getElementById('wizCandidateName').value = state.candidate.name;
+        document.getElementById('wizCandidateId').value = state.candidate.id;
+        document.getElementById('wizInstitution').value = state.candidate.institution;
+        document.getElementById('wizLocation').value = state.candidate.location;
+        document.getElementById('wizRole').value = state.candidate.role;
+        document.getElementById('wizScore').value = state.candidate.score;
+        document.getElementById('wizQualificationTrack').value = state.candidate.track;
+        document.getElementById('wizFramework').value = state.candidate.framework;
+        document.getElementById('wizStatus').value = state.candidate.status;
+        document.getElementById('wizNotes').value = state.candidate.notes;
+        document.getElementById('wizTriggerDrawing').value = state.drawingMode;
+        document.getElementById('wizParamPrimary').value = state.drawingParams.paramA;
+        document.getElementById('wizParamSecondary').value = state.drawingParams.paramB;
+
+        updateQualificationSummaryText();
+        setWizardStep(state.wizardStep || 1);
+        syncDrawingControlsFromState();
+        renderRegistrationsTable();
+        renderCurriculum();
+        renderDiplomaPreview();
+        renderKpis();
+        setActiveSection(state.activeSection || 'wizard');
+      }
+
+      hydrateAll();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshingombe Tshitadi — Engineering, Vocational & Qualification Audit Registry</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Clean Single-Page Print / PDF Styling */
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #appContainer, #toastBox, #confirmModal {
+        display: none !important;
+      }
+      #receiptModal {
+        position: static !important;
+        inset: auto !important;
+        background: transparent !important;
+        display: block !important;
+        padding: 0 !important;
+      }
+      #receiptCard {
+        box-shadow: none !important;
+        border: 1.5px solid #0f172a !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+      }
+      #receiptActions {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen py-6 px-3 sm:px-6">
+
+  <!-- Main Application Wrapper -->
+  <div id="appContainer" class="max-w-7xl mx-auto space-y-6">
+
+    <!-- Header Banner -->
+    <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white rounded-2xl p-6 sm:p-8 shadow-lg border border-slate-800">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-blue-500/20 text-blue-200 border border-blue-400/30 px-3 py-1 rounded-full mb-2">
+            DHET • SAQA • SITA • Industrial Portfolio Registry
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
+            Engineering, Vocational &amp; Qualification Audit Registry
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base mt-1">
+            Candidate Intake, NATED (N1–N6 / NQF 6) Tracking &amp; Experiential Audit Log — <strong class="text-white">Tshingombe Tshitadi</strong>
+          </p>
+        </div>
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-4 py-3 text-xs sm:text-sm space-y-1 shrink-0">
+          <div class="text-slate-300">Active Profile ID: <span class="font-mono font-semibold text-white">210002023812</span></div>
+          <div class="text-slate-300">SITA / Docket Ref: <span class="font-mono font-semibold text-blue-200">INC00002527705</span></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Summary KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Registry Statistics">
+      <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Total Entries</div>
+        <div id="kpiTotal" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wide text-emerald-600">Completed</div>
+        <div id="kpiCompleted" class="text-2xl font-bold text-emerald-700 mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wide text-blue-600">In Progress / Submitted</div>
+        <div id="kpiActive" class="text-2xl font-bold text-blue-700 mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wide text-amber-600">Pending Verification</div>
+        <div id="kpiPending" class="text-2xl font-bold text-amber-700 mt-1">0</div>
+      </div>
+    </section>
+
+    <!-- Section 1: Registration Form -->
+    <section class="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-4 mb-5 gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">1. Candidate &amp; Project Registration Intake</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Complete the fields below to generate a verified registration record and printable confirmation receipt.</p>
+        </div>
+        <button type="button" id="loadSampleBtn" class="self-start sm:self-auto text-xs font-semibold px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">
+          + Load Sample Audit Records
+        </button>
+      </div>
+
+      <form id="regForm" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Full Name -->
+          <div>
+            <label for="fullName" class="block text-xs font-semibold text-slate-700 mb-1.5">Full Name *</label>
+            <input id="fullName" type="text" value="Tshingombe Tshitadi" required
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+          </div>
+
+          <!-- Student / Candidate ID -->
+          <div>
+            <label for="studentId" class="block text-xs font-semibold text-slate-700 mb-1.5">Student / Candidate ID *</label>
+            <input id="studentId" type="text" placeholder="e.g., 210002023812" value="210002023812" required
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+          </div>
+
+          <!-- Email Address -->
+          <div>
+            <label for="email" class="block text-xs font-semibold text-slate-700 mb-1.5">Email Address *</label>
+            <input id="email" type="email" placeholder="tshingombefiston@gmail.com" required
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+          </div>
+
+          <!-- Institution / Host Entity -->
+          <div>
+            <label for="institution" class="block text-xs font-semibold text-slate-700 mb-1.5">Institution / Host Entity *</label>
+            <input id="institution" type="text" list="institutionPresets" placeholder="e.g., Shalom Technical College" required
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+            <datalist id="institutionPresets">
+              <option value="Shalom Technical College">
+              <option value="St Peace College">
+              <option value="City Power Johannesburg">
+              <option value="Eskom Holdings">
+              <option value="South African Reserve Bank (SARB)">
+              <option value="SAQA Foreign Qualification Evaluation">
+            </datalist>
+          </div>
+
+          <!-- Engineering / Technical Stream -->
+          <div>
+            <label for="stream" class="block text-xs font-semibold text-slate-700 mb-1.5">Engineering / Technical Stream *</label>
+            <select id="stream" required
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600">
+              <option value="Electrical Engineering (Heavy Current)">Electrical Engineering (Heavy Current)</option>
+              <option value="Industrial Electronics & PLC Automation">Industrial Electronics &amp; PLC Automation</option>
+              <option value="Electrotechnics & Power Systems">Electrotechnics &amp; Power Systems</option>
+              <option value="Data Engineering & ICT Systems">Data Engineering &amp; ICT Systems</option>
+              <option value="ISO 37301 Compliance & Auditing">ISO 37301 Compliance &amp; Auditing</option>
+            </select>
+          </div>
+
+          <!-- Qualification Level -->
+          <div>
+            <label for="nqfLevel" class="block text-xs font-semibold text-slate-700 mb-1.5">Qualification Level *</label>
+            <select id="nqfLevel" required
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600">
+              <option value="N3 Certificate (NQF 4)">N3 Certificate (NQF 4)</option>
+              <option value="N4 Certificate (NQF 5)">N4 Certificate (NQF 5)</option>
+              <option value="N5 Certificate (NQF 5)">N5 Certificate (NQF 5)</option>
+              <option value="N6 Certificate (NQF 5)">N6 Certificate (NQF 5)</option>
+              <option value="National N-Diploma (NQF 6)">National N-Diploma (NQF 6)</option>
+              <option value="SAQA Foreign Qualification Evaluation">SAQA Foreign Qualification Evaluation</option>
+            </select>
+          </div>
+
+          <!-- Registration / Audit Status -->
+          <div>
+            <label for="status" class="block text-xs font-semibold text-slate-700 mb-1.5">Registration / Audit Status *</label>
+            <select id="status" required
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600">
+              <option value="Submitted">Submitted</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Pending Verification">Pending Verification</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+
+          <!-- Target Completion Date -->
+          <div>
+            <label for="targetDate" class="block text-xs font-semibold text-slate-700 mb-1.5">Target Completion Date *</label>
+            <input id="targetDate" type="date" required
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+          </div>
+        </div>
+
+        <!-- Reference Numbers / Technical Scope -->
+        <div>
+          <label for="notes" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Reference Numbers / Technical Scope (Waybill, SITA INC00002527705, SAQA, or PLC Modules)
+          </label>
+          <textarea id="notes" rows="2"
+            placeholder="e.g., SITA INC00002527705 | Skynet Waybill 080057034873 | Schneider Modicon M340 / Altivar 12 VSD | DRC Diplôme d'État SAQA ratification"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600"></textarea>
+        </div>
+
+        <!-- Form Action Buttons -->
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+            Register Entry &amp; Open Receipt
+          </button>
+          <button type="button" id="exportCsvBtn"
+            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+            Export CSV (Excel / Tableau)
+          </button>
+          <button type="button" id="clearAllBtn"
+            class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-semibold transition cursor-pointer ml-auto">
+            Clear All Records
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Section 2: Registered Records Table & Live Controls -->
+    <section class="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-200 pb-4 mb-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">
+            2. Registered Audit Records (<span id="filteredCount">0</span> of <span id="totalCount">0</span>)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">Filter by keyword or status, update status inline, or reopen any confirmation receipt.</p>
+        </div>
+
+        <!-- Live Search & Status Filter Controls -->
+        <div class="flex flex-col sm:flex-row gap-2.5 w-full lg:w-auto">
+          <input id="searchInput" type="search" placeholder="Search Reg ID, Institution, Stream, Notes..."
+            class="w-full sm:w-72 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          <select id="statusFilter" aria-label="Filter by Status"
+            class="w-full sm:w-48 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <option value="ALL">All Statuses</option>
+            <option value="Submitted">Submitted</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Pending Verification">Pending Verification</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Responsive Table Container -->
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-50 text-slate-700 text-xs uppercase tracking-wider border-b border-slate-200">
+              <th class="py-3 px-3.5 font-semibold">Reg ID</th>
+              <th class="py-3 px-3.5 font-semibold">Candidate &amp; ID</th>
+              <th class="py-3 px-3.5 font-semibold">Institution</th>
+              <th class="py-3 px-3.5 font-semibold">Stream &amp; Level</th>
+              <th class="py-3 px-3.5 font-semibold">Status (Inline Edit)</th>
+              <th class="py-3 px-3.5 font-semibold">Target Date</th>
+              <th class="py-3 px-3.5 font-semibold text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="registryBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-10 px-4">
+        <p class="text-slate-600 font-medium">No matching registration records found.</p>
+        <p class="text-xs text-slate-400 mt-1">Submit a new entry above, adjust your search filters, or click "Load Sample Audit Records".</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast Notification Box (Replaces alert()) -->
+  <div id="toastBox" role="status" aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl border border-slate-700">
+  </div>
+
+  <!-- Custom Confirmation Dialog (Replaces confirm()) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirmTitle" class="text-lg font-bold text-slate-900">Confirm Action</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600">Are you sure you want to proceed?</p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button type="button" id="confirmCancelBtn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">
+          Cancel
+        </button>
+        <button type="button" id="confirmProceedBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">
+          Confirm Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Official Registration Confirmation Receipt Modal -->
+  <div id="receiptModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/65 p-3 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="receiptHeading">
+    <div id="receiptCard" class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-300 overflow-hidden my-auto">
+      <div class="p-6 sm:p-8 space-y-5">
+        <!-- Receipt Header -->
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 border-b-2 border-slate-900 pb-4">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-blue-700">Official Audit &amp; Portfolio Record</p>
+            <h3 id="receiptHeading" class="text-xl font-bold text-slate-900 mt-0.5">Registration Confirmation Receipt</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Engineering, Vocational &amp; Qualification Audit Registry</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-left sm:text-right shrink-0">
+            <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Registration ID</span>
+            <strong id="rcptRegId" class="font-mono text-base font-bold text-slate-900">REG-2026-0001</strong>
+          </div>
+        </div>
+
+        <!-- Receipt Details Table -->
+        <div class="overflow-hidden rounded-xl border border-slate-300">
+          <table class="w-full text-sm border-collapse">
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <th class="w-1/3 bg-slate-50 py-2.5 px-3.5 text-left font-semibold text-slate-700 border-r border-slate-200">Candidate Full Name</th>
+                <td id="rcptName" class="py-2.5 px-3.5 font-medium text-slate-900"></td>
+              </tr>
+              <tr>
+                <th class="bg-slate-50 py-2.5 px-3.5 text-left font-semibold text-slate-700 border-r border-slate-200">Student / Candidate ID</th>
+                <td id="rcptStudentId" class="py-2.5 px-3.5 font-mono text-slate-900"></td>
+              </tr>
+              <tr>
+                <th class="bg-slate-50 py-2.5 px-3.5 text-left font-semibold text-slate-700 border-r border-slate-200">Contact Email</th>
+                <td id="rcptEmail" class="py-2.5 px-3.5 text-slate-900"></td>
+              </tr>
+              <tr>
+                <th class="bg-slate-50 py-2.5 px-3.5 text-left font-semibold text-slate-700 border-r border-slate-200">Institution / Host Entity</th>
+                <td id="rcptInstitution" class="py-2.5 px-3.5 text-slate-900"></td>
+              </tr>
+              <tr>
+                <th class="bg-slate-50 py-2.5 px-3.5 text-left font-semibold text-slate-700 border-r border-slate-200">Technical Stream</th>
+                <td id="rcptStream" class="py-2.5 px-3.5 text-slate-900"></td>
+              </tr>
+              <tr>
+                <th class="bg-slate-50 py-2.5 px-3.5 text-left font-semibold text-slate-700 border-r border-slate-200">Qualification / NQF Level</th>
+                <td id="rcptLevel" class="py-2.5 px-3.5 font-medium text-slate-900"></td>
+              </tr>
+              <tr>
+                <th class="bg-slate-50 py-2.5 px-3.5 text-left font-semibold text-slate-700 border-r border-slate-200">Audit / Registration Status</th>
+                <td id="rcptStatus" class="py-2.5 px-3.5 font-semibold text-blue-800"></td>
+              </tr>
+              <tr>
+                <th class="bg-slate-50 py-2.5 px-3.5 text-left font-semibold text-slate-700 border-r border-slate-200">Target Completion Date</th>
+                <td id="rcptTargetDate" class="py-2.5 px-3.5 text-slate-900"></td>
+              </tr>
+              <tr>
+                <th class="bg-slate-50 py-2.5 px-3.5 text-left font-semibold text-slate-700 border-r border-slate-200">Submission Timestamp</th>
+                <td id="rcptTimestamp" class="py-2.5 px-3.5 font-mono text-xs text-slate-700"></td>
+              </tr>
+              <tr>
+                <th class="bg-slate-50 py-2.5 px-3.5 text-left font-semibold text-slate-700 border-r border-slate-200">Reference Codes &amp; Scope</th>
+                <td id="rcptNotes" class="py-2.5 px-3.5 text-slate-800 leading-relaxed"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Receipt Verification & Signature Block -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pt-4 border-t border-dashed border-slate-300 text-xs text-slate-600">
+          <div class="space-y-1">
+            <div>Deterministic Verification Hash: <strong id="rcptHash" class="font-mono text-slate-900"></strong></div>
+            <div>Retain this official confirmation slip for DHET, SAQA, and experiential portfolio audits.</div>
+          </div>
+          <div class="w-56 border-t border-slate-800 pt-1.5 text-center font-medium text-slate-800 shrink-0">
+            Candidate / Authorized Registrar Sign-Off
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer Actions (Hidden during print) -->
+      <div id="receiptActions" class="bg-slate-50 border-t border-slate-200 px-6 py-4 flex flex-wrap justify-end gap-2.5">
+        <button type="button" id="printReceiptBtn"
+          class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+          Print / Save as PDF
+        </button>
+        <button type="button" id="closeReceiptBtn"
+          class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold transition cursor-pointer">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "tshingombe_audit_registry_v2";
+      const SEQ_KEY = "tshingombe_audit_seq_v2";
+
+      // DOM Elements
+      const regForm = document.getElementById("regForm");
+      const registryBody = document.getElementById("registryBody");
+      const emptyState = document.getElementById("emptyState");
+      const searchInput = document.getElementById("searchInput");
+      const statusFilter = document.getElementById("statusFilter");
+      const filteredCountEl = document.getElementById("filteredCount");
+      const totalCountEl = document.getElementById("totalCount");
+      const kpiTotal = document.getElementById("kpiTotal");
+      const kpiCompleted = document.getElementById("kpiCompleted");
+      const kpiActive = document.getElementById("kpiActive");
+      const kpiPending = document.getElementById("kpiPending");
+      const receiptModal = document.getElementById("receiptModal");
+      const toastBox = document.getElementById("toastBox");
+
+      // Confirm Modal Elements
+      const confirmModal = document.getElementById("confirmModal");
+      const confirmTitle = document.getElementById("confirmTitle");
+      const confirmMessage = document.getElementById("confirmMessage");
+      const confirmCancelBtn = document.getElementById("confirmCancelBtn");
+      const confirmProceedBtn = document.getElementById("confirmProceedBtn");
+      let pendingConfirmCallback = null;
+
+      // Set default target date to 30 days ahead
+      const defaultDate = new Date();
+      defaultDate.setDate(defaultDate.getDate() + 30);
+      document.getElementById("targetDate").value = defaultDate.toISOString().slice(0, 10);
+
+      // Safe HTML escaping helper
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      // Non-blocking Toast notification
+      let toastTimer = null;
+      function showToast(message) {
+        toastBox.textContent = message;
+        toastBox.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBox.classList.add("hidden");
+        }, 3400);
+      }
+
+      // Custom Confirmation Dialog
+      function askConfirmation(title, message, onConfirm) {
+        confirmTitle.textContent = title;
+        confirmMessage.textContent = message;
+        pendingConfirmCallback = onConfirm;
+        confirmModal.classList.remove("hidden");
+        confirmModal.classList.add("flex");
+      }
+
+      function closeConfirmModal() {
+        confirmModal.classList.add("hidden");
+        confirmModal.classList.remove("flex");
+        pendingConfirmCallback = null;
+      }
+
+      confirmCancelBtn.addEventListener("click", closeConfirmModal);
+      confirmProceedBtn.addEventListener("click", () => {
+        if (typeof pendingConfirmCallback === "function") {
+          pendingConfirmCallback();
+        }
+        closeConfirmModal();
+      });
+
+      // LocalStorage Persistence
+      function loadRecords() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          console.error("Failed to load registry records:", err);
+          return [];
+        }
+      }
+
+      function saveRecords(records) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (err) {
+          console.error("Failed to save registry records:", err);
+          showToast("Warning: Browser storage quota exceeded.");
+        }
+      }
+
+      // Auto-generated Sequential Registration ID (REG-2026-XXXX)
+      function generateRegId(records) {
+        let nextSeq = Number(localStorage.getItem(SEQ_KEY) || 0) + 1;
+        // Ensure sequence never collides with existing records
+        records.forEach(r => {
+          const match = String(r.regId || "").match(/REG-\d{4}-(\d+)/);
+          if (match) {
+            const num = Number(match[1]);
+            if (num >= nextSeq) nextSeq = num + 1;
+          }
+        });
+        localStorage.setItem(SEQ_KEY, String(nextSeq));
+        return `REG-2026-${String(nextSeq).padStart(4, "0")}`;
+      }
+
+      // Deterministic Verification Code (VER-XXXXXXXX)
+      function generateVerificationCode(entry) {
+        const payload = `${entry.regId}|${entry.studentId}|${entry.stream}|${entry.timestamp}`;
+        let h1 = 0x811c9dc5;
+        for (let i = 0; i < payload.length; i++) {
+          h1 ^= payload.charCodeAt(i);
+          h1 = Math.imul(h1, 0x01000193);
+        }
+        return `VER-${(h1 >>> 0).toString(16).toUpperCase().padStart(8, "0")}`;
+      }
+
+      function getStatusSelectClasses(status) {
+        switch (status) {
+          case "Completed":
+            return "bg-emerald-50 text-emerald-800 border-emerald-300";
+          case "In Progress":
+            return "bg-blue-50 text-blue-800 border-blue-300";
+          case "Pending Verification":
+            return "bg-amber-50 text-amber-800 border-amber-300";
+          default:
+            return "bg-slate-100 text-slate-800 border-slate-300";
+        }
+      }
+
+      // Update KPI Cards
+      function updateKPIs(records) {
+        totalCountEl.textContent = records.length;
+        kpiTotal.textContent = records.length;
+        kpiCompleted.textContent = records.filter(r => r.status === "Completed").length;
+        kpiActive.textContent = records.filter(r => r.status === "Submitted" || r.status === "In Progress").length;
+        kpiPending.textContent = records.filter(r => r.status === "Pending Verification").length;
+      }
+
+      // Render Filtered Table
+      function renderTable() {
+        const allRecords = loadRecords();
+        updateKPIs(allRecords);
+
+        const query = searchInput.value.trim().toLowerCase();
+        const statusVal = statusFilter.value;
+
+        const filtered = allRecords.filter(r => {
+          const matchesStatus = statusVal === "ALL" || r.status === statusVal;
+          if (!matchesStatus) return false;
+          if (!query) return true;
+          const haystack = [
+            r.regId, r.fullName, r.studentId, r.email,
+            r.institution, r.stream, r.nqfLevel, r.status, r.notes
+          ].join(" ").toLowerCase();
+          return haystack.includes(query);
+        });
+
+        filteredCountEl.textContent = filtered.length;
+
+        if (filtered.length === 0) {
+          registryBody.innerHTML = "";
+          emptyState.classList.remove("hidden");
+          return;
+        }
+
+        emptyState.classList.add("hidden");
+        registryBody.innerHTML = filtered.map(r => `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-3.5 align-top whitespace-nowrap">
+              <div class="font-mono font-bold text-slate-900">${escapeHtml(r.regId)}</div>
+              <div class="font-mono text-[11px] text-slate-400">${escapeHtml(r.verificationCode)}</div>
+            </td>
+            <td class="py-3 px-3.5 align-top">
+              <div class="font-semibold text-slate-900">${escapeHtml(r.fullName)}</div>
+              <div class="font-mono text-xs text-slate-500">${escapeHtml(r.studentId)}</div>
+            </td>
+            <td class="py-3 px-3.5 align-top text-slate-700">${escapeHtml(r.institution)}</td>
+            <td class="py-3 px-3.5 align-top">
+              <div class="font-medium text-slate-800">${escapeHtml(r.stream)}</div>
+              <div class="text-xs text-blue-700 font-medium mt-0.5">${escapeHtml(r.nqfLevel)}</div>
+            </td>
+            <td class="py-3 px-3.5 align-top whitespace-nowrap">
+              <select data-action="status" data-id="${escapeHtml(r.regId)}" aria-label="Change status for ${escapeHtml(r.regId)}"
+                class="rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${getStatusSelectClasses(r.status)}">
+                <option value="Submitted" ${r.status === "Submitted" ? "selected" : ""}>Submitted</option>
+                <option value="In Progress" ${r.status === "In Progress" ? "selected" : ""}>In Progress</option>
+                <option value="Pending Verification" ${r.status === "Pending Verification" ? "selected" : ""}>Pending Verification</option>
+                <option value="Completed" ${r.status === "Completed" ? "selected" : ""}>Completed</option>
+              </select>
+            </td>
+            <td class="py-3 px-3.5 align-top whitespace-nowrap text-xs text-slate-600">
+              <div class="font-medium text-slate-800">${escapeHtml(r.targetDate)}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Logged: ${escapeHtml(r.timestamp.slice(0, 10))}</div>
+            </td>
+            <td class="py-3 px-3.5 align-top whitespace-nowrap text-right space-x-1.5">
+              <button type="button" data-action="receipt" data-id="${escapeHtml(r.regId)}"
+                class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold transition cursor-pointer">
+                View / Print Receipt
+              </button>
+              <button type="button" data-action="delete" data-id="${escapeHtml(r.regId)}"
+                class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer">
+                Delete
+              </button>
+            </td>
+          </tr>
+        `).join("");
+      }
+
+      // Open Confirmation Receipt Modal
+      function openReceiptModal(record) {
+        document.getElementById("rcptRegId").textContent = record.regId;
+        document.getElementById("rcptName").textContent = record.fullName;
+        document.getElementById("rcptStudentId").textContent = record.studentId;
+        document.getElementById("rcptEmail").textContent = record.email;
+        document.getElementById("rcptInstitution").textContent = record.institution;
+        document.getElementById("rcptStream").textContent = record.stream;
+        document.getElementById("rcptLevel").textContent = record.nqfLevel;
+        document.getElementById("rcptStatus").textContent = record.status;
+        document.getElementById("rcptTargetDate").textContent = record.targetDate;
+        document.getElementById("rcptTimestamp").textContent = record.timestamp;
+        document.getElementById("rcptNotes").textContent = record.notes || "No additional reference notes recorded.";
+        document.getElementById("rcptHash").textContent = record.verificationCode;
+
+        receiptModal.classList.remove("hidden");
+        receiptModal.classList.add("flex");
+      }
+
+      function closeReceiptModal() {
+        receiptModal.classList.add("hidden");
+        receiptModal.classList.remove("flex");
+      }
+
+      // Form Submission Handler
+      regForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const records = loadRecords();
+        const regId = generateRegId(records);
+        const timestamp = new Date().toISOString().slice(0, 19).replace("T", " ");
+
+        const entry = {
+          regId,
+          timestamp,
+          fullName: document.getElementById("fullName").value.trim(),
+          studentId: document.getElementById("studentId").value.trim(),
+          email: document.getElementById("email").value.trim(),
+          institution: document.getElementById("institution").value.trim(),
+          stream: document.getElementById("stream").value,
+          nqfLevel: document.getElementById("nqfLevel").value,
+          status: document.getElementById("status").value,
+          targetDate: document.getElementById("targetDate").value,
+          notes: document.getElementById("notes").value.trim()
+        };
+        entry.verificationCode = generateVerificationCode(entry);
+
+        records.unshift(entry);
+        saveRecords(records);
+        renderTable();
+        showToast(`Registered ${entry.regId} (${entry.verificationCode})`);
+        openReceiptModal(entry);
+      });
+
+      // Table Inline Status Update & Action Delegation
+      registryBody.addEventListener("change", (e) => {
+        const select = e.target.closest('select[data-action="status"]');
+        if (!select) return;
+        const regId = select.dataset.id;
+        const records = loadRecords();
+        const target = records.find(r => r.regId === regId);
+        if (target) {
+          target.status = select.value;
+          saveRecords(records);
+          renderTable();
+          showToast(`Updated ${regId} status to "${select.value}".`);
+        }
+      });
+
+      registryBody.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const regId = btn.dataset.id;
+        const records = loadRecords();
+
+        if (action === "receipt") {
+          const record = records.find(r => r.regId === regId);
+          if (record) openReceiptModal(record);
+        } else if (action === "delete") {
+          askConfirmation(
+            "Delete Registration Record",
+            `Are you sure you want to permanently remove ${regId} from this browser's registry?`,
+            () => {
+              const updated = records.filter(r => r.regId !== regId);
+              saveRecords(updated);
+              renderTable();
+              showToast(`Deleted record ${regId}.`);
+            }
+          );
+        }
+      });
+
+      // Live Search & Filter Listeners
+      searchInput.addEventListener("input", renderTable);
+      statusFilter.addEventListener("change", renderTable);
+
+      // Receipt Modal Buttons
+      document.getElementById("printReceiptBtn").addEventListener("click", () => {
+        window.print();
+      });
+      document.getElementById("closeReceiptBtn").addEventListener("click", closeReceiptModal);
+      receiptModal.addEventListener("click", (e) => {
+        if (e.target === receiptModal) closeReceiptModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (!receiptModal.classList.contains("hidden")) closeReceiptModal();
+          if (!confirmModal.classList.contains("hidden")) closeConfirmModal();
+        }
+      });
+
+      // CSV Export for Excel / Tableau
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const records = loadRecords();
+        if (!records.length) {
+          showToast("No registration records available to export.");
+          return;
+        }
+        const headers = [
+          "Reg ID", "Verification Code", "Timestamp", "Full Name", "Candidate ID",
+          "Email", "Institution", "Stream", "Qualification Level", "Status", "Target Date", "Reference Notes"
+        ];
+        const rows = records.map(r => [
+          r.regId, r.verificationCode, r.timestamp, r.fullName, r.studentId,
+          r.email, r.institution, r.stream, r.nqfLevel, r.status, r.targetDate, r.notes
+        ].map(val => `"${String(val ?? "").replace(/"/g, '""')}"`).join(","));
+
+        const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `tshingombe_audit_registry_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${records.length} record(s) to CSV for Excel & Tableau.`);
+      });
+
+      // Clear All Records
+      document.getElementById("clearAllBtn").addEventListener("click", () => {
+        const records = loadRecords();
+        if (!records.length) {
+          showToast("Registry is already empty.");
+          return;
+        }
+        askConfirmation(
+          "Clear Entire Registry",
+          `This will permanently delete all ${records.length} stored registration record(s) from local browser storage.`,
+          () => {
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(SEQ_KEY);
+            renderTable();
+            showToast("All registration records cleared.");
+          }
+        );
+      });
+
+      // Load Sample Audit Records Helper
+      document.getElementById("loadSampleBtn").addEventListener("click", () => {
+        const existing = loadRecords();
+        const samples = [
+          {
+            fullName: "Tshingombe Tshitadi",
+            studentId: "210002023812",
+            email: "tshingombefiston@gmail.com",
+            institution: "Shalom Technical College",
+            stream: "Electrical Engineering (Heavy Current)",
+            nqfLevel: "National N-Diploma (NQF 6)",
+            status: "Pending Verification",
+            targetDate: "2026-12-20",
+            notes: "SITA INC00002527705 | Skynet Waybill 080057034873 | N3 Electrical Trade Theory & N4–N6 Combination Confirmation Letter"
+          },
+          {
+            fullName: "Tshingombe Tshitadi",
+            studentId: "210002023812",
+            email: "tshingombefiston@gmail.com",
+            institution: "SAQA Foreign Qualification Evaluation",
+            stream: "Electrical Engineering (Heavy Current)",
+            nqfLevel: "SAQA Foreign Qualification Evaluation",
+            status: "In Progress",
+            targetDate: "2027-01-15",
+            notes: "DRC Diplôme d'État & Relief de Notes online ratification (90-working-day cycle via Windows/Chrome)"
+          },
+          {
+            fullName: "Tshingombe Tshitadi",
+            studentId: "210002023812",
+            email: "tshingombefiston@gmail.com",
+            institution: "Schneider Electric / City Power",
+            stream: "Industrial Electronics & PLC Automation",
+            nqfLevel: "N6 Certificate (NQF 5)",
+            status: "Completed",
+            targetDate: "2026-11-30",
+            notes: "Case #10758353 | Modicon M340 / LMC1000 PLC & Altivar 12 VSD BOM Configuration | CSD Incident 1573951"
+          }
+        ];
+
+        samples.forEach((s, i) => {
+          const regId = generateRegId(existing);
+          const timestamp = new Date(Date.now() - i * 60000).toISOString().slice(0, 19).replace("T", " ");
+          const entry = Object.assign({ regId, timestamp }, s);
+          entry.verificationCode = generateVerificationCode(entry);
+          existing.unshift(entry);
+        });
+
+        saveRecords(existing);
+        renderTable();
+        showToast("Loaded 3 sample engineering & audit records.");
+      });
+
+      // Initial Render
+      renderTable();
+    })();
+  </script>
+</body>
+</html>
